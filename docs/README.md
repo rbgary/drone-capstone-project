@@ -32,6 +32,7 @@ Feature docs are plain `.txt`, grouped by the surface they describe.
 | [features/backend/audit-trail.txt](features/backend/audit-trail.txt) | Every action and safety decision, against a person and a drone |
 | [features/backend/flight-tuning.txt](features/backend/flight-tuning.txt) | Why the drone bounced and spun, the tuning applied per flight, the 10 Hz trace |
 | [features/backend/session-history.txt](features/backend/session-history.txt) | Every session kept on the laptop; Auto/Manual filtered per reading |
+| [features/backend/temperature-correction.txt](features/backend/temperature-correction.txt) | The barometer's self-heating: Matthew's ThermalEngine, the CPU and thrust heat biases, the sensor-only bench test |
 | [features/backend/running-from-source.txt](features/backend/running-from-source.txt) | Running the agent from a terminal, for developers — not something operators set up |
 
 ## Desktop — the Tauri app (`desktop/`)
@@ -64,6 +65,7 @@ Feature docs are plain `.txt`, grouped by the surface they describe.
 | [features/pipeline/classify.txt](features/pipeline/classify.txt) | blocks@1: stretches where temperature or pressure departs from what was expected |
 | [features/pipeline/interpret.txt](features/pipeline/interpret.txt) | findings@1: each stretch judged and put into words, a verdict per point |
 | [features/pipeline/session.txt](features/pipeline/session.txt) | The session itself processed — its 1 Hz samples around the flights, judged on the ground (ground@1), Auto and Manual |
+| [features/pipeline/gauge.txt](features/pipeline/gauge.txt) | The gauge pipeline: a batch of photos uploaded on the web → a kPa reading and an annotated dial each, stored in Supabase (`gauge_batches`, `gauge_images`, bucket `gauge-photos`); the agent's worker reads them; the web's contract |
 | [features/pipeline/calibrate.txt](features/pipeline/calibrate.txt) | `dronedeck calibrate`: the hand-warmer flights measured, thresholds recommended — the lab procedure |
 | [features/pipeline/results.txt](features/pipeline/results.txt) | Results on the web: the Processed data page (`/app/processed`), anomalies highlighted in the readings and on the frames with their meaning, the session and flight pages, notified until read |
 
@@ -84,7 +86,7 @@ Feature docs are plain `.txt`, grouped by the surface they describe.
 | [features/supabase/data-model.txt](features/supabase/data-model.txt) | The tables and what ties them together |
 | [features/supabase/rls-and-grants.txt](features/supabase/rls-and-grants.txt) | Authorization, and the 15-check proof that it holds |
 | [features/supabase/accounts-and-roles.txt](features/supabase/accounts-and-roles.txt) | One account for web and desktop; creating an operator |
-| [features/supabase/storage-and-backfill.txt](features/supabase/storage-and-backfill.txt) | The two buckets and the CSV backfill |
+| [features/supabase/storage-and-backfill.txt](features/supabase/storage-and-backfill.txt) | The four buckets and the CSV backfill |
 
 ## Development — how work here is done
 

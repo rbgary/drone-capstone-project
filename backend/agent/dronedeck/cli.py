@@ -9,8 +9,10 @@ click in.
     dronedeck hover --height 0.3 --secs 10 --ambient 74F
     dronedeck mission --id <mission id> --dry-run
     dronedeck process --flight <flight id>   # the data pipeline
+    dronedeck gauge photo.jpg --out readings # read the pressure gauge in photos
     dronedeck mission-report --flight <flight id> [--json]
     dronedeck serve                       # the local API for the desktop app
+    dronedeck thermal-test --minutes 10 --ambient 74F   # sensors only, no motors
 
 Every flight here goes through the same :class:`DroneLink` the app uses, so the
 checks and the in-flight guards are identical. Nothing prompts, and nothing has
@@ -134,6 +136,17 @@ def build_parser() -> argparse.ArgumentParser:
                        help="every flight and session this laptop recorded that has no "
                             "current result")
 
+    gauge = sub.add_parser(
+        "gauge", help="read the pressure and system status gauges in a photo or a folder of "
+                     "photos; never connects")
+    gauge.add_argument("path", type=Path, help="an image (PNG, JPG, HEIC) or a folder of them")
+    gauge.add_argument("--out", type=Path,
+                       help="write <name>_read.png (both gauges and both verdicts on one "
+                            "picture) per photo and results.csv here")
+    gauge.add_argument("--label", help="the name drawn on the picture (default: the file's name)")
+    gauge.add_argument("--json", action="store_true",
+                       help="print one JSON object per photo (what the gauge worker reads)")
+
     calibrate = sub.add_parser(
         "calibrate",
         help="measure what a KNOWN heat source did to the sensor (the hand-warmer flights) "
@@ -153,6 +166,22 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--json", action="store_true", help="print the report as JSON")
 
     sub.add_parser("selftest", help="load every library the agent only loads on demand")
+
+    thermal = sub.add_parser(
+        "thermal-test",
+        help="the temperature correction on the bench: sensors only, motors never armed")
+    _add_common(thermal)
+    thermal.add_argument("--minutes", type=float, default=10.0, help="how long to record")
+    thermal.add_argument("--ambient", default="22C",
+                         help="room temperature to seed the correction, e.g. 74F or 22C")
+    thermal.add_argument("--reference", default=None,
+                         help="a reference thermometer's reading, e.g. 74.2F — "
+                              "the summary's error is measured against it")
+    thermal.add_argument("--out", type=Path, default=None, help="CSV path (default: "
+                         "the data folder's flights/thermal-bench/)")
+    thermal.add_argument("--no-warmup", action="store_true",
+                         help="leave out the fitted CPU warm-up correction (heat_bias.py "
+                              "BENCH_CPU_WARMUP) — the engine as it was")
     return parser
 
 
@@ -590,6 +619,56 @@ def cmd_process(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gauge(args: argparse.Namespace) -> int:
+    """The pressure-gauge pipeline over photos on disk (pipeline/gauge). The web's
+    batches are read by the agent's gauge worker, which runs this per photo."""
+    import csv
+
+    from dronedeck.pipeline.gauge import EXTENSIONS, UnreadableImage, read_photo
+
+    if args.path.is_dir():
+        files = sorted(p for p in args.path.iterdir() if p.suffix.lower() in EXTENSIONS)
+    else:
+        files = [args.path]
+    if not files:
+        print(f"  no photos ({', '.join(EXTENSIONS)}) in {args.path}")
+        return 2
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    rows, unreadable = [], 0
+    for i, file in enumerate(files):
+        try:
+            result = read_photo(file.read_bytes(), args.label or file.stem)
+        except (UnreadableImage, OSError) as e:
+            unreadable += 1
+            if args.json:
+                print(json.dumps({"file": file.name, "failed": str(e)}), flush=True)
+            else:
+                print(f"{i:3d}     -- kPa  cannot read {file.name}: {e}")
+            continue
+        row = result.to_row()
+        if args.out:
+            (args.out / f"{file.stem}_read.png").write_bytes(result.annotated_png)
+        if args.json:
+            print(json.dumps({"file": file.name, **row}), flush=True)
+        else:
+            kpa = "  -- " if result.kpa is None else f"{result.kpa:5.0f}"
+            value = " -- " if result.system.value is None else f"{result.system.value:4.0f}"
+            print(f"{i:3d}  pressure {kpa} kPa {result.pressure.label:8}  "
+                  f"system {value} {result.system.label:8}  {file.name}", flush=True)
+        rows.append([file.name, "" if result.kpa is None else f"{result.kpa:.0f}",
+                     result.pressure.label,
+                     "" if result.system.value is None else f"{result.system.value:.0f}",
+                     result.system.label])
+    if args.out:
+        with open(args.out / "results.csv", "w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["filename", "pressure_kpa", "pressure_state", "system_value",
+                             "system_state"])
+            writer.writerows(rows)
+    return 1 if unreadable == len(files) else 0
+
+
 def _process_all() -> int:
     """`process --all`: every recorded flight whose result is missing or from
     an older pipeline, oldest first, each queued for the web. A flight with no
@@ -771,6 +850,9 @@ SELFTEST_MODULES = (
     "supabase",                                         # sign-in, sync
     "cryptography.hazmat.bindings._rust",               # its native half, via PyJWT
     "numpy",                                            # geometry
+    "cv2",                                              # the gauge pipeline's image reader
+    "PIL.Image",                                        # the gauge pipeline's decoder
+    "pillow_heif",                                      # …and iPhone HEIC photos
     "cflib.localization.lighthouse_geo_estimation_manager",   # geometry (scipy)
     "cflib.localization",                               # geometry, config writer
     "cflib.crazyflie.mem.lighthouse_memory",            # geometry
@@ -812,6 +894,77 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         print(f"\n  {len(failed)} of {len(SELFTEST_MODULES) + 1} did not load")
         return 1
     print(f"  imports ok ({len(SELFTEST_MODULES) + 1} checked)")
+    return 0
+
+
+def cmd_thermal_test(args: argparse.Namespace) -> int:
+    """Matthew's ThermalEngine with the flight taken out (sprint 3, task 8).
+
+    Reads only: the link is opened as `stations` opens it, nothing arms and no
+    setpoint is sent. See telemetry/bench.py.
+    """
+    from datetime import datetime
+
+    from dronedeck.telemetry.bench import SAMPLE_PERIOD_S, BenchSample, ThermalBench, default_path
+    from dronedeck.telemetry.correction import ThermalEngine
+    from dronedeck.telemetry.heat_bias import BENCH_CPU_WARMUP, HeatBiasModel
+    from dronedeck.telemetry.row import TempUnit
+
+    ambient_c, _unit = parse_ambient(args.ambient)
+    reference_c: float | None = None
+    if args.reference:
+        reference_c, _ = parse_ambient(args.reference)
+    out = args.out or default_path(flights_dir(), datetime.now().strftime("%Y%m%d-%H%M%S"))
+    show = (lambda c: c * 9 / 5 + 32) if _unit is TempUnit.FAHRENHEIT else (lambda c: c)
+    u = "°F" if _unit is TempUnit.FAHRENHEIT else "°C"
+
+    with DroneLink(args.uri) as link, out.open("w", newline="", encoding="utf-8") as f:
+        deadline = time.monotonic() + 10.0
+        while link.snapshot().get("baro.temp") is None and time.monotonic() < deadline:
+            time.sleep(0.1)
+        seed = link.snapshot().get("baro.temp")
+        if seed is None:
+            print("\n  no barometer reading from the drone — is it powered?\n")
+            return 1
+        warmup = None if args.no_warmup else HeatBiasModel(BENCH_CPU_WARMUP)
+        bench = ThermalBench(ThermalEngine(seed, ambient_c, heat_bias=warmup), f)
+        print(f"\n  Thermal bench test, {args.minutes:g} min. Motors stay off. Ctrl-C ends early.")
+        if warmup is not None:
+            print(f"  CPU warm-up correction on (A {BENCH_CPU_WARMUP.cpu_amp_c} °C, "
+                  f"τ {BENCH_CPU_WARMUP.cpu_tau_s:g} s) — start with the drone just "
+                  f"switched on. --no-warmup turns it off.")
+        print(f"  writing {out}\n")
+        start = time.monotonic()
+        end = start + args.minutes * 60
+        last_print = 0.0
+        try:
+            while time.monotonic() < end:
+                snap = link.snapshot()
+                raw, press = snap.get("baro.temp"), snap.get("baro.pressure")
+                if raw is not None and press is not None:
+                    motors = [snap.get(f"motor.m{i}") or 0 for i in range(1, 5)]
+                    vbat = snap.get("pm.vbat")
+                    now = time.monotonic() - start
+                    r = bench.add(BenchSample(
+                        elapsed_s=now, raw_temp_c=raw, pressure_hpa=press,
+                        thrust=int(snap.get("stabilizer.thrust") or 0),
+                        motor_max=int(max(motors)), battery_v=vbat))
+                    if now - last_print >= 10.0:
+                        last_print = now
+                        print(f"  {now / 60:5.1f} min  raw {show(raw):6.2f}{u}  "
+                              f"corrected {show(r.corrected_temp_c):6.2f}{u}  "
+                              f"{r.mode}  {r.event}")
+                time.sleep(SAMPLE_PERIOD_S)
+        except KeyboardInterrupt:
+            print("\n  stopped early")
+    if not bench.rows:
+        print("\n  nothing recorded\n")
+        return 1
+    print()
+    for line in bench.summary(reference_c).lines():
+        print(f"  {line}")
+    print(f"\n  fit the CPU warm-up from it:\n"
+          f"    python -m dronedeck.telemetry.heat_bias fit {out}\n")
     return 0
 
 
@@ -879,10 +1032,12 @@ def main(argv: list[str] | None = None) -> int:
         "hover": cmd_hover,
         "mission": cmd_mission,
         "process": cmd_process,
+        "gauge": cmd_gauge,
         "mission-report": cmd_mission_report,
         "calibrate": cmd_calibrate,
         "serve": cmd_serve,
         "selftest": cmd_selftest,
+        "thermal-test": cmd_thermal_test,
         "setup": _cmd_setup,
     }
     try:
