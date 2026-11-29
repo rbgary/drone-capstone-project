@@ -1,3 +1,6 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records agent-tests on three machines.
+
 This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It merges the 11/4 team-identity and attribution
 rules with main's newer facts about the migrated repo.
@@ -106,7 +109,8 @@ SHIP
   CI wait      a PR touching desktop/, backend/agent/ or scripts/ runs the
                desktop-install workflow on four machines; one touching
                backend/agent/ also runs agent-tests (ruff, mypy, pytest with
-               the mission simulator). Wait for both before merging.
+               the mission simulator) on Linux, Windows and an Intel Mac
+               (2026-11-29). Wait for both before merging.
   experiments  PRIVATE, in a second repo (owner, 2026-10-05): this repo is
                public and GitHub cannot hide a branch from readers, so
                experiment/* lives in samsmoak/drone-capstone-lab (private,

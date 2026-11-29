@@ -1,3 +1,10 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the sign-in renewal before every call, after five days of 401s,
+and that a failed call now says why.
+
+This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It links the gauge photo upload, which follows the same saved-first rule.
+
 OFFLINE SYNC — flying with no internet, and getting the data up anyway
 ======================================================================
 
@@ -141,6 +148,18 @@ DECISIONS
 
 INVARIANTS
 
+- THE SIGN-IN IS RENEWED BEFORE EVERY SUPABASE CALL (cloud.py
+  _signed_in_client, 2026-11-29). The sign-in expires about hourly, and the
+  library's own renewal is a timer that gives up for good after one error it
+  does not class as retryable (a network blip, a laptop waking before Wi-Fi).
+  Nothing renewed it after that: from 2026-11-24 17:28 to 2026-11-29 15:57
+  every session save failed with 401 — 202 times — and nothing reached
+  Supabase until the app restarted. get_session() renews only near expiry, so
+  it costs nothing otherwise; a renewal that fails is a CloudError and the
+  next pass tries again.
+- A FAILED CALL SAYS WHY (cloud.py _why): a CloudError's own words, else the
+  error's type and code ("APIError 42501") — never only "APIError", which is
+  all those five days of log lines said. Never the provider's raw message.
 - NO CAMERA FRAMES SINCE 2026-11-15. Kind.FRAMES (one record per session, a
   cursor through frames.csv) went with the camera. A laptop's unsent frames
   records stay in <outbox>/frames/ on disk, untouched and never read; nothing
@@ -179,6 +198,9 @@ INVARIANTS
 
 RELATED
 
+shares-data-with  ../pipeline/gauge.txt
+                  gauge photos follow the same rule — saved on this laptop
+                  first, sent on the gauge worker's pass, retried; not the outbox
 consumed-by       ../pipeline/results.txt
                   Kind.RESULTS: a processed flight's result and findings,
                   uploaded near the end of a pass

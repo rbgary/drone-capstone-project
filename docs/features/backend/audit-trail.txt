@@ -1,3 +1,6 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It lists the two gauge photo actions.
+
 AUDIT TRAIL — who did what, with which drone, and how it ended
 ==============================================================
 
@@ -32,6 +35,9 @@ THE EVENTS
   manual_arm, manual_flight
   processing_set        the DPP switch, on or off, and the mode it was set in
   processing_run        a recorded flight processed by hand
+  gauge_photos_uploaded a landed flight's gauge photos submitted (batch, count)
+  gauge_photos_declined "No photos for this flight", with the operator's reason
+                        (../pipeline/gauge.txt, 4b)
   land
   emergency_stop
   guard_abort           with the guard's reason (see flight-safety.txt)

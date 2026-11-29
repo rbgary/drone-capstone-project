@@ -1,3 +1,10 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The Actions rail's End session is no longer red.
+
+// This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). In Manual, once a flight has landed, the Gauge
+// photos panel asks for the gauge photos and shows them read (GaugePhotos.tsx).
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). In Auto the Actions column drops to three
 // buttons: the Hover demo moved to step ① as the Hover test, and the Auto settings
@@ -46,6 +53,7 @@ import { SplitPane } from "@/components/SplitPane";
 import { useMediaQuery, WIDE } from "@/lib/useMediaQuery";
 import { AutoControl } from "./auto/AutoControl";
 import { DataPipelinePanel, ProcessingSwitch } from "./DataPipeline";
+import { GaugePhotosPanel } from "./GaugePhotos";
 import { ArrowFrame } from "./ArrowFrame";
 import { arrowWords } from "@/lib/arrows";
 import type { FlowStart } from "./auto/MissionFlow";
@@ -255,6 +263,12 @@ function ControlColumn({ session, telemetry, run, height, setHeight, ambient, se
       {/* The DPP switch (off by default in Manual) and the last flight's
           result — a Manual flight is processed as one point, "flight". */}
       {session.state !== "signed_out" && <DataPipelinePanel session={session} run={run} />}
+
+      {/* After a flight lands (and only on the ground): photograph the gauges
+          and upload them. The panel shows nothing before a first landing. */}
+      {session.state !== "signed_out" && !["manual", "program", "mission"].includes(session.activity ?? "") && (
+        <GaugePhotosPanel session={session} label="Manual flight" />
+      )}
     </>
   );
 }
@@ -345,7 +359,8 @@ function ActionRail({ session, run, ready, height, ambient }: {
     },
     {
       label: "End session",
-      variant: "danger",
+      // Not red (2026-11-29): a normal finish, not an emergency (FlightStrip.tsx).
+      variant: "secondary",
       disabled: !inSession || busy || session.state === "ending",
       reason: !inSession
         ? "No session is running."

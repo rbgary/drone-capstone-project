@@ -1,0 +1,385 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The upload, the steps and the batch view are shared
+// with the required-photos dialog; the panel lists the recent batches; the steps fit any computer;
+// photos of any part of the machine, not only gauges.
+
+// This file was created on 11/24/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). After a flight lands, Control asks the operator to
+// photograph the gauges, uploads the photos, shows them being read, then each result.
+
+/**
+ * Gauge photos: the pieces the REQUIRED-PHOTOS DIALOG (GaugePhotosRequired.tsx)
+ * and the Control page's panel share.
+ *
+ * THE ASK lives in the dialog: every mission and Manual flight that lands owes
+ * its gauge photos (gauge_uploads.py) and the dialog will not go away until
+ * they are uploaded or declined with a reason. The drone has no camera
+ * (CLAUDE.md, "Out of scope"), so the operator photographs each gauge on
+ * their phone and uploads the photos here.
+ *
+ * THE UPLOAD goes to the agent, one photo at a time, and is SAVED ON THIS
+ * LAPTOP before anything else. The agent sends the batch to Supabase and the
+ * gauge worker reads it (docs/features/pipeline/gauge.txt); a batch is polled
+ * every 2 s until every photo is read.
+ *
+ * THE STATES, each in words: saving to this laptop (photo n of N) → waiting
+ * to be sent (with why, when Supabase cannot be reached — it retries on its
+ * own) → waiting for the reader → reading (a bar: n of N read) → done, each
+ * photo with both its gauges' readings and bands, as the pipeline gave them.
+ * A band is never colour alone: it is written, with a shape.
+ *
+ * THE PANEL on Control (Auto under the mission's result, Manual in its
+ * column) lists the most recent batches, so their results stay on screen
+ * after the dialog closes, and offers to add more photos to the last flight.
+ */
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  api, AgentError, type GaugeBatch, type GaugePhoto, type GaugeState, type Session,
+} from "@/lib/agent";
+import { formatTime } from "@/lib/format";
+import { Button, Message, Panel, Spinner, StatusDot, TONE_COLOR, TONE_ICON, type Tone } from "@/components/ui";
+
+const POLL_MS = 2000;
+const ACCEPT = ".heic,.heif,.jpg,.jpeg,.png,image/heic,image/heif,image/jpeg,image/png";
+/** Batches the panel keeps on screen. */
+const RECENT = 3;
+
+const BAND: Record<GaugeState, { tone: Tone; text: string }> = {
+  ok: { tone: "good", text: "OK" },
+  warning: { tone: "warning", text: "Warning" },
+  danger: { tone: "critical", text: "Danger" },
+  unreadable: { tone: "idle", text: "Unreadable" },
+};
+
+/** Not finished: keep asking the agent — through a lost connection or a
+ *  sign-out too, so the readings appear once either comes back. */
+function inProgress(b: GaugeBatch): boolean {
+  return b.state !== "sent" || b.status !== "done";
+}
+
+export function errorText(e: unknown, fallback: string): string {
+  return e instanceof AgentError ? e.message : fallback;
+}
+
+/** The three steps, numbered in the order they happen. Worded for any
+ *  computer and any phone (owner, 2026-11-29): no AirDrop, which is Mac-only. */
+export function GaugeSteps() {
+  return (
+    <ol className="grid gap-2 text-sm">
+      <li><strong>1.</strong> With your phone, take a photo of <strong>each thing you inspected on the route</strong> — a gauge, an indicator light, or any other part of the machine. For a gauge, hold the phone square to the dial, with the pressure gauge <em>and</em> the system status gauge below it in the frame.</li>
+      <li><strong>2.</strong> Move the photos onto this computer, however you usually do — a cable, a photo-sync app, or a wireless transfer.</li>
+      <li><strong>3.</strong> Press <strong>Upload photos</strong> and pick them. HEIC, JPG or PNG, up to 25 MB each.</li>
+    </ol>
+  );
+}
+
+type Saving = { done: number; total: number };
+
+/**
+ * Upload photos for one flight: start a batch, save each photo on this laptop
+ * (one request each, so the count is honest), then release it. A file the
+ * agent refuses is reported and skipped; the rest still go.
+ */
+export function useGaugeUpload({ flightId, sessionId, label, onReleased }: {
+  flightId: string | null;
+  sessionId: string | null;
+  /** What the photos follow, for the batch's name. */
+  label: string;
+  onReleased: (batch: GaugeBatch) => void;
+}) {
+  const [saving, setSaving] = useState<Saving | null>(null);
+  const [refused, setRefused] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const upload = async (files: File[]) => {
+    if (files.length === 0) return;
+    setError(null);
+    setRefused([]);
+    setSaving({ done: 0, total: files.length });
+    try {
+      const batch = await api.createGaugeBatch({
+        name: `${label} · ${formatTime(new Date().toISOString())}`,
+        session_id: sessionId, flight_id: flightId,
+      });
+      const notSaved: string[] = [];
+      for (const [i, file] of files.entries()) {
+        try {
+          await api.addGaugePhoto(batch.id, file);
+        } catch (e) {
+          notSaved.push(errorText(e, `${file.name} could not be saved.`));
+        }
+        setSaving({ done: i + 1, total: files.length });
+      }
+      setRefused(notSaved);
+      if (notSaved.length < files.length) onReleased(await api.releaseGaugeBatch(batch.id));
+      else setError("None of these files could be added. Pick HEIC, JPG or PNG photos.");
+    } catch (e) {
+      setError(errorText(e, "The photos could not be uploaded."));
+    } finally {
+      setSaving(null);
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  /** The button and the hidden file input behind it. */
+  const button = (text: string, variant: "primary" | "secondary" = "primary") => (
+    <>
+      <input
+        ref={input} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => void upload(Array.from(e.target.files ?? []))}
+      />
+      <Button
+        variant={variant} disabled={saving !== null}
+        title={saving ? "Wait for these photos to be saved first." : undefined}
+        onClick={() => input.current?.click()}
+      >
+        {text}
+      </Button>
+    </>
+  );
+
+  const status = (
+    <>
+      {saving && (
+        <Spinner label={`Saving photo ${Math.min(saving.done + 1, saving.total)} of ${saving.total} to this laptop…`} />
+      )}
+      {error && <Message tone="critical" text={error} />}
+      {refused.length > 0 && (
+        <div className="grid gap-1" role="status">
+          <p className="text-sm">{refused.length === 1 ? "One file was not added:" : `${refused.length} files were not added:`}</p>
+          <ul className="grid gap-1">
+            {refused.map((r, i) => <li key={i} className="text-xs"><StatusDot tone="warning">{r}</StatusDot></li>)}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+
+  return { saving: saving !== null, button, status };
+}
+
+/** One batch, asked for again every 2 s until every photo is read. */
+export function useBatch(initial: GaugeBatch | null): GaugeBatch | null {
+  const [batch, setBatch] = useState<GaugeBatch | null>(initial);
+  useEffect(() => { setBatch(initial); }, [initial]);
+  const id = batch?.id ?? null;
+  const moving = batch ? inProgress(batch) : false;
+  useEffect(() => {
+    if (!id || !moving) return;
+    const timer = window.setInterval(() => {
+      api.gaugeBatch(id).then(setBatch).catch(() => { /* the next tick tries again */ });
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [id, moving]);
+  return batch;
+}
+
+/**
+ * The Control page's panel: the most recent batches and their results, and
+ * more photos for the last flight. The REQUIRED ask is the dialog's.
+ */
+export function GaugePhotosPanel({ session, label }: {
+  session: Session;
+  /** What more photos follow, for the batch's name: the mission, or "Manual flight". */
+  label: string;
+}) {
+  const flightId = session.processing?.last_flight_id ?? null;
+  const [batches, setBatches] = useState<GaugeBatch[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const found = await api.gaugeBatches();
+      setBatches(found.batches.slice(0, RECENT));
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(errorText(e, "The inspection photos could not be read."));
+    }
+  }, []);
+
+  // Again when a flight lands (the dialog may just have uploaded its photos).
+  useEffect(() => { void load(); }, [load, flightId]);
+  const moving = batches?.some(inProgress) ?? false;
+  useEffect(() => {
+    const timer = window.setInterval(() => void load(), moving ? POLL_MS : 10_000);
+    return () => window.clearInterval(timer);
+  }, [moving, load]);
+
+  const more = useGaugeUpload({
+    flightId, sessionId: session.session_id, label,
+    onReleased: (b) => setBatches((now) => [b, ...(now ?? []).filter((x) => x.id !== b.id)].slice(0, RECENT)),
+  });
+
+  if (batches !== null && batches.length === 0 && !flightId && !loadError) return null;
+
+  return (
+    <Panel
+      title="Inspection photos"
+      note="Every mission and Manual flight needs photos of what was inspected — gauges, lights or any other part. DroneDeck asks for them as soon as the drone lands. Gauges are read for their pressure and system status; every photo is kept."
+      bodyClassName="grid gap-4 px-4 py-3"
+    >
+      {flightId && (
+        <div className="flex flex-wrap items-center gap-3">
+          {more.button("Upload more photos for the last flight", "secondary")}
+        </div>
+      )}
+      {more.status}
+      {loadError && (
+        <div className="grid gap-2">
+          <Message tone="critical" text={loadError} />
+          <div><Button onClick={() => void load()}>Try again</Button></div>
+        </div>
+      )}
+      {batches === null && !loadError && <Spinner label="Looking for inspection photos…" />}
+      {batches?.length === 0 && <p className="text-sm">No inspection photos yet.</p>}
+      {batches?.map((b) => <BatchView key={b.id} batch={b} />)}
+    </Panel>
+  );
+}
+
+export function BatchView({ batch }: { batch: GaugeBatch }) {
+  return (
+    <section aria-label={batch.name ?? "Inspection photos"} className="grid gap-3 border-t border-[var(--border)] pt-3">
+      <p className="text-sm font-semibold">{batch.name ?? "Inspection photos"}</p>
+      <BatchProgress batch={batch} />
+      <div className="@container">
+        <ul className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
+          {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} />)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Where the batch stands, in words — and once it is being read, a bar. */
+function BatchProgress({ batch }: { batch: GaugeBatch }) {
+  const total = batch.image_count;
+  if (batch.state !== "sent") {
+    return batch.last_error ? (
+      <Message tone="warning" text={`Saved on this laptop. Supabase could not be reached (${batch.last_error}); it will keep trying on its own.`} />
+    ) : (
+      <Spinner label={`Saved on this laptop. Sending ${total} photo${total === 1 ? "" : "s"} to be read…`} />
+    );
+  }
+  if (batch.cloud === "signed_out") return <Message tone="warning" text="Sign in to see these photos' readings." />;
+  if (batch.cloud === "error") {
+    return <Message tone="warning" text={`The readings could not be fetched (${batch.cloud_error ?? "no reason given"}). Trying again…`} />;
+  }
+  const read = batch.done_count;
+  const failed = batch.failed_count;
+  const words = batch.status === "done"
+    ? `All ${total} photo${total === 1 ? "" : "s"} read${failed ? ` · ${failed} could not be` : ""}.`
+    : read === 0 && batch.status === "queued"
+      ? "Waiting for the photo reader to start…"
+      : `Reading photos: ${read} of ${total} read${failed ? ` · ${failed} could not be` : ""}.`;
+  const percent = total > 0 ? Math.round((read / total) * 100) : 0;
+  return (
+    <div className="grid gap-1.5">
+      <div
+        role="progressbar" aria-label="Photos read"
+        aria-valuemin={0} aria-valuemax={total} aria-valuenow={read}
+        aria-valuetext={`${read} of ${total} photos read`}
+        className="h-3 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-2)]"
+      >
+        <div className="h-full bg-[var(--primary)] motion-safe:transition-[width] motion-safe:duration-500"
+             style={{ width: `${percent}%` }} />
+      </div>
+      <p className="text-sm" aria-live="polite">{words}</p>
+    </div>
+  );
+}
+
+/** StatusDot, with its shape beside the FIRST line: a reading's reason wraps,
+ *  and StatusDot centres the shape on the whole block. */
+function Band({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-1.5 text-sm">
+      <span aria-hidden="true" className="leading-5" style={{ color: TONE_COLOR[tone] }}>{TONE_ICON[tone]}</span>
+      <span className="min-w-0 leading-5">{children}</span>
+    </p>
+  );
+}
+
+function Reading({ name, value, state, error }: {
+  name: string; value: string | null; state: GaugeState | null; error: string | null;
+}) {
+  if (!state) return null;
+  const band = BAND[state];
+  return (
+    <Band tone={band.tone}>
+      <span className="font-semibold">{name}:</span>{" "}
+      {state === "unreadable" ? `Unreadable${error ? ` — ${error}` : ""}` : `${value} · ${band.text}`}
+    </Band>
+  );
+}
+
+function PhotoCard({ batchId, photo }: { batchId: string; photo: GaugePhoto }) {
+  const pressure = photo.kpa === null ? null : `${photo.kpa.toFixed(1)} kPa`;
+  const system = photo.system_value === null ? null : `${photo.system_value.toFixed(0)} / 100`;
+  const waiting = !photo.sent ? "Saved on this laptop"
+    : photo.status === "processing" ? "Reading…"
+      : photo.status === "pending" || photo.status === null ? "Waiting to be read" : null;
+  const noGauge = photo.state === "unreadable" && photo.system_state === "unreadable";
+  const summary = photo.status === "done"
+    ? noGauge ? "no gauge read; kept with the flight's record"
+      : `pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`
+    : photo.status === "failed" ? "could not be read" : (waiting ?? "");
+  return (
+    <li className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-3">
+      <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} />
+      <p className="mono min-w-0 wrap-anywhere text-xs">{photo.filename}</p>
+      {photo.status === "failed" && (
+        <Band tone="critical"><span className="font-semibold">Failed:</span> {photo.error ?? "the photo could not be read"}</Band>
+      )}
+      {photo.status === "done" && (noGauge ? (
+        // A light, or another part of the machine: the reader found neither
+        // gauge. Not a failure — the photo is kept — but a gauge photo that
+        // reads this way needs retaking, so it says so.
+        <Band tone="idle">
+          <span className="font-semibold">No gauge read</span> (pressure and system status: unreadable).
+          Kept with this flight's record. If it shows a gauge, retake it square to the dial.
+        </Band>
+      ) : (
+        <>
+          <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />
+          <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />
+        </>
+      ))}
+      {waiting && (photo.status === "processing"
+        ? <Spinner label={waiting} />
+        : <p className="text-sm"><StatusDot tone="idle">{waiting}</StatusDot></p>)}
+    </li>
+  );
+}
+
+/** The worker's annotated picture once there is one; a placeholder until then. */
+function Picture({ batchId, photo, alt }: { batchId: string; photo: GaugePhoto; alt: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!photo.annotated) return;
+    let live = true;
+    let made: string | null = null;
+    setError(null);
+    api.gaugePicture(batchId, photo.id)
+      .then((u) => { made = u; if (live) setUrl(u); else URL.revokeObjectURL(u); })
+      .catch((e: unknown) => { if (live) setError(errorText(e, "The picture could not be loaded.")); });
+    return () => { live = false; if (made) URL.revokeObjectURL(made); };
+  }, [batchId, photo.id, photo.annotated, attempt]);
+
+  if (url) return <img src={url} alt={alt} className="aspect-[4/3] w-full rounded-md bg-[var(--surface-2)] object-contain" />;
+  return (
+    <div className="grid aspect-[4/3] w-full place-items-center rounded-md border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-3 text-center text-xs">
+      {error ? (
+        <span className="grid gap-2">
+          <span>{error}</span>
+          <span><Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button></span>
+        </span>
+      ) : photo.annotated ? "Loading the read photo…" : photo.status === "failed" ? "No picture: this photo could not be read." : "The read photo appears here."}
+    </div>
+  );
+}

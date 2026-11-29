@@ -1,3 +1,12 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The required gauge photos dialog, its decline step
+// and its results, each alone (?only=required), with /gauge/owed answered; an indicator-
+// light photo in the sample batch, for the "No gauge read" card.
+
+// This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Answers the gauge photo routes with a batch half
+// read — every photo state, the longest filename — so the Gauge photos panel is measured.
+
 /**
  * Layout harness — renders the real pages with worst-case data, in a browser.
  *
@@ -25,7 +34,7 @@ import { StartupPage } from "@/pages/startup/StartupPage";
 import { Install, SetupPage } from "@/pages/setup/SetupPage";
 import {
   EMPTY_INTENT, connectToShell,
-  type FlightList, type FlightPlayback, type MissionView, type PlanLimits, type RoomView, type Session,
+  type FlightList, type FlightPlayback, type GaugeBatch, type GaugeOwed, type MissionView, type PlanLimits, type RoomView, type Session,
   type SetupState,
   type Telemetry,
 } from "@/lib/agent";
@@ -35,6 +44,8 @@ import { Sidebar } from "@/components/Sidebar";
 import type { History } from "@/App";
 import { reportInto } from "@/measure";
 import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
+import { GaugePhotosPanel } from "@/pages/control/GaugePhotos";
+import { GaugePhotosRequired, Received, Required } from "@/components/GaugePhotosRequired";
 import "./styles.css";
 
 const session: Session = {
@@ -281,6 +292,42 @@ const sampleMissions: MissionView[] = [
   { ...sampleMission, id: "m-ok", name: "Pump check", points: sampleMission.points.slice(0, 2),
     problems: [sampleRoom.problems[0]], valid: true, flown_revision: null, estimated_duration_s: 41 },
 ];
+const gaugeRead = { raw_kpa: null, system_raw_value: null, error: null, system_error: null };
+const sampleGaugeBatch: GaugeBatch = {
+  id: "9b2f6c1e-0d3a-4e8b-9f21-7c5a3e0b4d11", name: "Pump room inspection, north wall · 14:05",
+  created_at: "2026-11-24T14:05:00+00:00", session_id: null, flight_id: "f1c2d3e4-flight",
+  state: "sent", last_error: null, sent_at: "2026-11-24T14:05:20+00:00",
+  cloud: "ok", cloud_error: null, status: "processing",
+  image_count: 7, done_count: 5, failed_count: 1,
+  photos: [
+    { ...gaugeRead, id: "p1", filename: "IMG_4821.HEIC", sent: true, status: "done",
+      kpa: 312.4, state: "warning", system_value: 22, system_state: "ok", annotated: true },
+    { ...gaugeRead, id: "p2", filename: "IMG_4822.HEIC", sent: true, status: "done",
+      kpa: 488.0, state: "danger", system_value: 81, system_state: "danger", annotated: true },
+    { ...gaugeRead, id: "p3", filename: "IMG_4823 (edited) - Pump 3 north wall gauge close-up.HEIC",
+      sent: true, status: "done", kpa: null, state: "unreadable",
+      error: "no needle was found on the pressure dial", system_value: 45, system_state: "warning", annotated: true },
+    { ...gaugeRead, id: "p4", filename: "Screenshot 2026-11-24 at 14.02.11.png", sent: true, status: "failed",
+      kpa: null, state: "unreadable", error: "not an image (UnidentifiedImageError)",
+      system_value: null, system_state: null, annotated: false },
+    { ...gaugeRead, id: "p5", filename: "IMG_4825.HEIC", sent: true, status: "processing",
+      kpa: null, state: null, system_value: null, system_state: null, annotated: false },
+    { ...gaugeRead, id: "p6", filename: "IMG_4826.HEIC", sent: true, status: "pending",
+      kpa: null, state: null, system_value: null, system_state: null, annotated: false },
+    // An indicator light, not a gauge: the reader finds neither dial.
+    { ...gaugeRead, id: "p7", filename: "IMG_4827 compressor fault light.HEIC", sent: true, status: "done",
+      kpa: null, state: "unreadable", error: "no gauge was found in the photo",
+      system_value: null, system_state: "unreadable", system_error: "no gauge was found in the photo", annotated: true },
+  ],
+};
+
+const sampleOwed: GaugeOwed[] = [
+  { flight_id: "d72f2d6a-3220-485c-af24-e4456f5caeb3", label: `Mission: ${"Weekly thermal sweep of pumps, valves and the compressor manifold"}`,
+    session_id: null, landed_at: "2026-11-29T21:01:08+00:00" },
+  { flight_id: "0b8e1f3c-5a7d-4c2e-9b61-2f4d8a6e1c33", label: "Manual flight",
+    session_id: null, landed_at: "2026-11-29T21:20:41+00:00" },
+];
+
 if (!agentToken) {
   const realFetch = window.fetch.bind(window);
   const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
@@ -362,6 +409,15 @@ if (!agentToken) {
         },
       });
     }
+    // Gauge photos after the flight (GaugePhotos.tsx): a batch half read, with
+    // every state a photo can be in and the longest filename an iPhone gives.
+    if (path === "/gauge/owed") return json({ owed: sampleOwed });
+    if (path === "/gauge/batches") return json({ batches: [sampleGaugeBatch] });
+    if (path.startsWith("/gauge/batches/") && path.endsWith("/annotated")) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#444"/><circle cx="200" cy="120" r="80" fill="#eee" stroke="#0ca30c" stroke-width="6"/><line x1="200" y1="120" x2="250" y2="70" stroke="#111" stroke-width="5"/><text x="390" y="24" text-anchor="end" fill="#fff" font-size="16">312.4 kPa</text></svg>`;
+      return new Response(svg, { headers: { "Content-Type": "image/svg+xml" } });
+    }
+    if (path.startsWith("/gauge/batches/")) return json(sampleGaugeBatch);
     if (path.startsWith("/history/flights/") && path.endsWith("/playback")) return json(samplePlayback);
     if (path === "/history/flights") return json(sampleFlights);
     if (path.startsWith("/missions/")) return json(missions.find((m) => path.endsWith(m.id)) ?? sampleMission);
@@ -536,6 +592,21 @@ createRoot(document.getElementById("root")!).render(
         on: true, chosen: false, last_flight_id: null, jobs: [],
       },
     }, { step: 5, missionId: "m-long" })}
+    {/* The required-photos dialog covers the window, so each state is shown
+        alone: ?only=required (the ask), required-decline, required-received. */}
+    {only === "required" && <GaugePhotosRequired session={session} connected flying={false} />}
+    {only === "required-decline" && (
+      <Required flight={sampleOwed[0]} waiting={2} startDeclining onUploaded={() => {}} onDeclined={() => {}} />
+    )}
+    {only === "required-received" && <Received batch={sampleGaugeBatch} onDone={() => {}} />}
+    {/* The Gauge photos panel on its own, full height: inside the Control
+        sections it sits below the 900 px frame, where a screenshot cannot see it. */}
+    {(!only || "gauge photos".includes(only)) && (
+      <section className="border-b-4 border-[var(--primary)] bg-[var(--background)] text-[var(--foreground)]">
+        <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">Gauge photos · half read</p>
+        <div className="p-4"><GaugePhotosPanel session={session} label="Manual flight" /></div>
+      </section>
+    )}
     {control("Auto · ③ Fly, landed", {
       state: "ready", mode: "auto", activity: null, assisted: true, message: null,
       mission: {

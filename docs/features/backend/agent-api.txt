@@ -1,3 +1,9 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It lists GET /gauge/owed and the decline route.
+
+This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It lists the /gauge/batches routes the Control page's photo upload uses.
+
 AGENT API — the local HTTP and WebSocket surface
 ================================================
 
@@ -53,6 +59,17 @@ ENDPOINTS
     POST /sync/now                  push whatever is waiting
     POST /drone/connect             hold the drone on standby now — never arms
     POST /drone/disconnect          free the radio until Connect (409 mid-session)
+    POST /gauge/batches             start a gauge photo upload {name?,
+                                    session_id?, flight_id?} (409 signed out)
+    POST /gauge/batches/{id}/photos?filename=  one photo, raw bytes; saved on
+                                    this laptop before answering (400 in words)
+    POST /gauge/batches/{id}/release  every photo in: send it, read it now
+    GET  /gauge/batches?flight_id=  this laptop's batches for a flight
+    GET  /gauge/batches/{id}        the batch: sent yet, progress, readings
+    GET  /gauge/batches/{id}/photos/{pid}/annotated  the read picture (PNG)
+    GET  /gauge/owed                landed flights still owing gauge photos
+    POST /gauge/owed/{flight}/decline  {reason} — no photos, audited (409 signed out)
+                                    — all in ../pipeline/gauge.txt, 4b
 
   REMOVED 2026-11-15 (the drone carries no camera): GET /camera, GET
   /camera/frame, /camera/recording[/frames|/frame/N], POST /camera/capture,
@@ -186,6 +203,8 @@ consumed-by       ../pipeline/data-pipeline.txt
                   the processing switch and the result routes
 consumed-by       ../desktop/desktop-app.txt
                   /health probe after a failed command; CORS for the window
+consumed-by       ../pipeline/gauge.txt
+                  the /gauge/batches routes the Control page uploads through
 
 
 LAST VERIFIED  2026-09-30, the bounded shutdown only: tests/

@@ -1,3 +1,7 @@
+# This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). on_flight_landed tells the agent each flight that
+# lands, so it can ask for that flight's gauge photos (gauge_uploads.py).
+
 # This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The Hover test refuses a drone whose motors are
 # locked, reports that lock for the app (program_blockers), and records no abort
@@ -339,6 +343,10 @@ class Session:
         self._snapshot.controls = self._controls_dict()
         self.operator: Operator | None = None
         self.audit: AuditLog | None = None
+        #: Told of every flight that lands, after it is recorded: the agent asks
+        #: for that flight's gauge photos (api/rest.py, gauge_uploads.py). It
+        #: must never stop a landing being recorded, so a failure is logged.
+        self.on_flight_landed: Callable[[dict[str, Any]], None] | None = None
 
         self.link: DroneLink | None = None
         self.report: ReadyReport | None = None
@@ -2349,6 +2357,18 @@ class Session:
             self._syncer.trigger()
         self._last_flight_id = flight_id
         self._refresh_processing()
+        if self.on_flight_landed is not None:
+            flight = self._outbox.get(Kind.FLIGHT, flight_id) or {}
+            mission = self._snapshot.mission
+            try:
+                self.on_flight_landed({
+                    "flight_id": flight_id, "program": flight.get("program"),
+                    "session_id": flight.get("session_id"),
+                    "mission_name": mission.get("name") if mission else None,
+                    "landed_at": datetime.now(UTC).isoformat(),
+                })
+            except Exception:
+                log.exception("flight %s: asking for its gauge photos failed", flight_id)
         # After the CSV is closed and the flight recorded — never before: the
         # pipeline reads the file this just finished writing.
         if self._flight_process:

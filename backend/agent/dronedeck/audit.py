@@ -1,3 +1,7 @@
+# This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Two actions: a flight's gauge photos uploaded,
+# and an operator declining them with a reason.
+
 """Who did what, with which drone, and what happened.
 
 Every operator action and every automatic safety decision is recorded here, so
@@ -39,6 +43,8 @@ class Action(StrEnum):
     GUARD_ABORT = "guard_abort"
     PROCESSING_SET = "processing_set"       # the DPP switch, on or off
     PROCESSING_RUN = "processing_run"       # a flight asked for by hand
+    GAUGE_PHOTOS_UPLOADED = "gauge_photos_uploaded"   # a landed flight's gauge photos
+    GAUGE_PHOTOS_DECLINED = "gauge_photos_declined"   # "No photos for this flight", with why
 
 
 class Result(StrEnum):

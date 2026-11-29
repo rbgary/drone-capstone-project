@@ -1,3 +1,7 @@
+This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records gauge_batches and gauge_images, with the session and flight links
+migration 20261124000023 adds.
+
 This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records migration 20261120000021: a flight's
 abort_reason is never 'none'.
@@ -189,6 +193,11 @@ THE TABLES
                    (YouTube links), in order. See ../frontend/gallery.txt.
   site_pages       per-page wording overrides (JSON), keyed by page. See
                    ../frontend/site-pages-and-views.txt.
+  gauge_batches    a batch of gauge photos (migration 20261123000022), with
+                   session_id and flight_id — the session and flight it was
+                   taken after, NO foreign keys (20261124000023: the flight's
+                   row may arrive later). See ../pipeline/gauge.txt.
+  gauge_images     one row per photo: its status and both gauges' readings.
 
 
 DECISIONS
@@ -253,6 +262,8 @@ consumed-by       ../pipeline/results.txt
                   what the agent's pipeline found
 shares-data-with  rls-and-grants.txt
                   every table here has its policies and grants there
+shares-data-with  ../pipeline/gauge.txt
+                  gauge_batches and gauge_images, and the gauge-photos bucket
 shares-data-with  ../pipeline/session.txt
                   pipeline_session_results, session-scope findings (0018)
 consumed-by       ../desktop/mission-playback.txt
