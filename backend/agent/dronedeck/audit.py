@@ -1,3 +1,6 @@
+# This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Audit events carry a write-order counter, so two in the
+# same clock tick upload in the order they happened.
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Two actions: a flight's gauge photos uploaded,
 # and an operator declining them with a reason.
@@ -15,11 +18,18 @@ them, operators included.
 
 from __future__ import annotations
 
+import itertools
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
 from dronedeck.sync.outbox import Kind, Outbox, new_id
+
+#: The order events were recorded in, within this run of the agent. Two events
+#: in one clock tick share a timestamp (Windows' clock is coarse enough for it),
+#: and the outbox breaks that tie with this, not with the random id. Stored as
+#: "_seq": underscore fields stay on this laptop (syncer._send_audit).
+_SEQUENCE = itertools.count()
 
 
 class Action(StrEnum):
@@ -90,5 +100,6 @@ class AuditLog:
             "drone_hardware_id": drone_hardware_id,
             "mission_id": mission_id,
             "detail": detail or {},
+            "_seq": next(_SEQUENCE),
         })
         return event_id

@@ -1,3 +1,7 @@
+# This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A test that audit events stamped in the same clock tick
+# still upload in the order they were recorded.
+
 """Offline-first sync: nothing lost, nothing sent twice, order respected."""
 
 from __future__ import annotations
@@ -286,6 +290,31 @@ class TestAudit:
         assert cloud.audit[0]["actor_email"] == "ada@example.com"
         assert cloud.audit[1]["result"] == "aborted"
         assert outbox.count_pending(Kind.AUDIT) == 0
+
+    def test_events_in_the_same_clock_tick_keep_their_order(self, rig, monkeypatch):
+        """Windows' clock can stamp two events with the same time; the
+        random id must not decide which happened first."""
+        from datetime import UTC, datetime
+
+        import dronedeck.audit as audit
+
+        tick = datetime(2026, 12, 1, 18, 0, 0, tzinfo=UTC)
+
+        class Frozen(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return tick
+
+        monkeypatch.setattr(audit, "datetime", Frozen)
+        outbox, cloud, syncer, _ = rig
+        log = AuditLog(outbox, actor_id="u", actor_email="a@b.c")
+        actions = [Action.SESSION_START, Action.AREA_CONFIRMED, Action.LAND, Action.SESSION_END] * 5
+        for action in actions:
+            log.record(action)
+
+        syncer.sync_once()
+        assert [e["action"] for e in cloud.audit] == [str(a) for a in actions]
+        assert all(not key.startswith("_") for e in cloud.audit for key in e)
 
     def test_events_survive_a_failed_pass_without_duplicating(self, rig):
         outbox, cloud, syncer, _ = rig
