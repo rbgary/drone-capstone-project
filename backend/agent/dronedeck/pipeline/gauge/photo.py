@@ -1,3 +1,6 @@
+# This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+# (Claude Sonnet 5.5, Anthropic, 2026). Reads the two lights too (lights.py).
+
 """One uploaded photo in, both gauge readings and ONE annotated picture out.
 
 The photo shows two gauges, the pressure gauge with the system status gauge
@@ -28,9 +31,10 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image, ImageOps
 
-from dronedeck.pipeline.gauge import color, dial, status, status_color
+from dronedeck.pipeline.gauge import color, dial, lights, status, status_color
 from dronedeck.pipeline.gauge.annotate import annotate
 from dronedeck.pipeline.gauge.dial import Reading
+from dronedeck.pipeline.gauge.lights import LightsReading
 from dronedeck.pipeline.gauge.reticle import remove_reticle
 from dronedeck.pipeline.gauge.status import StatusReading
 
@@ -66,6 +70,8 @@ class PhotoResult:
     width: int
     height: int
     annotated_png: bytes = field(repr=False, default=b"")
+    # the two indicator lights, if in the photo
+    lights: LightsReading = field(default_factory=LightsReading)
 
     @property
     def kpa(self) -> float | None:
@@ -93,7 +99,8 @@ class PhotoResult:
             "system_dial_diameter_px": None if s.circle is None else round(s.circle[2] * 2),
             "width_px": self.width,
             "height_px": self.height,
-            "detail": {"pressure": _geometry(p), "system": _geometry(s)},
+            "detail": {"pressure": _geometry(p), "system": _geometry(s),
+                       "lights": self.lights.to_detail()},
         }
 
 
@@ -143,8 +150,14 @@ def read_photo(data: bytes, label: str = "") -> PhotoResult:
     else:
         pressure, reader = color.read_gauge_color(bgr), "color"
         system, system_reader = status_color.read_gauge_color(bgr), "color"
-    picture = annotate(bgr, pressure, system, label)
+    # The lights are read in colour (white domes: bright and unsaturated). They may simply
+    # not be in the photo, and sit above the gauges: no dome at or below the top of the
+    # highest dial counts. (A sensor frame is already grey and has its crosshair removed.)
+    tops = [c[1] - 1.3 * c[2] for c in (pressure.circle, system.circle) if c]
+    light_reading = lights.read_lights(bgr, above=min(tops) if tops else None)
+    picture = annotate(bgr, pressure, system, label, light_reading)
     ok, encoded = cv2.imencode(".png", picture)
     if not ok:                                   # pragma: no cover — PNG always encodes
         raise UnreadableImage("could not encode the annotated picture")
-    return PhotoResult(pressure, system, reader, system_reader, w, h, encoded.tobytes())
+    return PhotoResult(pressure, system, reader, system_reader, w, h, encoded.tobytes(),
+                       lights=light_reading)

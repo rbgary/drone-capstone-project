@@ -1,3 +1,6 @@
+# This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+# (Claude Sonnet 5.5, Anthropic, 2026). `dronedeck gauge` prints and saves the lights too.
+
 """Command line entry point.
 
 For the lab and for diagnostics. The desktop app is what an operator uses; this
@@ -655,16 +658,17 @@ def cmd_gauge(args: argparse.Namespace) -> int:
             kpa = "  -- " if result.kpa is None else f"{result.kpa:5.0f}"
             value = " -- " if result.system.value is None else f"{result.system.value:4.0f}"
             print(f"{i:3d}  pressure {kpa} kPa {result.pressure.label:8}  "
-                  f"system {value} {result.system.label:8}  {file.name}", flush=True)
+                  f"system {value} {result.system.label:8}  lights {result.lights.label:24}  "
+                  f"{file.name}", flush=True)
         rows.append([file.name, "" if result.kpa is None else f"{result.kpa:.0f}",
                      result.pressure.label,
                      "" if result.system.value is None else f"{result.system.value:.0f}",
-                     result.system.label])
+                     result.system.label, result.lights.label])
     if args.out:
         with open(args.out / "results.csv", "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["filename", "pressure_kpa", "pressure_state", "system_value",
-                             "system_state"])
+                             "system_state", "lights"])
             writer.writerows(rows)
     return 1 if unreadable == len(files) else 0
 
