@@ -1,3 +1,7 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Mounts the required gauge photos dialog, shown on
+// any page after a mission or Manual flight lands.
+
 /**
  * The DroneDeck window.
  *
@@ -52,6 +56,7 @@ import { WindowLog } from "@/pages/sessions/WindowLog";
 import { StartupPage } from "@/pages/startup/StartupPage";
 import { SensorWindow, type WindowKey } from "@/pages/windows/SensorWindow";
 import { Message } from "@/components/ui";
+import { GaugePhotosRequired } from "@/components/GaugePhotosRequired";
 import { SetupPage } from "@/pages/setup/SetupPage";
 import { intentFromKeys, isShift, KEY_MAP, sameIntent } from "@/lib/keys";
 
@@ -384,6 +389,10 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {/* After every mission or Manual flight lands: its gauge photos are
+          required, on whatever page the operator is (GaugePhotosRequired). */}
+      <GaugePhotosRequired session={session} connected={connected} flying={Boolean(flying)} />
     </div>
   );
 }

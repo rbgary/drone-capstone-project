@@ -1,3 +1,11 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). After a mission lands, "What next?" offers Fly
+// another mission or End session, each saying what it does; End session is no longer primary.
+
+// This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Once the mission has landed, the Gauge photos
+// panel asks the operator to photograph the gauges and upload them (GaugePhotos.tsx).
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). After a mission lands, the result offers End
 // session as the primary action, shown exactly when the flight strip shows it.
@@ -23,6 +31,10 @@
  *
  * THE DPP SWITCH sits beside Start (on by default in Auto), and when the
  * mission has landed its verdicts appear under the progress (DataPipeline).
+ *
+ * GAUGE PHOTOS: once the mission has landed, the panel under its outcome asks
+ * the operator to photograph the gauges and upload them, then shows each
+ * photo being read and its readings (GaugePhotos.tsx).
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -35,6 +47,7 @@ import { formatDuration } from "@/lib/format";
 import { Button, Message, Panel, Spinner, StatusDot, type Tone } from "@/components/ui";
 import { Field } from "../ControlPage";
 import { FlightResults } from "../DataPipeline";
+import { GaugePhotosPanel } from "../GaugePhotos";
 import { checkComplete } from "./CheckStep";
 import { dronePosition } from "./plan/MissionStep";
 import { flownPoints, landsAt, returnsHome, type PathSource } from "./plan/path";
@@ -216,19 +229,37 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
       {finished && progress && (
         <div className="grid gap-2">
           <Message tone={OUTCOME[progress.state]?.tone ?? "idle"} text={OUTCOME[progress.state]?.text ?? progress.state} />
-          {canEnd && (
-            // The flight is already saved and queued when it lands
-            // (Session._finish_flight) — ending adds the session's own wrap-up,
-            // so the line must not say the flight waits for it.
-            <p className="text-sm">This flight is saved and uploading. End the session when you're done flying.</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {canEnd && (
-              <Button variant="primary" onClick={() => void run(api.endSession, "End session")}>End session</Button>
-            )}
-            <Button onClick={onPlanAnother}>Plan or pick another mission</Button>
+          {/* The flight is already saved and queued when it lands
+              (Session._finish_flight). Its gauge photos are asked for by the
+              required dialog (GaugePhotosRequired.tsx). What was confusing
+              (owner, 2026-11-29): End session was the big primary button, red
+              in two more places, after a flight that went perfectly — it read
+              as something gone wrong, or as a step the flight still needed.
+              It is neither: it only closes the session, so here it is one of
+              two plain choices, each saying what it does. */}
+          <p className="text-sm">This flight is saved and uploading — nothing more is needed for it to be kept.</p>
+          <div className="grid gap-2 border border-[var(--border)] p-3">
+            <p className="text-sm font-semibold">What next?</p>
+            <div className="grid gap-3 @container">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Button onClick={onPlanAnother}>Fly another mission</Button>
+                <span className="text-sm">The drone stays connected and checked, ready to fly again.</span>
+              </div>
+              {canEnd && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Button onClick={() => void run(api.endSession, "End session")}>End session — done flying</Button>
+                  <span className="text-sm">Saves and uploads everything, then disconnects the drone. Start a new session to fly again.</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+      )}
+
+      {/* The drone has no camera: once it has landed, the operator photographs
+          the gauges on the route and uploads them here (GaugePhotos.tsx). */}
+      {finished && session.state !== "signed_out" && (
+        <GaugePhotosPanel session={session} label={mission.name} />
       )}
 
       <div className="@container">

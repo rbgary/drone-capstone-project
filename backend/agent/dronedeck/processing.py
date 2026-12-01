@@ -1,3 +1,7 @@
+# This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The pipeline's lower priority is guarded by a
+# platform check, so mypy passes when checking for Windows.
+
 """Processing recorded flights through the data pipeline, one at a time, in a
 process of its own — the DPP switch on the Control page.
 
@@ -104,7 +108,9 @@ def _lower_priority(process: subprocess.Popen[bytes]) -> None:
     """Behind the flight loop, not beside it. Best effort: a failure here
     changes how fast a result arrives, never whether."""
     with contextlib.suppress(Exception):
-        if hasattr(os, "setpriority"):
+        # A platform check, not hasattr: mypy narrows on sys.platform, and
+        # Windows has neither setpriority nor PRIO_PROCESS.
+        if sys.platform != "win32":
             os.setpriority(os.PRIO_PROCESS, process.pid, 10)
 
 

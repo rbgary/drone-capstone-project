@@ -1,3 +1,6 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records agent-tests running on Linux, Windows and an Intel Mac.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the Rust compiler pin (rust-toolchain.toml)
 and why Rust 1.100 turned the Linux install red.
@@ -39,7 +42,11 @@ WHERE IT LIVES
                                           builds with (2026-11-26)
   .github/workflows/agent-tests.yml       the agent's gates: ruff, mypy, pytest —
                                           the mission simulator's scenarios
-                                          included (2026-10-11)
+                                          included (2026-10-11) — on Linux,
+                                          Windows and an Intel Mac (2026-11-29),
+                                          each to the end (fail-fast off), under
+                                          bash (PowerShell hides a failing first
+                                          command)
   web/lib/site-content.ts                 the setup guide's terminal steps
 
 

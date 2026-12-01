@@ -1,3 +1,11 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Adds the gauge photos owed by landed flights,
+// and declining them with a reason; the batch list without a flight.
+
+// This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Adds the gauge photo calls: start an upload, send
+// each photo as raw bytes, release it, poll a batch, and fetch a read photo's picture.
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Adds api.programBlockers, the Hover test's motor
 // lock as the agent reports it.
@@ -540,6 +548,45 @@ async function command<T>(path: string, body?: unknown, method: "GET" | "POST" =
   return payload as T;
 }
 
+/** Send a file's bytes as the request body (the gauge photo upload). The
+ *  agent's refusals come back in words, as for every command. */
+async function sendBytes<T>(path: string, body: Blob): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${base()}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream", "X-Agent-Token": token },
+      body,
+    });
+  } catch {
+    throw new AgentError(await unreachable(path));
+  }
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = payload?.detail;
+    throw new AgentError(typeof detail === "string" ? detail : "That photo could not be saved.");
+  }
+  return payload as T;
+}
+
+/** A picture the agent serves behind the control token, as a blob: URL an
+ *  <img> can show (an <img> cannot send the token itself). The caller
+ *  revokes it with URL.revokeObjectURL when done. */
+async function pictureUrl(path: string): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${base()}${path}`, { headers: { "X-Agent-Token": token } });
+  } catch {
+    throw new AgentError(await unreachable(path));
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    const detail = payload?.detail;
+    throw new AgentError(typeof detail === "string" ? detail : "The picture could not be loaded.");
+  }
+  return URL.createObjectURL(await response.blob());
+}
+
 export const api = {
   signIn: (email: string, password: string) =>
     command<Session>("/auth/sign-in", { email, password }),
@@ -652,6 +699,85 @@ export const api = {
       `/history/sessions/${encodeURIComponent(id)}/samples?vars=${encodeURIComponent(variables.join(","))}${mode ? `&mode=${mode}` : ""}`,
       undefined, "GET",
     ),
+
+  // Gauge photos taken after a flight (gauge_uploads.py): start an upload,
+  // add each photo, release it — then poll the batch while it is read.
+  createGaugeBatch: (b: { name: string | null; session_id: string | null; flight_id: string | null }) =>
+    command<GaugeBatch>("/gauge/batches", b),
+  addGaugePhoto: (batchId: string, file: File) =>
+    sendBytes<{ id: string; filename: string }>(
+      `/gauge/batches/${encodeURIComponent(batchId)}/photos?filename=${encodeURIComponent(file.name)}`, file),
+  releaseGaugeBatch: (batchId: string) =>
+    command<GaugeBatch>(`/gauge/batches/${encodeURIComponent(batchId)}/release`),
+  gaugeBatch: (batchId: string) =>
+    command<GaugeBatch>(`/gauge/batches/${encodeURIComponent(batchId)}`, undefined, "GET"),
+  gaugeBatches: (flightId?: string) =>
+    command<{ batches: GaugeBatch[] }>(
+      `/gauge/batches${flightId ? `?flight_id=${encodeURIComponent(flightId)}` : ""}`, undefined, "GET"),
+  /** Landed flights whose gauge photos are still owed, the oldest first. */
+  gaugeOwed: () => command<{ owed: GaugeOwed[] }>("/gauge/owed", undefined, "GET"),
+  /** "No photos for this flight" — with why; recorded on the audit trail. */
+  declineGaugePhotos: (flightId: string, reason: string) =>
+    command<{ owed: GaugeOwed[] }>(`/gauge/owed/${encodeURIComponent(flightId)}/decline`, { reason }),
+  gaugePicture: (batchId: string, photoId: string) =>
+    pictureUrl(`/gauge/batches/${encodeURIComponent(batchId)}/photos/${encodeURIComponent(photoId)}/annotated`),
+};
+
+/** A landed mission or Manual flight whose gauge photos are owed (GET /gauge/owed). */
+export type GaugeOwed = {
+  flight_id: string;
+  /** "Mission: <name>" or "Manual flight". */
+  label: string;
+  session_id: string | null;
+  landed_at: string;
+};
+
+/** A gauge's band (pipeline/gauge: dial.py, status.py), or no reading. */
+export type GaugeState = "ok" | "warning" | "danger" | "unreadable";
+
+/** One photo of a batch and, once read, both its gauges (gauge_images). */
+export type GaugePhoto = {
+  id: string;
+  filename: string;
+  /** In Supabase yet. */
+  sent: boolean;
+  /** null until Supabase has the photo. */
+  status: "pending" | "processing" | "done" | "failed" | null;
+  kpa: number | null;
+  raw_kpa: number | null;
+  state: GaugeState | null;
+  /** Why, in words, when unreadable or failed. */
+  error: string | null;
+  system_value: number | null;
+  system_raw_value: number | null;
+  system_state: GaugeState | null;
+  system_error: string | null;
+  /** The annotated picture exists (api.gaugePicture). */
+  annotated: boolean;
+};
+
+/** A batch of gauge photos uploaded after a flight (GET /gauge/batches/{id}). */
+export type GaugeBatch = {
+  id: string;
+  name: string | null;
+  created_at: string;
+  session_id: string | null;
+  flight_id: string | null;
+  /** On this laptop: adding photos, saved and waiting to be sent, or sent. */
+  state: "collecting" | "saved" | "sent";
+  /** Why the last attempt to send it failed; it is retried on its own. */
+  last_error: string | null;
+  sent_at: string | null;
+  /** Whether Supabase's side could be read: not sent yet, signed out, an error, or ok. */
+  cloud: "not_sent" | "signed_out" | "error" | "ok";
+  cloud_error: string | null;
+  /** Supabase's status for the batch, once sent. */
+  status: "uploading" | "queued" | "processing" | "done" | null;
+  image_count: number;
+  /** Photos finished, read or failed: the progress is done_count / image_count. */
+  done_count: number;
+  failed_count: number;
+  photos: GaugePhoto[];
 };
 
 export type FlightRecord = {

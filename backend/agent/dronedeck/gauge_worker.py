@@ -1,3 +1,7 @@
+# This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Each pass first sends the photo batches uploaded on
+# Control (before_pass), and a lost connection while recording a failed photo releases it.
+
 """Reads the pressure-gauge photos users upload on the web.
 
 THE FLOW (docs/features/pipeline/gauge.txt)
@@ -130,9 +134,13 @@ class GaugeWorker:
         *,
         reader: Reader = read_in_child,
         interval_s: float = POLL_INTERVAL_S,
+        before_pass: Callable[[], object] | None = None,
     ) -> None:
-        """`store_for` returns the signed-in cloud client, or None when signed out."""
+        """`store_for` returns the signed-in cloud client, or None when signed out.
+        `before_pass` runs at the start of every pass: the agent sends the
+        batches uploaded on Control (gauge_uploads.py) so this pass reads them."""
         self._store_for = store_for
+        self._before_pass = before_pass
         self._reader = reader
         self._interval = interval_s
         self._wake = threading.Event()
@@ -156,7 +164,7 @@ class GaugeWorker:
             self._thread = None
 
     def trigger(self) -> None:
-        """Look for work now — at sign-in."""
+        """Look for work now — at sign-in, and when Control releases a batch."""
         self._wake.set()
 
     def _run(self) -> None:
@@ -173,6 +181,11 @@ class GaugeWorker:
     def run_once(self) -> int:
         """Read what is waiting, oldest first. Returns how many photos were read."""
         with self._lock:
+            if self._before_pass is not None:
+                try:
+                    self._before_pass()
+                except Exception:                           # sending must never stop reading
+                    log.exception("sending gauge photo batches failed; will retry")
             store = self._store_for()
             if store is None:
                 return 0
@@ -209,15 +222,11 @@ class GaugeWorker:
             outcome = self._reader(data, str(row.get("filename") or ""))
         except PhotoFailed as e:
             log.info("gauge photo %s failed: %s", image_id, e)
-            store.gauge_save_image(image_id, {
-                "status": "failed", "state": "unreadable", "error": str(e),
-                "processed_at": _now()})
+            self._save_failed(store, image_id, str(e))
             return False
         except Exception as e:                              # a reader bug must not stop the batch
             log.exception("gauge photo %s: the reader broke", image_id)
-            store.gauge_save_image(image_id, {
-                "status": "failed", "state": "unreadable",
-                "error": f"the reader failed ({type(e).__name__})", "processed_at": _now()})
+            self._save_failed(store, image_id, f"the reader failed ({type(e).__name__})")
             return False
         values = dict(outcome.values)
         try:
@@ -230,6 +239,18 @@ class GaugeWorker:
             self._release(store, image_id)
             raise
         return True
+
+    @classmethod
+    def _save_failed(cls, store: GaugeStore, image_id: str, error: str) -> None:
+        """Offline while recording the failure: release the photo rather than
+        leave it 'processing' until the stale requeue, then stop the pass."""
+        try:
+            store.gauge_save_image(image_id, {
+                "status": "failed", "state": "unreadable", "error": error,
+                "processed_at": _now()})
+        except CloudError:
+            cls._release(store, image_id)
+            raise
 
     @staticmethod
     def _release(store: GaugeStore, image_id: str) -> None:

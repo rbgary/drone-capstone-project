@@ -1,14 +1,43 @@
+This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog after every mission or Manual landing,
+what is owed and declining it, and that the migrations are applied; photos of any part of
+the machine, steps worded for any computer, and no OS notification.
+
+This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the Control page's photo upload (4b): saved on the laptop,
+sent through the agent, read, and shown with each photo's labels.
+
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-11-23 — agent ruff clean, mypy no new errors, pytest
+Last verified: 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
+dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
+tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
+declining needs a reason and is audited, a broken listener never stops a
+landing being recorded, the sign-in renewed before every call); desktop pnpm
+build; the dialog's three states and the panel measured in the harness at
+720/900/1024/1280/1600 px, both themes, 40 PASS, self-test FAILS as it must.
+Migrations 22 and 23 ARE applied on tmswmgwomoabvftdreeb (the owner,
+2026-11-29, supabase db push --remote). NOT YET: a flight in the rebuilt app
+with real photos — the first build (11/24's panel) was flown 2026-11-29 and
+the panel was never seen, which is why the dialog exists. 2026-11-24 on
+photo-upload-integration, for the Control page's upload (section 4b): agent ruff, mypy and pytest green (1526, of which
+tests/test_gauge_uploads.py 22 — saved first, sent in order, resumed after a
+lost connection, released last, the API end to end with a fake Supabase);
+desktop pnpm build; the panel measured in the harness at 720/900/1024/1280/
+1600 px in both themes, 30 PASS, and the self-test FAILS as it must. NOT run:
+against the hosted database — migrations 22 and 23 were NOT applied there
+(checked 2026-11-24: "Could not find the table 'public.gauge_batches'") —
+since applied, 2026-11-29.
+2026-11-23 — agent ruff clean, mypy no new errors, pytest
 (tests/pipeline/test_gauge.py, tests/test_gauge_worker.py) green; the refactor
 checked against the original scripts (pressure and system status, greyscale and
 colour readers) on synthetic photos: identical results.
 NOT YET RUN: the migration against a Supabase stack, the worker against a real
 database, the frozen sidecar, and the reader on REAL gauge photos (the repo has
 none; the tests draw a dial). Do those before calling it shipped.
-SOURCE: backend/agent/dronedeck/pipeline/gauge/photo.py
+SOURCE: backend/agent/dronedeck/pipeline/gauge/photo.py (reading),
+        backend/agent/dronedeck/gauge_uploads.py (the Control page's upload)
 ================================================================================
 
 --------------------------------------------------------------------------------
@@ -48,8 +77,14 @@ backend/agent/dronedeck/gauge_worker.py   claims photos from Supabase, reads
                                           each in a child process, writes back
 backend/agent/dronedeck/sync/cloud.py     the gauge_* calls (end of the file)
 backend/agent/dronedeck/cli.py            `dronedeck gauge PATH [--out DIR]`
+backend/agent/dronedeck/gauge_uploads.py  photos uploaded on Control: saved on
+                                          this laptop, then sent (section 4b)
+backend/agent/dronedeck/api/rest.py       the /gauge/batches routes
+desktop/src/pages/control/GaugePhotos.tsx the panel, in Auto and Manual
 backend/supabase/migrations/20261123000022_gauge_batches.sql
-backend/agent/tests/pipeline/test_gauge.py, tests/test_gauge_worker.py
+backend/supabase/migrations/20261124000023_gauge_batches_session_flight.sql
+backend/agent/tests/pipeline/test_gauge.py, tests/test_gauge_worker.py,
+tests/test_gauge_uploads.py
 
 --------------------------------------------------------------------------------
 3. THE FLOW
@@ -121,6 +156,97 @@ the needle is off the scale). 'failed' is the FILE: not an image, or the
 reader crashed or timed out. Both end the photo; the batch carries on.
 
 --------------------------------------------------------------------------------
+4b. FROM THE DESKTOP APP — REQUIRED AFTER EVERY LANDING
+--------------------------------------------------------------------------------
+GAUGE PHOTOS ARE AN OPERATOR REQUIREMENT (owner, 2026-11-29). Every mission
+and Manual flight that lands OWES its photos; a Hover test owes none (it
+inspects nothing). As the flight lands, Session.on_flight_landed tells the
+agent, which writes <data dir>/gauge/owed/<flight id>.json
+(GaugeUploads.expect). While anything is owed and the drone is on the ground,
+the REQUIRED-PHOTOS DIALOG (desktop/src/components/GaugePhotosRequired.tsx)
+covers the whole app, on any page, oldest flight first:
+
+  • numbered steps — photograph EACH THING INSPECTED with a phone: a gauge,
+    an indicator light, or any other part of the machine (owner, 2026-11-29);
+    for a gauge, the pressure gauge AND the status gauge below it in frame.
+    Move the photos onto the computer
+    however the operator usually does, press Upload photos (HEIC, JPG, PNG,
+    25 MB each) — and Upload photos has focus. Worded for any computer: no
+    AirDrop, which is Mac-only (owner, 2026-11-29);
+  • NO "Later": Escape does nothing, the backdrop is inert, focus stays in;
+  • "No photos for this flight…" is the one other way out, discouraged: it
+    says photos are required, needs a written reason (5+ characters), and is
+    audited (gauge_photos_declined, with the reason);
+  • NO OS notification (removed 2026-11-29, owner): the dialog alone
+    enforces it, and the app should behave the same on every machine
+    without a permission prompt;
+  • after the upload it stays open on the progress bar and each photo's
+    result until Done; the Control page's panel keeps the 3 most recent
+    batches, and can add more photos to the last flight.
+
+PHOTOS OF ANYTHING, READINGS OF GAUGES. Only the two dials are read; a photo
+of a light or another part comes back with both gauges 'unreadable', and the
+card says "No gauge read … kept with this flight's record. If it shows a
+gauge, retake it square to the dial" — not a failure, but a gauge photo that
+reads that way is flagged for a retake. The words the operator sees say
+"inspection photos"; the code, the tables and the audit actions keep "gauge".
+
+What is owed is kept by the AGENT, so the ask survives End session and an app
+restart. (The first build, 2026-11-24, tied the panel to the open session and
+put it under the primary End session button: on 2026-11-29 the owner flew a
+mission, pressed End session 7 s after landing, and never saw it.)
+
+    GET  /gauge/owed                     the flights still owing photos
+    POST /gauge/owed/{flight}/decline    {reason} → audited; 400 without one
+
+    desktop ── POST /gauge/batches {name, session_id, flight_id} ──▶ agent
+            ── POST /gauge/batches/{id}/photos?filename=  (raw bytes, one each)
+            ── POST /gauge/batches/{id}/release ──▶ the worker is woken
+    agent   ── saves each photo under <data dir>/gauge/<batch>/ FIRST, then on
+               the worker's pass sends the batch in section 4's order, then
+               reads it (gauge_worker.py before_pass)
+    desktop ── GET /gauge/batches/{id} every 2 s until done; each read photo's
+               picture from GET …/photos/{pid}/annotated (fetched once, then
+               cached on this laptop; an <img> cannot send the token, so the
+               page makes a blob: URL)
+
+DECISIONS
+• Through the agent, not from the desktop to Supabase: the desktop has no
+  Supabase client and only the agent talks to the cloud (CLAUDE.md, "the
+  constraint"). Rejected: a second Supabase client in the window.
+• SAVED ON THIS LAPTOP FIRST, then sent, retried on every worker pass until it
+  goes (owner's choice, 2026-11-24): a gauge cannot be photographed again once
+  the operator has walked away — the same reason as CLAUDE.md invariant 6.
+• One photo per request, as raw bytes: no python-multipart to bundle into the
+  frozen agent, and the page can say "Saving photo n of N".
+• Linked to the SESSION and the FLIGHT (owner's choice, 2026-11-24; migration
+  20261124000023) — with NO foreign keys: a flight's row reaches Supabase
+  later, from the outbox, and a key would refuse photos sent before it.
+  An id that is not a uuid is sent as null.
+• Polled, not realtime: the window has no Supabase client to subscribe with.
+
+INVARIANTS
+• A flight stops owing photos when a batch FOR IT is released (submitted),
+  not when one is started — an upload abandoned mid-way still owes.
+• The landing hook can never stop a landing being recorded: it runs after
+  the flight is saved, and a failure in it is logged and swallowed.
+• No key pressed in the dialog reaches the flight keys (App.tsx listens on
+  the window); releases still pass, so a held key never sticks.
+• Releasing (status 'queued') is the LAST write of a send. A batch half sent
+  stays 'uploading' in Supabase, where the worker leaves it alone.
+• Every send write IGNORES a row already there (upsert ignore_duplicates): a
+  retry must never move a released batch back to 'uploading' or reset a photo
+  the worker has read. Each photo is marked sent on disk as it goes, so a
+  resumed send uploads only what is left.
+• A batch still 'collecting' (the page closed mid-upload) is never sent and
+  never listed.
+• Ids from a URL are checked as canonical uuids before they touch the disk.
+
+THE LABELS are the pipeline's own: per gauge its value and band (OK / Warning
+/ Danger), "Unreadable — <error>", or "Failed: <error>" for the file. Bands are
+written and shaped, never colour alone.
+
+--------------------------------------------------------------------------------
 5. HOW A PHOTO IS READ
 --------------------------------------------------------------------------------
 read_photo(bytes) decodes at full resolution with EXIF rotation (PNG, JPG,
@@ -151,6 +277,10 @@ colour reader's docstring says so); that reads wrong, not "unreadable".
 --------------------------------------------------------------------------------
 • Runs in the agent beside the syncer: started in the lifespan, every 15 s,
   idle while no one is signed in. DRONEDECK_RESUME=0 (the tests) keeps it off.
+• Each pass first runs `before_pass` — the agent sends the batches uploaded on
+  Control (section 4b) — so a released batch is read in the same pass. A
+  failure there is logged and never stops the reading. Release wakes the
+  worker (trigger) rather than waiting out the 15 s.
 • CLAIM is an atomic update that only matches while the photo is 'pending', so
   two laptops never read the same one. A claim older than 15 minutes (the app
   closed mid-read) goes back to 'pending' on the next pass.
@@ -158,8 +288,9 @@ colour reader's docstring says so); that reads wrong, not "unreadable".
   lower priority, 120 s at most, one at a time: the same rule as the flight
   pipeline (processing.py), for the same reason (never beside the 50 Hz loop,
   never able to take the radio with it).
-• Losing the network mid-photo puts it back to 'pending'; if even that fails
-  it waits for the 15-minute requeue.
+• Losing the network mid-photo puts it back to 'pending' — including while
+  recording a FAILED photo (fixed 2026-11-24: that path used to leave it
+  'processing'); if even that fails it waits for the 15-minute requeue.
 • Re-reading: set a photo's status back to 'pending' and its batch to 'queued'.
   The annotated picture is replaced.
 
@@ -174,10 +305,25 @@ The old contact sheets (--sheet) were dropped: the web shows each photo itself.
 --------------------------------------------------------------------------------
 8. OWED
 --------------------------------------------------------------------------------
-• Apply migration 20261123000022 to the local stack and the hosted database,
+• Apply migrations 20261123000022 AND 20261124000023 to the local stack and
+  the hosted database (neither is on tmswmgwomoabvftdreeb, checked 2026-11-24),
   then a checks/gauge_check.py in the style of results_check.py (viewer
   refused, anon refused, operator round trip, storage policies).
 • Run the reader over the real photo set; record the numbers in an ml/ folder
   like the other stages' MEASUREMENTS.txt.
 • Build the sidecar (`pnpm app`): pillow-heif is a new native dependency; the
   selftest now imports it, so a bad bundle fails the build rather than a batch.
+
+--------------------------------------------------------------------------------
+9. RELATED
+--------------------------------------------------------------------------------
+consumed-by       ../desktop/auto-control.txt
+                  the Gauge photos panel under a landed mission's outcome
+consumed-by       ../desktop/pages-and-windows.txt
+                  the same panel in Manual's column, on the ground
+depends-on        ../backend/agent-api.txt
+                  the /gauge/batches routes, behind the control token
+shares-data-with  ../supabase/data-model.txt
+                  gauge_batches (with session_id, flight_id) and gauge_images
+shares-data-with  ../backend/offline-sync.txt
+                  the same rule: saved on this laptop first, then sent, retried

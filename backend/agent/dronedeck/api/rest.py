@@ -1,3 +1,11 @@
+# This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Each mission or Manual flight that lands owes its
+# gauge photos: GET /gauge/owed, and POST …/decline with a reason, both audited.
+
+# This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The /gauge/batches routes take the gauge photos
+# uploaded on Control, save them here first, and report the gauge worker's readings.
+
 # This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). GET /session/program/blockers reports why the
 # drone would refuse the Hover test now (its motor lock), for the Hover test panel.
@@ -45,6 +53,7 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -52,9 +61,13 @@ from starlette.responses import JSONResponse, Response
 from dronedeck import history, playback
 from dronedeck.api.events import EventHub
 from dronedeck.api.tokens import HEADER, load_or_create_token
+from dronedeck.audit import Action
 from dronedeck.drone_setup import DroneSetup, SetupError
 from dronedeck.flight import basestation
 from dronedeck.flight.manual import CLIMB_RATE_M_S, MAX_HEIGHT_M, MOVE_SPEED_M_S
+from dronedeck.gauge_uploads import MAX_BYTES as GAUGE_MAX_BYTES
+from dronedeck.gauge_uploads import MAX_NAME as GAUGE_MAX_NAME
+from dronedeck.gauge_uploads import GaugeUploads, UploadError, photos_owed
 from dronedeck.gauge_worker import GaugeWorker
 from dronedeck.mission.plan.fit import FlyingPlan
 from dronedeck.mission.plan.floorplan import DEFAULT_CLEARANCE_M, PlanError, Room
@@ -196,19 +209,38 @@ class Agent:
             lambda: self.cloud if self.cloud.operator is not None else None,
             on_status=lambda status: self.hub.publish("sync", status.to_dict()),
         )
-        #: Reads the pressure-gauge photos users upload on the web (gauge_worker.py).
-        #: Started in the lifespan, with the syncer; idle while no one is signed in.
+        #: Gauge photos uploaded on Control: saved here first, then sent to
+        #: Supabase at the start of each gauge worker pass (gauge_uploads.py).
+        self.gauge_uploads = GaugeUploads(data_dir() / "gauge")
+        #: Reads the pressure-gauge photos uploaded on the web or on Control
+        #: (gauge_worker.py). Started in the lifespan, with the syncer; idle
+        #: while no one is signed in.
         self.gauge = GaugeWorker(
-            lambda: self.cloud if self.cloud.operator is not None else None)
+            lambda: self.cloud if self.cloud.operator is not None else None,
+            before_pass=lambda: self.gauge_uploads.push(
+                self.cloud if self.cloud.operator is not None else None),
+        )
         self.session = Session(
             cloud=self.cloud, outbox=self.outbox, syncer=self.syncer,
             publish=self.hub.publish,
         )
+        self.session.on_flight_landed = self.flight_landed
         #: The Set up page: installs the drone's software.
         self.setup = DroneSetup(
             pause_radio=self._hold_radio, resume_radio=self._release_radio,
             publish=lambda state: self.hub.publish("setup", state),
         )
+
+    def flight_landed(self, flight: dict) -> None:
+        """A mission or Manual flight landed: its gauge photos are owed now
+        (gauge_uploads.py). A Hover test inspects nothing and owes none."""
+        if not photos_owed(flight.get("program")):
+            return
+        name = flight.get("mission_name")
+        label = f"Mission: {name}" if name and flight.get("program") else "Manual flight"
+        self.gauge_uploads.expect(flight_id=str(flight["flight_id"]), label=label,
+                                  session_id=flight.get("session_id"),
+                                  landed_at=str(flight.get("landed_at")))
 
     def _hold_radio(self) -> None:
         """Set up flashes over the radio: standby lets go of it first."""
@@ -593,6 +625,185 @@ def process_flight(flight_id: str) -> dict:
         return agent.session.process_flight(flight_id)
     except SessionError as e:
         raise HTTPException(status_code=409, detail=str(e)) from None
+
+
+# ── gauge photos uploaded on Control (gauge_uploads.py) ─────────────────
+#
+# After a flight lands, Control asks the operator to photograph the gauges
+# they inspected and upload them. Each photo is saved on this laptop first,
+# then sent to Supabase for the gauge worker to read; the page polls a batch
+# for its progress and readings (docs/features/pipeline/gauge.txt). One
+# photo per request, as raw bytes: no multipart parser to bundle, and the
+# page can show each file's upload as it goes.
+
+#: The readings shown per photo — gauge_images' columns (migration 22).
+_GAUGE_READING = ("status", "kpa", "raw_kpa", "state", "error",
+                  "system_value", "system_raw_value", "system_state", "system_error")
+
+
+class GaugeBatchRequest(BaseModel):
+    name: str | None = Field(default=None, max_length=GAUGE_MAX_NAME)
+    session_id: str | None = Field(default=None, max_length=64)
+    flight_id: str | None = Field(default=None, max_length=64)
+
+
+def _gauge_refusal(e: UploadError) -> HTTPException:
+    return HTTPException(status_code=400, detail=str(e))
+
+
+def _gauge_view(batch: dict) -> dict:
+    """A batch as the page shows it: this laptop's record, and — once sent —
+    Supabase's progress and each photo's readings."""
+    cloud_status, cloud_error = "not_sent", None
+    row: dict | None = None
+    rows: dict[str, dict] = {}
+    if batch["state"] == "sent":
+        cloud = _signed_in_cloud()
+        if cloud is None:
+            cloud_status = "signed_out"
+        else:
+            try:
+                row = cloud.gauge_batch(batch["id"])
+                rows = {str(r["id"]): r for r in cloud.gauge_images_of(batch["id"])}
+                cloud_status = "ok"
+            except CloudError as e:
+                cloud_status, cloud_error = "error", str(e)
+    photos = []
+    for photo in batch["photos"]:
+        read = rows.get(photo["id"], {})
+        photos.append({
+            "id": photo["id"], "filename": photo["filename"], "sent": photo["sent"],
+            **{k: read.get(k) for k in _GAUGE_READING},
+            "annotated": bool(read.get("annotated_path")),
+        })
+    return {
+        "id": batch["id"], "name": batch["name"], "created_at": batch["created_at"],
+        "session_id": batch["session_id"], "flight_id": batch["flight_id"],
+        "state": batch["state"], "last_error": batch["last_error"], "sent_at": batch["sent_at"],
+        "cloud": cloud_status, "cloud_error": cloud_error,
+        "status": row.get("status") if row else None,
+        "image_count": len(photos),
+        "done_count": int(row.get("done_count") or 0) if row else 0,
+        "failed_count": int(row.get("failed_count") or 0) if row else 0,
+        "photos": photos,
+    }
+
+
+@app.post("/gauge/batches", dependencies=[Command])
+def create_gauge_batch(request: GaugeBatchRequest) -> dict:
+    """Start an upload. Photos are added one at a time, then released."""
+    if agent.session.operator is None:
+        raise HTTPException(status_code=409,
+                            detail="Sign in first — photos are recorded against a person.")
+    batch = agent.gauge_uploads.create(name=request.name, session_id=request.session_id,
+                                       flight_id=request.flight_id)
+    return _gauge_view(batch)
+
+
+@app.post("/gauge/batches/{batch_id}/photos", dependencies=[Command])
+async def add_gauge_photo(
+    batch_id: str, request: Request,
+    filename: str = Query(..., min_length=1, max_length=255),
+) -> dict:
+    """One photo, as the request body. Saved on this laptop before answering."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > GAUGE_MAX_BYTES:
+        raise HTTPException(status_code=413, detail=f"{filename} is larger than 25 MB.")
+    data = await request.body()
+    try:
+        return await run_in_threadpool(agent.gauge_uploads.add_photo, batch_id, filename, data)
+    except UploadError as e:
+        raise _gauge_refusal(e) from None
+
+
+@app.post("/gauge/batches/{batch_id}/release", dependencies=[Command])
+def release_gauge_batch(batch_id: str) -> dict:
+    """Every photo is in: send the batch and read it now, not on the next poll.
+    Its flight no longer owes photos (GET /gauge/owed)."""
+    try:
+        batch = agent.gauge_uploads.release(batch_id)
+    except UploadError as e:
+        raise _gauge_refusal(e) from None
+    agent.gauge.trigger()
+    audit = agent.session.audit
+    if audit is not None:
+        audit.record(Action.GAUGE_PHOTOS_UPLOADED, session_id=batch["session_id"],
+                     flight_id=batch["flight_id"],
+                     detail={"batch_id": batch["id"], "photos": len(batch["photos"])})
+    return _gauge_view(batch)
+
+
+class DeclinePhotosRequest(BaseModel):
+    reason: str = Field(..., max_length=2000)
+
+
+@app.get("/gauge/owed", dependencies=[Command])
+def gauge_photos_owed() -> dict:
+    """Landed flights whose gauge photos are still owed, the oldest first —
+    the app asks for them until each is submitted or declined."""
+    return {"owed": agent.gauge_uploads.owed()}
+
+
+@app.post("/gauge/owed/{flight_id}/decline", dependencies=[Command])
+def decline_gauge_photos(flight_id: str, request: DeclinePhotosRequest) -> dict:
+    """"No photos for this flight" — deliberate, with why, on the audit trail."""
+    operator = agent.session.operator
+    if operator is None:
+        raise HTTPException(status_code=409, detail="Sign in first.")
+    try:
+        record = agent.gauge_uploads.decline(flight_id, reason=request.reason, by=operator.email)
+    except UploadError as e:
+        raise _gauge_refusal(e) from None
+    audit = agent.session.audit
+    if audit is not None:
+        audit.record(Action.GAUGE_PHOTOS_DECLINED, session_id=record.get("session_id"),
+                     flight_id=flight_id, detail={"reason": record["declined"]["reason"]})
+    return {"owed": agent.gauge_uploads.owed()}
+
+
+@app.get("/gauge/batches", dependencies=[Command])
+def list_gauge_batches(flight_id: str | None = None, session_id: str | None = None) -> dict:
+    """This laptop's batches for a flight (or a session), newest first."""
+    batches = agent.gauge_uploads.batches(flight_id=flight_id, session_id=session_id)
+    return {"batches": [_gauge_view(b) for b in batches]}
+
+
+@app.get("/gauge/batches/{batch_id}", dependencies=[Command])
+def read_gauge_batch(batch_id: str) -> dict:
+    try:
+        batch = agent.gauge_uploads.get(batch_id)
+    except UploadError as e:
+        raise _gauge_refusal(e) from None
+    if batch is None:
+        raise HTTPException(status_code=404, detail="That photo batch is not on this computer.")
+    return _gauge_view(batch)
+
+
+@app.get("/gauge/batches/{batch_id}/photos/{photo_id}/annotated", dependencies=[Command])
+def gauge_annotated(batch_id: str, photo_id: str) -> Response:
+    """The worker's picture of one photo — both gauges marked, the results in
+    its corner. Fetched from Supabase once, then served from this laptop."""
+    try:
+        cached = agent.gauge_uploads.annotated_file(batch_id, photo_id)
+    except UploadError as e:
+        raise _gauge_refusal(e) from None
+    if not cached.is_file():
+        cloud = _signed_in_cloud()
+        if cloud is None:
+            raise HTTPException(status_code=409, detail="Sign in to see the read photos.")
+        try:
+            rows = cloud.gauge_images_of(batch_id)
+            path = next((r.get("annotated_path") for r in rows if str(r["id"]) == photo_id), None)
+            if not path:
+                raise HTTPException(status_code=404, detail="This photo has not been read yet.")
+            data = cloud.gauge_download(path)
+        except CloudError as e:
+            raise HTTPException(status_code=503,
+                                detail=f"Supabase could not be reached: {e}") from None
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(data)
+    return Response(content=cached.read_bytes(), media_type="image/png",
+                    headers={"Cache-Control": "private, max-age=3600"})
 
 
 # ── session ──────────────────────────────────────────────────────────────

@@ -1,3 +1,12 @@
+# This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Every call renews the sign-in first when it is about
+# to expire: the library's own timer gave up, and sync failed with 401 for five days.
+# A failed call now says why (_why): its code, not only "APIError".
+
+# This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). It adds the gauge calls the Control page's photo
+# upload needs: create a batch and its photos (idempotent), and read a batch back.
+
 """Everything the agent says to Supabase.
 
 The agent signs in as a **real operator account** using the anon key and acts as
@@ -50,6 +59,21 @@ def without_empty_point_id(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 class CloudError(RuntimeError):
     """Talking to Supabase failed. Always recoverable: the record stays local."""
+
+
+def _why(e: BaseException) -> str:
+    """Why a call failed, safe to log and show: a CloudError's own words (the
+    sign-in renewal, say), else the error's type with its code when it has one
+    — "APIError 42501" — never the provider's raw message, which can echo what
+    was sent. Until 2026-11-29 only the type was kept, so five days of 401s
+    read "could not save the session record: APIError".
+    """
+    if isinstance(e, CloudError):
+        return str(e)
+    code = getattr(e, "code", None)
+    if isinstance(code, str | int) and code:
+        return f"{type(e).__name__} {code}"
+    return type(e).__name__
 
 
 class CloudRefused(CloudError):
@@ -189,6 +213,7 @@ class SupabaseCloud:
         # be discarded without touching a newer sign-in.
         self._pending: threading.Thread | None = None
         self.operator: Operator | None = None
+        self._renew_lock = threading.Lock()
 
     # ── auth ─────────────────────────────────────────────────────────────
 
@@ -283,7 +308,7 @@ class SupabaseCloud:
             log.exception("the Supabase client could not be created")
             raise AuthError(
                 f"Sign-in could not start on this computer: the Supabase client failed to "
-                f"load ({type(e).__name__}). The agent's log has the details."
+                f"load ({_why(e)}). The agent's log has the details."
             ) from None
 
     def _sign_in(self, email: str, password: str) -> Operator:
@@ -295,7 +320,7 @@ class SupabaseCloud:
             # contain the submitted credentials.
             raise AuthError(
                 f"Could not sign in as {email}. Check the email and password, and that "
-                f"this computer is online. ({type(e).__name__})"
+                f"this computer is online. ({_why(e)})"
             ) from None
 
         user = getattr(response, "user", None)
@@ -318,7 +343,7 @@ class SupabaseCloud:
             response = client.auth.refresh_session(refresh_token)
         except Exception as e:
             raise AuthError(
-                f"The saved sign-in has expired. Please sign in again. ({type(e).__name__})"
+                f"The saved sign-in has expired. Please sign in again. ({_why(e)})"
             ) from None
         user = getattr(response, "user", None)
         if user is None:
@@ -343,7 +368,7 @@ class SupabaseCloud:
             self._discard_session()
             raise AuthError(
                 f"Signed in, but your profile could not be read. Check this computer's "
-                f"internet connection and try again. ({type(e).__name__})"
+                f"internet connection and try again. ({_why(e)})"
             ) from None
         row = getattr(profile, "data", None) or {}
         operator = Operator(
@@ -373,8 +398,32 @@ class SupabaseCloud:
 
     # ── records ──────────────────────────────────────────────────────────
 
+    def _signed_in_client(self) -> Any:
+        """The client, with the sign-in renewed first when it is about to expire.
+
+        THE SIGN-IN EXPIRES ABOUT HOURLY, and the library's own renewal is a
+        timer that GIVES UP for good after one error it does not class as
+        retryable (supabase_auth _start_auto_refresh_token) — a network blip,
+        or the laptop waking from sleep before Wi-Fi is back. Nothing renewed
+        it after that, so every write failed with 401 until the app restarted:
+        2026-11-24 17:28 to 2026-11-29 15:57, 202 failed session saves
+        ("could not save the session record: APIError"). get_session() renews
+        only inside its expiry margin (no network otherwise), and the client
+        swaps the new token into its table and storage clients itself.
+        """
+        client = self._connect()
+        if self.operator is not None:
+            with self._renew_lock:          # one renewal at a time: a refresh token
+                try:                        # spent twice is refused
+                    client.auth.get_session()
+                except Exception as e:
+                    raise CloudError(
+                        f"could not renew the sign-in ({_why(e)}); "
+                        "if this persists, sign out and in again") from e
+        return client
+
     def _table(self, name: str) -> Any:
-        return self._connect().table(name)
+        return self._signed_in_client().table(name)
 
     def upsert_drone(self, hardware_id: str, name: str, uri: str) -> str:
         try:
@@ -391,7 +440,7 @@ class SupabaseCloud:
             )
             return str((getattr(created, "data", None) or [{}])[0]["id"])
         except Exception as e:
-            raise CloudError(f"could not register the drone: {type(e).__name__}") from e
+            raise CloudError(f"could not register the drone: {_why(e)}") from e
 
     def upsert_session(self, row: dict[str, Any]) -> None:
         self._upsert("sessions", row)
@@ -403,7 +452,7 @@ class SupabaseCloud:
         try:
             self._table(table).upsert(row, on_conflict="id").execute()
         except Exception as e:
-            raise CloudError(f"could not save the {table[:-1]} record: {type(e).__name__}") from e
+            raise CloudError(f"could not save the {table[:-1]} record: {_why(e)}") from e
 
     def insert_audit(self, rows: list[dict[str, Any]]) -> None:
         if not rows:
@@ -413,7 +462,7 @@ class SupabaseCloud:
                 rows, on_conflict="id", ignore_duplicates=True
             ).execute()
         except Exception as e:
-            raise CloudError(f"could not save audit events: {type(e).__name__}") from e
+            raise CloudError(f"could not save audit events: {_why(e)}") from e
 
     # ── telemetry ────────────────────────────────────────────────────────
 
@@ -433,7 +482,7 @@ class SupabaseCloud:
                 .execute()
             )
         except Exception as e:
-            raise CloudError(f"could not read the upload progress: {type(e).__name__}") from e
+            raise CloudError(f"could not read the upload progress: {_why(e)}") from e
         rows = getattr(response, "data", None) or []
         return int(rows[0]["index"]) if rows else None
 
@@ -448,7 +497,7 @@ class SupabaseCloud:
         except Exception as e:
             hint = (" — apply migration 20261006000013_session_samples.sql"
                     if "session_samples" in str(e) else "")
-            raise CloudError(f"could not upload session vitals: {type(e).__name__}{hint}") from e
+            raise CloudError(f"could not upload session vitals: {_why(e)}{hint}") from e
 
     def insert_telemetry(self, rows: list[dict[str, Any]]) -> None:
         if not rows:
@@ -466,7 +515,7 @@ class SupabaseCloud:
             # readings without the tag instead: the local CSV keeps point_id,
             # and the pipeline reads the CSV.
             if "point_id" not in str(e):
-                raise CloudError(f"could not upload telemetry: {type(e).__name__}") from e
+                raise CloudError(f"could not upload telemetry: {_why(e)}") from e
             log.warning("the database has no telemetry.point_id yet (apply migration "
                         "20260928000012); uploading these rows without it")
         try:
@@ -475,7 +524,7 @@ class SupabaseCloud:
                 on_conflict="flight_id,index", ignore_duplicates=True,
             ).execute()
         except Exception as e:
-            raise CloudError(f"could not upload telemetry: {type(e).__name__}") from e
+            raise CloudError(f"could not upload telemetry: {_why(e)}") from e
 
     # ── the flight log file ──────────────────────────────────────────────
 
@@ -483,7 +532,7 @@ class SupabaseCloud:
         """Upload the flight's CSV, compressed. ~150 KB for a full-battery flight."""
         try:
             payload = gzip.compress(csv_path.read_bytes())
-            self._connect().storage.from_(TELEMETRY_BUCKET).upload(
+            self._signed_in_client().storage.from_(TELEMETRY_BUCKET).upload(
                 object_path, payload,
                 {"content-type": "text/csv", "content-encoding": "gzip"},
             )
@@ -492,7 +541,7 @@ class SupabaseCloud:
             if "Duplicate" in str(e) or "already exists" in str(e):
                 log.info("flight log %s already uploaded", object_path)
                 return
-            raise StorageError(f"could not upload the flight log: {type(e).__name__}",
+            raise StorageError(f"could not upload the flight log: {_why(e)}",
                                full=storage_quota_refused(e)) from e
 
     # ── the data pipeline's results ──────────────────────────────────────
@@ -501,7 +550,7 @@ class SupabaseCloud:
 
     def _results_error(self, what: str, e: Exception) -> CloudError:
         hint = self._RESULTS_HINT if "pipeline_" in str(e) else ""
-        return CloudError(f"could not upload {what}: {type(e).__name__}{hint}")
+        return CloudError(f"could not upload {what}: {_why(e)}{hint}")
 
     def upsert_result(self, row: dict[str, Any]) -> None:
         """A flight's pipeline result; re-processing replaces it."""
@@ -539,7 +588,7 @@ class SupabaseCloud:
         except Exception as e:
             hint = self._SESSION_RESULTS_HINT if "pipeline_session" in str(e) else ""
             raise CloudError(f"could not upload the session's result: "
-                             f"{type(e).__name__}{hint}") from e
+                             f"{_why(e)}{hint}") from e
 
     def delete_session_findings_except(self, session_id: str, keep: list[str]) -> None:
         """Retract the session findings a re-process no longer makes — never a
@@ -560,7 +609,7 @@ class SupabaseCloud:
         server can finish the import even if this laptop closes immediately.
         """
         try:
-            self._connect().functions.invoke(
+            self._signed_in_client().functions.invoke(
                 BACKFILL_FUNCTION,
                 {"body": {"flight_id": flight_id, "object_path": object_path}},
             )
@@ -575,7 +624,7 @@ class SupabaseCloud:
         if "row-level security" in text or "42501" in text:
             return CloudRefused(f"Supabase refused {what}: not this account's flight")
         hint = _PLAYBACK_HINT if "flight_plans" in text or "flight_traces" in text else ""
-        return CloudError(f"could not upload {what}: {type(e).__name__}{hint}")
+        return CloudError(f"could not upload {what}: {_why(e)}{hint}")
 
     def insert_flight_plan(self, row: dict[str, Any]) -> None:
         """A flight's plan as flown (sync/flight_playback.py). Append-only:
@@ -611,7 +660,7 @@ class SupabaseCloud:
                     break                                   # a short page is the last
         except Exception as e:
             hint = _PLAYBACK_HINT if table in ("flight_plans", "flight_traces") else ""
-            raise CloudError(f"could not read {what}: {type(e).__name__}{hint}") from e
+            raise CloudError(f"could not read {what}: {_why(e)}{hint}") from e
         return rows
 
     def read_telemetry(self, flight_id: str, limit: int) -> list[dict[str, Any]]:
@@ -631,7 +680,7 @@ class SupabaseCloud:
             response = (self._table("flight_plans").select("mission, room, moves")
                         .eq("flight_id", flight_id).limit(1).execute())
         except Exception as e:
-            raise CloudError(f"could not read the plan as flown: {type(e).__name__}"
+            raise CloudError(f"could not read the plan as flown: {_why(e)}"
                              f"{_PLAYBACK_HINT}") from e
         rows = getattr(response, "data", None) or []
         return dict(rows[0]) if rows else None
@@ -652,7 +701,7 @@ class SupabaseCloud:
                     query = query.eq("mode", mode)
                 response = query.order("started_at", desc=True).limit(min(limit, PAGE)).execute()
             except Exception:
-                raise CloudError(f"could not list the flights: {type(e).__name__}") from e
+                raise CloudError(f"could not list the flights: {_why(e)}") from e
         out: list[dict[str, Any]] = []
         for row in getattr(response, "data", None) or []:
             plans = row.pop("flight_plans", None)
@@ -673,15 +722,15 @@ class SupabaseCloud:
             )
             return list(getattr(response, "data", None) or [])
         except Exception as e:
-            raise CloudError(f"could not read the mission queue: {type(e).__name__}") from e
+            raise CloudError(f"could not read the mission queue: {_why(e)}") from e
 
     def claim_mission(self, mission_id: str, agent_id: str) -> dict[str, Any] | None:
         try:
-            response = self._connect().rpc(
+            response = self._signed_in_client().rpc(
                 "claim_mission", {"mission_id": mission_id, "agent_id": agent_id}
             ).execute()
         except Exception as e:
-            raise CloudError(f"could not claim the mission: {type(e).__name__}") from e
+            raise CloudError(f"could not claim the mission: {_why(e)}") from e
         data = getattr(response, "data", None)
         if isinstance(data, list):
             data = data[0] if data else None
@@ -691,7 +740,7 @@ class SupabaseCloud:
         try:
             self._table("missions").update(values).eq("id", mission_id).execute()
         except Exception as e:
-            raise CloudError(f"could not update the mission: {type(e).__name__}") from e
+            raise CloudError(f"could not update the mission: {_why(e)}") from e
 
     # ── pressure-gauge photo batches (migration 20261123000022) ──────────
 
@@ -699,7 +748,7 @@ class SupabaseCloud:
 
     def _gauge_error(self, what: str, e: Exception) -> CloudError:
         hint = self._GAUGE_HINT if "gauge_" in str(e) else ""
-        return CloudError(f"could not {what}: {type(e).__name__}{hint}")
+        return CloudError(f"could not {what}: {_why(e)}{hint}")
 
     def gauge_requeue_stale(self, claimed_before: str) -> None:
         """Photos an agent claimed and never finished (it closed mid-read) go
@@ -741,18 +790,18 @@ class SupabaseCloud:
 
     def gauge_download(self, object_path: str) -> bytes:
         try:
-            data = self._connect().storage.from_(GAUGE_BUCKET).download(object_path)
+            data = self._signed_in_client().storage.from_(GAUGE_BUCKET).download(object_path)
         except Exception as e:
-            raise CloudError(f"could not download a gauge photo: {type(e).__name__}") from e
+            raise CloudError(f"could not download a gauge photo: {_why(e)}") from e
         return bytes(data)
 
     def gauge_upload(self, object_path: str, data: bytes, content_type: str) -> None:
         """The annotated picture; reading a batch again replaces it."""
         try:
-            self._connect().storage.from_(GAUGE_BUCKET).upload(
+            self._signed_in_client().storage.from_(GAUGE_BUCKET).upload(
                 object_path, data, {"content-type": content_type, "upsert": "true"})
         except Exception as e:
-            raise CloudError(f"could not upload the annotated photo: {type(e).__name__}") from e
+            raise CloudError(f"could not upload the annotated photo: {_why(e)}") from e
 
     def gauge_save_image(self, image_id: str, values: dict[str, Any]) -> None:
         try:
@@ -780,3 +829,48 @@ class SupabaseCloud:
             self._table("gauge_batches").update(values).eq("id", batch_id).execute()
         except Exception as e:
             raise self._gauge_error("update a gauge batch", e) from e
+
+    # ── photo batches uploaded from Control (gauge_uploads.py) ───────────
+    # Sent again after a lost connection, so each write IGNORES a row that is
+    # already there: a retry must never move a released batch back to
+    # 'uploading', nor reset a photo the worker has already read.
+
+    def gauge_create_batch(self, row: dict[str, Any]) -> None:
+        try:
+            (self._table("gauge_batches")
+             .upsert(row, on_conflict="id", ignore_duplicates=True).execute())
+        except Exception as e:
+            raise self._gauge_error("create a gauge batch", e) from e
+
+    def gauge_upload_original(self, object_path: str, data: bytes, content_type: str) -> None:
+        try:
+            self._signed_in_client().storage.from_(GAUGE_BUCKET).upload(
+                object_path, data, {"content-type": content_type, "upsert": "true"})
+        except Exception as e:
+            raise CloudError(f"could not upload a gauge photo: {_why(e)}") from e
+
+    def gauge_add_image(self, row: dict[str, Any]) -> None:
+        try:
+            (self._table("gauge_images")
+             .upsert(row, on_conflict="id", ignore_duplicates=True).execute())
+        except Exception as e:
+            raise self._gauge_error("record a gauge photo", e) from e
+
+    def gauge_batch(self, batch_id: str) -> dict[str, Any] | None:
+        try:
+            response = (self._table("gauge_batches").select("*")
+                        .eq("id", batch_id).limit(1).execute())
+        except Exception as e:
+            raise self._gauge_error("read a gauge batch", e) from e
+        rows = list(getattr(response, "data", None) or [])
+        return rows[0] if rows else None
+
+    def gauge_images_of(self, batch_id: str) -> list[dict[str, Any]]:
+        """Every photo in a batch with its readings (a batch from Control is
+        at most gauge_uploads.MAX_PHOTOS, well under PostgREST's cap)."""
+        try:
+            response = (self._table("gauge_images").select("*").eq("batch_id", batch_id)
+                        .order("created_at").order("id").execute())
+        except Exception as e:
+            raise self._gauge_error("read a gauge batch's photos", e) from e
+        return list(getattr(response, "data", None) or [])

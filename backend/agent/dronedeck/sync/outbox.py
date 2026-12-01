@@ -1,3 +1,7 @@
+# This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Pending records in the same clock tick are sorted by
+# the order they were written, not by their random id.
+
 """Records waiting to reach Supabase.
 
 Everything the agent needs to remember is written here **before** any network
@@ -106,6 +110,8 @@ class Outbox:
 
         Ordered by when the record happened, not by its id: ids are random
         UUIDs, so sorting by filename would upload an audit trail out of order.
+        Records in the same clock tick keep the order they were written in
+        ("_seq", audit.py); a record without one sorts as it always did.
         """
         records: list[Record] = []
         for path in self._dir(kind).glob("*.json"):
@@ -116,7 +122,9 @@ class Outbox:
             if not record.sent:
                 records.append(record)
         records.sort(key=lambda r: (
-            str(r.payload.get("occurred_at") or r.payload.get("started_at") or ""), r.id
+            str(r.payload.get("occurred_at") or r.payload.get("started_at") or ""),
+            int(r.payload.get("_seq") or 0),
+            r.id,
         ))
         yield from records
 

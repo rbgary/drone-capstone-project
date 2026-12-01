@@ -1,3 +1,6 @@
+# This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The saved sign-in's owner-only permission is checked
+# on Mac and Linux only; Windows has no such mode bits.
 # This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Pins that a completed hover test records no abort
 # reason, and that a hover test refuses a drone whose motors are locked.
@@ -7,6 +10,7 @@ confirmed area, and every flight ends recorded."""
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 from types import MappingProxyType, SimpleNamespace
@@ -951,7 +955,8 @@ class TestStaySignedIn:
         assert auth_store.load() == ("refresh-abc", "ada@example.com")
         import stat
         mode = stat.S_IMODE((tmp_path / auth_store.FILENAME).stat().st_mode)
-        assert mode == 0o600
+        if sys.platform != "win32":        # Windows has no owner-only mode bits:
+            assert mode == 0o600            # the user folder's access list protects it
         rig.session.sign_out()
         assert auth_store.load() is None
 

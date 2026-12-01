@@ -1,3 +1,7 @@
+// This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). End session is a plain button, not red: red is the
+// Emergency stop's alone.
+
 /**
  * The strip across the top of the window.
  *
@@ -83,10 +87,11 @@ export function FlightStrip({
           </>
         )}
         {inSession && !flying && session?.state !== "ending" && (
+          // Not red (2026-11-29): ending a session is how a good day of flying
+          // finishes, not an emergency. Red is the Emergency stop's alone.
           <Button
-            variant="danger"
             onClick={onEndSession}
-            title="Land if needed, save and upload, then disconnect"
+            title="Done flying: land if needed, save and upload everything, then disconnect the drone"
           >
             End session
           </Button>

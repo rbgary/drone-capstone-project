@@ -1,3 +1,7 @@
+# This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The gates run on Windows and an Intel Mac as well as
+# Linux, each to the end, under bash so no failing command is hidden.
+
 # The flight agent's gates, on every pull request that can change it: ruff,
 # mypy and the whole pytest suite — CLAUDE.md's "ruff check . && mypy
 # dronedeck && pytest", the same three a person runs before pushing.
@@ -11,7 +15,17 @@
 # workflow (2026-10-11) it only ran when someone remembered to run pytest.
 #
 # No drone, no radio, no secrets: hardware tests are deselected by
-# pyproject.toml (-m 'not hardware'). About a minute.
+# pyproject.toml (-m 'not hardware'). About a minute on Linux.
+#
+# THREE MACHINES (2026-11-29): Linux, Windows and an Intel Mac. The app is
+# installed on all of them (desktop-install.yml builds it there), but until
+# now the suite itself only ever ran on Linux and on the developers' Apple-
+# silicon Macs — so nothing proved the agent's own behaviour (data folders,
+# child processes like the photo reader, file handling) on Windows or Intel.
+# fail-fast is off: one machine failing must not hide what the others found.
+# shell is bash on every machine: on Windows the default, PowerShell, reports
+# only a step's LAST command, so a failing first pytest would pass the step.
+# macos-15-intel is GitHub's Intel image (see desktop-install.yml).
 #
 # The path filter keeps a docs-only or web-only change from spending a runner
 # on a suite it cannot affect. Add to it, never remove it.
@@ -40,11 +54,16 @@ concurrency:
 
 jobs:
   gates:
-    name: ruff · mypy · pytest (simulator included)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: ruff · mypy · pytest (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
+        shell: bash
         working-directory: backend/agent
     steps:
       - uses: actions/checkout@v4
