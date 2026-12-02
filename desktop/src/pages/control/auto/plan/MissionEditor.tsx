@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * Editing a mission: its ROOM (geofence, obstacles) and its PATH (the start,
  * the inspection points, how it ends), on one map with a form beside it.
@@ -717,7 +721,7 @@ function PathForm({ mission, setMission, setPoint, removePoint, box, band, limit
           <CardState selected={startSelected} />
         </div>
         <p className="text-xs leading-relaxed">
-          Every flight starts from <strong>wherever the drone is</strong> (D on the map) when you press Start — ④ Auto-correct tests the path from there. The planned start (S) is what the plan is drawn and checked from until then.
+          Flights start where the drone is (D). S is the planned start.
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <NumberField label="From left" value={left} min={0} max={cm(box.xMax - box.xMin)} hint="" readOnly={!startSelected}

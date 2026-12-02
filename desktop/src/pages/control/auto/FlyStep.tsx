@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). After a mission lands, "What next?" offers Fly
 // another mission or End session, each saying what it does; End session is no longer primary.
@@ -221,7 +225,7 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
         {!flying && askError && <div className="w-full"><Message tone="critical" text={askError} /></div>}
         {flying && (
           <p className="w-full text-xs">
-            Use <strong>Land</strong> at the top (or <kbd>L</kbd>) to bring it down now. Any movement key takes the drone back from the mission.
+            <kbd>L</kbd> lands. Any movement key takes over.
           </p>
         )}
       </section>
@@ -237,18 +241,14 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
               as something gone wrong, or as a step the flight still needed.
               It is neither: it only closes the session, so here it is one of
               two plain choices, each saying what it does. */}
-          <p className="text-sm">This flight is saved and uploading — nothing more is needed for it to be kept.</p>
-          <div className="grid gap-2 border border-[var(--border)] p-3">
-            <p className="text-sm font-semibold">What next?</p>
+          <div className="grid gap-2">
             <div className="grid gap-3 @container">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Button onClick={onPlanAnother}>Fly another mission</Button>
-                <span className="text-sm">The drone stays connected and checked, ready to fly again.</span>
               </div>
               {canEnd && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <Button onClick={() => void run(api.endSession, "End session")}>End session — done flying</Button>
-                  <span className="text-sm">Saves and uploads everything, then disconnects the drone. Start a new session to fly again.</span>
                 </div>
               )}
             </div>

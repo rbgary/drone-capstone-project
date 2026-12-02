@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The mission list takes an `aside`, shown
 // above the list only, where step ① puts the Hover test.
@@ -206,12 +210,11 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
   return (
     <Panel
       title="Saved missions"
-      note="A mission is a floor plan — the room's geofence and obstacles — and the inspection points the drone flies to, in order. Pick one to fly, or plan a new one."
       bodyClassName="grid gap-3 p-4"
     >
       <div className="flex flex-wrap items-end gap-2 border-b border-[var(--border)] pb-3">
         <label className="grid gap-1 text-xs">
-          <span className="eyebrow">Plan a new mission in</span>
+          <span className="eyebrow">Room</span>
           <select
             value={roomChoice}
             onChange={(e) => setRoomChoice(e.target.value)}
@@ -224,9 +227,6 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
         <Button variant="primary" onClick={() => onNew(rooms.find((r) => r.id === roomChoice) ?? null)}>
           New mission
         </Button>
-        <p className="w-full text-xs text-[var(--muted)]">
-          Rooms are drawn inside the agent&apos;s flying area (±2 m). The measured flyable space never changes your plan — ② Check shows the plan that will fly inside it.
-        </p>
       </div>
 
       {justSaved && (
@@ -260,8 +260,7 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
                     </span>
                   </span>
                   <span className="mono text-xs text-[var(--muted)]">
-                    {roomName(m.room_id)} · {m.points.length} point{m.points.length === 1 ? "" : "s"} · about {formatDuration(m.estimated_duration_s)} · revision {m.revision}
-                    {m.flown_revision !== null ? ` · flown r${m.flown_revision}` : " · not flown"}
+                    {roomName(m.room_id)} · {m.points.length} point{m.points.length === 1 ? "" : "s"} · about {formatDuration(m.estimated_duration_s)}
                     {selectedId === m.id ? " · selected" : ""}
                     {saved ? " · just saved" : ""}
                   </span>

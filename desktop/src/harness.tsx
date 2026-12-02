@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the shell's sidebar shows Fly.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The required gauge photos dialog, its decline step
 // and its results, each alone (?only=required), with /gauge/owed answered; an indicator-
@@ -31,6 +34,9 @@ import { SessionsPage } from "@/pages/sessions/SessionsPage";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
 import { PlaybackPage } from "@/pages/playback/PlaybackPage";
 import { StartupPage } from "@/pages/startup/StartupPage";
+import { SettingsPage } from "@/pages/settings/SettingsPage";
+import { DronePage } from "@/pages/drone/DronePage";
+import { FlightsPage } from "@/pages/flights/FlightsPage";
 import { Install, SetupPage } from "@/pages/setup/SetupPage";
 import {
   EMPTY_INTENT, connectToShell,
@@ -467,7 +473,7 @@ function Shell({ label, children }: { label: string; children: React.ReactNode }
       <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">{label}</p>
       <div className="flex h-[900px] bg-[var(--background)] text-[var(--foreground)]">
         <Sidebar
-          page="control"
+          page="fly"
           onNavigate={() => {}}
           session={session}
           starting={false}
@@ -555,6 +561,23 @@ const setupSession: Session = { ...session, session_id: null, radio: { state: "s
 createRoot(document.getElementById("root")!).render(
   <div className="bg-[var(--background)] text-[var(--foreground)]">
     <Shell label="Startup"><StartupPage connected={false} /></Shell>
+    {/* Redesign v3's new pages (2026-12-02). */}
+    <Shell label="Settings"><SettingsPage session={session} run={runHere} /></Shell>
+    <Shell label="Drone · set up & health">
+      <DronePage view="setup" onView={() => {}} sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={setupSession} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    <Shell label="Drone · live sensors">
+      <DronePage view="sensors" onView={() => {}} sensor="positioning" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={session} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {!agentToken && (
+      <Shell label="Flights · all flights">
+        <FlightsPage view="all" onView={() => {}} refreshKey="h" mode="auto" sessionId={null} onSelectSession={() => {}} />
+      </Shell>
+    )}
     <Shell label="Control · Auto page while a Manual session is open">
       <ModeLock session={{ ...session, mode: "manual", state: "ready" }} looking="auto" onBack={() => {}} />
     </Shell>

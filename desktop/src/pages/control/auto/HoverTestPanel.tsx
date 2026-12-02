@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was created on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). It moves Auto's Hover test out of the Actions
 // column into step ① Plan, above the mission list, with its height, hold and
@@ -76,14 +80,11 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
     <div className="grid content-start gap-3">
       <Panel
         title="Hover test"
-        note="No mission needed: rises straight up, holds a steady height, then lands where it started. The checks run again in the air — it lands by itself on low battery, lost positioning or drift."
+        note="Rises, holds, lands where it started. No mission needed."
         action={hovering ? <StatusDot tone="good">Flying</StatusDot> : undefined}
       >
         {s === "idle" ? (
           <div className="grid gap-2">
-            <p className="text-sm">
-              A hover test flies inside a session. Start one: it checks the drone, then you confirm the area.
-            </p>
             <div>
               <Button variant="primary" onClick={() => void run(api.start, "Start session")}>Start session</Button>
             </div>
@@ -91,9 +92,7 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
         ) : hovering ? (
           <div className="grid gap-2">
             <Spinner label={`${session.flight?.phase ?? "flying"} ${session.flight?.detail ?? ""}`} />
-            <p className="text-sm">
-              Use <strong>Land</strong> at the top (or <kbd>L</kbd>) to come down early.
-            </p>
+            <p className="text-sm"><kbd>L</kbd> lands.</p>
           </div>
         ) : s === "busy" ? (
           <Message tone="idle" text={`The drone is busy: ${session.activity ?? "working"}. The hover test waits until it is done.`} />

@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The room map, in 2-D or 3-D — one switch, the same room, the same selection.
  *
@@ -196,18 +200,16 @@ export function RoomMap({
       )}
       {stations.length > 0 && (
         <p className="border border-t-0 border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs">
-          {stations.length === 1 ? "The base station stands" : `The ${stations.length} base stations stand`} where
-          the drone last measured {stations.length === 1 ? "it" : "them"} (② Position), named by channel; L and R
-          as seen standing behind each. The red ring is 0, 0 — where the drone sat to measure — and its arrow is forward.
+          {stations.length === 1 ? "Base station" : "Base stations"} by channel · red ring = 0, 0
         </p>
       )}
       {below && <div className="border border-t-0 border-[var(--border)] bg-[var(--surface)]">{below}</div>}
 
       <p className="pt-1.5 text-xs leading-relaxed text-[var(--muted)]">
         {shown === "3d"
-          ? "Drag to turn the room, scroll to zoom, right-drag to pan. Double-click anything to swing round it. Click the room's walls or an obstacle to select it."
-          : canDraw3d ? "From above, to scale. The bottom edge is the front. Heights are above the floor where the drone takes off."
-          : "From above, to scale. This computer cannot draw the 3-D view (WebGL is unavailable), so the map stays in 2-D."}
+          ? "Drag to turn · scroll to zoom"
+          : canDraw3d ? "From above · bottom edge is the front"
+          : "From above · 3-D unavailable on this computer"}
       </p>
     </div>
   );

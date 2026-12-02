@@ -1,3 +1,7 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3's places: Fly, Missions, Flights, Drone,
+Settings — and where each old page went.
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog over every page, and End session no
 longer red.
@@ -15,12 +19,31 @@ PAGES AND WINDOWS — what the desktop app shows
 WHAT IT IS
 
 A left sidebar, a slim strip across the top, and one page at a time. The
-sidebar carries the pages, the Auto/Manual toggle and the account. The strip
-carries the sync state and — whenever a session is live — Land and Emergency
-stop.
+sidebar carries the places, the Auto/Manual toggle, a one-line drone status,
+Settings and the account. The strip carries the session state, sync and —
+whenever a session is live — Land and Emergency stop.
 
-  Home         where you are and what to do next; the sign-in form when signed
-               out. Opens first.
+THE PLACES (redesign v3, 2026-12-02 — look and layout only; every control works
+as before, and each old page lives on inside a place):
+
+  Fly          Home and Control. Before a session, Home's body sits under the
+               title (pages/home/HomePage.tsx GettingStarted: the drone's
+               Connect / Disconnect, the steps, Safety). Opens first.
+  Missions     Auto's mission list and editor (MissionStep), on its own page.
+               Picking one to fly switches the view to Auto and opens Fly's
+               flow on it — the same as choosing it in Auto's step 1.
+  Flights      Sessions and Playback as two views (pages/flights/), the same
+               two lists, never merged: they read different stores.
+  Drone        Set up, and the five live sensor windows as five choices on
+               one page (pages/drone/).
+  Settings     the DPP switch (moved from Control's header, its own rules and
+               note unchanged), dark mode, the dashboard link, the account.
+
+The old page names still mean where they did (App.tsx Destination): "setup",
+"sessions", "playback", a sensor window's key, "home" and "control".
+
+What each old page shows, now inside the places above:
+
   Control      the keys across the top, then two columns: the console on the
                left (vitals), the controls on the right (the
                action rail and the step's own controls). IN AUTO the page is
@@ -54,7 +77,10 @@ WHERE IT LIVES
   desktop/src/components/ProfileMenu.tsx the account menu
   desktop/src/lib/commandLog.ts          the console's log, and the narrator
   desktop/src/measure.ts                 the layout measurement (see below)
-  desktop/src/pages/home/                status and the next step
+  desktop/src/pages/home/                Fly's getting-started block
+  desktop/src/pages/flights/             Flights: Sessions | All flights
+  desktop/src/pages/drone/               Drone: Set up | Live sensors
+  desktop/src/pages/settings/            Settings
   desktop/src/pages/control/             the session flow, both modes, and:
                                            ConsolePane      the console (Vitals)
                                            AttitudeIndicator the ADI + compass
@@ -567,7 +593,10 @@ consumed-by       auto-control.txt
                   Field, Tabs and the ConsolePane
 
 
-LAST VERIFIED  2026-11-15 on feat/no-camera — the Camera tab, Capture and
+LAST VERIFIED  2026-12-02 on redesign/desktop-v3 (phase 1) — `pnpm build` passes; the
+harness built and measured headless at 720/900/1024/1280/1600 in both themes, all
+PASS, the self-test failing as it must; Fly, Settings, Drone and Flights looked at
+in screenshots (light 1440, dark 900). Before that, 2026-11-15 on feat/no-camera — the Camera tab, Capture and
 Drone Wi-Fi pages removed; `pnpm build` passes. The harness was NOT re-run in a
 browser this pass. 2026-09-29, against desktop/src and a headless measurement pass
 of the harness's Auto sections at 720/900/1024/1280/1600 in both themes and

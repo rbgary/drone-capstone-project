@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was created on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). After every mission or Manual flight lands, a dialog
 // that cannot be missed requires the inspection photos (gauges, lights or any other part),
@@ -158,16 +162,13 @@ export function Required({ flight, waiting, onUploaded, onDeclined, startDeclini
   return (
     <Frame labelledBy={titleId}>
       <p className="text-sm font-bold uppercase tracking-[0.06em]">
-        <StatusDot tone="warning">Required · operator step</StatusDot>
+        <StatusDot tone="warning">Required</StatusDot>
       </p>
       <h2 id={titleId} className="text-2xl font-bold text-[var(--heading)]">
-        Photograph the equipment you just inspected
+        Add inspection photos
       </h2>
       <p className="text-sm">
-        <strong>{flight.label}</strong> landed at {formatTime(flight.landed_at)}. Every inspection
-        flight needs photos of what was inspected on its route — gauges, indicator lights, or any
-        other part of the machine. Gauges are read for their pressure and system status; every
-        photo is kept with the flight's record. {waiting > 1 && <strong>{waiting} flights are waiting for photos; this is the oldest.</strong>}
+        <strong>{flight.label}</strong> · landed {formatTime(flight.landed_at)}{waiting > 1 && <> · {waiting} flights waiting</>}
       </p>
 
       {!declining ? (

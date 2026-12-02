@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The data pipeline on the Control page: the DPP switch, and the result of
  * the last flight.
@@ -41,7 +45,7 @@ export function ProcessingSwitch({ session, run }: { session: Session; run: Run 
       ? "Changes apply to the next flight."
       : chosen
         ? inSession ? "Your choice until this session ends." : "Your choice for the session you start next."
-        : "On by default.";
+        : "";
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Switch
@@ -163,10 +167,10 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
   return (
     <div className="grid gap-2">
       <p className="mono text-xs text-[var(--muted)]">
-        Flight {r.flight_id.slice(0, 8)} · processed {formatTime(r.created_at)} · pipeline {r.pipeline_version}
+        Processed {formatTime(r.created_at)}
       </p>
       {placeholder && (
-        <Message tone="idle" text="The pipeline ran, but its classify stage is not built yet (the team's work), so every point reads “insufficient data”. The readings below are real." />
+        <Message tone="idle" text="Classifier not built yet — every point reads “insufficient data”." />
       )}
       <ul className="grid gap-1.5">
         {r.points.map((p) => {
@@ -179,7 +183,7 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
                 <StatusDot tone={v.tone}>{v.text}</StatusDot>
               </span>
               <span className="text-[var(--muted)]">
-                {counts?.readings ?? 0} readings{p.reasons.length ? ` — ${p.reasons.join("; ")}` : ""}
+                {counts?.readings ?? 0} readings{p.reasons.length && !placeholder ? ` — ${p.reasons.join("; ")}` : ""}
               </span>
             </li>
           );
@@ -220,7 +224,7 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
 /** The switch and the last flight's result, as one panel. */
 export function DataPipelinePanel({ session, run }: { session: Session; run: Run }) {
   return (
-    <Panel title="Data processing" note="Turns a flight's readings into a verdict per inspection point, once the flight has landed. The switch is at the top of the page." bodyClassName="grid gap-3 px-4 py-3">
+    <Panel title="Data processing · last flight" bodyClassName="grid gap-3 px-4 py-3">
       <FlightResults session={session} run={run} />
     </Panel>
   );

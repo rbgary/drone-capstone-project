@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: plain status text; the mode left to the sidebar,
+// "barometer only" kept. Land and Emergency stop unchanged and still here.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). End session is a plain button, not red: red is the
 // Emergency stop's alone.
@@ -62,17 +66,16 @@ export function FlightStrip({
     // py-1.5, so a 44 px Land/Stop button makes this a 56 px strip rather than
     // a 60 px one. The buttons set the height here, not the padding.
     <header className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-1.5">
-      <div className="mono flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-[0.06em]">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
         {session && (
           <StatusDot tone={STATE_TONE[session.state]}>
             {activity ? `${STATE_LABEL[session.state]} · ${activity}` : STATE_LABEL[session.state]}
           </StatusDot>
         )}
-        {session && session.state !== "signed_out" && (
-          <span className="text-[var(--muted)]">
-            {session.mode}
-            {session.state !== "idle" && (session.assisted ? " · assisted" : " · barometer")}
-          </span>
+        {/* The mode is on the sidebar's switch; flying on the barometer alone
+            is the one thing about it worth repeating up here (redesign v3). */}
+        {session && !["signed_out", "idle"].includes(session.state) && !session.assisted && (
+          <span className="text-[var(--muted)]">barometer only</span>
         )}
       </div>
 

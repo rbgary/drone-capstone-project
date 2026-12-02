@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The live sensor windows.
  *
@@ -14,7 +18,7 @@
  */
 
 import type { ReactNode } from "react";
-import { HISTORY_S, type History } from "@/App";
+import { type History } from "@/App";
 import { LiveChart, type Sample } from "@/pages/windows/LiveChart";
 import type { Session, Telemetry } from "@/lib/agent";
 import { Button, PageHeader, Panel, Stat, StatusDot } from "@/components/ui";
@@ -126,11 +130,11 @@ export function SensorWindow({
   // appeared.
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <PageHeader eyebrow="Live sensors" title={page.label}>{page.note}</PageHeader>
+      <PageHeader title={page.label} />
       <div className="flex flex-wrap items-center gap-4">
         <p className="mono text-xs uppercase tracking-[0.06em]">
           <StatusDot tone={telemetry ? "good" : "idle"}>
-            {telemetry ? `Live · last ${HISTORY_S}s · 10 Hz` : "Waiting for the drone"}
+            {telemetry ? "Live" : "Waiting for the drone"}
           </StatusDot>
         </p>
         <Button onClick={onOpenLog}>Past sessions log →</Button>
@@ -211,7 +215,6 @@ function PowerWindow({ telemetry, history, onOpenLog }: WindowProps) {
         />
         <Stat
           label="Will it arm?" value={canfly == null ? null : canfly ? "Yes" : "No"}
-          hint="The drone's own verdict (sys.canfly)"
         />
         <Stat label="Power state" value={POWER_STATES[value(telemetry, "pm.state") ?? -1] ?? null} />
       </section>
@@ -240,12 +243,11 @@ function EnvironmentWindow({ telemetry, history, onOpenLog }: WindowProps) {
     <div className="grid gap-4">
       <section className="grid gap-3 sm:grid-cols-2">
         <Stat label="Temperature, raw sensor" value={value(telemetry, "baro.temp")} unit="°C"
-              digits={1} hint="Reads warm: the drone heats its own sensor" />
+              digits={1} />
         <Stat label="Pressure" value={value(telemetry, "baro.pressure")} unit="hPa" digits={1} />
       </section>
       <Panel
         title="Temperature (°C, raw)"
-        note="The corrected value is computed for the flight record; this is what the sensor reports."
       >
         <ChartLink onOpen={onOpenLog}>
           <LiveChart samples={series(history, (f) => f.values["baro.temp"] ?? null)} unit="°C" />
@@ -315,16 +317,13 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
       {received.length > 0 && usable.length < received.length && (
         <p role="status" className="rounded-lg border border-[var(--status-warning)] p-4 text-sm">
           <StatusDot tone="warning">
-            Station(s) {received.filter((s) => !usable.includes(s)).join(", ")} are received but
-            have no valid calibration or geometry for this room. Re-run geometry estimation in
-            cfclient — flying on them is what sent a drone into the wall.
+            Station(s) {received.filter((s) => !usable.includes(s)).join(", ")} have no geometry for this room. Re-run geometry estimation in cfclient before flying.
           </StatusDot>
         </p>
       )}
 
       <Panel
         title="Position uncertainty (cm)"
-        note="How sure the drone is of where it is. It must stay small: 8.9 m of wander at rest is what a drone with no base station signal reports."
       >
         <ChartLink onOpen={onOpenLog}>
           <LiveChart

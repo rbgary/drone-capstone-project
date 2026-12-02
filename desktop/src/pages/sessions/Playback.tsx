@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * MISSION PLAYBACK — one recorded flight, watched again (Sessions › a session
  * › a flight › Play back).
@@ -211,7 +215,7 @@ function Player({ data, title, startAt, startFullScreen }: {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow">
-            Playback · recorded, not simulated · {data.source === "supabase" ? "from Supabase" : "from this computer"}
+            {data.source === "supabase" ? "From Supabase" : "From this computer"}
           </p>
           <h2 className="wrap-anywhere text-lg font-bold text-[var(--heading)]">{label}</h2>
           <p className="text-xs">

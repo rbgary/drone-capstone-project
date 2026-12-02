@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the vitals get the history for their traces.
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The Hover test's hold time no longer passes
 // through here: the test moved to step ① with its own settings.
@@ -73,7 +76,7 @@ export function AutoControl({
   const [full, setFull] = useState(start?.full ?? false);
   const deck = (
     <FlightDeck intent={intent} mode={session.mode} telemetry={telemetry} session={session}
-                run={run} ready={ready} height={height} ambient={ambient} />
+                history={history} run={run} ready={ready} height={height} ambient={ambient} />
   );
   const flow = (
     <FullScreenFrame full={full} onExit={() => setFull(false)} session={session} run={run}>

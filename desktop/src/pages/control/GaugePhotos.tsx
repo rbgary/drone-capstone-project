@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The upload, the steps and the batch view are shared
 // with the required-photos dialog; the panel lists the recent batches; the steps fit any computer;
@@ -67,9 +71,9 @@ export function errorText(e: unknown, fallback: string): string {
 export function GaugeSteps() {
   return (
     <ol className="grid gap-2 text-sm">
-      <li><strong>1.</strong> With your phone, take a photo of <strong>each thing you inspected on the route</strong> — a gauge, an indicator light, or any other part of the machine. For a gauge, hold the phone square to the dial, with the pressure gauge <em>and</em> the system status gauge below it in the frame.</li>
-      <li><strong>2.</strong> Move the photos onto this computer, however you usually do — a cable, a photo-sync app, or a wireless transfer.</li>
-      <li><strong>3.</strong> Press <strong>Upload photos</strong> and pick them. HEIC, JPG or PNG, up to 25 MB each.</li>
+      <li><strong>1.</strong> Photograph each thing you inspected. Hold the phone square to gauges.</li>
+      <li><strong>2.</strong> Move the photos to this computer.</li>
+      <li><strong>3.</strong> Press <strong>Upload photos</strong> (HEIC, JPG or PNG, up to 25 MB).</li>
     </ol>
   );
 }
@@ -218,12 +222,11 @@ export function GaugePhotosPanel({ session, label }: {
   return (
     <Panel
       title="Inspection photos"
-      note="Every mission and Manual flight needs photos of what was inspected — gauges, lights or any other part. DroneDeck asks for them as soon as the drone lands. Gauges are read for their pressure and system status; every photo is kept."
       bodyClassName="grid gap-4 px-4 py-3"
     >
       {flightId && (
         <div className="flex flex-wrap items-center gap-3">
-          {more.button("Upload more photos for the last flight", "secondary")}
+          {more.button("Upload more photos", "secondary")}
         </div>
       )}
       {more.status}

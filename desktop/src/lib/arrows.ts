@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * What the arrow keys do, in words — the one place the Control page gets
  * them from (dronedeck/flight/keyframe.py decides; this only says it).
@@ -32,12 +36,12 @@ export function arrowWords(controls: Controls, assisted: boolean): ArrowWords {
   const live = controls.live;
   if (!live && !assisted) {
     return { short: "nose", warn: false,
-      line: "No base stations: ↑ flies the way the nose points at takeoff, and keeps that way however it turns. Hold Shift to reverse the arrows." };
+      line: "No base stations: ↑ = nose at takeoff. Shift reverses." };
   }
   if (!live) {
     if (controls.key_frame === "room") {
       return { short: CHOICE.room, warn: false,
-        line: "↑ flies it along the room's forward — the way you faced it when the base stations were set up — whichever way its nose points." };
+        line: "↑ = the room's forward." };
     }
     return { short: CHOICE.operator, warn: false,
       line: controls.operator
@@ -64,7 +68,7 @@ export function arrowWords(controls: Controls, assisted: boolean): ArrowWords {
         line: "↑ is the room's forward, whichever way the nose points." };
     case "takeoff":
       return { short: "nose", warn: false,
-        line: "↑ flies the way the nose pointed at takeoff. Hold Shift to reverse the arrows — for when it faces you." };
+        line: "↑ = nose at takeoff. Shift reverses." };
     case "nose":
       return { short: "nose", warn: true,
         line: "No heading reported: the arrows follow the nose, as the drone sees it." };

@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * What the window asked for, and what the agent said back.
  *
@@ -102,7 +106,7 @@ export function CommandLog({ lines, onClear, canExpand = true }: {
 
       <div className="flex items-center justify-between gap-3 border-t border-[var(--console-line)] bg-[var(--console)] px-3 py-1.5">
         <p className="mono min-w-0 truncate text-[10px] uppercase tracking-[0.08em] text-[var(--console-dim)]">
-          {lines.length} line{lines.length === 1 ? "" : "s"} · this window only, not the flight record
+          {lines.length} line{lines.length === 1 ? "" : "s"}
         </p>
         <div className="flex shrink-0 items-center gap-1">
           {canExpand && (

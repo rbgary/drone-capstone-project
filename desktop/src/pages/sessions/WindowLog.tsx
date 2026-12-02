@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /** One sensor window's readings, grouped by session. */
 
 import { useState } from "react";
@@ -6,7 +10,7 @@ import { formatDateTime, formatDuration } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
 import { WINDOWS, WINDOW_VARIABLES, type WindowKey } from "@/pages/windows/SensorWindow";
 import {
-  DashboardLink, Disclosure, HiddenByMode, LoadState, MODE_LABEL, READINGS_SHOWN, ReadingsTable,
+  DashboardLink, Disclosure, HiddenByMode, LoadState, MODE_LABEL, ReadingsTable,
   Who, useSessions,
 } from "./parts";
 
@@ -37,11 +41,7 @@ export function WindowLog({ windowKey, refreshKey, mode, onBack }: {
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <PageHeader eyebrow="Live sensors" title={`${page.label} log${allModes ? "" : ` · ${MODE_LABEL[mode]}`}`}>
-          Past sessions on this computer — the latest {SESSIONS_SHOWN}, with their most recent
-          {" "}{READINGS_SHOWN} {page.label.toLowerCase()} readings each. The live page shows what
-          the drone is doing right now.
-        </PageHeader>
+        <PageHeader eyebrow="Live sensors" title={`${page.label} log${allModes ? "" : ` · ${MODE_LABEL[mode]}`}`} />
         <DashboardLink>View all in the dashboard</DashboardLink>
       </div>
 

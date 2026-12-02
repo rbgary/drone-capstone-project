@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Fly, Missions, Flights, Drone and Settings;
+// the old page names still lead where they did.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Mounts the required gauge photos dialog, shown on
 // any page after a mission or Manual flight lands.
@@ -6,10 +10,9 @@
  * The DroneDeck window.
  *
  * A left sidebar for navigation, a strip across the top for flight state and
- * stopping, then one page at a time: Home (where you are and what to do next),
- * Control (what you do), and the live sensor windows (what the drone reports).
- * Home opens first — an operator who has just installed this needs the next
- * step, not eight tabs.
+ * stopping, then one page at a time (redesign v3, 2026-12-02): Fly (Home and
+ * Control), Missions, Flights (Sessions and Playback), Drone (Set up and the
+ * live sensor windows) and Settings. Fly opens first.
  *
  * The shell is copy-adapted from the web app's operator view, so the two read
  * as one product. The split between the two surfaces is not cosmetic:
@@ -47,17 +50,18 @@ import { useCommandLog, useSessionNarration, useStationNarration } from "@/lib/c
 import { ControlPage } from "@/pages/control/ControlPage";
 import { ModeLock } from "@/pages/control/ModeLock";
 import { sessionOpen, shownMode } from "@/lib/sessionMode";
-import { HomePage } from "@/pages/home/HomePage";
+import { GettingStarted } from "@/pages/home/HomePage";
 import { FlightStrip } from "@/components/FlightStrip";
 import { Sidebar } from "@/components/Sidebar";
-import { SessionsPage } from "@/pages/sessions/SessionsPage";
-import { PlaybackPage } from "@/pages/playback/PlaybackPage";
-import { WindowLog } from "@/pages/sessions/WindowLog";
 import { StartupPage } from "@/pages/startup/StartupPage";
-import { SensorWindow, type WindowKey } from "@/pages/windows/SensorWindow";
-import { Message } from "@/components/ui";
+import { type WindowKey } from "@/pages/windows/SensorWindow";
+import { FlightsPage, type FlightsView } from "@/pages/flights/FlightsPage";
+import { DronePage, type DroneView } from "@/pages/drone/DronePage";
+import { SettingsPage } from "@/pages/settings/SettingsPage";
+import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
+import type { FlowStart } from "@/pages/control/auto/MissionFlow";
+import { Message, PageHeader } from "@/components/ui";
 import { GaugePhotosRequired } from "@/components/GaugePhotosRequired";
-import { SetupPage } from "@/pages/setup/SetupPage";
 import { intentFromKeys, isShift, KEY_MAP, sameIntent } from "@/lib/keys";
 
 export { KEY_MAP } from "@/lib/keys";
@@ -67,7 +71,16 @@ const HISTORY_LIMIT = HISTORY_S * 10;      // 10 Hz
 
 export type History = { t: number; values: Record<string, number>; height_m: number | null }[];
 
-export type Page = "home" | "setup" | "control" | "sessions" | "playback" | WindowKey;
+/** The places in the sidebar (redesign v3, 2026-12-02). */
+export type Page = "fly" | "missions" | "flights" | "drone" | "settings";
+
+/**
+ * Where a button can send the operator: a place, or one of the old page names,
+ * which still mean exactly where they used to — "setup" is Drone › Set up,
+ * "sessions" is Flights › Sessions, "playback" is Flights › All flights, a
+ * sensor window's key is Drone › Live sensors on that window.
+ */
+export type Destination = Page | "home" | "control" | "setup" | "sessions" | "playback" | WindowKey;
 
 /** A command, and what to call it in the log. */
 export type Run = (action: () => Promise<unknown>, label?: string) => Promise<void>;
@@ -78,14 +91,28 @@ export default function App() {
   const [telemetry, setTelemetry] = useState<Telemetry | null>(null);
   const [history, setHistory] = useState<History>([]);
   const [connected, setConnected] = useState(false);
-  const [page, setPageState] = useState<Page>("home");
-  // Drill-downs within a page: one session's detail, or a window's history log.
+  const [page, setPageState] = useState<Page>("fly");
+  // Views and drill-downs within a page: Flights' list and one session, Drone's
+  // view and sensor window and that window's history log.
+  const [flightsView, setFlightsView] = useState<FlightsView>("sessions");
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [logWindow, setLogWindow] = useState<WindowKey | null>(null);
-  const setPage = useCallback((next: Page) => {
-    setPageState(next);
+  const [droneView, setDroneView] = useState<DroneView>("setup");
+  const [sensor, setSensor] = useState<WindowKey>("flight");
+  const [logOpen, setLogOpen] = useState(false);
+  // A mission picked on the Missions page opens Fly's flow on it.
+  const [flyStart, setFlyStart] = useState<FlowStart | undefined>(undefined);
+  const setPage = useCallback((to: Destination) => {
     setSessionId(null);
-    setLogWindow(null);
+    setLogOpen(false);
+    switch (to) {
+      case "home": case "control": case "fly": setPageState("fly"); break;
+      case "setup": setDroneView("setup"); setPageState("drone"); break;
+      case "sessions": setFlightsView("sessions"); setPageState("flights"); break;
+      case "playback": setFlightsView("all"); setPageState("flights"); break;
+      case "flight": case "power": case "environment": case "motion": case "positioning":
+        setSensor(to); setDroneView("sensors"); setPageState("drone"); break;
+      default: setPageState(to);
+    }
   }, []);
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
@@ -292,6 +319,14 @@ export default function App() {
   // opens on its own mode's page.
   useEffect(() => { if (!open) setLookingAt(null); }, [open]);
 
+  // The Auto/Manual switch. A session keeps its mode until it ends: the switch
+  // then only changes the page you look at. With none open it sets the mode the
+  // next session opens in.
+  const setMode = (mode: Mode) => {
+    if (open) setLookingAt(mode === session?.mode ? null : mode);
+    else void run(() => api.setMode(mode), `Set mode to ${mode}`);
+  };
+
   return (
     <div className="flex h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar
@@ -303,13 +338,8 @@ export default function App() {
         // the Control page's console, which is what the operator is watching.
         flying={Boolean(flying)}
         mode={viewMode}
-        onSetMode={(mode) => {
-          // A session keeps its mode until it ends: the switch then only
-          // changes the page you look at. With none open it sets the mode the
-          // next session opens in.
-          if (open) setLookingAt(mode === session?.mode ? null : mode);
-          else void run(() => api.setMode(mode), `Set mode to ${mode}`);
-        }}
+        onSetMode={setMode}
+        battery={telemetry?.values["pm.vbat"] ?? session?.drone?.battery_v ?? null}
         onSignOut={() => void run(api.signOut, "Sign out")}
       />
 
@@ -346,18 +376,9 @@ export default function App() {
               <Message tone="critical" text={refused} />
             ) : starting ? (
               <StartupPage connected={connected} />
-            ) : page === "home" ? (
-              <HomePage
-                session={session}
-                telemetry={telemetry}
-                sync={sync}
-                connected={connected}
-                run={run}
-                onGo={setPage}
-              />
-            ) : page === "control" && open && session && viewMode !== session.mode ? (
+            ) : page === "fly" && open && session && viewMode !== session.mode ? (
               <ModeLock session={session} looking={viewMode} onBack={() => setLookingAt(null)} />
-            ) : page === "control" ? (
+            ) : page === "fly" ? (
               <ControlPage
                 session={session}
                 telemetry={telemetry}
@@ -367,24 +388,42 @@ export default function App() {
                 run={run}
                 logLines={logLines}
                 onClearLog={clearLog}
-                onOpenSessions={() => setPage("sessions")}
+                autoStart={flyStart}
+                // Home's body, until a session starts: the drone's connection,
+                // the steps, the safety notes (HomePage.tsx GettingStarted).
+                intro={!session || ["signed_out", "idle"].includes(session.state) ? (
+                  <GettingStarted session={session} telemetry={telemetry} sync={sync}
+                                  connected={connected} run={run} onGo={setPage} />
+                ) : undefined}
               />
-            ) : page === "setup" ? (
-              <SetupPage session={session} setup={setupState} run={run} onGo={setPage} />
-            ) : page === "sessions" ? (
-              <SessionsPage refreshKey={historyKey} mode={viewMode} selectedId={sessionId} onSelect={setSessionId} />
-            ) : page === "playback" ? (
-              <PlaybackPage refreshKey={historyKey} mode={viewMode} />
-            ) : logWindow === page ? (
-              <WindowLog windowKey={page} refreshKey={historyKey} mode={viewMode} onBack={() => setLogWindow(null)} />
+            ) : page === "missions" ? (
+              <div className="grid gap-5">
+                <PageHeader title="Missions" />
+                <MissionStep
+                  run={run}
+                  telemetry={telemetry}
+                  selectedId={null}
+                  // Picking one to fly is what Auto's step 1 does: Fly opens
+                  // on it, in Auto — the sidebar's switch, pressed for you.
+                  onUse={(mission) => {
+                    if (viewMode !== "auto") setMode("auto");
+                    setFlyStart({ step: 2, missionId: mission.id });
+                    setPage("fly");
+                  }}
+                />
+              </div>
+            ) : page === "flights" ? (
+              <FlightsPage view={flightsView} onView={(v) => { setFlightsView(v); setSessionId(null); }}
+                           refreshKey={historyKey} mode={viewMode}
+                           sessionId={sessionId} onSelectSession={setSessionId} />
+            ) : page === "drone" ? (
+              <DronePage view={droneView} onView={(v) => { setDroneView(v); setLogOpen(false); }}
+                         sensor={sensor} onSensor={(k) => { setSensor(k); setLogOpen(false); }}
+                         logOpen={logOpen} onLog={setLogOpen}
+                         session={session} setup={setupState} telemetry={telemetry} history={history}
+                         run={run} onGo={setPage} refreshKey={historyKey} mode={viewMode} />
             ) : (
-              <SensorWindow
-                windowKey={page}
-                telemetry={telemetry}
-                history={history}
-                session={session}
-                onOpenLog={() => setLogWindow(page)}
-              />
+              <SettingsPage session={session} run={run} />
             )}
           </div>
         </main>

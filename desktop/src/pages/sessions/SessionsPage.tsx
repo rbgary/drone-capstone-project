@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /** Every session this computer recorded, and one session in full. */
 
 import { useCallback, useEffect, useState } from "react";
@@ -30,10 +34,7 @@ export function SessionsPage({ refreshKey, mode, selectedId, onSelect }: {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <PageHeader eyebrow="Operate" title={allModes ? "Sessions" : `${MODE_LABEL[mode]} sessions`}>
-          Every session run on this computer: who ran it, when it started and ended, and what the
-          drone reported. Open one for its flights and readings. Everyone's flights, to watch
-          again, are under Playback in the sidebar.
-        </PageHeader>
+</PageHeader>
         <DashboardLink>View all in the dashboard</DashboardLink>
       </div>
 
@@ -108,10 +109,7 @@ function SessionDetailBody({ record, mode, onPlay }: {
   return (
     <>
       <PageHeader title={`Session · ${formatDateTime(record.started_at)}`}>
-        Run by {record.operator_name && record.operator_name !== record.operator_email
-          ? `${record.operator_name} (${record.operator_email})`
-          : record.operator_email}{" "}
-        on drone {record.drone_hardware_id ?? "unknown"}.
+        {record.operator_name ?? record.operator_email}
       </PageHeader>
 
       {/* One row of eight rather than two of four: the whole summary of a
@@ -125,9 +123,9 @@ function SessionDetailBody({ record, mode, onPlay }: {
               hint={`${record.mode === "auto" ? "Auto" : "Manual"}${record.assisted ? "" : " · unassisted"}`} />
         <Stat label="Battery start" value={s.battery_start_v} unit="V" />
         <Stat label="Battery lowest" value={s.battery_min_v} unit="V" />
-        <Stat label="Highest" value={s.max_height_m} unit="m" hint="Above the floor at takeoff" />
+        <Stat label="Highest" value={s.max_height_m} unit="m" />
         <Stat label="Temperature" value={s.temp_min_c != null ? `${formatNumber(s.temp_min_c, 1)}–${formatNumber(s.temp_max_c, 1)}` : null}
-              unit="°C" hint="Raw sensor range" />
+              unit="°C" />
       </section>
 
       <Panel title={mode ? `${MODE_LABEL[mode]} flights` : "Flights"}>
@@ -157,10 +155,10 @@ function SessionDetailBody({ record, mode, onPlay }: {
         )}
       </Panel>
 
-      {WINDOWS.map((w, index) => (
+      {WINDOWS.map((w) => (
         <Disclosure
           key={w.key}
-          open={index === 0}
+          open={false}
           summaryClassName="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5"
           summary={
             <>

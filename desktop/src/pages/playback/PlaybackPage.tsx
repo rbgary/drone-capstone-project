@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * PLAYBACK — its own page, in the sidebar (2026-10-11, Samuel: "make it have
  * its own page … put it at the sidebar … click there, see all the flights,
@@ -26,10 +30,7 @@ export function PlaybackPage({ refreshKey, mode }: { refreshKey: unknown; mode: 
 
   return (
     <div className="grid gap-4">
-      <PageHeader eyebrow="Operate" title="Playback">
-        Every flight you can watch again: this computer's, and everyone's in Supabase. Choose one to
-        play it back on the room map — where the drone was at every moment, against the plan it flew.
-      </PageHeader>
+      <PageHeader eyebrow="Operate" title="Playback" />
       <AllFlights refreshKey={refreshKey} mode={mode} onPlay={setPlaying} />
     </div>
   );

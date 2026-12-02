@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Set up lives under Drone; its last step goes to Fly.
+
 /**
  * Set up — from a drone out of the box to a session.
  *
@@ -38,7 +41,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { Page, Run } from "@/App";
+import type { Destination, Run } from "@/App";
 import {
   AgentError, api, type BaseStation, type Session, type SetupCommand,
   type SetupState, type StationStatus,
@@ -52,7 +55,7 @@ export function SetupPage({ session, setup, run, onGo }: {
   session: Session | null;
   setup: SetupState | null;
   run: Run;
-  onGo: (page: Page) => void;
+  onGo: (to: Destination) => void;
 }) {
   const radio = session?.radio?.state;
   const installed = setup?.phase === "done";
@@ -103,8 +106,8 @@ export function SetupPage({ session, setup, run, onGo }: {
 
         <Item n={4} title="Fly" done={done("session")} open={current === "session"}
               summary="Session running">
-          <p className="text-sm">The drone is set up. In Control › Auto, ② Position measures where the base station stands from where the drone sits, then the flyable space, the plan, and Fly.</p>
-          <div><Button variant="primary" onClick={() => onGo("control")}>Go to Control</Button></div>
+          <p className="text-sm">The drone is set up.</p>
+          <div><Button variant="primary" onClick={() => onGo("fly")}>Go to Fly</Button></div>
         </Item>
       </ol>
     </div>
@@ -210,10 +213,9 @@ export function Install({ setup, run, busy, command }: {
   return (
     <div className="grid gap-4">
       <ol className="grid gap-1 text-sm">
-        <li><strong>1.</strong> Quit DroneDeck (⌘Q) — while it is open it holds the radio.</li>
-        <li><strong>2.</strong> Open Terminal (on Windows, PowerShell), paste a line below and press Return.</li>
-        <li><strong>3.</strong> Keep the drone on and the dongle plugged in until it says it is done.</li>
-        <li><strong>4.</strong> Open DroneDeck again and press Check what&apos;s on the drone.</li>
+        <li><strong>1.</strong> Quit DroneDeck (⌘Q).</li>
+        <li><strong>2.</strong> Paste the line below into Terminal (PowerShell on Windows).</li>
+        <li><strong>3.</strong> When it&apos;s done, reopen DroneDeck and press Check.</li>
       </ol>
 
       {cmd === null ? (
@@ -226,8 +228,10 @@ export function Install({ setup, run, busy, command }: {
       ) : (
         <div className="grid gap-4">
           <CommandRow title="Install what is missing" line={cmd.command} main
-                      note="Writes only what the drone lacks — about 5 minutes. Nothing it already has is touched." />
-          <div className="grid gap-3">
+                      note="About 5 minutes." />
+          <details className="group">
+          <summary className="cursor-pointer list-none text-sm font-medium text-[var(--muted)]">More commands ›</summary>
+          <div className="grid gap-3 pt-3">
             <p className="eyebrow">Reinstall one part</p>
             {REINSTALL.map((r) => (
               <CommandRow key={r.parts} title={r.label} note={r.note}
@@ -236,6 +240,7 @@ export function Install({ setup, run, busy, command }: {
           </div>
           <CommandRow title="Only read what is installed" line={cmd.check}
                       note="Changes nothing on the drone." />
+          </details>
         </div>
       )}
 
@@ -243,10 +248,9 @@ export function Install({ setup, run, busy, command }: {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">On this drone</p>
           <Button disabled={busy || checking} onClick={() => void run(api.setupCheck, "Check what is on the drone")}>
-            Check what&apos;s on the drone
+            Check
           </Button>
         </div>
-        <p className="text-xs">Only reads — it never writes to the drone.</p>
         {busy && <Message tone="warning" text="End the session first — reading the drone needs the radio." />}
         {checking && <Spinner label={setup?.message ?? "Reading the drone…"} />}
         {read && !checking && (

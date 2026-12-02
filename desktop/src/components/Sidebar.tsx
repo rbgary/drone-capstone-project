@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the new places, a softer mode switch, a drone
+// status card at the foot, and Settings in place of the dashboard link and dark mode.
+
 /**
  * The window's left rail.
  *
@@ -34,13 +38,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Mode, Session } from "@/lib/agent";
 import { modeName, sessionOpen } from "@/lib/sessionMode";
-import { TONE_COLOR, TONE_ICON, type Tone } from "@/components/ui";
+import { StatusDot, TONE_COLOR, TONE_ICON, type Tone } from "@/components/ui";
 import type { Page } from "@/App";
-import { NAV_GROUPS } from "@/components/nav-items";
+import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from "@/components/nav-items";
 import { ProfileMenu } from "@/components/ProfileMenu";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/Wordmark";
-import { openDashboard } from "@/lib/web";
 
 type Locked = "expanded" | "collapsed";
 
@@ -78,8 +80,10 @@ function loadLocked(): Locked {
 }
 
 export function Sidebar({
-  page, onNavigate, session, starting, flying, mode: shown, onSetMode, onSignOut, badges = {},
+  page, onNavigate, session, starting, flying, mode: shown, onSetMode, onSignOut, badges = {}, battery = null,
 }: {
+  /** The drone's battery, for the status card at the foot: live, else the agent's last reading. */
+  battery?: number | null;
   /** A status dot beside an item — Drone Wi-Fi's join state, for one. */
   badges?: Partial<Record<Page, { tone: Tone; label: string }>>;
   page: Page;
@@ -157,8 +161,8 @@ export function Sidebar({
         <div className="flex items-center gap-2 px-2 py-3">
           <button
             type="button"
-            onClick={() => onNavigate("home")}
-            aria-label="DroneDeck — go to Home"
+            onClick={() => onNavigate("fly")}
+            aria-label="DroneDeck — go to Fly"
             className="flex min-w-0 items-center"
           >
             <Wordmark showName={expanded} />
@@ -181,11 +185,10 @@ export function Sidebar({
         </div>
 
         <div className={expanded ? "px-3 pb-3" : "px-2 pb-3"}>
-          {expanded && <p className="eyebrow pb-1.5">Flight mode</p>}
           <div
             role="group"
             aria-label="Flight mode"
-            className={`flex border border-[var(--border)] ${expanded ? "" : "flex-col"}`}
+            className={`flex gap-0.5 rounded-lg bg-[var(--surface-2)] p-0.5 ${expanded ? "" : "flex-col"}`}
           >
             {(["auto", "manual"] as Mode[]).map((mode) => (
               <button
@@ -200,90 +203,47 @@ export function Sidebar({
                       : expanded ? undefined : `${mode} mode`
                 }
                 onClick={() => onSetMode(mode)}
-                className={`min-h-8 flex-1 text-[10px] font-semibold uppercase tracking-[0.08em] disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`min-h-8 flex-1 rounded-md text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
                   shown === mode
-                    ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                    : "text-[var(--muted)] hover:bg-[var(--surface-2)]"
+                    ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
                 }`}
               >
-                {expanded ? mode : mode.charAt(0).toUpperCase()}
+                {expanded ? modeName(mode) : mode.charAt(0).toUpperCase()}
               </button>
             ))}
           </div>
           {expanded && open && session && (
-            <p className="pt-1.5 text-xs">{modeName(session.mode)} session open</p>
+            <p className="pt-1.5 text-xs text-[var(--muted)]">{modeName(session.mode)} session open</p>
           )}
         </div>
 
         <nav aria-label="Pages" className="console-scroll flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 pb-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              {expanded
-                ? <p className="eyebrow px-2 pb-1.5">{group.label}</p>
-                : <div aria-hidden="true" className="mx-2 mb-1.5 border-t border-[var(--border)]" />}
-              <ul>
-                {group.items.map((item) => {
-                  const current = page === item.key;
-                  const badge = badges[item.key];
-                  return (
-                    <li key={item.key}>
-                      <button
-                        type="button"
-                        aria-current={current ? "page" : undefined}
-                        onClick={() => onNavigate(item.key)}
-                        // Collapsed, the label is the accessible name and the
-                        // native tooltip — an icon alone names nothing.
-                        title={expanded ? undefined : item.label}
-                        aria-label={badge ? `${item.label}: ${badge.label}` : item.label}
-                        className={`flex min-h-9 w-full items-center gap-2.5 px-2 text-left text-sm font-medium transition-colors ${
-                          current
-                            ? "bg-[var(--surface-2)] text-[var(--heading)] shadow-[inset_3px_0_0_var(--primary)]"
-                            : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
-                        }`}
-                      >
-                        <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
-                          <path d={item.icon} />
-                        </svg>
-                        {expanded && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
-                        {badge && (
-                          <span
-                            aria-hidden="true"
-                            title={badge.label}
-                            className={`shrink-0 text-[10px] leading-none ${expanded ? "" : "-ml-2.5 -mt-3"}`}
-                            style={{ color: TONE_COLOR[badge.tone] }}
-                          >
-                            {TONE_ICON[badge.tone]}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
+              {group.label && expanded && <p className="eyebrow px-2 pb-1.5">{group.label}</p>}
+              <ul className="grid gap-0.5">
+                {group.items.map((item) => (
+                  <li key={item.key}>
+                    <NavButton item={item} current={page === item.key} expanded={expanded}
+                               badge={badges[item.key]} onNavigate={onNavigate} />
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
         </nav>
 
-        <div className="border-t border-[var(--border)] p-2">
-          {/* The web sidebar's "View site" slot. Here it is the dashboard. */}
-          <button
-            type="button"
-            onClick={() => void openDashboard("/app")}
-            title="Open the dashboard"
-            aria-label="Open the dashboard"
-            className="flex min-h-9 w-full items-center gap-2.5 px-2 text-left text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5h5v5M19 5l-7 7M10 5H6a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-4" />
-            </svg>
-            {expanded && <span className="truncate">Open the dashboard</span>}
-          </button>
-          <ThemeToggle wide={expanded} />
+        <div className="grid gap-1 border-t border-[var(--border)] p-2">
+          {/* What the drone is doing, in one line — the same words wherever
+              you are. "Open the dashboard" and dark mode moved to Settings. */}
+          <DroneCard session={session} battery={battery} expanded={expanded} />
+          <NavButton item={SETTINGS_ITEM} current={page === "settings"} expanded={expanded} onNavigate={onNavigate} />
           <ProfileMenu
             session={session}
             placement="up"
             wide={expanded}
-            onSignIn={() => onNavigate("home")}
+            onSignIn={() => onNavigate("fly")}
             onSignOut={onSignOut}
           />
           {/* Collapsed, the pin has nowhere in the header to live. */}
@@ -302,6 +262,78 @@ export function Sidebar({
           )}
         </div>
       </aside>
+    </div>
+  );
+}
+
+function NavButton({ item, current, expanded, badge, onNavigate }: {
+  item: NavItem;
+  current: boolean;
+  expanded: boolean;
+  badge?: { tone: Tone; label: string };
+  onNavigate: (page: Page) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={current ? "page" : undefined}
+      onClick={() => onNavigate(item.key)}
+      // Collapsed, the label is the accessible name and the native tooltip —
+      // an icon alone names nothing.
+      title={expanded ? undefined : item.label}
+      aria-label={badge ? `${item.label}: ${badge.label}` : item.label}
+      className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium transition-colors ${
+        current
+          ? "bg-[var(--surface-2)] text-[var(--foreground)]"
+          : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+      }`}
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+        <path d={item.icon} fillRule="evenodd" clipRule="evenodd" />
+      </svg>
+      {expanded && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+      {badge && (
+        <span
+          aria-hidden="true"
+          title={badge.label}
+          className={`shrink-0 text-[10px] leading-none ${expanded ? "" : "-ml-2.5 -mt-3"}`}
+          style={{ color: TONE_COLOR[badge.tone] }}
+        >
+          {TONE_ICON[badge.tone]}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** One line on the drone, from the session the agent publishes — never a threshold of our own. */
+export function droneStatus(session: Session | null, battery: number | null): { tone: Tone; title: string; detail: string } {
+  const volts = battery != null ? `${battery.toFixed(2)} V` : null;
+  if (!session || session.state === "signed_out") return { tone: "idle", title: "Signed out", detail: "Sign in on Fly" };
+  if (session.state === "checks_failed") return { tone: "critical", title: "Not ready", detail: "Checks failed" };
+  if (session.state === "ready" || session.state === "busy") {
+    return { tone: "good", title: session.activity ? "Flying" : "Drone ready", detail: volts ?? "In session" };
+  }
+  if (session.state === "starting" || session.state === "awaiting_confirmation") {
+    return { tone: "warning", title: "Checking", detail: volts ?? "Running the checks" };
+  }
+  if (session.radio?.state === "connected") return { tone: "good", title: "Drone connected", detail: volts ?? "Standby" };
+  return { tone: "idle", title: "No drone", detail: session.radio?.message ?? "Plug in the radio" };
+}
+
+function DroneCard({ session, battery, expanded }: { session: Session | null; battery: number | null; expanded: boolean }) {
+  const s = droneStatus(session, battery);
+  if (!expanded) {
+    return (
+      <p className="flex min-h-9 items-center justify-center" title={`${s.title} · ${s.detail}`}>
+        <StatusDot tone={s.tone}><span className="sr-only">{s.title}</span></StatusDot>
+      </p>
+    );
+  }
+  return (
+    <div className="rounded-lg border border-[var(--border)] px-3 py-2.5 text-sm" role="status">
+      <p className="font-semibold"><StatusDot tone={s.tone}>{s.title}</StatusDot></p>
+      <p className="truncate pl-5 text-xs text-[var(--muted)]">{s.detail}</p>
     </div>
   );
 }

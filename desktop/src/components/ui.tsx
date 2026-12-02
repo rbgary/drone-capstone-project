@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: plain page titles and section headings, no eyebrow.
+
 /**
  * The small pieces every window is built from.
  *
@@ -155,9 +158,11 @@ export function PageHeader({ title, eyebrow, children }: {
   children?: ReactNode;
 }) {
   return (
-    <header className="grid gap-1.5">
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h1 className="wrap-anywhere text-[22px] font-bold leading-tight tracking-[-0.015em] text-[var(--heading)]">
+    <header className="grid gap-1">
+      {/* The sidebar already says where you are; the eyebrow is kept as a prop
+          so callers compile, and no longer drawn (redesign v3). */}
+      {void eyebrow}
+      <h1 className="wrap-anywhere text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--foreground)]">
         {title}
       </h1>
       {children && <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{children}</p>}
@@ -179,12 +184,10 @@ export function Panel({
 }) {
   return (
     <section className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3">
-        {/* The rule is decorative (it carries no meaning colour has to convey);
-            the title's own colour is the measured --heading token. Square now,
-            like everything else — see --radius-* in styles.css. */}
-        <h2 className="flex min-w-0 items-center gap-2.5 text-sm font-bold uppercase tracking-[0.06em] text-[var(--heading)]">
-          <span aria-hidden="true" className="h-3.5 w-0.5 shrink-0 bg-[var(--primary)]" />
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
+        {/* Plain text in the body colour, no rule beside it (redesign v3): the
+            heading names the panel; colour and caps are kept for state. */}
+        <h2 className="min-w-0 text-[15px] font-semibold text-[var(--foreground)]">
           {title}
         </h2>
         {action}
@@ -194,7 +197,7 @@ export function Panel({
       {note && (
         <p className="max-w-3xl px-5 pt-4 text-sm leading-relaxed text-[var(--muted)]">{note}</p>
       )}
-      <div className={bodyClassName || "p-5"}>{children}</div>
+      <div className={bodyClassName || "px-5 pb-5 pt-3"}>{children}</div>
     </section>
   );
 }
@@ -248,7 +251,7 @@ export function Switch({ on, label, onClick, disabled, title }: {
       disabled={disabled}
       title={title}
       onClick={onClick}
-      className="inline-flex min-h-9 items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold disabled:opacity-40"
+      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold disabled:opacity-40"
     >
       <span aria-hidden="true"
             className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
@@ -307,5 +310,38 @@ export function Spinner({ label }: { label: string }) {
       />
       {label}
     </p>
+  );
+}
+
+/**
+ * Two to five choices that swap what one page shows — Flights' Sessions and
+ * All flights, Drone's Set up & health and Live sensors (redesign v3).
+ * A group of pressed buttons, not tabs with panels: each choice is a view of
+ * the same page, and the page owns what it renders.
+ */
+export function Segmented<K extends string>({ options, value, onChange, label }: {
+  options: readonly { key: K; label: string }[];
+  value: K;
+  onChange: (key: K) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-0.5 rounded-lg bg-[var(--surface-2)] p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          aria-pressed={value === o.key}
+          onClick={() => onChange(o.key)}
+          className={`min-h-9 rounded-md px-3.5 text-sm font-medium ${
+            value === o.key
+              ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
+              : "text-[var(--muted)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
