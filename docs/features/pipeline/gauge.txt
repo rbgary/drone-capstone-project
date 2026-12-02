@@ -1,3 +1,6 @@
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records the indicator-light reader (section 1b).
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog after every mission or Manual landing,
 what is owed and declining it, and that the migrations are applied; photos of any part of
@@ -10,7 +13,8 @@ sent through the agent, read, and shown with each photo's labels.
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
+Last verified: 2026-12-01 on light-reader-integration — the lights split out to lights.txt and
+the dial.py and status.py bands re-read for health.txt; ruff, mypy and pytest green. Before that, 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
 dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
 tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
 declining needs a reason and is audited, a broken listener never stops a
@@ -60,6 +64,13 @@ systemStatusReaderColor); they are now the modules below, and the scripts are
 gone. The two gauges used to be read by separate scripts that each drew their
 own picture; one photo now makes one picture.
 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+1b. THE TWO LIGHTS  (moved to lights.txt, 2026-12-01)
+--------------------------------------------------------------------------------
+Every photo is also searched for the two indicator domes: ON, off, unknown, or
+not visible. How, what is guarded, and what is still wrong: lights.txt. They are
+stored in gauge_images.detail.lights (jsonb), with no migration.
+
 --------------------------------------------------------------------------------
 2. WHERE IT LIVES
 --------------------------------------------------------------------------------
@@ -71,6 +82,7 @@ backend/agent/dronedeck/pipeline/gauge/
     status.py    the system status gauge, greyscale; found below the
                  pressure gauge                                  (systemStatusReader)
     status_color.py  the same, multiscale, for colour photos     (systemStatusReaderColor)
+    lights.py    the two indicator lights (lights.txt)
     annotate.py  THE picture: both dials marked, both results top right
     photo.py     read_photo(bytes) -> PhotoResult: THE entry point
 backend/agent/dronedeck/gauge_worker.py   claims photos from Supabase, reads
@@ -317,6 +329,11 @@ The old contact sheets (--sheet) were dropped: the web shows each photo itself.
 --------------------------------------------------------------------------------
 9. RELATED
 --------------------------------------------------------------------------------
+consumed-by       lights.txt
+                  lights.py reads the same photo; its result rides in detail.lights
+consumed-by       health.txt
+                  the gauge states, per photo, are two of the five readings of the fault verdict;
+                  the worker's on_batch_done runs the model when a flight's last batch is read
 consumed-by       ../desktop/auto-control.txt
                   the Gauge photos panel under a landed mission's outcome
 consumed-by       ../desktop/pages-and-windows.txt

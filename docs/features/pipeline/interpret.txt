@@ -78,3 +78,5 @@ consumed-by       session.txt
                   the words for a session's ground findings
 consumed-by       calibrate.txt
                   WARNING_FACTOR and CRITICAL_FACTOR, measured
+consumed-by       health.txt
+                  the findings' severities and events are two of the five readings of the fault verdict
