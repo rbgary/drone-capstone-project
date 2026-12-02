@@ -1,3 +1,13 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 17: sensor buttons share the Live row; channel
+// names; "Measured in this room"; the drone's own positioned verdict.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
+// them: Fly, and Drone › Set up & health. The Positioning page no longer points to cfclient, which
+// DroneDeck does not install.
+// Page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -22,6 +32,7 @@ import { type History } from "@/App";
 import { LiveChart, type Sample } from "@/pages/windows/LiveChart";
 import type { Session, Telemetry } from "@/lib/agent";
 import { Button, PageHeader, Panel, Stat, StatusDot } from "@/components/ui";
+import { channelOf } from "@/lib/stationsHeard";
 
 export type WindowKey = "flight" | "power" | "environment" | "motion" | "positioning";
 
@@ -116,8 +127,11 @@ function stations(mask: number | null): number[] {
 }
 
 export function SensorWindow({
-  windowKey, telemetry, history, session, onOpenLog,
+  windowKey, telemetry, history, session, onOpenLog, controls,
 }: {
+  /** The sensor buttons, on the same row as Live and the log (v3 page 17);
+   *  when given, the sensor's own heading is not shown — the button says it. */
+  controls?: ReactNode;
   windowKey: WindowKey;
   telemetry: Telemetry | null;
   history: History;
@@ -130,9 +144,9 @@ export function SensorWindow({
   // appeared.
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <PageHeader title={page.label} />
+      {controls ?? <PageHeader title={page.label} />}
       <div className="flex flex-wrap items-center gap-4">
-        <p className="mono text-xs uppercase tracking-[0.06em]">
+        <p className="text-xs">
           <StatusDot tone={telemetry ? "good" : "idle"}>
             {telemetry ? "Live" : "Waiting for the drone"}
           </StatusDot>
@@ -279,7 +293,7 @@ function MotionWindow({ telemetry, history, onOpenLog }: WindowProps) {
         </ChartLink>
       </Panel>
       <p className="text-sm text-[var(--muted)]">
-        The same gyroscope readings drive the attitude indicator on Control, in the
+        The same gyroscope readings drive the attitude indicator on Fly, in the
         console's Vitals tab — this page is the raw stream, that one is the picture.
       </p>
     </div>
@@ -292,6 +306,10 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
   const calibrated = stations(value(telemetry, "lighthouse.bsCalVal"));
   const stored = stations(value(telemetry, "lighthouse.bsAvailable"));
   const usable = received.filter((s) => geometry.includes(s) && calibrated.includes(s));
+  // Channel names, as Fly and Set up say them (v3 page 17), not the drone's 0-based ids.
+  const ch = (ids: number[]) => (ids.length ? ids.map(channelOf).join(", ") : "none");
+  // The drone's own verdict, as Fly's Live card (flight rule 5) — not a count of our own.
+  const positioned = telemetry?.positioned === true;
   const varXY = Math.max(
     value(telemetry, "kalman.varPX") ?? 0, value(telemetry, "kalman.varPY") ?? 0,
   );
@@ -300,12 +318,12 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
     <div className="grid gap-4">
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat
-          label="Base stations received" value={received.length ? received.join(", ") : "none"}
-          tone={usable.length >= 2 ? "good" : "critical"}
-          hint={usable.length >= 2 ? "Position is being measured" : "The drone cannot see where it is"}
+          label="Base stations received" value={ch(received)}
+          tone={positioned ? "good" : "critical"}
+          hint={positioned ? "Position trusted" : "The drone cannot see where it is"}
         />
-        <Stat label="With valid geometry" value={geometry.length ? geometry.join(", ") : "none"}
-              hint={`Stored: ${stored.length ? stored.join(", ") : "none"}`} />
+        <Stat label="Measured in this room" value={ch(geometry)}
+              hint={`Saved on the drone: ${ch(stored)}`} />
         <Stat
           label="Position uncertainty" value={varXY ? Math.sqrt(varXY) * 100 : null} unit="cm"
           digits={1}
@@ -317,7 +335,9 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
       {received.length > 0 && usable.length < received.length && (
         <p role="status" className="rounded-lg border border-[var(--status-warning)] p-4 text-sm">
           <StatusDot tone="warning">
-            Station(s) {received.filter((s) => !usable.includes(s)).join(", ")} have no geometry for this room. Re-run geometry estimation in cfclient before flying.
+            {/* Not cfclient: DroneDeck replaced it and does not install it — the
+                agent says the same (safety/flight_guard.py). */}
+            Station(s) {ch(received.filter((s) => !usable.includes(s)))} are received, but the drone does not know where they stand in this room. Measure them once in Fly › Auto › ② Position before flying.
           </StatusDot>
         </p>
       )}

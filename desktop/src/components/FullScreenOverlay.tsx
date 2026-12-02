@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 /**
  * Anything, at the size of the whole window.
  *
@@ -51,7 +54,7 @@ export function FullScreenOverlay({ label, onClose, action, children }: {
       className="fixed inset-0 z-50 flex flex-col bg-[var(--console)]"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--console-line)] px-4 py-2">
-        <h2 className="mono min-w-0 truncate text-xs font-bold uppercase tracking-[0.1em] text-[var(--console-ink)]">
+        <h2 className="mono min-w-0 truncate text-xs font-semibold text-[var(--console-ink)]">
           {label}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -60,7 +63,7 @@ export function FullScreenOverlay({ label, onClose, action, children }: {
             ref={closeButton}
             type="button"
             onClick={onClose}
-            className="mono min-h-8 border border-[var(--console-line)] px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--console-ink)]"
+            className="mono min-h-8 border border-[var(--console-line)] px-3 text-xs font-semibold text-[var(--console-ink)]"
           >
             Close (Esc)
           </button>

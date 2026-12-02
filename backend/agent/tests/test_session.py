@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A failed flight's record is asserted in words, its
+# exception in the log.
+
 # This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The saved sign-in's owner-only permission is checked
 # on Mac and Linux only; Windows has no such mode bits.
@@ -436,7 +440,7 @@ class TestProgram:
         with pytest.raises(SessionError, match="Switch to Auto"):
             rig.session.run_program()
 
-    def test_an_unexpected_failure_still_closes_the_flight_record(self, rig, monkeypatch):
+    def test_an_unexpected_failure_still_closes_the_flight_record(self, rig, monkeypatch, caplog):
         def explode(flight, program):
             raise RuntimeError("radio died")
 
@@ -444,7 +448,10 @@ class TestProgram:
         start_and_confirm(rig, Mode.AUTO)
         run_program(rig)
         flight = next(rig.outbox.pending(Kind.FLIGHT)).payload
-        assert flight["status"] == "failed" and "radio died" in flight["error"]
+        # The record says it in words; the exception is in the log (redesign v3).
+        assert flight["status"] == "failed"
+        assert flight["error"] == "an unexpected error ended the flight"
+        assert "radio died" in caplog.text
 
 
 class TestManual:

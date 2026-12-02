@@ -1,5 +1,9 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
-// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: plain page titles and section headings, no eyebrow.
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: plain page titles and section headings, no eyebrow;
+// a Message is never blank. Page 18: Switch can show only On / Off beside a row that names it.
 
 /**
  * The small pieces every window is built from.
@@ -121,7 +125,7 @@ export function StatusBar({ items }: {
             item.grow ? "flex-1" : ""
           }`}
         >
-          <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{item.label}</p>
+          <p className="text-xs text-[var(--muted)]">{item.label}</p>
           <p className="mt-0.5 font-semibold wrap-anywhere">
             {item.value === null || item.value === "" ? (
               <span className="text-[var(--muted)]">—</span>
@@ -236,7 +240,10 @@ export function Button({
  * never rests on the knob's colour alone. The DPP switch at the top of Control
  * is this (the camera's auto-capture switch was too, until 2026-11-15).
  */
-export function Switch({ on, label, onClick, disabled, title }: {
+export function Switch({ on, label, onClick, disabled, title, bare = false }: {
+  /** Beside a row that already names it (Settings, v3 page 18): shows only
+   *  On / Off; the label stays the switch's accessible name. */
+  bare?: boolean;
   on: boolean;
   label: string;
   onClick: () => void;
@@ -248,6 +255,7 @@ export function Switch({ on, label, onClick, disabled, title }: {
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label={bare ? label : undefined}
       disabled={disabled}
       title={title}
       onClick={onClick}
@@ -257,20 +265,22 @@ export function Switch({ on, label, onClick, disabled, title }: {
             className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
         <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full ${on ? "left-3.5 bg-[var(--on-primary)]" : "left-0.5 bg-[var(--muted)]"}`} />
       </span>
-      {label}: {on ? "on" : "off"}
+      {bare ? (on ? "On" : "Off") : `${label}: ${on ? "on" : "off"}`}
     </button>
   );
 }
 
 /** An error the operator can act on. Never "something went wrong" alone. */
 export function Message({ text, tone }: { text: string; tone: Tone }) {
+  // Never an empty box (redesign v3): a blank message still says something.
+  const shown = text.trim() || "That did not work, and no reason was given. The agent's log has the details.";
   return (
     <p
       role={tone === "critical" ? "alert" : "status"}
       className="rounded-lg border bg-[var(--surface)] px-4 py-3 text-sm"
       style={{ borderColor: TONE_COLOR[tone] }}
     >
-      <StatusDot tone={tone}>{text}</StatusDot>
+      <StatusDot tone={tone}>{shown}</StatusDot>
     </p>
   );
 }

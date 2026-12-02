@@ -1,3 +1,6 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The unexpected-error answer is asserted without a class name.
+
 """The agent's HTTP and WebSocket surface.
 
 Tested with FastAPI's TestClient and no drone. The endpoints that matter here
@@ -237,7 +240,8 @@ class TestUnexpectedErrors:
         assert response.status_code == 500
         assert response.headers["access-control-allow-origin"] == rest.DESKTOP_ORIGINS[0]
         detail = response.json()["detail"]
-        assert "unexpected error (ImportError)" in detail and "log" in detail
+        # Words only: the class is in the log, not the answer (redesign v3).
+        assert "unexpected error" in detail and "log" in detail and "ImportError" not in detail
 
     def test_it_is_written_to_the_log_in_full(self, client, monkeypatch, caplog):
         with caplog.at_level("ERROR", logger=rest.log.name):

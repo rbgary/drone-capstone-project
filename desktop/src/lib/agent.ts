@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Operator text is never technical or blank: no API route in the no-answer message, and a blank
+// refusal falls back to the caller's sentence (redesign v3).
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Adds the gauge photos owed by landed flights,
 // and declining them with a reason; the batch list without a flight.
@@ -513,10 +517,19 @@ async function agentAnswers(): Promise<boolean> {
   }
 }
 
+/** The agent's refusal when it is words; null for blank or not a sentence (a
+ *  validation array), so the caller's own sentence shows instead (v3). */
+function words(detail: unknown): string | null {
+  return typeof detail === "string" && detail.trim() ? detail : null;
+}
+
 /** What to tell the operator when a command's request never got an answer. */
 async function unreachable(path: string): Promise<string> {
   if (await agentAnswers()) {
-    return `The flight agent is running but did not answer ${path.split("?")[0]}. ` +
+    // No route in the sentence (redesign v3): "/history/flights" means
+    // nothing to an operator. The command log already says which action.
+    void path;
+    return "The flight agent is running but did not answer. " +
       "Try again — if it keeps failing, the agent's log says why.";
   }
   // When the shell knows why, the "Not connected" banner shows it; repeating
@@ -542,7 +555,7 @@ async function command<T>(path: string, body?: unknown, method: "GET" | "POST" =
     // The agent's refusals are written for the operator; show them verbatim.
     const detail = payload?.detail;
     throw new AgentError(
-      typeof detail === "string" ? detail : "That did not work. See the agent log.",
+      words(detail) ?? "That did not work. See the agent log.",
     );
   }
   return payload as T;
@@ -564,7 +577,7 @@ async function sendBytes<T>(path: string, body: Blob): Promise<T> {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = payload?.detail;
-    throw new AgentError(typeof detail === "string" ? detail : "That photo could not be saved.");
+    throw new AgentError(words(detail) ?? "That photo could not be saved.");
   }
   return payload as T;
 }
@@ -582,7 +595,7 @@ async function pictureUrl(path: string): Promise<string> {
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const detail = payload?.detail;
-    throw new AgentError(typeof detail === "string" ? detail : "The picture could not be loaded.");
+    throw new AgentError(words(detail) ?? "The picture could not be loaded.");
   }
   return URL.createObjectURL(await response.blob());
 }

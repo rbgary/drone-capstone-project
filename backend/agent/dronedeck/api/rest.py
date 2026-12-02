@@ -1,3 +1,8 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator text is plain words: the unexpected-error answer
+# has no class name, and every cloud error the screen shows is operator_words; the cloud
+# error's detail goes to the log (redesign v3).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Each mission or Manual flight that lands owes its
 # gauge photos: GET /gauge/owed, and POST …/decline with a reason, both audited.
@@ -84,7 +89,7 @@ from dronedeck.paths import data_dir, results_dir
 from dronedeck.processing import FLIGHT_ID
 from dronedeck.session import Mode, Session, SessionError, State
 from dronedeck.sync import flight_playback as playback_upload
-from dronedeck.sync.cloud import CloudError, SupabaseCloud
+from dronedeck.sync.cloud import CloudError, SupabaseCloud, operator_words
 from dronedeck.sync.outbox import Kind, Outbox
 from dronedeck.sync.syncer import Syncer, close_orphaned_flights
 
@@ -370,7 +375,7 @@ class LocalCORS(BaseHTTPMiddleware):
 
         try:
             response = await call_next(request)
-        except Exception as e:
+        except Exception:
             # An unexpected error used to escape past this middleware to
             # Starlette's own 500 — which carries no CORS headers, so the
             # window's browser discarded it and the operator read only "The
@@ -378,8 +383,9 @@ class LocalCORS(BaseHTTPMiddleware):
             # 2026-09-25). Answer here instead: readable, and in the log.
             log.exception("unexpected error in %s %s", request.method, request.url.path)
             response = JSONResponse(status_code=500, content={"detail": (
-                f"The flight agent hit an unexpected error ({type(e).__name__}). "
-                "Its log has the details."
+                # No class name (redesign v3): the operator cannot act on it,
+                # and log.exception above has it with the traceback.
+                "The flight agent hit an unexpected error. Its log has the details."
             )})
         if known:
             response.headers.update(self._headers(origin, methods, preflight=False))
@@ -540,7 +546,8 @@ def list_flights(
             rows = cloud.list_flights(limit, mode=str(mode) if mode else None)
             status = "ok"
         except CloudError as e:
-            status, error = "error", str(e)
+            log.info("flights list: Supabase not read: %s", e)
+            status, error = "error", operator_words(e)
     flights = playback.list_flights(data_dir(), sessions, rows, _upload_state,
                                     mode=str(mode) if mode else None, limit=limit)
     return {"flights": flights, "cloud": status, "cloud_error": error}
@@ -561,8 +568,10 @@ def flight_playback(flight_id: str) -> dict:
     except playback.PlaybackError as e:
         raise HTTPException(status_code=404, detail=str(e)) from None
     except CloudError as e:
+        log.info("flight %s: Supabase not read: %s", flight_id, e)
         raise HTTPException(status_code=503, detail=(
-            f"This flight is not on this computer, and Supabase could not be reached: {e}"
+            f"This flight is not on this computer, and Supabase could not be read: "
+            f"{operator_words(e)}."
         )) from None
     room = found.room
     return {
@@ -667,7 +676,9 @@ def _gauge_view(batch: dict) -> dict:
                 rows = {str(r["id"]): r for r in cloud.gauge_images_of(batch["id"])}
                 cloud_status = "ok"
             except CloudError as e:
-                cloud_status, cloud_error = "error", str(e)
+                # Words for the operator; the reason is in the log (v3 page 8).
+                log.info("gauge batch %s: readings not fetched: %s", batch["id"], e)
+                cloud_status, cloud_error = "error", operator_words(e)
     photos = []
     for photo in batch["photos"]:
         read = rows.get(photo["id"], {})
@@ -798,8 +809,8 @@ def gauge_annotated(batch_id: str, photo_id: str) -> Response:
                 raise HTTPException(status_code=404, detail="This photo has not been read yet.")
             data = cloud.gauge_download(path)
         except CloudError as e:
-            raise HTTPException(status_code=503,
-                                detail=f"Supabase could not be reached: {e}") from None
+            log.info("Supabase not read: %s", e)
+            raise HTTPException(status_code=503, detail=f"{operator_words(e)}.") from None
         cached.parent.mkdir(parents=True, exist_ok=True)
         cached.write_bytes(data)
     return Response(content=cached.read_bytes(), media_type="image/png",

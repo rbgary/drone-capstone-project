@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Supabase unreachable is asserted in plain words,
+# no class name.
+
 """Playback from Supabase (migration 20261011000019): the plan as flown and the
 control trace uploaded by the syncer (sync/flight_playback.py), read back by
 playback.load_cloud — a flight from Supabase plays EXACTLY as it does from the
@@ -239,10 +243,19 @@ class TestApi:
     def test_supabase_unreachable_is_a_503_in_words(self, client, monkeypatch):  # noqa: F811
         cloud = FakeCloud()
         from dronedeck.sync.cloud import CloudError
-        cloud.fail_with = CloudError("could not read the flight's readings: ConnectError")
+        class ConnectError(Exception):          # httpx's, by name (cloud._NETWORK_NAMES)
+            pass
+        try:
+            raise CloudError("could not read the flight's readings: ConnectError") \
+                from ConnectError("network is unreachable")
+        except CloudError as e:
+            cloud.fail_with = e
         monkeypatch.setattr(rest, "_signed_in_cloud", lambda: cloud)
         response = client.get(f"/history/flights/{OTHER}/playback", headers=auth(client))
         assert response.status_code == 503
-        assert "Supabase could not be reached" in response.json()["detail"]
+        # Words the operator can act on; the class name stays in the log (redesign v3).
+        detail = response.json()["detail"]
+        assert "No connection to Supabase" in detail and "ConnectError" not in detail
         listed = client.get("/history/flights", headers=auth(client)).json()
-        assert listed["cloud"] == "error" and "ConnectError" in listed["cloud_error"]
+        assert listed["cloud"] == "error"
+        assert listed["cloud_error"] == "No connection to Supabase — check this computer's internet"

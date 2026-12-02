@@ -1,3 +1,10 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 pages 2–5: the motor test's button reads
+// "Test motors again" once it has run; the Last flight row says when there is none yet; on a
+// mission the Keys card says a movement key takes over, and the header row steps aside;
+// page 6: Manual's Hover sits in the Keys card beside its height. Page 16: flightBlocked is shared
+// with the Drone page's motor test.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the page is Fly; the DPP switch moved to
 // Settings and Recent sessions to Flights; Home's getting-started block can sit under the title.
@@ -52,7 +59,7 @@ import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } fr
 import type { History, Run } from "@/App";
 import { api, KEY_LABELS, type HealthTest, type Intent, type Session, type Telemetry } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
-import { Button, Message, PageHeader, Panel, Spinner, Stat, StatusDot, TONE_COLOR } from "@/components/ui";
+import { Button, Message, PageHeader, Panel, Spinner, StatusDot, TONE_COLOR } from "@/components/ui";
 import { SplitPane } from "@/components/SplitPane";
 import { useMediaQuery, WIDE } from "@/lib/useMediaQuery";
 import { AutoControl } from "./auto/AutoControl";
@@ -137,7 +144,7 @@ export function ControlPage({
       <LiveCard telemetry={telemetry} session={session} history={history} />
       {flyingNow && !retry && (
         <KeysCard intent={intent} mode={session.mode} session={session} run={run}>
-          <ManualControls session={session} telemetry={telemetry}
+          <ManualControls session={session} run={run}
                           ambient={ambient} setAmbient={setAmbient} height={height} setHeight={setHeight} />
         </KeysCard>
       )}
@@ -161,14 +168,19 @@ export function ControlPage({
           <PageHeader title="Fly" />
           <FlyStatus session={session} telemetry={telemetry} />
         </div>
-        {session.state !== "signed_out" && (
+        {/* In the air every action here is disabled, and Land and Emergency
+            stop are in the strip above — so the row steps aside rather than
+            showing dead buttons (redesign v3 pages 5–6). Manual's Hover moved
+            to the Keys card, beside the height it flies to. */}
+        {session.state !== "signed_out" && !AIRBORNE.includes(session.activity ?? "") && (
           <ActionRail layout="row" session={session} run={run} ready={ready} height={height} ambient={ambient} />
         )}
       </div>
 
       {/* Failed checks are already the status line and the Checks card; the
           agent's message is shown for everything else, as before. */}
-      {session.message && session.state !== "checks_failed" && (
+      {/* A mission in the air: the agent's line is the progress card's title. */}
+      {session.message && session.state !== "checks_failed" && session.activity !== "mission" && (
         <Message
           tone={session.retry_required ? "warning" : "idle"}
           text={session.message}
@@ -241,7 +253,9 @@ function LastFlight({ session, run }: { session: Session; run: Run }) {
   return (
     <details className="group rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-2.5 text-[15px] font-semibold">
-        Last flight · results and photos
+        {/* Says when there is nothing in it yet (redesign v3 page 3), from the
+            agent's own record of the last flight to land. */}
+        {session.processing?.last_flight_id ? "Last flight · results and photos" : "Last flight · none yet this session"}
         <span aria-hidden="true" className="text-[var(--muted)] transition-transform group-open:rotate-90">›</span>
       </summary>
       <div className="grid gap-4 border-t border-[var(--border)] p-3">
@@ -263,11 +277,27 @@ function LastFlight({ session, run }: { session: Session; run: Run }) {
  * old page hid each of these until its step arrived, which meant the operator
  * relearned the layout at every stage.
  *
- * Manual has a second slot — Start motors, then Hover at — because those are
+ * Manual has a second slot — Start motors (Hover is in the Keys card once the
+ * props turn, and this row is hidden in the air: v3 page 6) — because that is
  * how Manual flies. Auto has three buttons (2026-11-20): its Hover test moved
  * to step ① of the mission flow (auto/HoverTestPanel.tsx), beside its own
  * settings, and a slot that never acts in Auto would only be clutter.
  */
+/** Why a flight or the motor test cannot start now — the agent's own
+ *  constraints, in order; null when it can. Shared by Fly's header and the
+ *  Drone page's motor test (redesign v3 page 16), so both give one reason. */
+export function flightBlocked(session: Session): string | null {
+  if (session.state === "signed_out") return "Sign in first — flights are recorded against a person.";
+  if (session.state === "idle") return "Start the session first.";
+  if (session.state === "starting") return "The checks are still running.";
+  if (session.state === "checks_failed") return "The checks did not pass.";
+  if (session.state === "awaiting_confirmation") return "Confirm the area is clear first.";
+  if (session.state === "ending") return "The session is ending.";
+  if (session.retry_required) return "Retry the checks — the last flight ended early.";
+  if (session.state === "busy") return "The drone is already flying. Land it first.";
+  return null;
+}
+
 function ActionRail({ session, run, ready, height, ambient, layout = "column" }: {
   /** "row": Fly's header (redesign v3); "column": the old rail. Same buttons, same rules. */
   layout?: "row" | "column";
@@ -280,48 +310,28 @@ function ActionRail({ session, run, ready, height, ambient, layout = "column" }:
   const busy = session.state === "busy";
   const inSession = !["signed_out", "idle"].includes(session.state);
 
-  /** Why this cannot be pressed — the agent's own constraints, in order. */
-  const flightReason = (): string | null => {
-    if (session.state === "signed_out") return "Sign in first — flights are recorded against a person.";
-    if (session.state === "idle") return "Start the session first.";
-    if (session.state === "starting") return "The checks are still running.";
-    if (session.state === "checks_failed") return "The checks did not pass.";
-    if (session.state === "awaiting_confirmation") return "Confirm the area is clear first.";
-    if (session.state === "ending") return "The session is ending.";
-    if (session.retry_required) return "Retry the checks — the last flight ended early.";
-    if (busy) return "The drone is already flying. Land it first.";
-    return null;
-  };
+  const flightReason = () => flightBlocked(session);
 
+  // Manual's second slot. Once the props turn the header steps aside, and
+  // Hover lives in the Keys card beside its height (ManualControls, v3 page 6).
+  void height;
   const modeSlot: RailAction | null = session.mode === "auto"
     ? null
-    : session.activity === "manual"
-      ? {
-          // Once the props are turning, the useful button is the one that gets
-          // the drone off the ground. This is NOT the Auto hover test: it asks
-          // the manual controller for the climb W asks for, so it works on the
-          // barometer — which is the state this drone is usually in.
-          label: `Hover at ${height} m`,
-          variant: "primary",
-          disabled: false,
-          onClick: () => void run(
-            () => api.holdManual(Number(height)),
-            `Hover at ${height} m`,
-          ),
-        }
-      : {
-          label: "Start motors",
-          variant: "primary",
-          disabled: !ready,
-          reason: flightReason(),
-          onClick: () => void run(() => api.armManual(ambient), "Start motors"),
-        };
+    : {
+        label: "Start motors",
+        variant: "primary",
+        disabled: !ready,
+        reason: flightReason(),
+        onClick: () => void run(() => api.armManual(ambient), "Start motors"),
+      };
 
   const actions: RailAction[] = [
     {
       label: session.activity === "health_test"
         ? "Testing…"
-        : session.health_test ? "Test again" : "Battery & motor test",
+        // "Test motors again", not "Test again" (redesign v3 page 2): it sits
+        // near the Checks card's Retry, which re-runs every check — a different act.
+        : session.health_test ? "Test motors again" : "Battery & motor test",
       disabled: !ready,
       reason: flightReason(),
       // ONE trigger, because the agent runs both tests in one call
@@ -745,12 +755,15 @@ export function Field({
 
 // ── manual ───────────────────────────────────────────────────────────
 
-function ManualControls({ session, telemetry, ambient, setAmbient, height, setHeight }: {
+/** Activities with the drone in the air (or its props turning). */
+const AIRBORNE = ["manual", "program", "mission"];
+
+function ManualControls({ session, run, ambient, setAmbient, height, setHeight }: {
   session: Session;
-  telemetry: Telemetry | null;
+  run: Run;
   ambient: string;
   setAmbient: (v: string) => void;
-  /** Shared with the action rail's "Hover at N m" button. */
+  /** The height the Hover button beside it flies to. */
   height: string;
   setHeight: (v: string) => void;
 }) {
@@ -774,15 +787,24 @@ function ManualControls({ session, telemetry, ambient, setAmbient, height, setHe
       <div className="grid gap-2">
         <p className="text-xs text-[var(--muted)]">{note}</p>
         {armed ? (
-          <div className="flex flex-wrap items-end gap-5">
-            <Stat label="Height" value={telemetry?.height_m ?? null} unit="m"
-                  hint={assisted ? "From the base stations" : "From the barometer — approximate"} />
+          // Hover beside the height it flies to (redesign v3 page 6; it was the
+          // header's "Hover at N m"). The height itself is the Live card's —
+          // shown once; without base stations the warning above says it is
+          // the barometer's. No End session here: it is disabled in the air.
+          <div className="flex flex-wrap items-end gap-3">
             <div className="w-28">
               <Field label="Hover to (m)" value={height} onChange={setHeight}
                      type="number" step="0.05" min="0.1"
                      max={assisted ? "1" : "0.8"} />
             </div>
-            <p className="text-sm text-[var(--muted)]">
+            {/* NOT the Auto hover test: it asks the manual controller for the
+                climb W asks for, so it works on the barometer — the state this
+                drone is usually in. */}
+            <Button variant="primary" onClick={() => void run(
+              () => api.holdManual(Number(height)), `Hover at ${height} m`)}>
+              Hover
+            </Button>
+            <p className="pb-2.5 text-sm text-[var(--muted)]">
               <kbd>L</kbd> lands.
             </p>
           </div>
@@ -872,7 +894,7 @@ export function LiveCard({ telemetry, session, history }: {
 /**
  * The keys, lit while held, and how the arrows fly (redesign v3: its own card).
  * In Auto the movement keys reach nothing — shown dimmed and said so; L lands
- * in both modes. `children` is Manual's own controls (room temp, Hover at).
+ * in both modes. `children` is Manual's own controls (room temp; Hover to and Hover).
  */
 export function KeysCard({ intent, mode, session, run, children }: {
   intent: Intent;
@@ -883,10 +905,16 @@ export function KeysCard({ intent, mode, session, run, children }: {
 }) {
   const land = KEY_LABELS.find((b) => b.keys.every((k) => !k.field));
   const movementLive = mode === "manual";
+  // A mission in the air: any movement key takes the drone back (FlyStep's
+  // "interrupted" outcome). Saying "inactive" here was the opposite of what the
+  // drone does (redesign v3 page 5), so the keys read live while it flies.
+  const missionAir = mode === "auto" && session?.activity === "mission";
   return (
     <section aria-label="Keys" className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-      {!movementLive && <p className="text-xs text-[var(--muted)]">Keys are inactive in Auto · L lands</p>}
-      <div className={`flex flex-wrap items-start gap-x-5 gap-y-3 ${movementLive ? "" : "opacity-45"}`}>
+      {missionAir
+        ? <p className="text-xs font-medium">Any movement key takes over · <kbd>L</kbd> lands</p>
+        : !movementLive && <p className="text-xs text-[var(--muted)]">Keys are inactive in Auto · L lands</p>}
+      <div className={`flex flex-wrap items-start gap-x-5 gap-y-3 ${movementLive || missionAir ? "" : "opacity-45"}`}>
         <Cluster caption="Height · rotation">
           <div className="grid w-max grid-cols-3 gap-1">
             <span />

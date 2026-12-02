@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 /**
  * A scrolling area that says when there is more below — and only then.
  *
@@ -60,7 +63,7 @@ export function ScrollHint({ children, className = "" }: {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-[var(--background)] to-transparent"
         >
-          <span className="mono pb-1 text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+          <span className="mono pb-1 text-xs text-[var(--muted)]">
             more below ↓
           </span>
         </div>

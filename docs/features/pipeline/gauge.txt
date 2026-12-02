@@ -1,3 +1,7 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records that every gauge text an operator sees is plain words, from the agent
+to the photo rows (v3 page 8), and the photos-read notice's colour and timing (page 9).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It records redesign v3: View results, and the notice when photos finish reading.
 
@@ -168,9 +172,38 @@ window while a batch is still being read no longer leaves it unwatched: the
 app keeps asking for it as the window did (useBatch, every 2 s) and, when it is
 read, shows a corner notice on any page — photos, warnings, danger, failed —
 with View results and Dismiss, plus one OS notification (lib/os-notify.ts
-announcePhotosRead). Saving, sending, reading and the REQUIRED rule are
+announcePhotosRead). Page 9 (2026-12-02): the notice's dot is the WORST result
+(worstTone: red for any danger, amber for a warning or an unread photo, green
+only when all is well — it was green over "1 danger"); the notice and the OS
+notification WAIT while the drone is in the air (the corner is where the
+in-flight layout keeps the keys and Hover); and the OS notification is sent
+only when DroneDeck is not the window in front. Saving, sending, reading and the REQUIRED rule are
 unchanged: the dialog still cannot be closed until the photos are saved or a
 reason is given.
+
+OPERATOR TEXT IS PLAIN WORDS (page 8, 2026-12-02). Everything the photo rows
+show — a failed photo, an unreadable dial, a batch not yet sent — is words an
+operator can act on: no Python class names, errnos, temporary paths, raw
+numbers, exit codes or blanks. The detail an engineer needs goes to the
+agent's log (and raw_kpa / system_raw_value keep the needle's number).
+  - Failures, at the source: photo.py "the file is not a photo DroneDeck can
+    open"; gauge_worker.py "the photo reader could not start / stopped without
+    an answer / failed"; cli.py _photo_failure, a disk error as its
+    description only ("the photo could not be opened: no space left on
+    device"). An empty reason still fails, in words.
+  - Unreadable dials: the readers keep their terse reasons (the annotated
+    picture's label and their tests use them); photo.py operator_reason turns
+    them into the gauge_images row's words — "no dial was found in the photo",
+    "no needle was found on the dial", "the needle points outside the dial's
+    scale".
+  - Batch errors: last_error and cloud_error are "Supabase could not be
+    reached"; the desktop shows fixed sentences, never the cloud error's text.
+  - The desktop (GaugePhotos.tsx plainError) still strips a trailing
+    "(…Error)" and falls back to its own words on blank — for rows written
+    before this change. No hover with the raw text: an operator cannot act on
+    it, and a tooltip is out of reach of the keyboard, screen readers and touch.
+  Tests: backend/agent/tests/test_gauge_operator_text.py. The rule itself, for
+  every page: design/operator-text.txt (STANDING).
 
 GAUGE PHOTOS ARE AN OPERATOR REQUIREMENT (owner, 2026-11-29). Every mission
 and Manual flight that lands OWES its photos; a Hover test owes none (it
@@ -331,6 +364,8 @@ The old contact sheets (--sheet) were dropped: the web shows each photo itself.
 --------------------------------------------------------------------------------
 9. RELATED
 --------------------------------------------------------------------------------
+shares-data-with  ../../design/operator-text.txt
+                  the standing rule this doc's operator text follows
 consumed-by       ../desktop/auto-control.txt
                   the Gauge photos panel under a landed mission's outcome
 consumed-by       ../desktop/pages-and-windows.txt

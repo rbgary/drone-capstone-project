@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 pages 4–5: the Plan row gives the mission's estimated length;
+// in the air the flow is the map alone, without the step row. Page 11: ① Plan's editor opening is
+// passed up, so the flow can fill the window.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the steps as a list (StepList), the same
 // order and rules; the Hover test moved to Drone.
@@ -42,6 +47,7 @@ import { StepList, type FlowStep, type StepState } from "./StepBar";
 import { PositionStep } from "./PositionStep";
 import { FlightPlanCheck } from "./FlightPlanCheck";
 import { useStation } from "@/components/StationStages";
+import { formatDuration } from "@/lib/format";
 
 const CHOSEN_KEY = "dronedeck.auto.mission";
 
@@ -60,7 +66,9 @@ function remember(id: string | null): void {
  *  mission flies); the layout harness does, to measure every step. */
 export type FlowStart = { step?: FlowStep; missionId?: string; view?: "edit"; full?: boolean };
 
-export function MissionFlow({ session, run, telemetry, history, ambient, setAmbient, start, full = false, onFullScreen, heightClass }: {
+export function MissionFlow({ session, run, telemetry, history, ambient, setAmbient, start, full = false, onFullScreen, onEditing, heightClass }: {
+  /** ① Plan's editor opened or closed (redesign v3 page 11). */
+  onEditing?: (editing: boolean) => void;
   /** Whether the flow is filling the window (AutoControl's FullScreenFrame). */
   full?: boolean;
   onFullScreen?: () => void;
@@ -103,7 +111,7 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   const inFlight = flying ? "A mission is flying — the plan cannot change in the air." : null;
   const steps: StepState[] = [
     { step: 1, label: "Plan", done: chosen?.valid ?? false, blocked: inFlight,
-      summary: chosen ? `${chosen.name} · ${chosen.points.length} point${chosen.points.length === 1 ? "" : "s"}` : "Choose a mission" },
+      summary: chosen ? `${chosen.name} · ${chosen.points.length} point${chosen.points.length === 1 ? "" : "s"} · about ${formatDuration(chosen.estimated_duration_s)}` : "Choose a mission" },
     { step: 2, label: "Position", done: positioned,
       summary: positioned ? "Measured from where the drone sits" : "Measure the base stations from where the drone sits",
       blocked: inFlight ?? (!chosen ? "Choose a mission first." : null) },
@@ -121,20 +129,35 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
         : !flyable ? "The auto-corrected plan cannot fly yet — see ④." : null },
   ];
 
+  const fullScreenButton = !full && onFullScreen && (
+    <button type="button" onClick={onFullScreen} title="Plan with the whole window"
+            className="min-h-9 shrink-0 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]">
+      Full screen ⤢
+    </button>
+  );
+
+  // In the air (redesign v3 page 5): no step row — only ⑤ could be open, and
+  // its line ("Start session → checks → …") says nothing mid-flight. The map
+  // is the section; Full screen stays, with Land and Stop in its bar.
+  if (flying && chosen) {
+    return (
+      <section aria-label="Mission in the air" className="grid content-start gap-2">
+        {fullScreenButton && <div className="flex justify-end">{fullScreenButton}</div>}
+        <FlyStep session={session} run={run} telemetry={telemetry} history={history} mission={chosen}
+                 ambient={ambient} setAmbient={setAmbient} onPlanAnother={() => setStep(1)} heightClass={heightClass} />
+      </section>
+    );
+  }
+
   return (
     <section aria-label="Mission" className="grid content-start gap-3">
       {/* In the air only ⑤ can be open (the others are blocked while a mission
           flies), so the flight is shown on its own — the map at the top. */}
       <StepList steps={flying ? steps.filter((x) => x.step === 5) : steps} current={step} onSelect={setStep}
-                action={!full && onFullScreen && (
-                  <button type="button" onClick={onFullScreen} title="Plan with the whole window"
-                          className="min-h-9 shrink-0 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]">
-                    Full screen ⤢
-                  </button>
-                )}>
+                action={fullScreenButton}>
       {/* The Hover test moved to Drone › Set up & health (redesign v3), still Auto only. */}
       {step === 1 && (
-        <MissionStep run={run} telemetry={telemetry} selectedId={chosen?.id ?? null} onUse={choose}
+        <MissionStep run={run} telemetry={telemetry} selectedId={chosen?.id ?? null} onUse={choose} onEditing={onEditing}
                      openEditor={start?.view === "edit" ? start.missionId : undefined} heightClass={heightClass} />
       )}
       {step === 2 && <PositionStep session={session} run={run} onContinue={() => setStep(3)} />}

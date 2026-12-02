@@ -1,3 +1,5 @@
+/* This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: .eyebrow is a sentence-case label. */
+
 /* This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app (Claude Opus 5.5, Anthropic, 2026). Rounded corners for the redesign, set in the one radius block. */
 
 @import "tailwindcss";
@@ -271,10 +273,12 @@ body {
 
 /* Section eyebrows: small, spaced capitals above a title. */
 .eyebrow {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  /* Redesign v3 page 11: a small sentence-case label, not an all-caps
+     eyebrow — "Room temp", not "ROOM TEMP". One rule, every label. */
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 

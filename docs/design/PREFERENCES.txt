@@ -1,3 +1,6 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Adds the STANDING rule: operator text is plain words.
+
 This file was modified on 11/4/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It retires the STANDING rule that locked
 manual flight control to Samuel; the team removed the lock.
@@ -45,6 +48,10 @@ LOG  (asked twice — watching for a third)
 STANDING  (made a rule — lives in the doc named)
 --------------------------------------------------------------------------------
 (date made standing · the rule · -> the doc that now carries it)
+2026-12-02 · Operator text is plain words, never technical or blank: no class
+            names, codes, errnos, paths, exit codes, routes or empty boxes;
+            the detail goes to the log · -> design/operator-text.txt. Asked
+            for the gauge photos, then "across all pages" (v3 review).
 2026-09-30 · RETIRED 2026-11-04. Was: MANUAL FLIGHT CONTROL IS LOCKED — no one
             changes how the keys fly the drone unless Samuel asks. Samuel left
             the team, and the team removed the lock entirely (the CLAUDE.md

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """The geofence — the hard, closed boundary a room's flying happens inside.
 
 ALWAYS CLOSED. "Inside" means nothing for an open line, so a fence is a
@@ -18,6 +22,7 @@ x and y are absolute Lighthouse metres.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -26,6 +31,8 @@ from typing import Any
 
 from dronedeck.mission.plan import shapes
 from dronedeck.mission.plan.shapes import Point
+
+log = logging.getLogger(__name__)
 
 DEFAULT_Z_MIN_M = 0.10
 DEFAULT_Z_MAX_M = 1.00
@@ -163,4 +170,6 @@ class Geofence:
         except (KeyError, TypeError, ValueError, IndexError) as e:
             if isinstance(e, GeofenceError):
                 raise
-            raise GeofenceError(f"the geofence could not be read: {e}") from e
+            log.info("a geofence could not be read: %r", e)
+            raise GeofenceError("the flying area could not be read: "
+                                "a value is missing or not valid") from e

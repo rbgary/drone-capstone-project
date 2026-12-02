@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """Obstacles inside a room: a line (a wall, a bench edge), a rectangle (a
 cabinet, a table) or a circle (a pillar, a pot).
 
@@ -29,6 +33,7 @@ trolley someone left. The operator still looks at the room before flying.
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 from enum import StrEnum
@@ -38,6 +43,8 @@ from dronedeck.mission.plan import shapes
 from dronedeck.mission.plan.shapes import Point
 
 #: The tallest obstacle height accepted: a room, not a warehouse.
+log = logging.getLogger(__name__)
+
 MAX_HEIGHT_M = 10.0
 
 
@@ -190,4 +197,6 @@ class Obstacle:
         except (KeyError, TypeError, ValueError, IndexError) as e:
             if isinstance(e, ObstacleError):
                 raise
-            raise ObstacleError(f"an obstacle could not be read: {e}") from e
+            log.info("an obstacle could not be read: %r", e)
+            raise ObstacleError("an obstacle could not be read: "
+                                "a value is missing or not valid") from e

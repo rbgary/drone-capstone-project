@@ -1,68 +1,78 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the whole window is the
+// wordmark and what it is waiting for, in place of a skeleton of the old Home.
+
 /**
  * What the window shows before it knows anything.
  *
  * Two things are unknown when the app opens: whether the flight agent is up
  * (it starts alongside the window) and whether the saved sign-in still works
  * (a network call). Rendering the signed-out page in that gap told the operator
- * "not signed in", then swapped it for their account a second later. This holds
- * the page's shape and says what it is waiting for.
+ * "not signed in", then swapped it for their account a second later.
+ *
+ * Redesign v3 (2026-12-02): the whole window, not a page inside the shell —
+ * the sidebar and strip have nothing true to say yet. It still names which of
+ * the two waits it is in, still says when that is taking too long, and carries
+ * the shell's one message that matters at startup: why the agent stopped, and
+ * where its log is. Without that, an agent that dies on launch would leave the
+ * operator watching a spinner forever.
  */
 
 import { useEffect, useState } from "react";
-import { Message, Skeleton, SkeletonPanel, Spinner } from "@/components/ui";
+import { Message, Spinner } from "@/components/ui";
+import { Wordmark } from "@/components/Wordmark";
 
 /** How long to wait before saying that this is taking longer than it should. */
 const PATIENCE_MS = 12000;
 
-export function StartupPage({ connected }: { connected: boolean }) {
+export function StartupPage({ connected, agentExit = null, logPath = null, error = null }: {
+  connected: boolean;
+  /** Why the agent is not running, from the shell (lib.rs) — null while it may still start. */
+  agentExit?: string | null;
+  logPath?: string | null;
+  /** A command that failed during startup (App.tsx `run`). */
+  error?: string | null;
+}) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), PATIENCE_MS);
     return () => clearTimeout(timer);
   }, []);
 
+  // The agent stopped: say why, instead of a spinner that will never finish.
+  const exited = !connected && agentExit != null;
+
   return (
-    <div className="grid gap-5">
-      {/* The shape of the page that is coming: an eyebrow, a title, a line of
-          description. The sidebar and the strip are already real by now — only
-          the page itself is unknown. */}
-      <header className="grid gap-1.5">
-        <Skeleton className="h-2.5 w-20" />
-        <Skeleton className="h-7 w-64" />
-        <Skeleton className="h-4 w-full max-w-xl" />
-      </header>
+    <div className="flex h-screen items-center justify-center bg-[var(--background)] px-4 text-[var(--foreground)]">
+      <div className="grid w-full max-w-md justify-items-center gap-4">
+        <Wordmark />
 
-      <p className="sr-only" role="status" aria-live="polite">
-        {connected ? "Signing you back in" : "Starting the flight agent"}
-      </p>
-      <Spinner label={connected ? "Signing you back in…" : "Starting the flight agent on this computer…"} />
+        {!exited && (
+          // Spinner is the live region: it announces which wait this is.
+          <Spinner label={connected ? "Signing you back in…" : "Starting the flight agent on this computer…"} />
+        )}
 
-      {slow && (
-        <Message
-          tone="warning"
-          text={
-            connected
-              ? "Signing back in is taking longer than usual. Check this computer's internet connection — you can still sign in by hand once this clears."
-              : "The flight agent has not answered. It may not have started, or another copy of DroneDeck may already be running. Quit any other copy and reopen this window."
-          }
-        />
-      )}
+        {exited && (
+          <Message
+            tone="critical"
+            // The shell's sentence already says the agent stopped (lib.rs).
+            text={`${agentExit}` +
+              (logPath ? ` Log file: ${logPath}` : "")}
+          />
+        )}
 
-      {/* Five across, matching Home's status row, so nothing jumps when the
-          real figures arrive. */}
-      <section aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="min-w-0 border border-[var(--border)] bg-[var(--surface)] p-4">
-            <Skeleton className="h-2.5 w-16" />
-            <Skeleton className="mt-2.5 h-6 w-20" />
-            <Skeleton className="mt-2.5 h-2.5 w-24" />
-          </div>
-        ))}
-      </section>
+        {slow && !exited && (
+          <Message
+            tone="warning"
+            text={
+              connected
+                ? "Signing back in is taking longer than usual. Check this computer's internet connection — you can still sign in by hand once this clears."
+                : "The flight agent has not answered. It may not have started, or another copy of DroneDeck may already be running. Quit any other copy and reopen this window."
+            }
+          />
+        )}
 
-      <div aria-hidden="true" className="grid gap-4">
-        <SkeletonPanel lines={4} />
-        <SkeletonPanel lines={2} />
+        {error && <Message tone="critical" text={error} />}
       </div>
     </div>
   );

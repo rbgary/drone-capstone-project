@@ -1,3 +1,8 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records where the Auto steps differ from the v3 mockup on purpose (page 4)
+and the layout in the air (page 5), after landing (page 7) and the mission list (page 10);
+the hover test's home corrected to Drone (page 16).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It records redesign v3: the steps as a list, the Hover test on Drone, the Missions page.
 
@@ -86,6 +91,76 @@ left ① Plan for Drone › Set up & health, still Auto only (pages/drone/). The
 mission list and editor also have their own page, Missions; choosing one there
 switches the view to Auto and opens the flow on ② with it, as choosing it in ①.
 
+Where it differs from the v3 mockup ON PURPOSE (decided 2026-12-02, page 4):
+  - Each step keeps its OWN map, under its row. The mockup drew one map on the
+    right beside the list; the four maps differ (editor; the green with
+    outside points ringed red; the corrected path; the live flight), and
+    merging them would move map ownership — a refactor, not a restyle.
+  - Row summaries and blocked reasons WRAP, never clip: a reason is meant to
+    be read, and a mission name is data.
+  - ① Plan's summary carries the estimate: "<name> · N points · about <t>"
+    (MissionView.estimated_duration_s).
+  - ③'s row never says "all points are inside": its tick means only that
+    the position was measured. The inside/outside verdict is ④'s own line.
+  - The Keys card stays (dimmed) in Auto, not just a line of text: L's cap
+    lighting is the only sign that L registered.
+
+IN THE AIR (page 5, 2026-12-02): while a mission flies, Fly is the map over the
+log on the left (MissionFlow drops the step row; FlyStep is the RoomMap alone),
+and on the right the mission's progress (FlyStep.tsx MissionProgressCard, its
+title the agent's own message), the Live card and the Keys card. The header's
+action row and the "Holding at …" banner step aside — Land and Emergency stop
+stay in the strip, never duplicated in the page.
+  - THE KEYS CARD SAYS "Any movement key takes over · L lands" while a mission
+    flies, keys not dimmed. It said "Keys are inactive in Auto" — the opposite
+    of what the drone does (a movement key interrupts the mission). On the
+    ground in Auto it still says inactive.
+  - The clock is "elapsed of about <estimate>", never "time left": the agent
+    reports no remaining time, and estimate minus elapsed goes wrong when a
+    hold runs long. Elapsed is timed by the window from when it saw takeoff
+    (the agent's event times are its monotonic clock) — a window opened
+    mid-flight counts from when it opened.
+  - The sidebar is not collapsed at takeoff; the operator's saved choice stands.
+
+THE MISSION LIST (page 10, 2026-12-02 — MissionStep.tsx MissionList, shared by
+the Missions page and ① Plan): one rounded card of rows; each row opens the
+mission, its status is a pill beside Edit, and selected / just saved show as an
+inner left edge. The room picker and New mission stay at the top of the list
+card, NOT in the Missions page header as the mockup drew: the same list is ①
+Plan, which has no page header, and one list must not have two layouts. The
+Missions page adds one line under the list — "Open a mission to fly it, or
+choose it in Fly › Auto › ① Plan." — not the mockup's "pick it on Fly › step
+1", which was wrong: a mission opened there can be flown (Use this mission).
+
+THE MISSION EDITOR (page 11, 2026-12-02 — MissionEditor.tsx): one header row —
+← Missions, the mission's name (Editing · revision N under it), Cancel, Save
+mission. "Cancel", not "Close": it leaves without saving, asking first when
+there are changes. EVERY FIELD STAYS, though the mockup's side panel showed only
+Name, Room and the points: the room's shape and obstacles, the start, takeoff
+height, speed, where it ends and Reverse direction are the editor (the PDF's own
+"same editor and fields"), and the takeoff-height warning is CLAUDE.md flight
+invariant 4. A point outside the flyable space says so in the point list —
+"Outside the flyable space — Auto-correct moves it inside for the flight." —
+tested against the predicted outline nearest that point's own height
+(space.ts outsideSpace; the map rings it red at its slider's height). No
+coverage measured, no line. Opened from ① Plan the editor FILLS THE WINDOW
+(AutoControl onEditing): the flow goes full screen, and comes back when the
+editor closes — only if it was the editor that switched it; Esc, or a full
+screen the operator chose, is theirs. On the Missions page it already has the
+width.
+
+LANDED (page 7, 2026-12-02): step ⑤ leads with what just happened — the
+outcome and its two choices (Fly another mission · End session — done flying,
+side by side), with "This flight's results" beside them when the column is
+wide enough (a container query: at a 1440 px window the left column is ~660 px,
+so they stack, results directly under the choices — above the fold either
+way). Then the gauge photos panel, then the mission card (kept, though the
+mockup dropped it: it is how the same mission flies again without re-choosing
+it in ①), the map and the progress. The required photos window over it is
+rounded with a 1 px amber border, says "Flight keys are paused while this is
+open.", and keeps "No photos for this flight…" below a divider, away from
+Upload — a decline goes on the audit trail against the operator's name.
+
 In Auto the Control page is for missions. The left column is a five-step flow,
 adapted from the Zoomaa booking flow: ① Plan — pick a saved mission, view it,
 edit its room and path, or plan a new one; ② Position — the drone learns where
@@ -109,7 +184,7 @@ desktop/src/pages/control/auto/StepBar.tsx         the step bar
 desktop/src/pages/control/auto/CheckStep.tsx       ②, StartCheck (from the drone)
 desktop/src/pages/control/auto/FlyStep.tsx         ③, fromStart, progressOf
 desktop/src/pages/control/auto/plan/MissionStep.tsx     ① list and view
-desktop/src/pages/control/auto/HoverTestPanel.tsx  ① the Hover test, above the list
+desktop/src/pages/control/auto/HoverTestPanel.tsx  the Hover test — on Drone › Set up & health since v3
 desktop/src/pages/control/auto/plan/MissionEditor.tsx   ① room and path,
                                                         the point menu
 desktop/src/pages/control/auto/plan/RoomMap.tsx    the 2D | 3D switch
@@ -137,32 +212,29 @@ desktop/src/lib/agent.ts                           the calls and types
   mission; state "ready" with no retry owed) — the page cannot claim a step the
   agent would refuse.
 • THE FLOW LOCKS ON FLY WHILE A MISSION FLIES: no plan changes in the air.
-• THE HOVER TEST IS IN ① PLAN, NOT THE ACTIONS COLUMN (2026-11-20, Hannah:
-  "a hover test would be conducted outside of a mission"). It was the rail's
-  second button ("Hover demo") on every step, and its height and hold fields
-  sat in a panel the Auto layout never rendered — so in Auto it always flew
-  0.30 m for 10 s. Now it sits above the mission list with its Height, Hold
-  and Room temp beside the button. It still needs a session (the agent's
-  run_program requires ready, assisted), and in Auto a session otherwise
-  starts at ⑤, which needs a mission — so the panel walks through Start
-  session, the checks, the area and Retry itself, with the same Checklist,
-  RetryPanel and HealthTestPanel that CheckStep uses. Shown above the list,
-  on the list only (moved from under it the same day — the test comes
-  before choosing a mission), never while a mission is open or being edited. Auto's Actions column
-  is three buttons now: Battery & motor test, Start session, End session.
-  A drone whose motors are LOCKED is named in the panel with Reset drone,
-  and Fly hover test is disabled — asked of the agent every 2 s
-  (GET /session/program/blockers), the list run_program itself refuses on.
+• THE HOVER TEST IS ON DRONE › SET UP & HEALTH, NOT IN THE ACTIONS ROW
+  (2026-11-20, Hannah: "a hover test would be conducted outside of a
+  mission"; moved from ① Plan to Drone in redesign v3, 2026-12-02 — this
+  entry had kept saying ① Plan until page 16 of the v3 review corrected it).
+  It was the rail's second button ("Hover demo"), whose height and hold
+  fields sat in a panel the Auto layout never rendered — so it always flew
+  0.30 m for 10 s. Its panel (HoverTestPanel.tsx) carries its own Height,
+  Hold and Room temp, and walks through Start session, the checks, the area
+  and Retry itself (the agent's run_program requires ready, assisted), with
+  the same Checklist, RetryPanel and HealthTestPanel that CheckStep uses. It
+  is Auto only: in Manual it is shown with the reason. A drone whose motors
+  are LOCKED is named in the panel with Reset drone, asked of the agent every
+  2 s (GET /session/program/blockers). The Battery & motor test can be run
+  from the same page (page 16), with Fly's reasons (ControlPage flightBlocked).
 • AFTER A MISSION, THE OPERATOR ENDS THE SESSION — IT DOES NOT END ITSELF
-  (2026-11-20, Hannah). The result ("Mission complete", or why it stopped)
-  offers End session as the primary button, beside "Plan or pick another
-  mission", shown exactly when the flight strip's End session is (in a
-  session, nothing airborne, not ending), so it appears in full screen too.
-  Ending automatically on a clean landing was weighed and dropped: the
-  operator may fly another mission in the same session. The line under the
-  result says "This flight is saved and uploading. End the session when you're
-  done flying." — the flight is saved and queued as it lands
-  (Session._finish_flight); ending adds only the session's own wrap-up.
+  (2026-11-20, Hannah). The landed view leads with the outcome and two plain
+  choices side by side — Fly another mission, and End session — done flying
+  (not a primary button since 2026-11-29: a red End session after a perfect
+  flight read as something gone wrong) — beside this flight's results (page
+  7). End session shows exactly when the flight strip's does (in a session,
+  nothing airborne, not ending). Ending automatically on a clean landing was
+  weighed and dropped: the operator may fly another mission in the same
+  session.
 • AFTER A MISSION, THE GAUGE PHOTOS ARE REQUIRED (2026-11-29). The
   required-photos dialog covers the app until they are uploaded or declined
   with a reason (../pipeline/gauge.txt, 4b); under the result, the Gauge

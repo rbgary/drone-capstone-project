@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The sync status's last_error is plain words
+# (operator_words); the cloud error's own text stays in the log.
+
 """Getting local records to Supabase, eventually and exactly once.
 
 The laptop is the one that must push: no server can reach into it, the same
@@ -33,7 +37,7 @@ from typing import Any, ParamSpec, get_args, get_type_hints
 from dronedeck import playback
 from dronedeck.paths import data_dir
 from dronedeck.sync import flight_playback, results, samples
-from dronedeck.sync.cloud import Cloud, CloudError, CloudRefused, StorageError
+from dronedeck.sync.cloud import Cloud, CloudError, CloudRefused, StorageError, operator_words
 from dronedeck.sync.outbox import Kind, Outbox
 from dronedeck.telemetry.row import TelemetryRow
 
@@ -256,7 +260,8 @@ class Syncer:
                 self.status.last_success_at = time.time()
             except CloudError as e:
                 # Expected when offline: everything stays on disk for next time.
-                self.status.last_error = str(e)
+                # The screen reads the reason in words; the log keeps the code.
+                self.status.last_error = operator_words(e)
                 log.info("sync incomplete: %s", e)
             finally:
                 self.status.uploading = None

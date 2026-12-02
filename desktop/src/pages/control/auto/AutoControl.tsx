@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 5: in the air, the map over the log on the
+// left; the mission's progress, the live card and the keys on the right. Page 11: editing a
+// mission from ① Plan fills the window, and closing the editor gives it back.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the vitals get the history for their traces; the
 // console is the log alone, the dial being in the Live card.
@@ -38,17 +43,18 @@
  * Manual is untouched by this file.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { History, Run } from "@/App";
-import { api, type Intent, type Session, type Telemetry } from "@/lib/agent";
+import { api, type Intent, type MissionView, type Session, type Telemetry } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { HoldToStop } from "@/components/FlightStrip";
 import { SplitPane } from "@/components/SplitPane";
 import { ConsolePane } from "../ConsolePane";
-import { FlightDeck } from "../ControlPage";
+import { FlightDeck, LogCard } from "../ControlPage";
 import { Button } from "@/components/ui";
 import { MissionFlow, type FlowStart } from "./MissionFlow";
+import { MissionProgressCard } from "./FlyStep";
 
 /** Side by side from here up; stacked below. */
 const AUTO_WIDE = "(min-width: 1280px)";
@@ -75,18 +81,90 @@ export function AutoControl({
   const ready = session.state === "ready" && !session.retry_required;
   const sideBySide = useMediaQuery(AUTO_WIDE) && wide;
   const [full, setFull] = useState(start?.full ?? false);
+  // The editor gets the whole window (redesign v3 page 11): opened from ①
+  // Plan it switches the flow to full screen, and closing it switches back —
+  // only if it was the editor that switched it, never an operator's own choice.
+  const autoFull = useRef(false);
+  const fullRef = useRef(full);
+  fullRef.current = full;
+  const onEditing = useCallback((editing: boolean) => {
+    if (editing && !fullRef.current) { autoFull.current = true; setFull(true); }
+    if (!editing && autoFull.current) { autoFull.current = false; setFull(false); }
+  }, []);
+
+  // In the air (redesign v3 page 5): the map takes the left column over the
+  // log; the progress heads the right, above the live card and the keys.
+  const airborne = session.activity === "mission";
+  // When this window saw the mission take off — the progress card's clock.
+  const [takeoffAt, setTakeoffAt] = useState<number | null>(null);
+  useEffect(() => { setTakeoffAt(airborne ? Date.now() : null); }, [airborne]);
+  // The mission as planned, for the card's points and estimate.
+  const [flyingMission, setFlyingMission] = useState<MissionView | null>(null);
+  const missionId = airborne ? session.mission?.id ?? null : null;
+  useEffect(() => {
+    if (!missionId) return;
+    let live = true;
+    api.mission(missionId).then((m) => { if (live) setFlyingMission(m); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [missionId]);
+  const progressCard = airborne && flyingMission && flyingMission.id === missionId ? (
+    <MissionProgressCard mission={flyingMission} progress={session.mission}
+                         takeoffAt={takeoffAt}
+                         title={session.message ?? (session.mission?.current_point_id
+                           ? `${session.mission.state === "holding" ? "Holding at" : "Heading for"} ${session.mission.current_point_id}`
+                           : "Mission flying")} />
+  ) : null;
+
   const deck = (
     <FlightDeck intent={intent} mode={session.mode} telemetry={telemetry} session={session}
                 history={history} run={run} ready={ready} height={height} ambient={ambient} />
   );
   const flow = (
-    <FullScreenFrame full={full} onExit={() => setFull(false)} session={session} run={run}>
+    <FullScreenFrame full={full} onExit={() => { autoFull.current = false; setFull(false); }} session={session} run={run}>
       <MissionFlow session={session} run={run} telemetry={telemetry} history={history}
                    ambient={ambient} setAmbient={setAmbient} start={start}
-                   full={full} onFullScreen={() => setFull(true)}
-                   heightClass={full ? "h-[calc(100vh-15rem)] min-h-[20rem]" : undefined} />
+                   full={full} onFullScreen={() => setFull(true)} onEditing={onEditing}
+                   heightClass={full ? "h-[calc(100vh-15rem)] min-h-[20rem]"
+                     : airborne ? "h-[calc(100vh-27rem)] min-h-[20rem]" : undefined} />
     </FullScreenFrame>
   );
+
+  if (airborne && !sideBySide) {
+    return (
+      <div className="grid items-start gap-5">
+        {progressCard}
+        {deck}
+        {flow}
+        <LogCard lines={logLines} onClear={onClearLog} />
+      </div>
+    );
+  }
+
+  if (airborne) {
+    return (
+      <SplitPane
+        orientation="vertical"
+        storageKey="dronedeck.split.control.auto"
+        defaultFraction={0.62}
+        min={0.45}
+        max={0.72}
+        label="Map and monitor"
+        className="gap-0"
+        first={
+          <div className="flex min-w-0 flex-1 flex-col gap-3 pr-3">
+            {flow}
+            <LogCard lines={logLines} onClear={onClearLog} />
+          </div>
+        }
+        second={
+          <div className="grid min-w-0 flex-1 content-start gap-3 pl-3">
+            {progressCard}
+            {deck}
+          </div>
+        }
+      />
+    );
+  }
 
   if (!sideBySide) {
     return (
@@ -169,7 +247,8 @@ function FullScreenFrame({ full, onExit, session, run, children }: {
          className={full ? "fixed inset-0 z-50 flex flex-col bg-[var(--background)] text-[var(--foreground)]" : "contents"}>
       {full && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2">
-          <h2 className="mono text-xs font-bold uppercase tracking-[0.1em]">Mission planning · full screen</h2>
+          {/* Sentence case and rounded (redesign v3 page 11), like the rest. */}
+          <h2 className="text-sm font-semibold">Mission planning · full screen</h2>
           <div className="flex flex-wrap items-center gap-2">
             {airborne && (
               <>
@@ -178,7 +257,7 @@ function FullScreenFrame({ full, onExit, session, run, children }: {
               </>
             )}
             <button ref={exit} type="button" onClick={onExit}
-                    className="min-h-9 border border-[var(--border)] px-3 text-xs font-semibold hover:bg-[var(--surface-2)]">
+                    className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-medium hover:bg-[var(--surface-2)]">
               Exit full screen (Esc)
             </button>
           </div>

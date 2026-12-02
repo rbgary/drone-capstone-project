@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 9: photos-read reaches the computer only when
+// DroneDeck is not the window in front.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: announcePhotosRead, for gauge photos finished reading.
 
@@ -46,6 +50,9 @@ const announcedBatches = new Set<string>();
  * in-app notice (GaugePhotosRequired.tsx) shows either way.
  */
 export async function announcePhotosRead(batch: GaugeBatch, summary: string): Promise<void> {
+  // Only when DroneDeck is not in front (v3 page 9): in front, the corner
+  // notice already says it, and the same news twice is noise.
+  if (typeof document !== "undefined" && document.hasFocus()) return;
   if (announcedBatches.has(batch.id)) return;
   announcedBatches.add(batch.id);
   try {

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The real reader's not-an-image failure is asserted in plain
+# words.
+
 """The gauge worker: batches the web queued → readings in the database.
 
 A fake store plays Supabase (claims are atomic like the real update), and a
@@ -120,7 +124,7 @@ def test_a_batch_still_uploading_is_left_alone():
     assert store.images["b1-a.png"]["status"] == "pending"
 
 
-def test_a_bad_file_fails_alone_and_the_batch_carries_on():
+def test_a_bad_file_fails_alone_and_the_batch_carries_on(caplog):
     store = FakeStore()
     store.add_batch("b1", {"a.png": b"broken", "b.png": b"300", "c.png": b"crash"})
     assert worker(store).run_once() == 1
@@ -129,7 +133,9 @@ def test_a_bad_file_fails_alone_and_the_batch_carries_on():
     assert store.images["b1-a.png"]["state"] == "unreadable"
     assert store.images["b1-b.png"]["status"] == "done"
     crashed = store.images["b1-c.png"]
-    assert crashed["status"] == "failed" and "RuntimeError" in crashed["error"]
+    # The operator reads words; the class is in the log, not the row (v3 page 8).
+    assert crashed["status"] == "failed" and crashed["error"] == "the photo reader failed"
+    assert "RuntimeError" in caplog.text
     assert store.batches["b1"]["status"] == "done"
     assert (store.batches["b1"]["done_count"], store.batches["b1"]["failed_count"]) == (3, 2)
 
@@ -216,8 +222,10 @@ def test_the_real_reader_runs_in_a_child_process():
 
 
 def test_the_real_reader_reports_a_file_that_is_not_an_image():
-    with pytest.raises(PhotoFailed, match="not an image"):
+    # In words the operator can read: no Python class name (v3 page 8).
+    with pytest.raises(PhotoFailed, match="not a photo DroneDeck can open") as caught:
         read_in_child(b"hello", "x.png")
+    assert "Error" not in str(caught.value) and "(" not in str(caught.value)
 
 
 # ── the real client's calls, against a recording fake of supabase-py ─────────

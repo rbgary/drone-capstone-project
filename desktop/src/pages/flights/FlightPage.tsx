@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 12: the flight's result in plain words (flightOutcomeLabel).
+// Redesign v3 page 14: the subtitle names who flew it. Page 15: one header for both tabs;
+// the Replay tab embeds the replay view without its own title.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). New for redesign v3: one flight, opened from its session —
 // Results (the processing result, gauge photos, each point's readings) and Replay.
@@ -21,7 +26,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Run } from "@/App";
 import { AgentError, api, type FlightPlayback, type FlightRecord, type GaugeBatch, type Session } from "@/lib/agent";
 import { Button, Message, Panel, Segmented, Spinner, StatusDot } from "@/components/ui";
-import { formatDateTime, formatDuration } from "@/lib/format";
+import { flightOutcomeLabel, formatDateTime, formatDuration } from "@/lib/format";
 import { FlightResults } from "@/pages/control/DataPipeline";
 import { BatchView, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
@@ -29,7 +34,12 @@ import { OnePoint, PointReadings } from "@/pages/sessions/TempPressure";
 
 type View = "results" | "replay";
 
-export function FlightPage({ flight, title, sessionId, session, run, onBack }: {
+export function FlightPage({ flight, title, sessionId, session, run, onBack, operator = null, startView = "results", startAt = 0 }: {
+  /** Harness only: open on a tab, and the replay at a time. */
+  startView?: View;
+  startAt?: number;
+  /** Who flew it — the session's operator (redesign v3 page 14). */
+  operator?: string | null;
   flight: FlightRecord;
   title: string;
   sessionId: string;
@@ -38,19 +48,11 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack }: {
   run: Run | null;
   onBack: () => void;
 }) {
-  const [view, setView] = useState<View>("results");
+  const [view, setView] = useState<View>(startView);
   const tabs = (
     <Segmented label="This flight" value={view} onChange={setView}
                options={[{ key: "results", label: "Results" }, { key: "replay", label: "Replay" }]} />
   );
-  if (view === "replay") {
-    return (
-      <div className="grid gap-4">
-        {tabs}
-        <FlightPlaybackView flightId={flight.id} title={title} onBack={onBack} />
-      </div>
-    );
-  }
   return (
     <div className="grid gap-4">
       <div>
@@ -63,14 +65,20 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack }: {
           <h1 className="wrap-anywhere text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
           <p className="text-sm text-[var(--muted)]">
             {formatDateTime(flight.started_at)}
+            {operator ? ` · ${operator}` : ""}
             {flight.ended_at ? ` · ${formatDuration((Date.parse(flight.ended_at) - Date.parse(flight.started_at)) / 1000)}` : ""}
           </p>
         </div>
         <StatusDot tone={flight.abort_reason ? "warning" : "good"}>
-          {flight.abort_reason ? `Aborted: ${flight.abort_reason.replace(/_/g, " ")}` : (flight.outcome ?? "completed").replace(/_/g, " ")}
+          {flightOutcomeLabel(flight.outcome, flight.abort_reason)}
         </StatusDot>
       </div>
       {tabs}
+      {/* One header for both tabs (redesign v3 page 15): Replay is the same
+          page, its replay view embedded without a title of its own. */}
+      {view === "replay" ? (
+        <FlightPlaybackView flightId={flight.id} title={title} onBack={onBack} embedded startAt={startAt} />
+      ) : (
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2">
           <Panel title="Gauge photos">
@@ -86,6 +94,7 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack }: {
           </Panel>
         </div>
       </div>
+      )}
     </div>
   );
 }

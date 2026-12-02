@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """A room — the floor plan every mission in it shares.
 
     geofence    the closed boundary the drone may never leave
@@ -23,6 +27,7 @@ ordinary drift, which is why the fence edge gets the clearance too.
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -30,6 +35,8 @@ from typing import Any
 
 from dronedeck.mission.plan.geofence import Geofence, GeofenceError
 from dronedeck.mission.plan.obstacles import Obstacle, ObstacleError
+
+log = logging.getLogger(__name__)
 
 DEFAULT_CLEARANCE_M = 0.25
 #: Below the drone's own half-span a clearance means nothing; above a metre
@@ -123,4 +130,5 @@ class Room:
         except (KeyError, TypeError, ValueError) as e:
             if isinstance(e, PlanError):
                 raise
-            raise PlanError(f"the room could not be read: missing or invalid {e}") from e
+            log.info("a room could not be read: %r", e)
+            raise PlanError("the room could not be read: a value is missing or not valid") from e

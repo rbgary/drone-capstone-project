@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 4: StepList's summary and reason lines wrap.
+// Page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: StepList — the same steps as a list, the open
 // step's content under its row; StepBar's rules unchanged.
@@ -51,7 +55,7 @@ export function StepBar({ steps, current, onSelect }: {
                 disabled={s.blocked !== null && !active}
                 title={s.blocked ?? undefined}
                 aria-current={active ? "step" : undefined}
-                className={`flex min-h-10 flex-1 items-center gap-2 whitespace-nowrap border px-3 text-left text-xs font-semibold uppercase tracking-[0.06em] disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`flex min-h-10 flex-1 items-center gap-2 whitespace-nowrap border px-3 text-left text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${
                   active
                     ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
                     : s.done
@@ -129,7 +133,9 @@ export function StepList({ steps, current, onSelect, children, action }: {
                   <span className={`block text-sm font-semibold ${disabled ? "text-[var(--muted)]" : ""}`}>{s.label}</span>
                   {/* Blocked, the reason is the line — said, not only a tooltip. */}
                   {(disabled ? s.blocked : s.summary) && (
-                    <span className="block truncate text-xs text-[var(--muted)]">{disabled ? s.blocked : s.summary}</span>
+                    // Wrapped, never clipped (redesign v3 page 4): the reason is meant to be
+                    // read, and a mission name is data.
+                    <span className="block text-xs leading-snug text-[var(--muted)] wrap-anywhere">{disabled ? s.blocked : s.summary}</span>
                   )}
                   {s.done && <span className="sr-only"> — done</span>}
                 </span>

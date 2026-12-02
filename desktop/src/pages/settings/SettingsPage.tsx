@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 18: dark mode is an On/Off switch; the DPP
+// switch shows only On / Off.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). New page for redesign v3: the account, dark mode, the
 // DPP switch and the dashboard link, each the same control it was before, moved here.
@@ -12,7 +16,7 @@
  *                           note — your choice until the session ends, a change
  *                           while flying applies to the next flight, signed out
  *                           it cannot be changed. Was at the top of Control.
- *   Dark mode               ThemeToggle, was at the foot of the sidebar.
+ *   Dark mode               an On/Off switch (DarkModeSwitch below), was at the foot of the sidebar.
  *   Web dashboard           openDashboard, was at the foot of the sidebar.
  *   Account                 the operator signed in, and Sign out (also in the
  *                           account menu at the foot of the sidebar).
@@ -21,8 +25,9 @@
 import type { Run } from "@/App";
 import { api, type Session } from "@/lib/agent";
 import { openDashboard } from "@/lib/web";
-import { Button, PageHeader } from "@/components/ui";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { useEffect, useState } from "react";
+import { Button, PageHeader, Switch } from "@/components/ui";
+import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { ProcessingSwitch } from "@/pages/control/DataPipeline";
 
 export function SettingsPage({ session, run }: { session: Session | null; run: Run }) {
@@ -34,8 +39,8 @@ export function SettingsPage({ session, run }: { session: Session | null; run: R
         <Row title="Account" detail={operator ? operator.email : "Not signed in. Sign in on Fly."}>
           {operator && <Button onClick={() => void run(api.signOut, "Sign out")}>Sign out</Button>}
         </Row>
-        <Row title="Appearance">
-          <div className="w-44"><ThemeToggle wide /></div>
+        <Row title="Dark mode">
+          <DarkModeSwitch />
         </Row>
         <Row title="Process flights (DPP)" detail="Turns a flight's readings into results for each inspection point, once it has landed.">
           {session && <ProcessingSwitch session={session} run={run} />}
@@ -57,5 +62,22 @@ function Row({ title, detail, children }: { title: string; detail?: string; chil
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-3">{children}</div>
     </li>
+  );
+}
+
+/** Dark mode as a switch that shows its state (redesign v3 page 18) — the same
+ *  theme store as the old ThemeToggle, following the system until chosen. */
+function DarkModeSwitch() {
+  const [theme, setTheme] = useState<Theme>(() => currentTheme());
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => setTheme(currentTheme());
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  const dark = theme === "dark";
+  return (
+    <Switch on={dark} label="Dark mode" bare
+            onClick={() => { const next: Theme = dark ? "light" : "dark"; applyTheme(next); setTheme(next); }} />
   );
 }

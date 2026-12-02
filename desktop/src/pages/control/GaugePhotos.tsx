@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 8: failures read without the Python class
+// name (kept in the agent's log, not on hover); an unreadable dial's reason shows under its pills; pills wrap;
+// the batch's cloud messages are fixed sentences, never the cloud error's text; nothing blank.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: compact photo rows (BatchView compact); shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -273,14 +278,16 @@ function BatchProgress({ batch }: { batch: GaugeBatch }) {
   const total = batch.image_count;
   if (batch.state !== "sent") {
     return batch.last_error ? (
-      <Message tone="warning" text={`Saved on this laptop. Supabase could not be reached (${batch.last_error}); it will keep trying on its own.`} />
+      // last_error is the agent's plain reason (cloud.operator_words) — never a
+      // cloud error's own text.
+      <Message tone="warning" text={`Saved on this laptop, not sent yet: ${batch.last_error.trim() || "Supabase could not be reached"}. It will keep trying on its own.`} />
     ) : (
       <Spinner label={`Saved on this laptop. Sending ${total} photo${total === 1 ? "" : "s"} to be read…`} />
     );
   }
   if (batch.cloud === "signed_out") return <Message tone="warning" text="Sign in to see these photos' readings." />;
   if (batch.cloud === "error") {
-    return <Message tone="warning" text={`The readings could not be fetched (${batch.cloud_error ?? "no reason given"}). Trying again…`} />;
+    return <Message tone="warning" text={`The readings could not be fetched: ${batch.cloud_error?.trim() || "Supabase could not be reached"}. Trying again…`} />;
   }
   const read = batch.done_count;
   const failed = batch.failed_count;
@@ -317,6 +324,21 @@ function Band({ tone, children }: { tone: Tone; children: ReactNode }) {
   );
 }
 
+/**
+ * The agent's failure words without the Python class it appends
+ * ("not an image (UnidentifiedImageError)" → "not an image"): the operator
+ * reads the words. The full text is kept where it is useful — the agent's log
+ * and the photo store — and is NOT offered on hover: an operator cannot act on
+ * a class name, and a tooltip is out of reach of the keyboard, screen readers
+ * and touch (redesign v3 page 8). Every failure the agent writes starts with
+ * words (gauge_worker.py, photo.py, cli.py — plain since page 8), and a blank
+ * result falls back to the caller's own words, so nothing technical or empty shows.
+ */
+export function plainError(text: string): string {
+  // Blank in, blank out: every caller has words to fall back on.
+  return text.replace(/\s*\((?:[A-Z][A-Za-z0-9_]*\.)*[A-Z][A-Za-z0-9_]*(?:Error|Exception)\)\s*$/, "").trim();
+}
+
 function Reading({ name, value, state, error, chip = false }: {
   name: string; value: string | null; state: GaugeState | null; error: string | null;
   /** A small chip, for the compact photo rows (redesign v3). */
@@ -329,14 +351,15 @@ function Reading({ name, value, state, error, chip = false }: {
       <span className="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
             style={{ borderColor: TONE_COLOR[band.tone], color: "var(--foreground)" }}>
         <span aria-hidden="true" style={{ color: TONE_COLOR[band.tone] }}>{TONE_ICON[band.tone]}</span>
-        <span className="truncate">{name} {state === "unreadable" ? "unreadable" : `${value} · ${band.text}`}</span>
+        {/* Wraps, never clipped: the pill is the reading. */}
+        <span className="min-w-0 wrap-anywhere">{name} {state === "unreadable" ? "unreadable" : `${value} · ${band.text}`}</span>
       </span>
     );
   }
   return (
     <Band tone={band.tone}>
       <span className="font-semibold">{name}:</span>{" "}
-      {state === "unreadable" ? `Unreadable${error ? ` — ${error}` : ""}` : `${value} · ${band.text}`}
+      {state === "unreadable" ? `Unreadable${plainError(error ?? "") ? ` — ${plainError(error ?? "")}` : ""}` : `${value} · ${band.text}`}
     </Band>
   );
 }
@@ -355,7 +378,9 @@ function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo
   const body = (
     <>
       {photo.status === "failed" && (
-        <Band tone="critical"><span className="font-semibold">Failed:</span> {photo.error ?? "the photo could not be read"}</Band>
+        <Band tone="critical">
+          <span className="font-semibold">Failed:</span> {plainError(photo.error ?? "") || "the photo could not be read"}
+        </Band>
       )}
       {photo.status === "done" && (noGauge ? (
         // A light, or another part of the machine: the reader found neither
@@ -367,9 +392,19 @@ function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo
         </Band>
       ) : (
         compact ? (
-          <span className="flex flex-wrap gap-1.5">
-            <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />
-            <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />
+          <span className="grid gap-1">
+            <span className="flex flex-wrap gap-1.5">
+              <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />
+              <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />
+            </span>
+            {/* Why a dial could not be read — the agent's reason, which the
+                pill alone dropped (redesign v3 page 8). */}
+            {photo.state === "unreadable" && plainError(photo.error ?? "") && (
+              <span className="text-xs text-[var(--muted)]">Pressure: {plainError(photo.error ?? "")}</span>
+            )}
+            {photo.system_state === "unreadable" && plainError(photo.system_error ?? "") && (
+              <span className="text-xs text-[var(--muted)]">Status: {plainError(photo.system_error ?? "")}</span>
+            )}
           </span>
         ) : (
           <>

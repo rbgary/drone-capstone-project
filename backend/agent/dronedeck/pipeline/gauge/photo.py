@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator-facing gauge text in plain words: no class names,
+# raw numbers or blanks (v3 page 8).
+
 """One uploaded photo in, both gauge readings and ONE annotated picture out.
 
 The photo shows two gauges, the pressure gauge with the system status gauge
@@ -20,6 +24,7 @@ Images are decoded with their EXIF rotation applied, at full resolution.
 from __future__ import annotations
 
 import io
+import logging
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -45,8 +50,34 @@ SENSOR_FRAME_MAX_SIDE = 1600
 GREY_TOLERANCE = 2.0
 
 
+log = logging.getLogger(__name__)
+
+
 class UnreadableImage(ValueError):
     """The bytes are not an image this pipeline can open."""
+
+
+#: The readers' short reasons (dial.py, status.py, color.py, status_color.py),
+#: as the operator reads them. The readers keep their terse forms — the
+#: annotated picture's label and the tests use them — and raw_kpa /
+#: system_raw_value keep the number "out of range (612)" carried.
+_OPERATOR_REASON = {
+    "dial not found": "no dial was found in the photo",
+    "needle not found": "no needle was found on the dial",
+}
+
+
+def operator_reason(error: str | None) -> str | None:
+    """A reader's reason in plain words for the gauge_images row the apps show
+    (redesign v3 page 8): never a raw number, never blank."""
+    if error is None:
+        return None
+    words = error.strip()
+    if not words:
+        return "the dial could not be read"
+    if words.startswith("needle out of range"):
+        return "the needle points outside the dial's scale"
+    return _OPERATOR_REASON.get(words, words)
 
 
 def _round(value: float | None) -> float | None:
@@ -82,13 +113,13 @@ class PhotoResult:
             "kpa": _round(p.kpa),
             "raw_kpa": _round(p.raw_kpa),
             "state": p.state,
-            "error": p.error,
+            "error": operator_reason(p.error),
             "reader": self.reader,
             "dial_diameter_px": None if p.circle is None else round(p.circle[2] * 2),
             "system_value": _round(s.value),
             "system_raw_value": _round(s.raw),
             "system_state": s.state,
-            "system_error": s.error,
+            "system_error": operator_reason(s.error),
             "system_reader": self.system_reader,
             "system_dial_diameter_px": None if s.circle is None else round(s.circle[2] * 2),
             "width_px": self.width,
@@ -105,7 +136,9 @@ def load_bgr(data: bytes) -> Bgr:
         with Image.open(io.BytesIO(data)) as opened:
             img = ImageOps.exif_transpose(opened).convert("RGB")
     except Exception as e:
-        raise UnreadableImage(f"not an image ({type(e).__name__})") from e
+        # The operator reads the words; the class is for the log.
+        log.info("not an image: %s: %s", type(e).__name__, e)
+        raise UnreadableImage("the file is not a photo DroneDeck can open") from e
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 

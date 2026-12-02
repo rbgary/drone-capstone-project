@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 10: the mission list is one rounded card of
+// rows with a status pill beside Edit, a plain Room label, and an optional note under the list.
+// Page 11: it tells its host when the editor opens, so ① Plan can fill the window.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -55,7 +60,13 @@ export function dronePosition(telemetry: Telemetry | null): XY | null {
   return x === undefined || y === undefined ? null : [x, y];
 }
 
-export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, heightClass, aside }: {
+export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, heightClass, aside, listNote, onEditing }: {
+  /** Told when the editor opens and closes — ① Plan fills the window for it
+   *  (redesign v3 page 11). */
+  onEditing?: (editing: boolean) => void;
+  /** One line under the list, on the list only — the Missions page says how to
+   *  fly from there (redesign v3 page 10). */
+  listNote?: ReactNode;
   run: Run;
   telemetry: Telemetry | null;
   selectedId: string | null;
@@ -108,6 +119,8 @@ export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, hei
   }, [openEditor, opened, loaded]);
 
   const drone = dronePosition(telemetry);
+  const editing = view.kind === "edit";
+  useEffect(() => { onEditing?.(editing); }, [editing, onEditing]);
 
   if (error) {
     return (
@@ -189,6 +202,7 @@ export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, hei
           } });
         }}
       />
+      {listNote && <p className="text-xs text-[var(--muted)]">{listNote}</p>}
     </div>
   );
 }
@@ -213,12 +227,13 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
       bodyClassName="grid gap-3 p-4"
     >
       <div className="flex flex-wrap items-end gap-2 border-b border-[var(--border)] pb-3">
-        <label className="grid gap-1 text-xs">
-          <span className="eyebrow">Room</span>
+        <label className="grid min-w-0 gap-1 text-xs">
+          {/* A plain label, no eyebrow (redesign v3 page 10). */}
+          <span className="font-medium text-[var(--muted)]">Room</span>
           <select
             value={roomChoice}
             onChange={(e) => setRoomChoice(e.target.value)}
-            className="min-h-9 border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm"
+            className="min-h-10 max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm"
           >
             {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             <option value="">A new room</option>
@@ -236,43 +251,41 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
       {missions.length === 0 ? (
         <p className="text-sm">No missions yet. Plan the first one above: draw the room, then place the points.</p>
       ) : (
-        <ul className="grid gap-2">
+        // One rounded card of rows (redesign v3 page 10), shared with Fly ›
+        // Auto › ① Plan. The row opens the mission; the status is a pill beside
+        // Edit. Selected and just-saved keep their signal as an inner left edge.
+        <ul className="grid divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           {missions.map((m) => {
             const errors = m.problems.filter((p) => p.severity === "error").length;
             const saved = justSaved?.id === m.id;
+            const edge = saved ? "shadow-[inset_3px_0_0_var(--status-good)]"
+              : selectedId === m.id ? "shadow-[inset_3px_0_0_var(--primary)]" : "";
             return (
-              <li key={m.id} className={`flex items-stretch border border-l-4 bg-[var(--surface)] ${
-                saved ? "border-[var(--status-good)]"
-                : selectedId === m.id ? "border-[var(--border)] border-l-[var(--primary)]"
-                : "border-[var(--border)] border-l-[var(--border)]"}`}>
+              <li key={m.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 pr-3 ${edge}`}>
                 <button
                   type="button"
                   onClick={() => onView(m.id)}
                   title="Open this mission: its plan, Use it, or Delete it"
-                  className="grid min-w-0 flex-1 gap-1 px-3 py-2 text-left hover:bg-[var(--surface-2)]"
+                  className="grid min-w-0 flex-1 basis-56 gap-0.5 px-4 py-3 text-left hover:bg-[var(--surface-2)]"
                 >
-                  <span className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="wrap-anywhere text-sm font-semibold">{m.name}</span>
-                    <span className="text-xs">
-                      {m.valid
-                        ? <StatusDot tone="good">Ready to fly</StatusDot>
-                        : <StatusDot tone="critical">{`${errors} to fix`}</StatusDot>}
-                    </span>
-                  </span>
+                  <span className="wrap-anywhere text-sm font-semibold">{m.name}</span>
                   <span className="text-xs text-[var(--muted)]">
                     {roomName(m.room_id)} · {m.points.length} point{m.points.length === 1 ? "" : "s"} · about {formatDuration(m.estimated_duration_s)}
                     {selectedId === m.id ? " · selected" : ""}
                     {saved ? " · just saved" : ""}
                   </span>
                 </button>
+                <span className="ml-4 inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium sm:ml-0">
+                  {m.valid
+                    ? <StatusDot tone="good">Ready to fly</StatusDot>
+                    : <StatusDot tone="critical">{`${errors} to fix`}</StatusDot>}
+                </span>
                 {/* Edit straight from the list — the same editor a new
                     mission opens in; saving brings you back here. */}
-                <div className="flex shrink-0 items-center border-l border-[var(--border)] px-2">
-                  <SmallButton onClick={() => onEdit(m)} disabled={!hasRoom(m.room_id)}
-                               title={hasRoom(m.room_id) ? `Edit ${m.name}` : "Its room is missing, so there is nothing to draw it in."}>
-                    Edit
-                  </SmallButton>
-                </div>
+                <SmallButton onClick={() => onEdit(m)} disabled={!hasRoom(m.room_id)}
+                             title={hasRoom(m.room_id) ? `Edit ${m.name}` : "Its room is missing, so there is nothing to draw it in."}>
+                  Edit
+                </SmallButton>
               </li>
             );
           })}

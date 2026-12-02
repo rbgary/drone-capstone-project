@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: rounded inputs and small buttons, shared by the editor, the room
+// map, the arrows and the mission list.
+
 /**
  * Number fields for the editor: metres and seconds, typed exactly.
  *
@@ -69,7 +73,7 @@ export function NumberField({
           onChange={(e) => setText(e.target.value)}
           onBlur={() => { if (!readOnly) commit(); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !readOnly) { e.preventDefault(); commit(); } }}
-          className={`mono min-h-9 ${width} border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm ${LOCKED}`}
+          className={`mono min-h-9 ${width} rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm ${LOCKED}`}
         />
         <span className="text-[var(--muted)]">{unit}</span>
       </span>
@@ -110,7 +114,7 @@ export function TextField({ label, value, onChange, placeholder, width = "w-full
         placeholder={placeholder}
         readOnly={readOnly}
         onChange={(e) => { if (!readOnly) onChange(e.target.value); }}
-        className={`min-h-9 ${width} border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm ${LOCKED}`}
+        className={`min-h-9 ${width} rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm ${LOCKED}`}
       />
     </label>
   );
@@ -132,7 +136,7 @@ export function SmallButton({ children, onClick, disabled, pressed, title, tone 
       disabled={disabled}
       title={title}
       aria-pressed={pressed}
-      className={`inline-flex min-h-8 items-center justify-center gap-1 border px-2.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border px-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
         pressed
           ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
           : tone === "danger"

@@ -1,3 +1,10 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen's three states,
+// each framed alone (?only=startup). The plan-that-will-fly answers carry every FlyingPlan field.
+// Gauge photo reasons, the agent's exit and cloud errors use the agent's own plain words (v3);
+// the positioning failure is the agent's real wording, not the retired cfclient instruction.
+// Page 10: a frame for the Missions page itself. Page 11: a room's coverage, for the editor's green.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the shell's sidebar shows Fly.
 
@@ -51,6 +58,7 @@ import { Sidebar } from "@/components/Sidebar";
 import type { History } from "@/App";
 import { reportInto } from "@/measure";
 import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
+import { PageHeader } from "@/components/ui";
 import { GaugePhotosPanel } from "@/pages/control/GaugePhotos";
 import { GaugePhotosRequired, PhotosRead, Received, Required } from "@/components/GaugePhotosRequired";
 import "./styles.css";
@@ -63,12 +71,12 @@ const session: Session = {
   session_id: "3f1c",
   activity: null,
   checks: [
-    { key: "radio", label: "Radio", status: "passed", detail: "cf-4a3b2c1d0e9f8a7b answered", data: {} },
+    { key: "radio", label: "Radio", status: "passed", detail: "The drone answered over the radio", data: {} },
     { key: "battery", label: "Battery", status: "passed", detail: "3.82 V — the drone reports it can fly", data: {} },
     {
       key: "positioning", label: "Positioning", status: "failed",
       data: {},
-      detail: "Only 0 of 4 base stations are being received. Stored geometry is not signal — re-run geometry estimation in cfclient before flying.",
+      detail: "No base station signal is reaching the drone where it is now. Check the station is on (front LED solid green) and can see the top of the drone from where it sits.",
     },
   ],
   health_test: {
@@ -277,7 +285,7 @@ const samplePlayback = samplePlaybackOf(sampleMission);
  *  modes, an abort, and Supabase's error words beside it. */
 const sampleFlights: FlightList = {
   cloud: query.get("cloud") === "error" ? "error" : query.get("cloud") === "out" ? "signed_out" : "ok",
-  cloud_error: "could not list the flights: ConnectError — the network is unreachable from this laptop right now",
+  cloud_error: "No connection to Supabase — check this computer's internet",
   flights: [
     { id: "f1", session_id: "s1", started_at: "2026-10-11T14:31:24+00:00", ended_at: "2026-10-11T14:32:06+00:00",
       mode: "auto", program: "mission:m-long@r12 — Weekly thermal sweep of pumps, valves and the compressor manifold",
@@ -313,9 +321,9 @@ const sampleGaugeBatch: GaugeBatch = {
       kpa: 488.0, state: "danger", system_value: 81, system_state: "danger", annotated: true },
     { ...gaugeRead, id: "p3", filename: "IMG_4823 (edited) - Pump 3 north wall gauge close-up.HEIC",
       sent: true, status: "done", kpa: null, state: "unreadable",
-      error: "no needle was found on the pressure dial", system_value: 45, system_state: "warning", annotated: true },
+      error: "no needle was found on the dial", system_value: 45, system_state: "warning", annotated: true },
     { ...gaugeRead, id: "p4", filename: "Screenshot 2026-11-24 at 14.02.11.png", sent: true, status: "failed",
-      kpa: null, state: "unreadable", error: "not an image (UnidentifiedImageError)",
+      kpa: null, state: "unreadable", error: "the file is not a photo DroneDeck can open",
       system_value: null, system_state: null, annotated: false },
     { ...gaugeRead, id: "p5", filename: "IMG_4825.HEIC", sent: true, status: "processing",
       kpa: null, state: null, system_value: null, system_state: null, annotated: false },
@@ -323,8 +331,8 @@ const sampleGaugeBatch: GaugeBatch = {
       kpa: null, state: null, system_value: null, system_state: null, annotated: false },
     // An indicator light, not a gauge: the reader finds neither dial.
     { ...gaugeRead, id: "p7", filename: "IMG_4827 compressor fault light.HEIC", sent: true, status: "done",
-      kpa: null, state: "unreadable", error: "no gauge was found in the photo",
-      system_value: null, system_state: "unreadable", system_error: "no gauge was found in the photo", annotated: true },
+      kpa: null, state: "unreadable", error: "no dial was found in the photo",
+      system_value: null, system_state: "unreadable", system_error: "no dial was found in the photo", annotated: true },
   ],
 };
 
@@ -376,6 +384,17 @@ if (!agentToken) {
     if (path === "/plan/limits") return json(sampleLimits);
     if (path === "/rooms" && body) return json(upsert(rooms, { ...sampleRoom, ...body }));
     if (path === "/rooms") return json(rooms);
+    // A room's predicted coverage, for the editor's green (v3 page 11): short
+    // of the front wall, so P4 (0, -1) is outside it and the point list says so.
+    if (path.endsWith("/coverage")) {
+      const reach: [number, number][] = [[-1.7, -0.6], [1.8, -0.6], [1.95, 1.2], [0.2, 1.75], [-1.9, 1.1]];
+      return json({
+        measured: null, survey: null,
+        predicted: { z_min_m: 0.1, z_max_m: 1.0,
+                     slices: [0.1, 0.55, 1.0].map((z) => ({ z_m: z, outline: reach })),
+                     everywhere: { shape: "polygon", vertices: reach, z_min: 0.1, z_max: 1.0 } },
+      });
+    }
     if (path.startsWith("/rooms/")) return json(rooms.find((r) => path.endsWith(r.id)) ?? sampleRoom);
     if (path === "/missions" && body) {
       const before = missions.find((m) => m.id === body.id);
@@ -385,9 +404,12 @@ if (!agentToken) {
     }
     if (path === "/missions") return json(missions);
     if (path === "/missions/validate") return json(sampleMission);
-    if (path.endsWith("/from-drone")) {
-      return json({ position: [values["stateEstimate.x"], values["stateEstimate.y"]],
-                    mission: { ...sampleMission, home: [values["stateEstimate.x"], values["stateEstimate.y"]] } });
+    // The plan that will fly (FlyingPlan, agent.ts): every field, or ④ reads
+    // `unfitted.length` off undefined and the whole harness renders blank.
+    if (path.endsWith("/from-drone") || path === "/missions/fit") {
+      const at: [number, number] = [values["stateEstimate.x"], values["stateEstimate.y"]];
+      return json({ position: at, mission: { ...sampleMission, home: at },
+                    space: sampleRoom.geofence, moves: [], unfitted: [] });
     }
     if (path.startsWith("/flights/") && path.endsWith("/result")) {
       return json({
@@ -465,11 +487,11 @@ const logLines: LogLine[] = [
   { id: 1, at: Date.now() - 42000, kind: "link", text: "Flight agent connected" },
   { id: 2, at: Date.now() - 38000, kind: "command", text: "Start session" },
   { id: 3, at: Date.now() - 37000, kind: "state", text: "idle → starting" },
-  { id: 4, at: Date.now() - 36000, kind: "ok", text: "Radio: passed", detail: "cf-4a3b2c1d0e9f8a7b answered" },
+  { id: 4, at: Date.now() - 36000, kind: "ok", text: "Radio: passed", detail: "The drone answered over the radio" },
   { id: 5, at: Date.now() - 35000, kind: "ok", text: "Battery: passed", detail: "3.82 V — the drone reports it can fly" },
   {
     id: 6, at: Date.now() - 34000, kind: "refused", text: "Positioning: failed",
-    detail: "Only 0 of 4 base stations are being received. Stored geometry is not signal — re-run geometry estimation in cfclient before flying.",
+    detail: "No base station signal is reaching the drone where it is now. Check the station is on (front LED solid green) and can see the top of the drone from where it sits.",
   },
   { id: 7, at: Date.now() - 33000, kind: "state", text: "starting → checks_failed" },
   { id: 8, at: Date.now() - 20000, kind: "command", text: "Battery & motor test" },
@@ -491,6 +513,17 @@ const logLines: LogLine[] = [
  * the DOM measurement cannot see into — gets looked at at all.
  */
 const only = query.get("only")?.toLowerCase();
+
+/** A whole-window screen, framed on its own — no sidebar, no strip. */
+function Frame({ label, children }: { label: string; children: React.ReactNode }) {
+  if (only && !label.toLowerCase().includes(only)) return null;
+  return (
+    <section className="border-b-4 border-[var(--primary)]">
+      <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">{label}</p>
+      <div className="h-[600px] overflow-hidden [&>div]:!h-full">{children}</div>
+    </section>
+  );
+}
 
 function Shell({ label, children }: { label: string; children: React.ReactNode }) {
   if (only && !label.toLowerCase().includes(only)) return null;
@@ -590,12 +623,34 @@ const setupSession: Session = { ...session, session_id: null, radio: { state: "s
 
 createRoot(document.getElementById("root")!).render(
   <div className="bg-[var(--background)] text-[var(--foreground)]">
-    <Shell label="Startup"><StartupPage connected={false} /></Shell>
+    {/* Redesign v3 page 1: the startup screen is the whole window, so it is
+        framed alone rather than inside the shell. */}
+    <Frame label="Startup · starting the agent"><StartupPage connected={false} /></Frame>
+    <Frame label="Startup · signing back in"><StartupPage connected={true} /></Frame>
+    <Frame label="Startup · agent stopped">
+      <StartupPage connected={false}
+                   agentExit="The flight agent stopped unexpectedly. Quit and reopen DroneDeck; if it stops again, its log file has the details."
+                   logPath="/Users/operator/Library/Logs/DroneDeck/agent.log" />
+    </Frame>
     {/* Redesign v3's new pages (2026-12-02). */}
+    {/* Page 10: the Missions page as App.tsx renders it. */}
+    <Shell label="Missions page">
+      <div className="grid gap-5">
+        <PageHeader title="Missions" />
+        <MissionStep run={runHere} telemetry={telemetry} selectedId={null} onUse={() => {}}
+                     listNote="Open a mission to fly it, or choose it in Fly › Auto › ① Plan." />
+      </div>
+    </Shell>
     <Shell label="Settings"><SettingsPage session={session} run={runHere} /></Shell>
     <Shell label="Drone · set up & health">
       <DronePage view="setup" onView={() => {}} sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
                  session={setupSession} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {/* Page 16: nothing missing — step ② folds to a done row with Check and Commands. */}
+    <Shell label="Drone · set up & health, all installed">
+      <DronePage view="setup" onView={() => {}} sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={setupSession} setup={setupDone} telemetry={telemetry} history={history}
                  run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
     </Shell>
     <Shell label="Drone · live sensors">
@@ -612,7 +667,12 @@ createRoot(document.getElementById("root")!).render(
           <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="auto" sessionId="s-2214d12f" onSelectSession={() => {}} />
         </Shell>
         <Shell label="Flights · one flight">
-          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f"
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak"
+                      session={sessionShown} run={runHere} onBack={() => {}} />
+        </Shell>
+        {/* Page 15: the same flight on its Replay tab. */}
+        <Shell label="Flights · one flight, replay">
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak" startView="replay" startAt={33}
                       session={sessionShown} run={runHere} onBack={() => {}} />
         </Shell>
       </>
