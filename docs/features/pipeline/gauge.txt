@@ -1,3 +1,7 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records ONE GAUGE ALONE IN THE PHOTO (section 5): the
+status dial is never read as pressure, and a big dial alone stops the other search early.
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It records redesign v3: View results, and the notice when photos finish reading.
 
@@ -16,7 +20,10 @@ sent through the agent, read, and shown with each photo's labels.
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-12-02 on redesign/desktop-v3 — View results, the watched batch and the notice re-read against GaugePhotosRequired.tsx; pnpm build; the harness's reading window and notice measured at 720, PASS; NOT run against a real upload. Before that, 2026-12-01 on light-reader-integration — the lights split out to lights.txt and
+Last verified: 2026-12-02 on redesign-desktop-app, for ONE GAUGE ALONE IN THE PHOTO
+(section 5): the 4 photos of the 2026-12-02 mission (IMG_1725, 1735, 1743, 1748) read
+by hand before and after; tests/pipeline/test_gauge.py 51 green, its 4 new tests
+failing on the old code. Before that, 2026-12-02 on redesign/desktop-v3 — View results, the watched batch and the notice re-read against GaugePhotosRequired.tsx; pnpm build; the harness's reading window and notice measured at 720, PASS; NOT run against a real upload. Before that, 2026-12-01 on light-reader-integration — the lights split out to lights.txt and
 the dial.py and status.py bands re-read for health.txt; ruff, mypy and pytest green. Before that, 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
 dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
 tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
@@ -297,6 +304,36 @@ prior are the scripts' own, measured by their author on their photos
 (HUB_PRIOR: median of 92 detections). Known limit, seen while testing: the
 circle search can lock onto a bezel's OUTER edge instead of the face (the
 colour reader's docstring says so); that reads wrong, not "unreadable".
+
+ONE GAUGE ALONE IN THE PHOTO (2026-12-02, Yordi). An inspector photographs each
+gauge up close, one per photo. The first mission's 4 photos showed two faults:
+  • A photo of the STATUS gauge alone was read as PRESSURE too: the colour
+    pressure finder's all-round bezel cutoff (5 grey levels) let the status
+    dial through, its bottom being grey panel, not bezel. Status 37 read
+    "223 kPa", status 96 "577 kPa". Now color.find_dial_multiscale skips any
+    circle status.is_status_dial calls status-shaped (the status reader's own
+    test: top bezel contrast > 35, bottom < 25). Measured: the real pressure
+    dial's bottom contrast 85-87, the status dial's 11-16.
+  • A photo of the PRESSURE gauge alone took ~3 minutes in the status reader
+    and failed the worker's 120 s (section 6), shown as "Failed: the reader took
+    longer than 120 s". The time was HoughCircles over the 1400 and 1800 px
+    copies (12 s and 32 s per search, three searches per scale) hunting for a
+    status dial that was not there. Those copies exist for DISTANT dials (4-14%
+    of the height). Now, when one dial is found at the first scale and it is BIG
+    (radius >= color.BIG_DIAL, 15% of the height) with no other dial beside
+    it, the other reader stops: a dial that big would show the other at the
+    same scale. Both readers do this. Distant dials still get the full search.
+    The status search also makes each scale's copy and status circles once
+    (it made them twice), and dial.weakest_sector measures all its wedges in
+    one pass (same numbers to 0.00001 grey levels; checked on 900 circles).
+  Before -> after, same 4 photos, pressure | status | seconds:
+    IMG_1725 pressure alone   80.6 | none        176 -> 20
+    IMG_1735 pressure alone  528.6 | none        160 -> 19
+    IMG_1743 status alone    "223" -> none | 37.2   38 -> 8
+    IMG_1748 status alone    "577" -> none | 96.2   33 -> 9
+  The real readings did not change. NOT checked: the owner's 13 sample photos
+  (not in the repo), nor a photo with BOTH gauges in view; run them through
+  `dronedeck gauge` before trusting BIG_DIAL further.
 
 --------------------------------------------------------------------------------
 6. THE WORKER  (gauge_worker.py)

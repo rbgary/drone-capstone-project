@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Tests that a photo of one gauge alone is read fast,
+# and that the status dial is never read as the pressure gauge.
+
 # This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). Tests for the indicator-light reading.
 
@@ -28,6 +32,7 @@ from PIL import Image
 from dronedeck.pipeline.gauge import (
     UnreadableImage,
     annotate,
+    color,
     lights,
     read_photo,
     status,
@@ -326,3 +331,76 @@ def test_no_lights_in_the_photo_still_gets_a_grey_lights_line():
     picture = cv2.imdecode(np.frombuffer(result.annotated_png, np.uint8), cv2.IMREAD_COLOR)
     corner = picture[:140, picture.shape[1] - 520:]
     assert np.all(corner == annotate.GREY, axis=-1).sum() > 50
+
+
+# ── one gauge alone in the photo (2026-12-02) ─────────────────────────────────
+
+def draw_status_gauge(value: float, *, scale: float = 1.0) -> np.ndarray:
+    """A BGR picture of the system status gauge alone: a dial in a dark bezel with its
+    bottom cut off by the grey panel, its needle at `value` (0-100 over 180 degrees)."""
+    w, h, r = 1000, 800, 200
+    img = np.full((h, w, 3), (150, 140, 130), np.uint8)
+    cx, cy = w // 2, h // 2
+    cv2.circle(img, (cx, cy), int(r * 1.25), (25, 25, 25), -1)        # bezel
+    cv2.circle(img, (cx, cy), r, (235, 235, 235), -1)                 # face
+    theta = math.radians(value / 100 * 180 - 90)
+    hub = np.array([cx, cy + 0.18 * r])
+    tip = hub + 0.7 * r * np.array([math.sin(theta), -math.cos(theta)])
+    cv2.line(img, (int(hub[0]), int(hub[1])), (int(tip[0]), int(tip[1])), (30, 30, 30),
+             int(0.12 * r))
+    # the cut-off bottom: a lighter panel, so the bottom's bezel contrast is 11-13, as on
+    # the real status dial (11-16 in IMG_1743 and IMG_1748; the pressure dial's is 85)
+    img[int(cy + 0.55 * r):, :] = (185, 185, 185)
+    if scale != 1.0:
+        img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR)
+    return img
+
+
+def test_the_status_dial_alone_is_not_read_as_the_pressure_gauge():
+    """2026-12-02: a photo of the status gauge alone read "223 kPa" (status 37) and
+    "577 kPa" (status 96) — the pressure reader took the status dial for its own."""
+    img = draw_status_gauge(40)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    found = color.valid_circles(gray, True)
+    assert found and all(status.is_status_dial(gray, c) for c in found)   # it IS a candidate
+    reading = color.read_gauge_color(img)
+    assert reading.kpa is None and reading.error == "dial not found"
+
+
+def test_a_pressure_dial_is_not_status_shaped():
+    gray = cv2.cvtColor(draw_gauge(450), cv2.COLOR_BGR2GRAY)
+    found = color.valid_circles(gray, True)
+    assert found and not any(status.is_status_dial(gray, c) for c in found)
+
+
+def counted(monkeypatch, module, name):
+    calls = []
+    real = getattr(module, name)
+
+    def wrapper(*args, **kwargs):
+        calls.append(args[0].shape)
+        return real(*args, **kwargs)
+    monkeypatch.setattr(module, name, wrapper)
+    return calls
+
+
+def test_a_big_pressure_dial_alone_stops_the_status_search_at_the_first_scale(monkeypatch):
+    """2026-12-02: a phone photo of the pressure gauge alone searched every scale, twice, for
+    a status dial — ~3 minutes, past the worker's 120 s, so the photo failed. A dial that big
+    would show the status dial at the first scale if it were in the photo."""
+    calls = counted(monkeypatch, status_color, "valid_circles")
+    reading = status_color.read_gauge_color(cv2.resize(draw_gauge(450), None, fx=3, fy=3))
+    assert reading.value is None and reading.error == "dial not found"
+    assert len(calls) == 1 and max(calls[0]) == color.SEARCH_SCALES[0]
+
+
+def test_a_big_status_dial_alone_stops_the_pressure_search_at_the_first_scale(monkeypatch):
+    calls = counted(monkeypatch, color, "valid_circles")
+    reading = color.read_gauge_color(draw_status_gauge(40, scale=3))
+    assert reading.kpa is None and reading.error == "dial not found"
+    assert len(calls) == 1 and max(calls[0]) == color.SEARCH_SCALES[0]
+
+
+def test_a_big_pressure_dial_is_still_read_at_the_first_scale():
+    reading = color.read_gauge_color(cv2.resize(draw_gauge(450), None, fx=3, fy=3))
+    assert reading.kpa is not None and abs(reading.kpa - 450) < 15

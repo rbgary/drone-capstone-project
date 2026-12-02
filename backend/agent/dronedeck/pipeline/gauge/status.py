@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). is_status_dial: the status dial's shape
+# test, shared so the pressure reader can skip it.
+
 """The SYSTEM STATUS gauge, in greyscale sensor frames (was systemStatusReader.py).
 
 Same method as the pressure gauge (dial.py: dial cut-out, arrow-shaped needle,
@@ -113,11 +117,27 @@ def status_circles(gray: Gray) -> list[Circle]:
                              minRadius=max(15, h // 30), maxRadius=int(h * 0.6))
     circles = []
     for cx, cy, r in ([] if found is None else found[0][:60]):
-        top = weakest_sector(gray, float(cx), float(cy), float(r), shown=TOP_SECTORS)
-        bottom = weakest_sector(gray, float(cx), float(cy), float(r), shown=BOTTOM_SECTORS)
-        if top > MIN_TOP_CONTRAST and bottom < MAX_BOTTOM_CONTRAST:
+        top = status_top(gray, (float(cx), float(cy), float(r)))
+        if top is not None:
             circles.append((top * r, (float(cx), float(cy), float(r))))
     return [c for _, c in sorted(circles, reverse=True)]
+
+
+def status_top(gray: Gray, circle: Circle) -> float | None:
+    """The top arc's bezel contrast when `circle` has the status dial's shape (bezelled over
+    the top, not along the cut-off bottom), else None."""
+    cx, cy, r = circle
+    top = weakest_sector(gray, cx, cy, r, shown=TOP_SECTORS)
+    if top <= MIN_TOP_CONTRAST:
+        return None
+    bottom = weakest_sector(gray, cx, cy, r, shown=BOTTOM_SECTORS)
+    return top if bottom < MAX_BOTTOM_CONTRAST else None
+
+
+def is_status_dial(gray: Gray, circle: Circle) -> bool:
+    """`circle` is shaped like the status dial, not like the pressure dial (bezelled all
+    round). The pressure readers use it so they never read this dial as pressure."""
+    return status_top(gray, circle) is not None
 
 
 def below(circle: Circle) -> Circle:
