@@ -1,3 +1,6 @@
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records the syncer's on_result_sent hook (the fault verdict).
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the sign-in renewal before every call, after five days of 401s,
 and that a failed call now says why.
@@ -215,3 +218,5 @@ shares-data-with  ../supabase/storage-and-backfill.txt
                   the flight's gzipped CSV in flight-logs and the frames in
                   flight-frames — one storage quota; when it refuses, the
                   files wait here and the rows go on
+consumed-by       ../pipeline/health.txt
+                  Syncer.on_result_sent: once a flight's result is up, the fault model may run

@@ -13,7 +13,8 @@ sent through the agent, read, and shown with each photo's labels.
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
+Last verified: 2026-12-01 on light-reader-integration — the lights split out to lights.txt and
+the dial.py and status.py bands re-read for health.txt; ruff, mypy and pytest green. Before that, 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
 dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
 tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
 declining needs a reason and is audited, a broken listener never stops a
@@ -64,33 +65,11 @@ gone. The two gauges used to be read by separate scripts that each drew their
 own picture; one photo now makes one picture.
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------
-1b. THE TWO LIGHTS  (pipeline/gauge/lights.py, from the owner's lightReaderColor.py)
+1b. THE TWO LIGHTS  (moved to lights.txt, 2026-12-01)
 --------------------------------------------------------------------------------
-Every photo is also searched for the two indicator domes on TOP of the machine.
-Each is ON, off or UNKNOWN (only the dome's bottom edge shows); a photo of a dial
-or of any other part shows none, and that is a normal result ("not visible"),
-never an error or a failed photo.
-  * Read in COLOUR (white domes = bright, low saturation, on something dark), on a
-    working copy of at most 1000 px; boxes are scaled back to the photo. This
-    replaced the greyscale lightReader.py (2026-12-01, on the owner's word): the
-    colour script told the sample photos' lit domes from unlit ones better.
-  * Two guards of the pipeline's own, because the scripts assume lights are in the
-    photo: no dome centred at or below the top of the highest gauge dial (bezel
-    included) or lower than 65% of the frame, and none narrower than 2.5% of the
-    width. Foil, tape, floor lettering and window mesh matched a pair of domes.
-  * On the picture: each dome boxed (green lit, red dark, grey unknown) and a
-    LIGHTS line under PRESSURE and SYSTEM in the top right (green if any is on,
-    red if both are off, grey if unknown or not visible).
-  * Stored in gauge_images.detail.lights (jsonb: state on | off | unknown |
-    not_visible, left, right) — NO migration, no new column, nothing for the
-    worker to change. The desktop panel does not show it yet.
-  * KNOWN WRONG, 2026-12-01, on the 13 sample photos (images/), judged by eye:
-    IMG_1924 (a close-up of two visibly lit, glowing domes) reads unknown,
-    unknown, not ON; IMG_1921 and IMG_1927 (the machine from afar, the domes
-    small on top of it) read "not visible" — the script cannot find domes that
-    small. IMG_1912 (two unlit domes) reads off, off, correctly. The true
-    state of the sample photos is not recorded anywhere: get it (labels.csv,
-    file,left,right) before tuning ON_CLIPPED.
+Every photo is also searched for the two indicator domes: ON, off, unknown, or
+not visible. How, what is guarded, and what is still wrong: lights.txt. They are
+stored in gauge_images.detail.lights (jsonb), with no migration.
 
 --------------------------------------------------------------------------------
 2. WHERE IT LIVES
@@ -103,7 +82,7 @@ backend/agent/dronedeck/pipeline/gauge/
     status.py    the system status gauge, greyscale; found below the
                  pressure gauge                                  (systemStatusReader)
     status_color.py  the same, multiscale, for colour photos     (systemStatusReaderColor)
-    lights.py    the two indicator lights, ON / OFF / not visible  (lightReader)
+    lights.py    the two indicator lights (lights.txt)
     annotate.py  THE picture: both dials marked, both results top right
     photo.py     read_photo(bytes) -> PhotoResult: THE entry point
 backend/agent/dronedeck/gauge_worker.py   claims photos from Supabase, reads
@@ -350,6 +329,11 @@ The old contact sheets (--sheet) were dropped: the web shows each photo itself.
 --------------------------------------------------------------------------------
 9. RELATED
 --------------------------------------------------------------------------------
+consumed-by       lights.txt
+                  lights.py reads the same photo; its result rides in detail.lights
+consumed-by       health.txt
+                  the gauge states, per photo, are two of the five readings of the fault verdict;
+                  the worker's on_batch_done runs the model when a flight's last batch is read
 consumed-by       ../desktop/auto-control.txt
                   the Gauge photos panel under a landed mission's outcome
 consumed-by       ../desktop/pages-and-windows.txt

@@ -312,6 +312,14 @@ def test_the_picture_stays_in_colour_and_carries_a_lights_line():
     assert result.lights.summary == "left ON, right ON"
 
 
+def test_a_dark_light_makes_the_lights_line_red():
+    result = read_photo(encode(photo_with_lights(True, False)), "one dark")
+    picture = cv2.imdecode(np.frombuffer(result.annotated_png, np.uint8), cv2.IMREAD_COLOR)
+    corner = picture[:140, picture.shape[1] - 520:]
+    assert np.all(corner == annotate.RED, axis=-1).sum() > 50
+    assert result.lights.label == "left ON, right off"
+
+
 def test_no_lights_in_the_photo_still_gets_a_grey_lights_line():
     result = read_photo(encode(draw_gauge(450)), "gauge only")
     assert result.lights.state == "not_visible"

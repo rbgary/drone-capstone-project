@@ -97,7 +97,12 @@ def _crop_box(shape: tuple[int, ...], readings: list[DialReading],
 
 
 def lights_colour(lights: LightsReading) -> Colour:
-    return {"on": GREEN, "off": RED}.get(lights.state, GREY)
+    """Green when both lights are on, red when either is known to be off (a dark light is
+    the fault), grey when that cannot be said."""
+    seen = [light.on for light in (lights.left, lights.right) if light]
+    if False in seen:
+        return RED
+    return GREEN if len(seen) == 2 and all(seen) else GREY
 
 
 def annotate(bgr: Bgr, pressure: DialReading, system: DialReading, label: str = "",

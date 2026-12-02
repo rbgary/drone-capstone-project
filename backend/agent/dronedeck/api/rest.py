@@ -58,7 +58,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from dronedeck import history, playback
+from dronedeck import flight_health, history, playback
 from dronedeck.api.events import EventHub
 from dronedeck.api.tokens import HEADER, load_or_create_token
 from dronedeck.audit import Action
@@ -208,6 +208,7 @@ class Agent:
             self.outbox,
             lambda: self.cloud if self.cloud.operator is not None else None,
             on_status=lambda status: self.hub.publish("sync", status.to_dict()),
+            on_result_sent=flight_health.refresh_for_flight,
         )
         #: Gauge photos uploaded on Control: saved here first, then sent to
         #: Supabase at the start of each gauge worker pass (gauge_uploads.py).
@@ -219,6 +220,7 @@ class Agent:
             lambda: self.cloud if self.cloud.operator is not None else None,
             before_pass=lambda: self.gauge_uploads.push(
                 self.cloud if self.cloud.operator is not None else None),
+            on_batch_done=flight_health.refresh_for_batch,
         )
         self.session = Session(
             cloud=self.cloud, outbox=self.outbox, syncer=self.syncer,
@@ -804,6 +806,44 @@ def gauge_annotated(batch_id: str, photo_id: str) -> Response:
         cached.write_bytes(data)
     return Response(content=cached.read_bytes(), media_type="image/png",
                     headers={"Cache-Control": "private, max-age=3600"})
+
+
+# ── the fault verdict (flight_health.py) ─────────────────────────────────
+#
+# The agent runs the model by itself once a flight's data is up and its photos
+# are read; these let a page ask for it now, or read what it said. The verdict
+# is also a table, public.flight_health, which a page can read straight from
+# Supabase (docs/features/pipeline/health.txt).
+
+
+def _health_cloud() -> SupabaseCloud:
+    cloud = _signed_in_cloud()
+    if cloud is None:
+        raise HTTPException(status_code=409, detail="Sign in to see the fault verdict.")
+    return cloud
+
+
+@app.get("/health/flights/{flight_id}", dependencies=[Command])
+def get_flight_health(flight_id: str) -> dict:
+    """The stored verdict of a flight: {"health": row | null}. null until the model has
+    run — which waits for the flight's data and every photo batch of it."""
+    cloud = _health_cloud()
+    try:
+        return {"flight_id": flight_id, "health": cloud.health_get(flight_id)}
+    except CloudError as e:
+        raise HTTPException(status_code=503, detail=f"Supabase could not be reached: {e}") from None
+
+
+@app.post("/health/flights/{flight_id}/run", dependencies=[Command])
+def run_flight_health(flight_id: str, force: bool = False) -> dict:
+    """Run the model now. {"status": "computed", "health": row}, or {"status": "waiting",
+    "waiting_for": [...]} while the flight's data or photos are not all in. With
+    ?force=true it runs on whatever is there (missing readings count as missing)."""
+    cloud = _health_cloud()
+    try:
+        return flight_health.compute(cloud, flight_id, force=force).to_dict()
+    except CloudError as e:
+        raise HTTPException(status_code=503, detail=f"Supabase could not be reached: {e}") from None
 
 
 # ── session ──────────────────────────────────────────────────────────────

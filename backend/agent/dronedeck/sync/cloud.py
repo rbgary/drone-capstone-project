@@ -33,6 +33,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+from dronedeck.pipeline.health import HealthInputs
+
 log = logging.getLogger(__name__)
 
 TELEMETRY_BUCKET = "flight-logs"
@@ -829,6 +831,57 @@ class SupabaseCloud:
             self._table("gauge_batches").update(values).eq("id", batch_id).execute()
         except Exception as e:
             raise self._gauge_error("update a gauge batch", e) from e
+
+    # ── the fault verdict (migration 20261201000024; flight_health.py) ───
+
+    _HEALTH_HINT = " — apply migration 20261201000024_flight_health.sql"
+
+    def _health_error(self, what: str, e: Exception) -> CloudError:
+        hint = self._HEALTH_HINT if "flight_health" in str(e) else ""
+        return CloudError(f"could not {what}: {_why(e)}{hint}")
+
+    def health_inputs(self, flight_id: str) -> HealthInputs:
+        """What the model reads about a flight: whether its result is up, its flight-scope
+        findings, its photo batches, and the photos read so far."""
+        try:
+            result = (self._table("pipeline_results").select("flight_id, session_id")
+                      .eq("flight_id", flight_id).limit(1).execute())
+            found = list(getattr(result, "data", None) or [])
+            findings = (self._table("pipeline_findings").select("signal, severity, sentence")
+                        .eq("flight_id", flight_id).eq("scope", "flight").limit(1000).execute())
+            batches = (self._table("gauge_batches").select("id, status")
+                       .eq("flight_id", flight_id).execute())
+            batch_rows = list(getattr(batches, "data", None) or [])
+            photos: list[dict[str, Any]] = []
+            if batch_rows:
+                images = (self._table("gauge_images").select("*").eq("status", "done")
+                          .in_("batch_id", [b["id"] for b in batch_rows])
+                          .order("created_at").order("id").limit(1000).execute())
+                photos = list(getattr(images, "data", None) or [])
+        except Exception as e:
+            raise self._health_error("read a flight's data for its fault verdict", e) from e
+        return HealthInputs(
+            has_result=bool(found),
+            session_id=(str(found[0]["session_id"])
+                        if found and found[0].get("session_id") else None),
+            findings=list(getattr(findings, "data", None) or []),
+            batches=batch_rows, photos=photos)
+
+    def health_save(self, row: dict[str, Any]) -> None:
+        """A flight's verdict; computing it again replaces it."""
+        try:
+            self._table("flight_health").upsert(row, on_conflict="flight_id").execute()
+        except Exception as e:
+            raise self._health_error("save a flight's fault verdict", e) from e
+
+    def health_get(self, flight_id: str) -> dict[str, Any] | None:
+        try:
+            response = (self._table("flight_health").select("*")
+                        .eq("flight_id", flight_id).limit(1).execute())
+        except Exception as e:
+            raise self._health_error("read a flight's fault verdict", e) from e
+        rows = list(getattr(response, "data", None) or [])
+        return rows[0] if rows else None
 
     # ── photo batches uploaded from Control (gauge_uploads.py) ───────────
     # Sent again after a lost connection, so each write IGNORES a row that is

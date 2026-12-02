@@ -1,3 +1,6 @@
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records flight_health (the fault verdict).
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records that migration 20261120000021 (a
 flight's abort_reason is never 'none') is applied to the hosted project.
@@ -210,6 +213,9 @@ THE TABLES
                    taken after, NO foreign keys (20261124000023: the flight's
                    row may arrive later). See ../pipeline/gauge.txt.
   gauge_images     one row per photo: its status and both gauges' readings.
+  flight_health    ONE row per flight: the fault verdict (migration 20261201000024) —
+                   state, evidence, reasons; derived, replaced when computed again.
+                   See ../pipeline/health.txt.
 
 
 DECISIONS
@@ -281,3 +287,5 @@ shares-data-with  ../pipeline/session.txt
 consumed-by       ../desktop/mission-playback.txt
                   flights, telemetry, flight_plans and flight_traces, read back
                   to play anyone's flight
+shares-data-with  ../pipeline/health.txt
+                  flight_health, written by the agent from pipeline_findings and gauge_images

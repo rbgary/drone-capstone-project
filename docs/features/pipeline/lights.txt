@@ -1,0 +1,65 @@
+This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records the indicator-light reader, split out of gauge.txt.
+
+================================================================================
+THE LIGHTS — the two indicator domes on top of the machine: ON, off, unknown,
+or not in the photo
+Last verified: 2026-12-01 on light-reader-integration — ruff, mypy and the 45
+tests of tests/pipeline/test_gauge.py green; run by eye on the 13 sample photos
+(images/), whose true states are NOT recorded anywhere.
+SOURCE: backend/agent/dronedeck/pipeline/gauge/lights.py
+================================================================================
+
+--------------------------------------------------------------------------------
+STATUS  (Last verified: 2026-12-01)
+--------------------------------------------------------------------------------
+  agent     BUILT — read in every photo, boxed and given a LIGHTS line on the picture
+  NOT BUILT the desktop panel shows no lights; no column (they ride in detail)
+  NOT BUILT far-away lights (IMG_1921, IMG_1927) are not found; a lit close-up
+            (IMG_1924) reads unknown, not ON
+
+--------------------------------------------------------------------------------
+1. WHAT IT IS
+--------------------------------------------------------------------------------
+Every photo is also searched for the two indicator domes on TOP of the machine.
+Each is ON, off or UNKNOWN (only the dome's bottom edge shows); a photo of a dial
+or of any other part shows none, and that is a normal result ("not visible"),
+never an error or a failed photo.
+  * Read in COLOUR (white domes = bright, low saturation, on something dark), on a
+    working copy of at most 1000 px; boxes are scaled back to the photo. This
+    replaced the greyscale lightReader.py (2026-12-01, on the owner's word): the
+    colour script told the sample photos' lit domes from unlit ones better.
+  * Two guards of the pipeline's own, because the scripts assume lights are in the
+    photo: no dome centred at or below the top of the highest gauge dial (bezel
+    included) or lower than 65% of the frame, and none narrower than 2.5% of the
+    width. Foil, tape, floor lettering and window mesh matched a pair of domes.
+  * On the picture: each dome boxed (green lit, red dark, grey unknown) and a
+    LIGHTS line under PRESSURE and SYSTEM in the top right: green if both are on,
+    red if either is off (a dark light is the fault: health.txt), grey otherwise.
+  * Stored in gauge_images.detail.lights (jsonb: state on | off | unknown |
+    not_visible, left, right) — NO migration, no new column, nothing for the
+    worker to change. The desktop panel does not show it yet.
+  * KNOWN WRONG, 2026-12-01, on the 13 sample photos (images/), judged by eye:
+    IMG_1924 (a close-up of two visibly lit, glowing domes) reads unknown,
+    unknown, not ON; IMG_1921 and IMG_1927 (the machine from afar, the domes
+    small on top of it) read "not visible" — the script cannot find domes that
+    small. IMG_1912 (two unlit domes) reads off, off, correctly. The true
+    state of the sample photos is not recorded anywhere: get it (labels.csv,
+    file,left,right) before tuning ON_CLIPPED.
+
+
+--------------------------------------------------------------------------------
+2. WHERE IT LIVES
+--------------------------------------------------------------------------------
+backend/agent/dronedeck/pipeline/gauge/lights.py   the reader (from lightReaderColor.py)
+backend/agent/dronedeck/pipeline/gauge/photo.py    runs it on every photo
+backend/agent/dronedeck/pipeline/gauge/annotate.py boxes and the LIGHTS line
+backend/agent/tests/pipeline/test_gauge.py         its tests (the lights block)
+
+--------------------------------------------------------------------------------
+5. RELATED
+--------------------------------------------------------------------------------
+depends-on        gauge.txt
+                  the photo it reads, the picture it is drawn on, the detail column
+consumed-by       health.txt
+                  both domes ON is healthy; a dark dome is a fault
