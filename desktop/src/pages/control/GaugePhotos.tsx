@@ -1,5 +1,5 @@
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
-// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: compact photo rows (BatchView compact); shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
 
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
@@ -243,16 +243,27 @@ export function GaugePhotosPanel({ session, label }: {
   );
 }
 
-export function BatchView({ batch }: { batch: GaugeBatch }) {
+export function BatchView({ batch, compact = false }: {
+  batch: GaugeBatch;
+  /** One row per photo — a thumbnail, its name, its readings (redesign v3: the
+   *  flight page and the reading window). The full cards stay on Fly. */
+  compact?: boolean;
+}) {
   return (
     <section aria-label={batch.name ?? "Inspection photos"} className="grid gap-3 border-t border-[var(--border)] pt-3">
       <p className="text-sm font-semibold">{batch.name ?? "Inspection photos"}</p>
       <BatchProgress batch={batch} />
-      <div className="@container">
-        <ul className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
-          {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} />)}
+      {compact ? (
+        <ul className="grid divide-y divide-[var(--border)]">
+          {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} compact />)}
         </ul>
-      </div>
+      ) : (
+        <div className="@container">
+          <ul className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
+            {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} />)}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
@@ -306,11 +317,22 @@ function Band({ tone, children }: { tone: Tone; children: ReactNode }) {
   );
 }
 
-function Reading({ name, value, state, error }: {
+function Reading({ name, value, state, error, chip = false }: {
   name: string; value: string | null; state: GaugeState | null; error: string | null;
+  /** A small chip, for the compact photo rows (redesign v3). */
+  chip?: boolean;
 }) {
   if (!state) return null;
   const band = BAND[state];
+  if (chip) {
+    return (
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+            style={{ borderColor: TONE_COLOR[band.tone], color: "var(--foreground)" }}>
+        <span aria-hidden="true" style={{ color: TONE_COLOR[band.tone] }}>{TONE_ICON[band.tone]}</span>
+        <span className="truncate">{name} {state === "unreadable" ? "unreadable" : `${value} · ${band.text}`}</span>
+      </span>
+    );
+  }
   return (
     <Band tone={band.tone}>
       <span className="font-semibold">{name}:</span>{" "}
@@ -319,7 +341,7 @@ function Reading({ name, value, state, error }: {
   );
 }
 
-function PhotoCard({ batchId, photo }: { batchId: string; photo: GaugePhoto }) {
+function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo: GaugePhoto; compact?: boolean }) {
   const pressure = photo.kpa === null ? null : `${photo.kpa.toFixed(1)} kPa`;
   const system = photo.system_value === null ? null : `${photo.system_value.toFixed(0)} / 100`;
   const waiting = !photo.sent ? "Saved on this laptop"
@@ -330,10 +352,8 @@ function PhotoCard({ batchId, photo }: { batchId: string; photo: GaugePhoto }) {
     ? noGauge ? "no gauge read; kept with the flight's record"
       : `pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`
     : photo.status === "failed" ? "could not be read" : (waiting ?? "");
-  return (
-    <li className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-3">
-      <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} />
-      <p className="mono min-w-0 wrap-anywhere text-xs">{photo.filename}</p>
+  const body = (
+    <>
       {photo.status === "failed" && (
         <Band tone="critical"><span className="font-semibold">Failed:</span> {photo.error ?? "the photo could not be read"}</Band>
       )}
@@ -346,20 +366,45 @@ function PhotoCard({ batchId, photo }: { batchId: string; photo: GaugePhoto }) {
           Kept with this flight's record. If it shows a gauge, retake it square to the dial.
         </Band>
       ) : (
-        <>
-          <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />
-          <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />
-        </>
+        compact ? (
+          <span className="flex flex-wrap gap-1.5">
+            <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />
+            <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />
+          </span>
+        ) : (
+          <>
+            <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />
+            <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />
+          </>
+        )
       ))}
       {waiting && (photo.status === "processing"
         ? <Spinner label={waiting} />
         : <p className="text-sm"><StatusDot tone="idle">{waiting}</StatusDot></p>)}
+    </>
+  );
+  if (compact) {
+    return (
+      <li className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-3 py-2.5">
+        <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} small />
+        <div className="grid min-w-0 gap-1">
+          <p className="min-w-0 wrap-anywhere text-sm font-medium">{photo.filename}</p>
+          {body}
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-3">
+      <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} />
+      <p className="mono min-w-0 wrap-anywhere text-xs">{photo.filename}</p>
+      {body}
     </li>
   );
 }
 
 /** The worker's annotated picture once there is one; a placeholder until then. */
-function Picture({ batchId, photo, alt }: { batchId: string; photo: GaugePhoto; alt: string }) {
+function Picture({ batchId, photo, alt, small = false }: { batchId: string; photo: GaugePhoto; alt: string; small?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -375,6 +420,10 @@ function Picture({ batchId, photo, alt }: { batchId: string; photo: GaugePhoto; 
   }, [batchId, photo.id, photo.annotated, attempt]);
 
   if (url) return <img src={url} alt={alt} className="aspect-[4/3] w-full rounded-md bg-[var(--surface-2)] object-contain" />;
+  if (small) {
+    // A thumbnail has no room for words: a plain tile, the row says the state.
+    return <div aria-hidden="true" className="aspect-[4/3] w-full rounded-md border border-dashed border-[var(--border)] bg-[var(--surface-2)]" />;
+  }
   return (
     <div className="grid aspect-[4/3] w-full place-items-center rounded-md border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-3 text-center text-xs">
       {error ? (

@@ -70,10 +70,10 @@ export function Stat({
 
   return (
     <div className={`min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 ${className}`}>
-      <p className="eyebrow">{label}</p>
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+      <p className="text-xs text-[var(--muted)]">{label}</p>
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
         <span
-          className={`min-w-0 font-bold ${
+          className={`min-w-0 font-semibold ${
             isText ? (fit ? "wrap-anywhere text-[15px] leading-snug" : "text-base wrap-anywhere") : "tabular text-[24px] leading-none"
           } ${missing ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
         >

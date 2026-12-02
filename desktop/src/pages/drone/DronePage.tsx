@@ -17,7 +17,7 @@ import { useState } from "react";
 import type { Destination, History, Run } from "@/App";
 import type { Mode, Session, SetupState, Telemetry } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
-import { Panel, Segmented } from "@/components/ui";
+import { PageHeader, Panel, Segmented } from "@/components/ui";
 import { HealthTestPanel } from "@/pages/control/ControlPage";
 import { HoverTestPanel } from "@/pages/control/auto/HoverTestPanel";
 import { CommandLog } from "@/pages/control/CommandLog";
@@ -55,13 +55,14 @@ export function DronePage(props: {
   const { view, onView, sensor, onSensor, logOpen, onLog } = props;
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageHeader title="Drone" />
         <Segmented label="Drone" options={VIEWS} value={view} onChange={onView} />
-        {view === "sensors" && !logOpen && (
-          <Segmented label="Sensor" options={WINDOWS.map((w) => ({ key: w.key, label: w.label }))}
-                     value={sensor} onChange={onSensor} />
-        )}
       </div>
+      {view === "sensors" && !logOpen && (
+        <Segmented label="Sensor" options={WINDOWS.map((w) => ({ key: w.key, label: w.label }))}
+                   value={sensor} onChange={onSensor} />
+      )}
       {view === "setup" ? (
         <div className="@container">
           <div className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,1fr)]">

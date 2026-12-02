@@ -331,8 +331,12 @@ function DroneCard({ session, battery, expanded }: { session: Session | null; ba
     );
   }
   return (
-    <div className="rounded-lg border border-[var(--border)] px-3 py-2.5 text-sm" role="status">
-      <p className="font-semibold"><StatusDot tone={s.tone}>{s.title}</StatusDot></p>
+    // min-w-0 + overflow-hidden: the agent's reason can be a long sentence
+    // ("No Crazyradio found. Plug the dongle in…"); it is cut to one line here
+    // and said in full on hover and on Fly, never spilled over the page.
+    <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border)] px-3 py-2.5 text-sm" role="status"
+         title={`${s.title} · ${s.detail}`}>
+      <p className="truncate font-semibold"><StatusDot tone={s.tone}>{s.title}</StatusDot></p>
       <p className="truncate pl-5 text-xs text-[var(--muted)]">{s.detail}</p>
     </div>
   );

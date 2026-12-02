@@ -259,7 +259,7 @@ function MissionList({ missions, rooms, selectedId, justSaved, onView, onEdit, o
                         : <StatusDot tone="critical">{`${errors} to fix`}</StatusDot>}
                     </span>
                   </span>
-                  <span className="mono text-xs text-[var(--muted)]">
+                  <span className="text-xs text-[var(--muted)]">
                     {roomName(m.room_id)} · {m.points.length} point{m.points.length === 1 ? "" : "s"} · about {formatDuration(m.estimated_duration_s)}
                     {selectedId === m.id ? " · selected" : ""}
                     {saved ? " · just saved" : ""}

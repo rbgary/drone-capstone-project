@@ -26,7 +26,7 @@
  * says so.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { announceFindings } from "@/lib/os-notify";
 import type { Run } from "@/App";
 import { api, AgentError, type FlightResult, type PipelineFinding, type ProcessingJob, type Session } from "@/lib/agent";
@@ -82,7 +82,12 @@ const VERDICT: Record<string, { tone: Tone; text: string }> = {
   insufficient_data: { tone: "idle", text: "Insufficient data" },
 };
 
-export function FlightResults({ session, run, flightId }: { session: Session; run: Run; flightId?: string }) {
+export function FlightResults({ session, run, flightId, pointDetail }: {
+  session: Session; run: Run; flightId?: string;
+  /** Redesign v3, the flight page: a point's own readings, opened from its count. */
+  pointDetail?: (pointId: string) => ReactNode;
+}) {
+  const [openPoint, setOpenPoint] = useState<string | null>(null);
   const found = flightId ? { id: flightId, job: session.processing?.jobs?.find((j) => j.flight_id === flightId && (j.kind ?? "flight") === "flight") ?? null } : lastFlight(session);
   const [result, setResult] = useState<FlightResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -183,8 +188,16 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
                 <StatusDot tone={v.tone}>{v.text}</StatusDot>
               </span>
               <span className="text-[var(--muted)]">
-                {counts?.readings ?? 0} readings{p.reasons.length && !placeholder ? ` — ${p.reasons.join("; ")}` : ""}
+                {pointDetail ? (
+                  <button type="button" aria-expanded={openPoint === p.point_id}
+                          onClick={() => setOpenPoint(openPoint === p.point_id ? null : p.point_id)}
+                          className="font-medium text-[var(--primary)]">
+                    {counts?.readings ?? 0} readings {openPoint === p.point_id ? "⌄" : "›"}
+                  </button>
+                ) : `${counts?.readings ?? 0} readings`}
+                {p.reasons.length && !placeholder ? ` — ${p.reasons.join("; ")}` : ""}
               </span>
+              {pointDetail && openPoint === p.point_id && <div className="pt-1.5">{pointDetail(p.point_id)}</div>}
             </li>
           );
         })}

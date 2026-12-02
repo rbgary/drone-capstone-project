@@ -1,5 +1,6 @@
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
-// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the vitals get the history for their traces.
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the vitals get the history for their traces; the
+// console is the log alone, the dial being in the Live card.
 
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The Hover test's hold time no longer passes
@@ -93,7 +94,7 @@ export function AutoControl({
         {deck}
         {flow}
         <ConsolePane telemetry={telemetry} history={history} logLines={logLines}
-                     onClearLog={onClearLog} />
+                     onClearLog={onClearLog} attitude={false} />
       </div>
     );
   }
@@ -114,7 +115,7 @@ export function AutoControl({
         <div className="flex h-[calc(100vh-9.5rem)] min-w-0 flex-1 flex-col gap-3 self-start pl-3">
           {deck}
           <ConsolePane telemetry={telemetry} history={history} logLines={logLines}
-                       onClearLog={onClearLog} fill />
+                       onClearLog={onClearLog} fill attitude={false} />
         </div>
       }
     />

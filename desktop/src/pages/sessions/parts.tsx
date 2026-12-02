@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: session rows in the body face, figures in tabular numbers.
+
 /**
  * The pieces the three session views share.
  *
@@ -78,8 +81,8 @@ export function SessionRow({ record, onOpen }: { record: SessionRecord; onOpen: 
         <span className="min-w-0">
           {/* Times and durations are figures: monospace, so a column of rows
               lines up on the digits instead of drifting. */}
-          <span className="mono block text-sm font-semibold">{formatDateTime(record.started_at)}</span>
-          <span className="mono block text-xs text-[var(--muted)]">
+          <span className="tabular block text-sm font-semibold">{formatDateTime(record.started_at)}</span>
+          <span className="tabular block text-xs text-[var(--muted)]">
             {record.ended_at
               ? `to ${formatTime(record.ended_at)} · ${formatDuration(record.duration_s)}`
               : "Still running"}

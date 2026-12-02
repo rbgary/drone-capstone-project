@@ -270,7 +270,7 @@ export function Received({ batch, onDone, onViewResults }: {
         Saved on this laptop. You can close this: reading carries on, and DroneDeck tells you when
         it is done. The results are on this flight's page under Flights.
       </p>
-      <div className="max-h-[55vh] overflow-y-auto">{live && <BatchView batch={live} />}</div>
+      <div className="max-h-[55vh] overflow-y-auto">{live && <BatchView batch={live} compact />}</div>
       <div className="flex flex-wrap gap-2">
         {onViewResults && <Button variant="primary" onClick={() => onViewResults(live ?? batch)}>View results</Button>}
         <span data-autofocus-wrap className="contents">

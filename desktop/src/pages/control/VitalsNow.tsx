@@ -80,7 +80,8 @@ export function VitalsNow({ telemetry, session, history }: {
   const battery = telemetry?.battery ?? null;
 
   return (
-    <div className="mono grid shrink-0 grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+    // Tiles (redesign v3): two columns, a hairline between them.
+    <div className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--border)] text-[15px] [&>*]:bg-[var(--surface)] [&>*]:px-3 [&>*]:py-2.5">
       <Vital
         label={battery?.percent != null ? `Battery · ${battery.percent}%` : "Battery"}
         value={vbat} unit="V" digits={2}
@@ -102,7 +103,7 @@ export function VitalsNow({ telemetry, session, history }: {
       <XY telemetry={telemetry} history={history} />
       {/* The drone's own verdict, never a voltage threshold guessed here. */}
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">Will it arm</p>
+        <p className="text-xs text-[var(--muted)]">Can arm</p>
         <p className="mt-0.5 font-semibold">
           {canfly == null ? (
             <span className="text-[var(--muted)]">—</span>
@@ -149,8 +150,8 @@ export function stationsWords(s: StationsHeard): { tone: Tone; text: string } {
 function StationsVital({ stations }: { stations: StationsHeard | null }) {
   const said = stations ? stationsWords(stations) : null;
   return (
-    <div className="col-span-2 min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">Base stations</p>
+    <div className="min-w-0">
+      <p className="text-xs text-[var(--muted)]">Base stations</p>
       <p className="mt-0.5 font-semibold">
         {said ? <StatusDot tone={said.tone}>{said.text}</StatusDot> : <span className="text-[var(--muted)]">—</span>}
       </p>
@@ -169,8 +170,8 @@ function Vital({ label, value, unit, digits, tone, trace = [], floor = 0 }: {
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{label}</p>
-      <p className="mt-0.5 flex items-center gap-2 whitespace-nowrap font-semibold">
+      <p className="text-xs text-[var(--muted)]">{label}</p>
+      <p className="mt-0.5 flex items-center gap-2 whitespace-nowrap font-semibold tabular-nums">
         {value === null ? (
           <span className="text-[var(--muted)]">—</span>
         ) : tone ? (
@@ -189,8 +190,8 @@ function XY({ telemetry, history }: { telemetry: Telemetry | null; history?: His
   const x = read(telemetry, "stateEstimate.x"), y = read(telemetry, "stateEstimate.y");
   return (
     <div className="min-w-0">
-      <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">x, y</p>
-      <p className="mt-0.5 flex items-center gap-2 whitespace-nowrap font-semibold">
+      <p className="text-xs text-[var(--muted)]">x, y</p>
+      <p className="mt-0.5 flex items-center gap-2 whitespace-nowrap font-semibold tabular-nums">
         {x === null || y === null
           ? <span className="text-[var(--muted)]">—</span>
           : `${formatNumber(x, 2)}, ${formatNumber(y, 2)} m`}

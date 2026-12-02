@@ -39,6 +39,15 @@ as before, and each old page lives on inside a place):
   Settings     the DPP switch (moved from Control's header, its own rules and
                note unchanged), dark mode, the dashboard link, the account.
 
+FLY'S LAYOUT (the approved v3 design, 2026-12-02): the title, a status line
+and the four actions (ActionRail layout="row") in the header; LEFT — Get
+started before a session, the Checks card (and the motor test) while it
+checks, the room over the log once ready (ConsolePane attitude={false});
+RIGHT — "Live from the drone" (vitals tiles with 10 s traces, the compact
+attitude dial and compass), the Keys card with Manual's own controls, the
+motor test, the last flight. The attitude dial moved from the console into the
+Live card; the room/log divider still folds the log over the map.
+
 The old page names still mean where they did (App.tsx Destination): "setup",
 "sessions", "playback", a sensor window's key, "home" and "control".
 

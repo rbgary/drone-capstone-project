@@ -23,7 +23,7 @@
  */
 
 import { createRoot } from "react-dom/client";
-import { HomePage } from "@/pages/home/HomePage";
+import { GettingStarted, HomePage } from "@/pages/home/HomePage";
 import { ControlPage } from "@/pages/control/ControlPage";
 import { ModeLock } from "@/pages/control/ModeLock";
 import type { FlowStart } from "@/pages/control/auto/MissionFlow";
@@ -558,6 +558,10 @@ const control = (label: string, override: Partial<Session>, autoStart?: FlowStar
       logLines={logLines}
       onClearLog={() => {}}
       onOpenSessions={() => {}}
+      intro={override.state === "idle" || override.state === "signed_out" ? (
+        <GettingStarted session={{ ...session, ...override }} telemetry={live.telemetry} sync={null}
+                        connected run={runHere} onGo={() => {}} />
+      ) : undefined}
     />
   </Shell>
 );
@@ -633,6 +637,12 @@ createRoot(document.getElementById("root")!).render(
     <Shell label="Home">
       <HomePage session={session} telemetry={telemetry} sync={null} connected run={noop} onGo={() => {}} />
     </Shell>
+    {/* Redesign v3: Fly before a session (the drone not found, as in the lab
+        with no dongle), and with the checks failed. */}
+    {control("Fly · idle, no radio", { state: "idle", session_id: null, message: null, checks: [], health_test: null,
+      radio: { state: "searching", message: "No Crazyradio found. Plug the dongle in, directly rather than through a hub.", hardware_id: null } },
+      undefined, { telemetry: { values: {}, height_m: null, positioned: false, at: 0 }, history: [] })}
+    {control("Fly · checks failed", { state: "checks_failed" })}
     {control("Control · awaiting confirmation", { state: "awaiting_confirmation" })}
     {control("Control · retry required", {
       state: "ready", retry_required: true,

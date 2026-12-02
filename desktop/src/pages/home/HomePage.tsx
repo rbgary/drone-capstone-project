@@ -27,7 +27,7 @@
 
 import type { Destination, Run } from "@/App";
 import { api, type Mode, type Session, type SyncStatus, type Telemetry } from "@/lib/agent";
-import { Button, StatusBar, StatusDot } from "@/components/ui";
+import { Button, StatusDot } from "@/components/ui";
 
 type Props = {
   session: Session | null;
@@ -66,16 +66,6 @@ function steps(mode: Mode): string[] {
   ];
 }
 
-/** "Welcome back, Ada" — or just "Welcome back": the account row carries the
- *  email, and repeating it in a title reads as a mistake. */
-
-function droneValue(session: Session | null): string {
-  const radio = session?.radio;
-  if (!radio || radio.state === "off") return "Not connected";
-  if (radio.state === "connected") return radio.hardware_id ?? "Connected";
-  if (radio.state === "paused") return "Disconnected";
-  return "Looking…";
-}
 
 /**
  * The drone's link when no session is running — standby.
@@ -90,7 +80,7 @@ function RadioRow({ session, run }: { session: Session; run: Run }) {
   if (!radio || session.state !== "idle") return null;
   const connected = radio.state === "connected";
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm">
       <StatusDot tone={connected ? "good" : radio.state === "searching" || radio.state === "restarting" ? "warning" : "idle"}>
         {connected
           ? `Drone on standby${radio.hardware_id ? ` (${radio.hardware_id})` : ""} — vitals live, motors off.`
@@ -122,54 +112,20 @@ export function GettingStarted({ session, telemetry, sync, connected, run, onGo 
     ? session.state === "ready" && session.retry_required ? PROGRESS.starting : PROGRESS[session.state]
     : 0;
   const mode = session?.mode ?? "manual";
-  const vbat = telemetry?.values["pm.vbat"] ?? session?.drone?.battery_v ?? null;
-  const pending = sync ? sync.pending_flights + sync.pending_events : 0;
+  void telemetry; void connected;
 
   return (
     <div className="grid gap-4">
-      {/* One strip, not five cards. The email gets the growing cell because it
-          is text and must never be cut short. */}
-      <StatusBar
-        items={[
-          {
-            label: "Agent",
-            value: connected ? "Running" : "Not running",
-            tone: connected ? "good" : "critical",
-            hint: connected ? undefined : "Restart DroneDeck",
-          },
-          {
-            label: "Signed in",
-            value: session?.operator?.email ?? "No one",
-            tone: session?.operator ? "good" : "warning",
-            grow: true,
-          },
-          {
-            label: "Drone",
-            value: droneValue(session),
-            tone: session?.radio?.state === "connected" ? "good" : "idle",
-            hint: session?.radio?.state === "connected" && !session.session_id
-              ? "Standby — vitals, motors off" : undefined,
-          },
-          {
-            label: "Battery",
-            value: vbat == null ? null : `${vbat.toFixed(2)} V`,
-            tone: vbat == null ? "idle" : vbat < 3.75 ? "warning" : "good",
-            hint: vbat != null && vbat < 3.75 ? "Below the arming threshold" : undefined,
-          },
-          {
-            label: "Data",
-            value: pending === 0 ? "All synced" : `${pending} to upload`,
-            tone: pending === 0 ? "good" : "warning",
-          },
-        ]}
-      />
-
-      {session && session.state !== "signed_out" && <RadioRow session={session} run={run} />}
-
       {/* The steps, as a rail. Titles only — the current one is the answer to
           "what now", and five paragraphs buried it. */}
-      <section aria-label="What to do next" className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-        <h2 className="px-4 pt-3 text-[15px] font-semibold">What to do next</h2>
+      {/* Redesign v3: one "Get started" card — the drone's connection, then the
+          steps. The old status strip is gone: the agent banner, the sidebar's
+          drone card, the account and the strip's sync say the same things. */}
+      <section aria-label="Get started" className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <h2 className="px-4 pt-3 text-[15px] font-semibold">Get started</h2>
+        {session && session.state !== "signed_out" && (
+          <div className="px-4 pt-3"><RadioRow session={session} run={run} /></div>
+        )}
         <ol className="grid gap-0.5 p-2">
           {steps(mode).map((title, index) => {
             const done = index < progress;

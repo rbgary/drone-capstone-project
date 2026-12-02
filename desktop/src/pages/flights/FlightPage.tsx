@@ -20,11 +20,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Run } from "@/App";
 import { AgentError, api, type FlightPlayback, type FlightRecord, type GaugeBatch, type Session } from "@/lib/agent";
-import { Button, Message, Panel, Segmented, Spinner } from "@/components/ui";
+import { Button, Message, Panel, Segmented, Spinner, StatusDot } from "@/components/ui";
+import { formatDateTime, formatDuration } from "@/lib/format";
 import { FlightResults } from "@/pages/control/DataPipeline";
 import { BatchView, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
-import { PointReadings } from "@/pages/sessions/TempPressure";
+import { OnePoint, PointReadings } from "@/pages/sessions/TempPressure";
 
 type View = "results" | "replay";
 
@@ -57,23 +58,32 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack }: {
           ← Back to the session
         </button>
       </div>
-      <h1 className="wrap-anywhere text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="wrap-anywhere text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+          <p className="text-sm text-[var(--muted)]">
+            {formatDateTime(flight.started_at)}
+            {flight.ended_at ? ` · ${formatDuration((Date.parse(flight.ended_at) - Date.parse(flight.started_at)) / 1000)}` : ""}
+          </p>
+        </div>
+        <StatusDot tone={flight.abort_reason ? "warning" : "good"}>
+          {flight.abort_reason ? `Aborted: ${flight.abort_reason.replace(/_/g, " ")}` : (flight.outcome ?? "completed").replace(/_/g, " ")}
+        </StatusDot>
+      </div>
       {tabs}
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2">
           <Panel title="Gauge photos">
             <FlightPhotos flightId={flight.id} sessionId={sessionId} label={title} />
           </Panel>
-          <div className="grid content-start gap-4">
-            <Panel title="Sensor findings by point">
-              {session && run
-                ? <div className="grid gap-3"><FlightResults session={session} run={run} flightId={flight.id} /></div>
-                : <p className="text-sm text-[var(--muted)]">Open DroneDeck with the agent running to see this flight's results.</p>}
-            </Panel>
-            <Panel title="Readings at each point">
-              <FlightPointReadings flightId={flight.id} />
-            </Panel>
-          </div>
+          <Panel title="Sensor findings by point">
+            {/* Each point's count opens its own readings, from the replay
+                recording (point_id is on every sample). */}
+            {session && run
+              ? <div className="grid gap-3"><FlightResults session={session} run={run} flightId={flight.id}
+                                                           pointDetail={(id) => <PointDetail flightId={flight.id} pointId={id} />} /></div>
+              : <FlightPointReadings flightId={flight.id} />}
+          </Panel>
         </div>
       </div>
     </div>
@@ -113,7 +123,7 @@ function FlightPhotos({ flightId, sessionId, label }: { flightId: string; sessio
 
 function LiveBatch({ batch }: { batch: GaugeBatch }) {
   const live = useBatch(batch);
-  return live ? <BatchView batch={live} /> : null;
+  return live ? <BatchView batch={live} compact /> : null;
 }
 
 function FlightPointReadings({ flightId }: { flightId: string }) {
@@ -138,4 +148,22 @@ function FlightPointReadings({ flightId }: { flightId: string }) {
   }
   if (!data) return <Spinner label="Loading the readings…" />;
   return <PointReadings samples={data.samples} unit={data.temp_unit} />;
+}
+
+/** One point's readings, read once per flight from the replay recording. */
+const recordings = new Map<string, Promise<FlightPlayback>>();
+function PointDetail({ flightId, pointId }: { flightId: string; pointId: string }) {
+  const [data, setData] = useState<FlightPlayback | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const got = recordings.get(flightId) ?? api.playback(flightId);
+    recordings.set(flightId, got);
+    got.then((d) => { if (live) setData(d); })
+       .catch((e) => { recordings.delete(flightId); if (live) setError(e instanceof AgentError ? e.message : "This flight's recording could not be read."); });
+    return () => { live = false; };
+  }, [flightId]);
+  if (error) return <Message tone="critical" text={error} />;
+  if (!data) return <Spinner label="Loading the readings…" />;
+  return <OnePoint list={data.samples.filter((s) => s.point_id === pointId)} unit={data.temp_unit} />;
 }

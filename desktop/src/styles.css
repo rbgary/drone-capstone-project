@@ -351,3 +351,9 @@ label:has(> input[type="radio"]) {
   outline-offset: 2px;
 }
 
+
+/* Redesign v3: a <details> summary draws only the arrow we give it. WebKit
+   (the app's web view) adds its own disclosure triangle and ignores
+   list-style: none, which put two arrows on Safety and pushed its title off. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }

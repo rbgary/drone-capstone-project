@@ -16,7 +16,6 @@
 
 import { useState } from "react";
 import type { FlightListItem, Mode } from "@/lib/agent";
-import { PageHeader } from "@/components/ui";
 import { AllFlights, flightTitle } from "@/pages/sessions/AllFlights";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
 
@@ -30,7 +29,6 @@ export function PlaybackPage({ refreshKey, mode }: { refreshKey: unknown; mode: 
 
   return (
     <div className="grid gap-4">
-      <PageHeader eyebrow="Operate" title="Playback" />
       <AllFlights refreshKey={refreshKey} mode={mode} onPlay={setPlaying} />
     </div>
   );

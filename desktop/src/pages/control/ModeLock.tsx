@@ -26,7 +26,7 @@ export function ModeLock({ session, looking, onBack }: {
   const other = modeName(looking);
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow={other} title="Control" />
+      <PageHeader eyebrow={other} title="Fly" />
       <Panel title={`${other} is closed while a ${open} session is open`} bodyClassName="grid gap-3 px-4 py-4">
         <p className="text-sm">End the {open} session first, then start one in {other}.</p>
         <div>

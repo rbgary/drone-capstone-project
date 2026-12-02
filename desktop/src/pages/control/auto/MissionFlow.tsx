@@ -123,7 +123,9 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
 
   return (
     <section aria-label="Mission" className="grid content-start gap-3">
-      <StepList steps={steps} current={step} onSelect={setStep}
+      {/* In the air only ⑤ can be open (the others are blocked while a mission
+          flies), so the flight is shown on its own — the map at the top. */}
+      <StepList steps={flying ? steps.filter((x) => x.step === 5) : steps} current={step} onSelect={setStep}
                 action={!full && onFullScreen && (
                   <button type="button" onClick={onFullScreen} title="Plan with the whole window"
                           className="min-h-9 shrink-0 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]">

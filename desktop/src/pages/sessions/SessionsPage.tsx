@@ -14,7 +14,7 @@ import { WINDOWS, WINDOW_VARIABLES } from "@/pages/windows/SensorWindow";
 import { flightTitle } from "./AllFlights";
 import { FlightPage } from "@/pages/flights/FlightPage";
 import {
-  DashboardLink, Disclosure, HiddenByMode, Load, LoadState, MODE_LABEL, ReadingsTable, SessionRow,
+  Disclosure, HiddenByMode, Load, LoadState, MODE_LABEL, ReadingsTable, SessionRow,
   useSessions,
 } from "./parts";
 
@@ -40,15 +40,16 @@ export function SessionsPage({ refreshKey, mode, selectedId, onSelect, session =
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <PageHeader eyebrow="Operate" title={allModes ? "Sessions" : `${MODE_LABEL[mode]} sessions`}>
-</PageHeader>
-        <DashboardLink>View all in the dashboard</DashboardLink>
+      {/* The title and the dashboard link are Flights' (redesign v3). */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <HiddenByMode mode={mode} hidden={hidden} onShowAll={() => setAllModes(true)} />
+        <button type="button" onClick={() => void reload()}
+                className="ml-auto text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]">
+          Refresh
+        </button>
       </div>
 
-      <HiddenByMode mode={mode} hidden={hidden} onShowAll={() => setAllModes(true)} />
-
-      <Panel title="All sessions" action={<Button onClick={reload}>Refresh</Button>}>
+      <Panel title={allModes ? "All sessions" : `${MODE_LABEL[mode]} sessions`}>
         <LoadState
           state={state}
           reload={reload}

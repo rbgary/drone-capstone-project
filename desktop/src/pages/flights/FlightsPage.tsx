@@ -15,7 +15,8 @@
 
 import type { Run } from "@/App";
 import type { Mode, Session } from "@/lib/agent";
-import { Segmented } from "@/components/ui";
+import { PageHeader, Segmented } from "@/components/ui";
+import { DashboardLink } from "@/pages/sessions/parts";
 import { SessionsPage } from "@/pages/sessions/SessionsPage";
 import { PlaybackPage } from "@/pages/playback/PlaybackPage";
 
@@ -42,7 +43,13 @@ export function FlightsPage({ view, onView, refreshKey, mode, sessionId, onSelec
     <div className="grid gap-5">
       {/* Inside one session there is nothing to switch between. */}
       {!(view === "sessions" && sessionId) && (
-        <Segmented label="Which flights" options={VIEWS} value={view} onChange={onView} />
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <PageHeader title="Flights" />
+            <DashboardLink>View all in the dashboard</DashboardLink>
+          </div>
+          <Segmented label="Which flights" options={VIEWS} value={view} onChange={onView} />
+        </>
       )}
       {view === "sessions"
         ? <SessionsPage refreshKey={refreshKey} mode={mode} selectedId={sessionId} onSelect={onSelectSession}

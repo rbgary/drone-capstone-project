@@ -119,7 +119,6 @@ export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; un
     return [...map.entries()];
   }, [samples]);
   const [open, setOpen] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
 
   if (byPoint.length === 0) {
     return <p className="text-sm text-[var(--muted)]">No readings were taken at an inspection point on this flight.</p>;
@@ -132,11 +131,10 @@ export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; un
     <ul className="divide-y divide-[var(--border)]">
       {byPoint.map(([point, list]) => {
         const isOpen = open === point;
-        const rows = isOpen && !all ? list.slice(0, 8) : list;
         return (
           <li key={point} className="py-2.5">
             <button type="button" aria-expanded={isOpen}
-                    onClick={() => { setOpen(isOpen ? null : point); setAll(false); }}
+                    onClick={() => setOpen(isOpen ? null : point)}
                     className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left text-sm">
               <span className="w-10 font-semibold">{point}</span>
               <span className="font-medium text-[var(--primary)]">{list.length} readings {isOpen ? "⌄" : "›"}</span>
@@ -144,36 +142,45 @@ export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; un
                 {range(list, (s) => s.temp, 1)}{unit ? ` ${unit}` : ""} · {range(list, (s) => s.pressure_hpa, 1)} hPa
               </span>
             </button>
-            {isOpen && (
-              <div className="mt-2 grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                <Key unit={unit} />
-                <Lines samples={list} height={64} showBands={false} />
-                <div className="overflow-x-auto">
-                  <table className="mono w-full text-xs">
-                    <thead className="text-left text-[var(--muted)]">
-                      <tr><th className="py-1 font-medium">Time</th><th className="font-medium">Temperature</th><th className="font-medium">Pressure</th></tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((s) => (
-                        <tr key={s.t_s}>
-                          <td className="py-0.5">{formatNumber(s.t_s, 1)} s</td>
-                          <td>{s.temp == null ? "—" : `${formatNumber(s.temp, 2)}${unit ? ` ${unit}` : ""}`}</td>
-                          <td>{s.pressure_hpa == null ? "—" : `${formatNumber(s.pressure_hpa, 2)} hPa`}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {list.length > rows.length && (
-                  <button type="button" onClick={() => setAll(true)} className="justify-self-start text-xs font-medium text-[var(--primary)]">
-                    Show all {list.length}
-                  </button>
-                )}
-              </div>
-            )}
+            {isOpen && <div className="mt-2"><OnePoint list={list} unit={unit} /></div>}
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** One point's readings — a small chart and the table (the flight page opens it
+ *  from the point's reading count in Results). */
+export function OnePoint({ list, unit }: { list: PlaybackSample[]; unit: string | null }) {
+  const [all, setAll] = useState(false);
+  if (list.length === 0) return <p className="text-xs text-[var(--muted)]">No readings were recorded at this point.</p>;
+  const rows = all ? list : list.slice(0, 8);
+  return (
+    <div className="grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+      <Key unit={unit} />
+      <Lines samples={list} height={64} showBands={false} />
+      <div className="overflow-x-auto">
+        <table className="mono w-full text-xs">
+          <thead className="text-left text-[var(--muted)]">
+            <tr><th className="py-1 font-medium">Time</th><th className="font-medium">Temperature</th><th className="font-medium">Pressure</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.t_s}>
+                <td className="py-0.5">{formatNumber(s.t_s, 1)} s</td>
+                <td>{s.temp == null ? "—" : `${formatNumber(s.temp, 2)}${unit ? ` ${unit}` : ""}`}</td>
+                <td>{s.pressure_hpa == null ? "—" : `${formatNumber(s.pressure_hpa, 2)} hPa`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {list.length > rows.length && (
+        <button type="button" onClick={() => setAll(true)} className="justify-self-start text-xs font-medium text-[var(--primary)]">
+          Show all {list.length}
+        </button>
+      )}
+    </div>
   );
 }
