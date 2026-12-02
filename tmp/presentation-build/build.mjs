@@ -1,0 +1,65 @@
+import fs from 'node:fs/promises';
+import {Presentation, PresentationFile} from '@oai/artifact-tool';
+import {finalizePresentation} from '/Users/yordanos/.codex/plugins/cache/openai-primary-runtime/presentations/26.1015.12040/skills/presentations/container_tools/artifact_tool_utils.mjs';
+const root='/Users/yordanos/drone-capstone';
+const build=root+'/tmp/presentation-build';
+const skill='/Users/yordanos/.codex/plugins/cache/openai-primary-runtime/presentations/26.1015.12040/skills/presentations';
+const p=Presentation.create({slideSize:{width:1280,height:720}});
+const C={bg:'#F7F8FA',ink:'#172B43',muted:'#526276',accent:'#007F78'};
+function text(s,t,x,y,w,h,size=28,color=C.ink,bold=false){const a=s.shapes.add({geometry:'textbox',position:{left:x,top:y,width:w,height:h},fill:'none',line:{fill:'none',width:0}});a.text=t;a.text.style={typeface:'Arial',fontSize:size,color,bold};return a;}
+function slide(title,notes=''){const s=p.slides.add();s.background.fill=C.bg;text(s,title,60,40,1160,85,42,C.ink,true);text(s,String(p.slides.items.length).padStart(2,'0'),1160,670,60,25,17,C.muted);s.speakerNotes.text=notes;return s;}
+function lines(s,items,{x=65,y=160,w=1140,size=29,gap=94}={}){items.forEach((t,i)=>text(s,t,x,y+i*gap,w,gap-12,size));}
+async function image(s,path,x,y,w,h){const b=await fs.readFile(path);s.images.add({blob:b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),contentType:'image/png',alt:'Original terminal screenshot supplied by the presenter',fit:'contain',position:{left:x,top:y,width:w,height:h}});}
+const sim='/var/folders/_q/ql6w7wds3_l9467krrckf7h00000gn/T/codex-clipboard-3534b0de-493e-463b-bd87-9738f71a1c4a.png';
+const mission='/Users/yordanos/Desktop/Screenshot 2026-10-22 at 10.22.26 AM.png';
+const report='/var/folders/_q/ql6w7wds3_l9467krrckf7h00000gn/T/codex-clipboard-d4a0099c-8ff6-43a2-9645-40cd0cdbe998.png';
+let s=slide('Drone simulation and mission review','This presentation describes the verification work I performed. The screenshots document test execution on October 22, 2026. The real flight recording dates to October 15. The project already contained the simulator, controller and report feature. This deck does not claim I authored every component.');
+text(s,'Testing autonomous flight software\nand reviewing a recorded real flight',65,220,1100,160,48,C.ink,true);
+text(s,'Drone Capstone\nOctober 22, 2026',65,485,1050,90,28,C.muted);
+s=slide('The verification work I performed','I ran the existing automated tests in VS Code. I tested the simulated drone, then the actual mission controller connected to it. I also ran the existing mission report tool on a real recorded flight. This establishes test results and report execution, rather than independent physical validation of every measurement.');
+lines(s,['Ran 17 checks of the virtual drone itself.','Ran 18 mission checks using the real controller.','Generated a report from one recorded autonomous flight.','Interpreted the results and identified checks still needed.'],{gap:110});
+s=slide('The simulator and the mission tests','Sources: backend/agent/tests/test_sim_drone.py and backend/agent/tests/mission/test_mission_sim.py. SimDrone uses the real ManualController with a simplified movement model and fake clock. The mission scenarios use the real MissionController and ManualController. The tests do not replay the real flight recording.');
+text(s,'Virtual drone tests',65,175,530,55,34,C.accent,true);
+text(s,'Does the software drone move and respond as the simulator was designed to?',65,255,520,160,31);
+text(s,'Mission tests',680,175,530,55,34,C.accent,true);
+text(s,'Can the mission controller fly that drone through a mission and handle interruptions?',680,255,520,190,31);
+text(s,'Both run without connecting a physical drone.',65,550,1100,60,30,C.muted);
+s=slide('Virtual drone tests: 17 passed','Source: presenter screenshot, '+sim+'. PASSED means the scenario met its programmed assertions. Percentages show completion progress, not flight accuracy. The runtime of 0.22 seconds is computer execution time.');
+await image(s,sim,35,140,1210,440);
+text(s,'All 17 scenarios passed in 0.22 seconds.',65,610,1120,50,30,C.accent,true);
+s=slide('What the virtual drone checks mean','Source: backend/agent/tests/test_sim_drone.py. Additional checks in the screenshot: the movement delay holds through the real loop; identical random seeds reproduce the same flight; simulated sensor noise updates at estimator rate; the stalled drone stays still while the controller leash limits target separation; a push displaces the drone at a bounded speed and it comes back; holding a key cancels its goal and sets operator override; guard landing enters landing then landed; emergency stop stops at once; lost app heartbeat invokes dead-man landing; landing uses current location; run_until fails instead of hanging; mission ticks advance on schedule; height references the floor; fly-to changes altitude; landing reaches the floor. The 63 percent response test verifies the simulator lag equation, rather than a 63 percent success score.');
+lines(s,['Movement: reaches a target and models delayed response.','Repeatability: the same test settings produce the same flight.','Disturbances: responds to noise, a push and blocked movement.','Control: handles manual takeover, stopping and landing.','Height: measures altitude above the floor and lands on it.'],{size:28,gap:94});
+s=slide('Mission controller tests: 18 passed','Source: presenter screenshot, '+mission+'. True and False refer to return_to_start enabled or disabled. Several scenarios run both ways, which contributes to the 18 test cases. All assertions passed in 0.91 seconds.');
+await image(s,mission,65,130,1150,505);
+text(s,'All 18 mission scenarios passed in 0.91 seconds.',65,643,1090,36,26,C.accent,true);
+s=slide('What the mission checks mean','Source: backend/agent/tests/mission/test_mission_sim.py. Tests verify the exact event sequence for three inspection points with return enabled and disabled, commentary text, slower versus brisk mission timing, hold duration and point stamping only while holding, landing at home or last point, noise tolerance, steady drift, a gust resetting the settling wait, stall timeout and no further movement after landing, manual takeover ownership, guard landing abort reason, emergency stop without calling land, heartbeat loss landing and abort, and an exception in an event listener not stopping the mission.');
+lines(s,['Route: visits inspection points in order and lands as planned.','Inspection: holds for the requested time and labels the data.','Stability: handles the tested noise, drift and gust scenarios.','Interruptions: stops the mission when control changes or flight ends.','Notifications: a failed message listener does not crash the mission.'],{size:28,gap:94});
+s=slide('Simulated timing was close to the estimate','Source: mission test screenshot. Return enabled: 66.0 seconds simulated versus 64.3 estimated, difference 1.7 seconds. Return disabled: 55.0 versus 53.8, difference 1.2 seconds. These numbers describe the configured virtual test missions, not the real flight. Simulation runs on a fake clock so 66 simulated seconds can execute in under one real second.');
+text(s,'With return to start',65,170,1090,55,33,C.accent,true);
+text(s,'66.0 seconds simulated     64.3 seconds predicted\nThe simulation took 1.7 seconds longer.',65,240,1120,115,30);
+text(s,'With landing at the final point',65,405,1090,55,33,C.accent,true);
+text(s,'55.0 seconds simulated     53.8 seconds predicted\nThe simulation took 1.2 seconds longer.',65,475,1120,115,30);
+s=slide('Mission report from a real recorded flight','Sources: presenter screenshot '+report+'; backend/agent/cropwatcher/mission/review.py. Flight d95f9304-962b-4325-860f-02e611d9df7e, recorded October 15, 2026. Mission 048dfc59-c9b1-4ca3-8130-cb3211f62634 revision 1. The tool reads the saved plan, control trace and point-stamped flight CSV.');
+await image(s,report,35,135,900,550);
+text(s,'October 15 recording',965,200,260,80,28,C.accent,true);
+text(s,'The report ran successfully.\n\nIt identified a short hold and an early landing.',965,310,255,260,27);
+s=slide('The real mission ended after the first point','Source: real-flight report screenshot. P1 reached, commanded-target transit 6.8 seconds versus planned 6.9, recorded hold 2.7 of 5.0 seconds. P2 not reached, landing began at 14.3 seconds. P3 not flown. Recorded flown duration 17.0 seconds versus full-plan estimate 58.9. Transit uses commanded-target progression in the trace; it is not an independent physical measurement of arrival time. The report cannot identify the exact reason for landing from these records.');
+lines(s,['P1: reached, but held for only 2.7 of the requested 5 seconds.','P2: not reached. Landing began at 14.3 seconds.','P3: the flight ended before this part of the mission.','Flight duration: 17.0 seconds versus 58.9 seconds planned.'],{gap:105,size:30});
+text(s,'The records do not establish the exact cause of landing.',65,610,1120,45,25,C.muted);
+s=slide('Position accuracy during the P1 hold','Source: real-flight report screenshot. Hold drift median 0.005 m, p95 0.012 m, worst 0.016 m. Absolute height error median 0.014 m, p95 0.018 m, worst 0.018 m. Values converted to centimetres. p95 means the 95th percentile of recorded errors. These are errors based on the drone position estimate, not externally measured physical accuracy.');
+text(s,'Horizontal error',65,170,530,60,34,C.accent,true);
+text(s,'Typical: 0.5 cm\n95% of samples within: 1.2 cm\nLargest: 1.6 cm',65,260,540,200,30);
+text(s,'Height error',680,170,530,60,34,C.accent,true);
+text(s,'Typical: 1.4 cm\n95% of samples within: 1.8 cm\nLargest: 1.8 cm',680,260,540,200,30);
+text(s,'These figures use the drone’s estimated position.',65,565,1120,60,30,C.muted);
+s=slide('What I verified and what needs checking','Sources: the supplied screenshots and backend/agent/cropwatcher/mission/review.py. The report gives data for tuning ARRIVE_M, SETTLE_S, SETTLE_TIMEOUT_S and TRANSIT_MARGIN_S. Do not replace settings with values from this single incomplete flight. Zero measured settling does not establish instant physical stability. Compare one point manually with timestamps and estimated coordinates, compare behavior with video, and inspect logs for the landing trigger.');
+text(s,'Verified',65,155,520,55,34,C.accent,true);
+text(s,'All 35 automated test cases passed.\n\nThe report processed a real flight and exposed an incomplete mission.',65,235,530,260,30);
+text(s,'Next checks',680,155,520,55,34,C.accent,true);
+text(s,'Compare the report with video and raw timestamps.\n\nInvestigate the short hold, early landing and zero settling interval.',680,235,530,300,30);
+text(s,'More real flights are needed before tuning the controller settings.',65,595,1120,55,26,C.muted);
+await fs.writeFile(build+'/font-policy.json',JSON.stringify({basis:'design',families:['Arial']}));
+for(let i=0;i<p.slides.items.length;i++){const b=await p.export({slide:p.slides.items[i],format:'png',scale:1});await fs.writeFile(build+`/slide-${String(i+1).padStart(2,'0')}.png`,new Uint8Array(await b.arrayBuffer()));}
+await (await PresentationFile.exportPptx(p)).save(build+'/draft.pptx');
+const result=await finalizePresentation({workspaceDir:root,candidatePath:build+'/draft.pptx',finalPath:root+'/output/presentations/Drone_Simulation_and_Mission_Report.pptx',pythonExecutable:'/Users/yordanos/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3',integrityValidatorPath:skill+'/container_tools/inspect_presentation_package_integrity.py',layoutValidatorPath:skill+'/container_tools/inspect_presentation_layout_geometry.py',layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry','--validate-heading-fit'],fontPolicy:{basis:'design',families:['Arial']},verifyArtifactToolImport:true,receiptPath:build+'/validation.json'});
+console.log(JSON.stringify(result));

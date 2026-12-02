@@ -1,0 +1,15 @@
+{
+  "productName": "DroneDeck Hold Test",
+  "identifier": "com.cropwatcher.desktop.holdtest",
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "DroneDeck Hold Test — 2-second holds",
+      "center": true,
+      "width": 1280,
+      "height": 820,
+      "minWidth": 720,
+      "minHeight": 560
+    }]
+  }
+}

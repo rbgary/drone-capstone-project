@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "desktop-ui",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "desktop", "dev"],
+      "port": 1420
+    },
+    {
+      "name": "desktop-cleanup-copy",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "cd /private/tmp/claude-501/-Users-yordanos--claude-spares-spare-pKz3ev/c2bbe89c-3cb0-48db-8097-0615b89bb267/scratchpad/app && ./node_modules/.bin/vite --port 1430 --strictPort"],
+      "port": 1430
+    }
+  ]
+}
