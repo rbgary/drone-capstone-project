@@ -1,3 +1,6 @@
+# This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+# (Claude Sonnet 5.5, Anthropic, 2026). Tests for the indicator-light reading.
+
 """The gauge pipeline (pipeline/gauge): photo bytes → pressure and system status
 readings, on one picture.
 
@@ -22,7 +25,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from dronedeck.pipeline.gauge import UnreadableImage, annotate, read_photo, status, status_color
+from dronedeck.pipeline.gauge import (
+    UnreadableImage,
+    annotate,
+    lights,
+    read_photo,
+    status,
+    status_color,
+)
 from dronedeck.pipeline.gauge.dial import Reading
 from dronedeck.pipeline.gauge.photo import is_sensor_frame, load_bgr
 from dronedeck.pipeline.gauge.reticle import remove_reticle
@@ -103,7 +113,7 @@ def test_the_row_is_what_gauge_images_stores():
     assert row["state"] == "danger" and row["error"] is None
     assert (row["width_px"], row["height_px"]) == (1000, 800)
     assert row["dial_diameter_px"] == pytest.approx(400, abs=20)
-    assert set(row["detail"]) == {"pressure", "system"}
+    assert set(row["detail"]) == {"pressure", "system", "lights"}
     assert set(row["detail"]["pressure"]) == {"circle", "tip", "tail"}
 
 
@@ -216,3 +226,103 @@ def test_no_dial_found_still_gives_a_picture_with_both_verdicts():
     picture = cv2.imdecode(np.frombuffer(read_photo(encode(blank), "wall").annotated_png,
                                          np.uint8), cv2.IMREAD_COLOR)
     assert picture.shape[0] == picture.shape[1] == annotate.LONG_SIDE_PX   # the middle square
+
+
+# ── the two indicator lights ────────────────────────────────────────────────
+
+def photo_with_lights(left: bool | None, right: bool | None, *, width: int = 828,
+                      colour: bool = True) -> np.ndarray:
+    """A grey machine with the two domes along its top, scaled to `width`. A lit dome is
+    blown out to white with a glow; an unlit one is a dimmer white cap; None is a dome
+    with only its bottom edge showing (behind the box's rim)."""
+    img = np.full((621, 828, 3), (90, 100, 95) if colour else (95, 95, 95), np.uint8)
+    domes = ((300, left), (520, right))
+    for cx, lit in domes:                                   # glows first, blurred once...
+        if lit:
+            cv2.ellipse(img, (cx, 140), (60, 46), 0, 0, 360, (150, 150, 150), -1)
+    img = cv2.GaussianBlur(img, (0, 0), 9)
+    for cx, lit in domes:                                   # ...so the cores stay blown out
+        if lit is None:
+            cv2.ellipse(img, (cx, 140), (40, 12), 0, 0, 360, (225, 225, 225), -1)
+        else:
+            cv2.ellipse(img, (cx, 140), (36, 28), 0, 0, 360,
+                        (255, 255, 255) if lit else (225, 225, 225), -1)
+    return cv2.resize(img, (width, round(621 * width / 828)), interpolation=cv2.INTER_AREA)
+
+
+@pytest.mark.parametrize("left,right", [(True, True), (True, False), (False, True), (False, False)])
+def test_lit_and_unlit_lights_are_told_apart(left, right):
+    reading = lights.read_lights(photo_with_lights(left, right))
+    assert reading.found
+    assert reading.left.on is left and reading.right.on is right
+    assert reading.state == ("on" if left or right else "off")
+
+
+def test_a_dome_with_only_its_bottom_showing_is_unknown_not_a_guess():
+    reading = lights.read_lights(photo_with_lights(None, None))
+    assert reading.found and reading.left.on is None and reading.right.on is None
+    assert reading.state == "unknown" and reading.label == "left unknown, right unknown"
+
+
+def test_a_photo_without_lights_says_so_and_is_not_an_error():
+    reading = lights.read_lights(np.full((621, 828, 3), (90, 100, 95), np.uint8))
+    assert not reading.found and reading.state == "not_visible"
+    assert reading.error == lights.NOT_VISIBLE and reading.label == "not visible"
+    assert reading.boxes == []
+
+
+def test_a_big_photo_is_read_at_the_working_size_and_boxes_come_back_in_its_pixels():
+    small = lights.read_lights(photo_with_lights(True, True))
+    big = lights.read_lights(photo_with_lights(True, True, width=2484))
+    assert big.found and big.left.on and big.right.on
+    k = 2484 / 828
+    assert big.left.box[0] == pytest.approx(small.left.box[0] * k, abs=14)
+    assert big.left.box[2] == pytest.approx(small.left.box[2] * k, abs=14)
+
+
+def test_nothing_below_the_top_of_the_gauges_is_read_as_a_light():
+    """Foil and glare lower down match a pair of domes; the lights sit above the gauges."""
+    photo = photo_with_lights(True, True)
+    assert lights.read_lights(photo, above=100).found is False       # the domes are at y=140
+    assert lights.read_lights(photo, above=300).found is True
+
+
+def test_domes_low_in_the_frame_are_not_the_lights():
+    """The lights are framed in the upper part; floor lettering lower down is not them."""
+    photo = np.roll(photo_with_lights(True, True), 330, axis=0)       # domes at y=470 of 621
+    assert lights.read_lights(photo).found is False
+
+
+def test_the_row_keeps_the_lights_in_detail():
+    result = read_photo(encode(photo_with_lights(True, False)), "lights")
+    detail = result.to_row()["detail"]["lights"]
+    assert detail["state"] == "on"
+    assert detail["left"]["on"] is True and detail["right"]["on"] is False
+    blank = read_photo(encode(draw_gauge(450)), "gauge only").to_row()["detail"]["lights"]
+    assert blank == {"state": "not_visible", "left": None, "right": None}
+
+
+def test_the_picture_stays_in_colour_and_carries_a_lights_line():
+    result = read_photo(encode(photo_with_lights(True, True)), "lights")
+    picture = cv2.imdecode(np.frombuffer(result.annotated_png, np.uint8), cv2.IMREAD_COLOR)
+    body = picture[200:, :400].astype(int)                     # clear of the corner panel
+    assert np.abs(body[..., 1] - body[..., 0]).mean() > 3      # the wall's tint survived
+    corner = picture[:140, picture.shape[1] - 520:]
+    assert np.all(corner == annotate.GREEN, axis=-1).sum() > 50   # LIGHTS line, green when lit
+    assert result.lights.summary == "left ON, right ON"
+
+
+def test_a_dark_light_makes_the_lights_line_red():
+    result = read_photo(encode(photo_with_lights(True, False)), "one dark")
+    picture = cv2.imdecode(np.frombuffer(result.annotated_png, np.uint8), cv2.IMREAD_COLOR)
+    corner = picture[:140, picture.shape[1] - 520:]
+    assert np.all(corner == annotate.RED, axis=-1).sum() > 50
+    assert result.lights.label == "left ON, right off"
+
+
+def test_no_lights_in_the_photo_still_gets_a_grey_lights_line():
+    result = read_photo(encode(draw_gauge(450)), "gauge only")
+    assert result.lights.state == "not_visible"
+    picture = cv2.imdecode(np.frombuffer(result.annotated_png, np.uint8), cv2.IMREAD_COLOR)
+    corner = picture[:140, picture.shape[1] - 520:]
+    assert np.all(corner == annotate.GREY, axis=-1).sum() > 50

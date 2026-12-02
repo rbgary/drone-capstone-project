@@ -210,3 +210,5 @@ consumed-by       session.txt
                   the contract's scope and period_s; run_session beside run_flight
 consumed-by       calibrate.txt
                   the stages, run again over the hand-warmer flights
+consumed-by       health.txt
+                  the flight's result, and the thresholds measured here, feed the fault verdict

@@ -135,12 +135,16 @@ class GaugeWorker:
         reader: Reader = read_in_child,
         interval_s: float = POLL_INTERVAL_S,
         before_pass: Callable[[], object] | None = None,
+        on_batch_done: Callable[[Any, str], object] | None = None,
     ) -> None:
         """`store_for` returns the signed-in cloud client, or None when signed out.
         `before_pass` runs at the start of every pass: the agent sends the
-        batches uploaded on Control (gauge_uploads.py) so this pass reads them."""
+        batches uploaded on Control (gauge_uploads.py) so this pass reads them.
+        `on_batch_done(store, batch_id)` is called once a batch has been read in full:
+        the agent runs the fault model there (flight_health.py)."""
         self._store_for = store_for
         self._before_pass = before_pass
+        self._on_batch_done = on_batch_done
         self._reader = reader
         self._interval = interval_s
         self._wake = threading.Event()
@@ -203,7 +207,8 @@ class GaugeWorker:
                 try:
                     if self._read_one(store, row):
                         read += 1
-                    self._refresh_batch(store, row["batch_id"])
+                    if self._refresh_batch(store, row["batch_id"]) and self._on_batch_done:
+                        self._batch_done(store, row["batch_id"])
                 except CloudError as e:
                     log.info("gauge pass stopped: %s", e)    # offline: try again next pass
                     break
@@ -258,9 +263,17 @@ class GaugeWorker:
         with contextlib.suppress(CloudError):
             store.gauge_save_image(image_id, {"status": "pending", "claimed_at": None})
 
+    def _batch_done(self, store: GaugeStore, batch_id: str) -> None:
+        """Tell the agent a batch is read. Whatever it does with that must never stop reading."""
+        try:
+            if self._on_batch_done is not None:
+                self._on_batch_done(store, str(batch_id))
+        except Exception:
+            log.exception("after batch %s: the follow-up failed", batch_id)
+
     @staticmethod
-    def _refresh_batch(store: GaugeStore, batch_id: str) -> None:
-        """The batch's counters, and 'done' once nothing in it is waiting."""
+    def _refresh_batch(store: GaugeStore, batch_id: str) -> bool:
+        """The batch's counters, and 'done' once nothing in it is waiting. True when it is done."""
         statuses = store.gauge_image_statuses(batch_id)
         waiting = sum(1 for s in statuses if s in ("pending", "processing"))
         values: dict[str, Any] = {
@@ -271,4 +284,5 @@ class GaugeWorker:
         if not waiting:
             values["finished_at"] = _now()
         store.gauge_update_batch(batch_id, values)
+        return not waiting
 
