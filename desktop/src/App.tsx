@@ -96,6 +96,8 @@ export default function App() {
   // view and sensor window and that window's history log.
   const [flightsView, setFlightsView] = useState<FlightsView>("sessions");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  // A flight to open inside that session — View results on gauge photos.
+  const [openFlightId, setOpenFlightId] = useState<string | null>(null);
   const [droneView, setDroneView] = useState<DroneView>("setup");
   const [sensor, setSensor] = useState<WindowKey>("flight");
   const [logOpen, setLogOpen] = useState(false);
@@ -103,6 +105,7 @@ export default function App() {
   const [flyStart, setFlyStart] = useState<FlowStart | undefined>(undefined);
   const setPage = useCallback((to: Destination) => {
     setSessionId(null);
+    setOpenFlightId(null);
     setLogOpen(false);
     switch (to) {
       case "home": case "control": case "fly": setPageState("fly"); break;
@@ -415,13 +418,16 @@ export default function App() {
             ) : page === "flights" ? (
               <FlightsPage view={flightsView} onView={(v) => { setFlightsView(v); setSessionId(null); }}
                            refreshKey={historyKey} mode={viewMode}
-                           sessionId={sessionId} onSelectSession={setSessionId} />
+                           sessionId={sessionId} onSelectSession={(id) => { setSessionId(id); setOpenFlightId(null); }}
+                           openFlightId={openFlightId}
+                           session={session} run={run} />
             ) : page === "drone" ? (
               <DronePage view={droneView} onView={(v) => { setDroneView(v); setLogOpen(false); }}
                          sensor={sensor} onSensor={(k) => { setSensor(k); setLogOpen(false); }}
                          logOpen={logOpen} onLog={setLogOpen}
                          session={session} setup={setupState} telemetry={telemetry} history={history}
-                         run={run} onGo={setPage} refreshKey={historyKey} mode={viewMode} />
+                         run={run} onGo={setPage} refreshKey={historyKey} mode={viewMode}
+                         logLines={logLines} onClearLog={clearLog} />
             ) : (
               <SettingsPage session={session} run={run} />
             )}
@@ -431,7 +437,20 @@ export default function App() {
 
       {/* After every mission or Manual flight lands: its gauge photos are
           required, on whatever page the operator is (GaugePhotosRequired). */}
-      <GaugePhotosRequired session={session} connected={connected} flying={Boolean(flying)} />
+      <GaugePhotosRequired
+        session={session} connected={connected} flying={Boolean(flying)}
+        // View results: the flight these photos follow, under Flights; a batch
+        // with no session behind it is the last flight, on Fly.
+        onViewResults={(batch) => {
+          if (batch.session_id && batch.flight_id) {
+            setPage("sessions");
+            setSessionId(batch.session_id);
+            setOpenFlightId(batch.flight_id);
+          } else {
+            setPage("fly");
+          }
+        }}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
-// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: View results in the reading window; a batch closed
+// while still being read is watched and announced when done; shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
 
 // This file was created on 11/29/2026 with the assistance of Claude Code in VS Code
@@ -33,20 +34,40 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { api, type GaugeBatch, type GaugeOwed, type Session } from "@/lib/agent";
 import { formatTime } from "@/lib/format";
-import { BatchView, GaugeSteps, errorText, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
+import { BatchView, GaugeSteps, errorText, inProgress, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
+import { announcePhotosRead } from "@/lib/os-notify";
 import { Button, Message, StatusDot } from "@/components/ui";
 
 /** How often the agent is asked, besides every landing and session change. */
 const OWED_POLL_MS = 10_000;
 
-export function GaugePhotosRequired({ session, connected, flying }: {
+export function GaugePhotosRequired({ session, connected, flying, onViewResults }: {
   session: Session | null;
   connected: boolean;
   flying: boolean;
+  /** Redesign v3: open the flight these photos follow (App.tsx). */
+  onViewResults?: (batch: GaugeBatch) => void;
 }) {
   const signedIn = session !== null && session.state !== "signed_out";
   const [owed, setOwed] = useState<GaugeOwed[]>([]);
   const [uploaded, setUploaded] = useState<GaugeBatch | null>(null);
+  // Redesign v3: a batch whose window was closed while it was still being read
+  // is watched here, the same way the window watched it (useBatch), and a
+  // notice says when it is done. Nothing about uploading or reading changes.
+  const [watching, setWatching] = useState<GaugeBatch | null>(null);
+  const [finished, setFinished] = useState<GaugeBatch | null>(null);
+  const watched = useBatch(watching);
+  useEffect(() => {
+    if (!watched || inProgress(watched)) return;
+    setWatching(null);
+    setFinished(watched);
+    void announcePhotosRead(watched, readSummary(watched));
+  }, [watched]);
+  const close = (live: GaugeBatch) => {
+    if (inProgress(live)) setWatching(live);
+    setUploaded(null);
+    void load();
+  };
 
   const load = useCallback(async () => {
     if (!connected || !signedIn) {
@@ -71,16 +92,26 @@ export function GaugePhotosRequired({ session, connected, flying }: {
 
   const current = owed[0] ?? null;
   const show = !flying && (uploaded !== null || current !== null);
-  if (!show) return null;
-  return uploaded
-    ? <Received batch={uploaded} onDone={() => { setUploaded(null); void load(); }} />
-    : current && (
-      <Required
-        key={current.flight_id} flight={current} waiting={owed.length}
-        onUploaded={(b) => { setUploaded(b); void load(); }}
-        onDeclined={(rest) => setOwed(rest)}
-      />
-    );
+  const notice = finished && (
+    <PhotosRead batch={finished} onDismiss={() => setFinished(null)}
+                onView={onViewResults ? () => { setFinished(null); onViewResults(finished); } : undefined} />
+  );
+  if (!show) return notice || null;
+  return (
+    <>
+      {uploaded
+        ? <Received batch={uploaded} onDone={close}
+                    onViewResults={onViewResults ? (live) => { close(live); onViewResults(live); } : undefined} />
+        : current && (
+          <Required
+            key={current.flight_id} flight={current} waiting={owed.length}
+            onUploaded={(b) => { setUploaded(b); void load(); }}
+            onDeclined={(rest) => setOwed(rest)}
+          />
+        )}
+      {notice}
+    </>
+  );
 }
 
 /** The frame: covers the app, holds focus, and cannot be dismissed. */
@@ -221,7 +252,12 @@ export function Required({ flight, waiting, onUploaded, onDeclined, startDeclini
 }
 
 /** Exported for the layout harness. */
-export function Received({ batch, onDone }: { batch: GaugeBatch; onDone: () => void }) {
+export function Received({ batch, onDone, onViewResults }: {
+  batch: GaugeBatch;
+  /** Given the batch as it is now, so one still being read can be watched. */
+  onDone: (live: GaugeBatch) => void;
+  onViewResults?: (live: GaugeBatch) => void;
+}) {
   const titleId = useId();
   const live = useBatch(batch);
   return (
@@ -231,11 +267,48 @@ export function Received({ batch, onDone }: { batch: GaugeBatch; onDone: () => v
       </p>
       <h2 id={titleId} className="text-2xl font-bold text-[var(--heading)]">Reading the photos</h2>
       <p className="text-sm">
-        They are saved on this laptop and are being read now. You can close this while they are
-        read: the results also stay on the Control page.
+        Saved on this laptop. You can close this: reading carries on, and DroneDeck tells you when
+        it is done. The results are on this flight's page under Flights.
       </p>
       <div className="max-h-[55vh] overflow-y-auto">{live && <BatchView batch={live} />}</div>
-      <div><span data-autofocus-wrap className="contents"><Button variant="primary" onClick={onDone}>Done</Button></span></div>
+      <div className="flex flex-wrap gap-2">
+        {onViewResults && <Button variant="primary" onClick={() => onViewResults(live ?? batch)}>View results</Button>}
+        <span data-autofocus-wrap className="contents">
+          <Button variant={onViewResults ? "secondary" : "primary"} onClick={() => onDone(live ?? batch)}>Done</Button>
+        </span>
+      </div>
     </Frame>
+  );
+}
+
+/** "7 photos · 2 warnings · 1 danger · 1 could not be read" — from the batch's own photos. */
+function readSummary(b: GaugeBatch): string {
+  let danger = 0, warning = 0;
+  for (const p of b.photos) {
+    if (p.state === "danger" || p.system_state === "danger") danger += 1;
+    else if (p.state === "warning" || p.system_state === "warning") warning += 1;
+  }
+  const parts = [`${b.image_count} photo${b.image_count === 1 ? "" : "s"}`];
+  if (warning) parts.push(`${warning} warning${warning === 1 ? "" : "s"}`);
+  if (danger) parts.push(`${danger} danger`);
+  if (b.failed_count) parts.push(`${b.failed_count} could not be read`);
+  return parts.join(" · ");
+}
+
+/** The corner notice when a watched batch has been read — on whatever page is showing.
+ *  Exported for the layout harness. */
+export function PhotosRead({ batch, onView, onDismiss }: { batch: GaugeBatch; onView?: () => void; onDismiss: () => void }) {
+  return (
+    <div role="status" aria-live="polite"
+         className="fixed bottom-5 right-5 z-[55] grid w-[min(24rem,calc(100vw-2.5rem))] gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl">
+      <p className="text-sm font-semibold">
+        <StatusDot tone={batch.failed_count ? "warning" : "good"}>Photos read{batch.name ? ` · ${batch.name}` : ""}</StatusDot>
+      </p>
+      <p className="pl-5 text-xs text-[var(--muted)]">{readSummary(batch)}</p>
+      <div className="flex flex-wrap gap-2 pl-5 pt-1">
+        {onView && <Button variant="primary" onClick={onView}>View results</Button>}
+        <Button onClick={onDismiss}>Dismiss</Button>
+      </div>
+    </div>
   );
 }

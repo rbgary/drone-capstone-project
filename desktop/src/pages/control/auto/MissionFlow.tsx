@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the steps as a list (StepList), the same
+// order and rules; the Hover test moved to Drone.
+
 // This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Step ① Plan now shows the Hover test panel
 // above the mission list.
@@ -34,10 +38,9 @@ import { api, type MissionView, type Session, type Telemetry } from "@/lib/agent
 import { CheckStep, checkComplete } from "./CheckStep";
 import { FlyStep } from "./FlyStep";
 import { MissionStep } from "./plan/MissionStep";
-import { StepBar, type FlowStep, type StepState } from "./StepBar";
+import { StepList, type FlowStep, type StepState } from "./StepBar";
 import { PositionStep } from "./PositionStep";
 import { FlightPlanCheck } from "./FlightPlanCheck";
-import { HoverTestPanel } from "./HoverTestPanel";
 import { useStation } from "@/components/StationStages";
 
 const CHOSEN_KEY = "dronedeck.auto.mission";
@@ -99,17 +102,20 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   const ready = checkComplete(session);
   const inFlight = flying ? "A mission is flying — the plan cannot change in the air." : null;
   const steps: StepState[] = [
-    { step: 1, label: "Plan", done: chosen?.valid ?? false, blocked: inFlight },
+    { step: 1, label: "Plan", done: chosen?.valid ?? false, blocked: inFlight,
+      summary: chosen ? `${chosen.name} · ${chosen.points.length} point${chosen.points.length === 1 ? "" : "s"}` : "Choose a mission" },
     { step: 2, label: "Position", done: positioned,
+      summary: positioned ? "Measured from where the drone sits" : "Measure the base stations from where the drone sits",
       blocked: inFlight ?? (!chosen ? "Choose a mission first." : null) },
-    { step: 3, label: "Flyable space", done: positioned,
+    { step: 3, label: "Flyable space", done: positioned, summary: "Where the base stations reach, on the map",
       blocked: inFlight ?? (!chosen ? "Choose a mission first."
         : !positioned ? "Measure the drone's position first (②)." : null) },
     { step: 4, label: "Auto-correct", done: flyable,
+      summary: flyable ? "The corrected path can fly" : "Check the path from where the drone is",
       blocked: inFlight ?? (!chosen ? "Choose a mission first."
         : !chosen.valid ? "The chosen mission has problems to fix."
         : !positioned ? "Measure the drone's position first (②)." : null) },
-    { step: 5, label: "Fly", done: false,
+    { step: 5, label: "Fly", done: false, summary: "Start session → checks → confirm the area → Start mission",
       blocked: flying ? null
         : !chosen ? "Choose a mission first."
         : !flyable ? "The auto-corrected plan cannot fly yet — see ④." : null },
@@ -117,20 +123,17 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
 
   return (
     <section aria-label="Mission" className="grid content-start gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1"><StepBar steps={steps} current={step} onSelect={setStep} /></div>
-        {!full && onFullScreen && (
-          <button type="button" onClick={onFullScreen} title="Plan with the whole window"
-                  className="mono min-h-9 shrink-0 border border-[var(--border)] px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]">
-            Full screen ⤢
-          </button>
-        )}
-      </div>
-
+      <StepList steps={steps} current={step} onSelect={setStep}
+                action={!full && onFullScreen && (
+                  <button type="button" onClick={onFullScreen} title="Plan with the whole window"
+                          className="min-h-9 shrink-0 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]">
+                    Full screen ⤢
+                  </button>
+                )}>
+      {/* The Hover test moved to Drone › Set up & health (redesign v3), still Auto only. */}
       {step === 1 && (
         <MissionStep run={run} telemetry={telemetry} selectedId={chosen?.id ?? null} onUse={choose}
-                     openEditor={start?.view === "edit" ? start.missionId : undefined} heightClass={heightClass}
-                     aside={<HoverTestPanel session={session} run={run} ambient={ambient} setAmbient={setAmbient} />} />
+                     openEditor={start?.view === "edit" ? start.missionId : undefined} heightClass={heightClass} />
       )}
       {step === 2 && <PositionStep session={session} run={run} onContinue={() => setStep(3)} />}
       {step === 3 && chosen && (
@@ -144,6 +147,7 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
         ? <FlyStep session={session} run={run} telemetry={telemetry} history={history} mission={chosen}
                    ambient={ambient} setAmbient={setAmbient} onPlanAnother={() => setStep(1)} heightClass={heightClass} />
         : <CheckStep session={session} run={run} mission={chosen} />)}
+      </StepList>
     </section>
   );
 }

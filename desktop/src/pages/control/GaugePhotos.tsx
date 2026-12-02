@@ -58,7 +58,7 @@ const BAND: Record<GaugeState, { tone: Tone; text: string }> = {
 
 /** Not finished: keep asking the agent — through a lost connection or a
  *  sign-out too, so the readings appear once either comes back. */
-function inProgress(b: GaugeBatch): boolean {
+export function inProgress(b: GaugeBatch): boolean {
   return b.state !== "sent" || b.status !== "done";
 }
 

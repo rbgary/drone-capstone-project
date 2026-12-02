@@ -37,11 +37,12 @@ import { StartupPage } from "@/pages/startup/StartupPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { DronePage } from "@/pages/drone/DronePage";
 import { FlightsPage } from "@/pages/flights/FlightsPage";
+import { FlightPage } from "@/pages/flights/FlightPage";
 import { Install, SetupPage } from "@/pages/setup/SetupPage";
 import {
   EMPTY_INTENT, connectToShell,
   type FlightList, type FlightPlayback, type GaugeBatch, type GaugeOwed, type MissionView, type PlanLimits, type RoomView, type Session,
-  type SetupState,
+  type SessionRecord, type SetupState,
   type Telemetry,
 } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
@@ -51,7 +52,7 @@ import type { History } from "@/App";
 import { reportInto } from "@/measure";
 import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
 import { GaugePhotosPanel } from "@/pages/control/GaugePhotos";
-import { GaugePhotosRequired, Received, Required } from "@/components/GaugePhotosRequired";
+import { GaugePhotosRequired, PhotosRead, Received, Required } from "@/components/GaugePhotosRequired";
 import "./styles.css";
 
 const session: Session = {
@@ -334,6 +335,28 @@ const sampleOwed: GaugeOwed[] = [
     session_id: null, landed_at: "2026-11-29T21:20:41+00:00" },
 ];
 
+
+/** Redesign v3: three sessions on this computer, so Flights › Sessions, one
+ *  session and one flight are measured without an agent. Worst-case names. */
+const sampleSessions: SessionRecord[] = [
+  { id: "s-2214d12f", operator_id: "u1", operator_email: "zebachsmoak@gmail.com", operator_name: "Zebach Smoak",
+    drone_hardware_id: "cf-4a3b2c1d0e9f8a7b", mode: "auto", modes: ["auto"], assisted: true,
+    started_at: "2026-11-29T20:52:00+00:00", ended_at: "2026-11-29T21:08:40+00:00", end_reason: "operator", duration_s: 1000,
+    flights: [
+      { id: "d72f2d6a", mode: "auto", program: "mission:m-long@r2", started_at: "2026-11-29T20:59:30+00:00",
+        ended_at: "2026-11-29T21:01:08+00:00", outcome: "completed", abort_reason: null, processing: "done" },
+      { id: "e81a3c0b", mode: "auto", program: "mission:gone@r1", started_at: "2026-11-29T21:03:00+00:00",
+        ended_at: "2026-11-29T21:04:52+00:00", outcome: null, abort_reason: "lighthouse_lost", processing: "done" },
+    ],
+    summary: { samples: 980, battery_start_v: 4.12, battery_end_v: 3.79, battery_min_v: 3.71, max_height_m: 0.62, temp_min_c: 22.1, temp_max_c: 24.3 } },
+  { id: "s-0fca5fb4", operator_id: "u2", operator_email: "hannah@example.edu", operator_name: "Hannah Alexander",
+    drone_hardware_id: "cf-4a3b2c1d0e9f8a7b", mode: "manual", modes: ["manual"], assisted: true,
+    started_at: "2026-11-20T14:02:00+00:00", ended_at: "2026-11-20T14:20:10+00:00", end_reason: "battery_low", duration_s: 1090,
+    flights: [{ id: "0b8e1f3c", mode: "manual", program: null, started_at: "2026-11-20T14:05:00+00:00",
+      ended_at: "2026-11-20T14:07:41+00:00", outcome: "completed", abort_reason: null, processing: null }],
+    summary: { samples: 1610, battery_start_v: 4.15, battery_end_v: 3.68, battery_min_v: 3.64, max_height_m: 0.81, temp_min_c: 21.4, temp_max_c: 23.0 } },
+];
+
 if (!agentToken) {
   const realFetch = window.fetch.bind(window);
   const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
@@ -426,6 +449,9 @@ if (!agentToken) {
     if (path.startsWith("/gauge/batches/")) return json(sampleGaugeBatch);
     if (path.startsWith("/history/flights/") && path.endsWith("/playback")) return json(samplePlayback);
     if (path === "/history/flights") return json(sampleFlights);
+    if (path === "/history/sessions") return json(sampleSessions);
+    if (path.startsWith("/history/sessions/") && path.includes("/samples")) return json([]);
+    if (path.startsWith("/history/sessions/")) return json(sampleSessions[0]);
     if (path.startsWith("/missions/")) return json(missions.find((m) => path.endsWith(m.id)) ?? sampleMission);
     return realFetch(input, init);
   };
@@ -574,6 +600,20 @@ createRoot(document.getElementById("root")!).render(
                  run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
     </Shell>
     {!agentToken && (
+      <>
+        <Shell label="Flights · sessions">
+          <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="manual" sessionId={null} onSelectSession={() => {}} />
+        </Shell>
+        <Shell label="Flights · one session">
+          <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="auto" sessionId="s-2214d12f" onSelectSession={() => {}} />
+        </Shell>
+        <Shell label="Flights · one flight">
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f"
+                      session={sessionShown} run={runHere} onBack={() => {}} />
+        </Shell>
+      </>
+    )}
+    {!agentToken && (
       <Shell label="Flights · all flights">
         <FlightsPage view="all" onView={() => {}} refreshKey="h" mode="auto" sessionId={null} onSelectSession={() => {}} />
       </Shell>
@@ -621,7 +661,8 @@ createRoot(document.getElementById("root")!).render(
     {only === "required-decline" && (
       <Required flight={sampleOwed[0]} waiting={2} startDeclining onUploaded={() => {}} onDeclined={() => {}} />
     )}
-    {only === "required-received" && <Received batch={sampleGaugeBatch} onDone={() => {}} />}
+    {only === "required-received" && <Received batch={sampleGaugeBatch} onDone={() => {}} onViewResults={() => {}} />}
+    {only === "photos-read" && <PhotosRead batch={sampleGaugeBatch} onView={() => {}} onDismiss={() => {}} />}
     {/* The Gauge photos panel on its own, full height: inside the Control
         sections it sits below the 900 px frame, where a screenshot cannot see it. */}
     {(!only || "gauge photos".includes(only)) && (

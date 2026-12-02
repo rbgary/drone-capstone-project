@@ -13,7 +13,8 @@
  * history vs. this laptop + Supabase), so one list would change what is shown.
  */
 
-import type { Mode } from "@/lib/agent";
+import type { Run } from "@/App";
+import type { Mode, Session } from "@/lib/agent";
 import { Segmented } from "@/components/ui";
 import { SessionsPage } from "@/pages/sessions/SessionsPage";
 import { PlaybackPage } from "@/pages/playback/PlaybackPage";
@@ -25,7 +26,11 @@ const VIEWS = [
   { key: "all", label: "All flights · everyone" },
 ] as const;
 
-export function FlightsPage({ view, onView, refreshKey, mode, sessionId, onSelectSession }: {
+export function FlightsPage({ view, onView, refreshKey, mode, sessionId, onSelectSession, session = null, run = null, openFlightId = null }: {
+  /** A flight to open inside the selected session (View results on photos). */
+  openFlightId?: string | null;
+  session?: Session | null;
+  run?: Run | null;
   view: FlightsView;
   onView: (view: FlightsView) => void;
   refreshKey: unknown;
@@ -40,7 +45,8 @@ export function FlightsPage({ view, onView, refreshKey, mode, sessionId, onSelec
         <Segmented label="Which flights" options={VIEWS} value={view} onChange={onView} />
       )}
       {view === "sessions"
-        ? <SessionsPage refreshKey={refreshKey} mode={mode} selectedId={sessionId} onSelect={onSelectSession} />
+        ? <SessionsPage refreshKey={refreshKey} mode={mode} selectedId={sessionId} onSelect={onSelectSession}
+                        session={session} run={run} openFlightId={openFlightId} />
         : <PlaybackPage refreshKey={refreshKey} mode={mode} />}
     </div>
   );

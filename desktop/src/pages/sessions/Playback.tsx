@@ -1,5 +1,6 @@
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
-// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: a temperature and pressure chart under the map;
+// shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
 
 /**
@@ -30,6 +31,7 @@
  * ignores keys typed into an input or a select).
  */
 
+import { TempPressureChart } from "./TempPressure";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   AgentError, api, type FlightPlayback, type PlaybackControl, type PlaybackEvent, type PlaybackSample,
@@ -240,6 +242,8 @@ function Player({ data, title, startAt, startFullScreen }: {
               ? <div className="grid h-40 place-items-center border border-[var(--border)] text-sm">Showing full screen</div>
               : map("h-[clamp(18rem,52vh,34rem)]")}
             {!full && controls}
+            {/* Redesign v3: the flight's temperature and pressure, from these samples. */}
+            {!full && <TempPressureChart samples={data.samples} t={t} unit={data.temp_unit} />}
           </div>
           <div className="grid min-w-0 content-start gap-3">
             {!full && readings}

@@ -1,7 +1,17 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3: Set up under Drone, with the health tools beside it.
+
 SET UP — a drone out of the box, ready to fly, in five steps
 ============================================================
 
 WHAT IT IS
+
+REDESIGN v3 (2026-12-02): Set up is Drone › Set up & health (pages/drone/),
+the steps unchanged. Beside them: the Hover test (Auto only — it starts the
+session in the shown mode, so in Manual it is disabled with the reason), the
+last battery & motor test result (run from Fly's Test again), the live position
+uncertainty chart and the window's command log. The extra Terminal commands
+(reinstall one part, read only) are under "More commands".
 
 The Set up page (sidebar). One list, one step open at a time:
 

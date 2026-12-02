@@ -1,10 +1,13 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It re-dates the doc against redesign v3 and records the DPP switch's move to Settings.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #9 and PR #10; nothing in it changed.
 
 ================================================================================
 THE DATA PIPELINE — a recorded flight in; findings, and a verdict per inspection
 point, out — on the laptop, then on the web
-Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against session.py, history.py, cli.py and api/rest.py after PR #9 and PR #10: processing_on, set_processing, process_flight, resume_processing, interrupted_flights, POST /session/processing and the /flights/{id} routes unchanged. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against backend/agent/dronedeck/cli.py after f406443 (cv2 out of SELFTEST_MODULES; numpy the only runtime dependency, as RUNTIME DEPENDENCIES says). Before that, 2026-11-15 on feat/no-camera — contract v3 (no frames, no
+Last verified: 2026-12-02 on redesign/desktop-v3 — desktop half only: DataPipeline.tsx's text trims (no flight id or pipeline version in the result header; the no-classifier reason said once) and the switch on Settings; nothing in the agent changed. Before that, 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against session.py, history.py, cli.py and api/rest.py after PR #9 and PR #10: processing_on, set_processing, process_flight, resume_processing, interrupted_flights, POST /session/processing and the /flights/{id} routes unchanged. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against backend/agent/dronedeck/cli.py after f406443 (cv2 out of SELFTEST_MODULES; numpy the only runtime dependency, as RUNTIME DEPENDENCIES says). Before that, 2026-11-15 on feat/no-camera — contract v3 (no frames, no
 enhance, no live run) against agent pytest (1 618 passing; the one failure is
 test_recording's chmod check run as root, removed with the camera in Phase 2),
 ruff, mypy, `dronedeck process --fixture`, and the desktop build. 2026-10-11 —
@@ -133,8 +136,9 @@ backend/agent/tests/pipeline/                      fixture, conformance, tests
   longer used by a stage; it stays for the photo classifier (story 4.4).
   scipy and ruptures are NOT shipped (ruptures is a test dependency, the
   reference PELT).
-• THE DPP SWITCH (2026-09-29; moved and defaulted 2026-10-09): at the TOP of
-  the Control page in Auto and Manual alike, ON BY DEFAULT IN BOTH (Manual was
+• THE DPP SWITCH (2026-09-29; moved and defaulted 2026-10-09; on the Settings
+  page since redesign v3, 2026-12-02 — before that at the TOP of Control):
+  one switch for Auto and Manual alike, ON BY DEFAULT IN BOTH (Manual was
   off until the owner asked). Settable before a session starts or during one;
   the choice lasts until the session ends; audited; read as a flight BEGINS.
 • `dronedeck process --all` processes every recorded flight with no result

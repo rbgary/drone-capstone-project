@@ -1,3 +1,6 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3: View results, and the notice when photos finish reading.
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog after every mission or Manual landing,
 what is owed and declining it, and that the migrations are applied; photos of any part of
@@ -10,7 +13,7 @@ sent through the agent, read, and shown with each photo's labels.
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
+Last verified: 2026-12-02 on redesign/desktop-v3 — View results, the watched batch and the notice re-read against GaugePhotosRequired.tsx; pnpm build; the harness's reading window and notice measured at 720, PASS; NOT run against a real upload. Before that, 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
 dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
 tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
 declining needs a reason and is audited, a broken listener never stops a
@@ -158,6 +161,17 @@ reader crashed or timed out. Both end the photo; the batch carries on.
 --------------------------------------------------------------------------------
 4b. FROM THE DESKTOP APP — REQUIRED AFTER EVERY LANDING
 --------------------------------------------------------------------------------
+REDESIGN v3 (2026-12-02): the "Reading the photos" window has View results,
+which opens the flight's page (Flights › its session › the flight › Results,
+where its batches are listed by GET /gauge/batches?flight_id=). Closing the
+window while a batch is still being read no longer leaves it unwatched: the
+app keeps asking for it as the window did (useBatch, every 2 s) and, when it is
+read, shows a corner notice on any page — photos, warnings, danger, failed —
+with View results and Dismiss, plus one OS notification (lib/os-notify.ts
+announcePhotosRead). Saving, sending, reading and the REQUIRED rule are
+unchanged: the dialog still cannot be closed until the photos are saved or a
+reason is given.
+
 GAUGE PHOTOS ARE AN OPERATOR REQUIREMENT (owner, 2026-11-29). Every mission
 and Manual flight that lands OWES its photos; a Hover test owes none (it
 inspects nothing). As the flight lands, Session.on_flight_landed tells the
