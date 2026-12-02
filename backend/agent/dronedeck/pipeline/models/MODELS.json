@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "name": "fault-ml",
+    "version": "2026-12-02-synthetic",
+    "file": "fault-ml-2026-12-02-synthetic.json",
+    "sha256": "e1d735b37ec01f27fadd8d94eea0ef647ed025c2e25ec82e45e50f244e5361bd",
+    "source": "trained by ml/fault-demo/fault_demo.py (scikit-learn HistGradientBoostingClassifier), exported as arrays for numpy",
+    "trained_on": "SYNTHETIC flights made up by that script: not the real machine",
+    "license": "project code",
+    "input": "5 floats: temp_dev_c, pressure_dev_hpa, pressure_gauge_kpa, system_gauge, lights_off; null = missing",
+    "output": "probability of a fault; faulty at >= threshold",
+    "threshold": 0.5
+  }
+]

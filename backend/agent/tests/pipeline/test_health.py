@@ -205,3 +205,18 @@ def test_the_command_json(capsys):
     data = json.loads(out)
     assert code == 0 and data["state"] == "insufficient_data" and data["faulty"] is None
     assert [e["source"] for e in data["evidence"]] == list(SOURCES)
+
+
+def test_the_command_shows_the_learned_model_beside_the_rules(capsys):
+    code, out = run_health(capsys, "--temperature", "critical", "--pressure", "ok")
+    assert code == 1 and "VERDICT  FAULT" in out
+    assert "LEARNED MODEL" in out and "SYNTHETIC data" in out
+    assert "never instead of them" in out
+
+
+def test_the_command_json_carries_the_learned_model(capsys):
+    code, out = run_health(capsys, "--temperature", "critical", "--pressure", "ok", "--json")
+    data = json.loads(out)
+    assert data["learned"]["trained_on"] == "synthetic"
+    assert data["learned"]["features"]["temp_dev_c"] == 5.0       # a critical event's size
+    assert data["learned"]["state"] in ("faulty", "healthy")

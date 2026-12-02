@@ -17,6 +17,7 @@ import pytest
 from dronedeck import flight_health
 from dronedeck.api import rest
 from dronedeck.gauge_worker import GaugeWorker, Outcome
+from dronedeck.pipeline import faultml
 from dronedeck.pipeline.health import HEALTH_VERSION, HealthInputs
 from dronedeck.sync.cloud import CloudError
 from dronedeck.sync.outbox import Kind, Outbox
@@ -403,3 +404,59 @@ def test_an_unapplied_migration_says_which_one_to_apply():
     cloud._table = broken                                              # type: ignore[method-assign]
     with pytest.raises(CloudError, match="20261201000024_flight_health.sql"):
         cloud.health_save({"flight_id": FLIGHT})
+
+
+# ── the learned model beside the rules ───────────────────────────────────
+
+ML_COLUMNS = ("ml_probability", "ml_state", "ml_model", "ml_trained_on", "ml_features")
+
+
+def test_both_run_together_and_both_are_stored():
+    store = HealthStore()
+    store.result_up = True
+    store.add_flight_batch("b1", {"a.png": b"dark"})
+    worker(store).run_once()
+    row = store.health[FLIGHT]
+    assert row["state"] == "fault"                                  # the rules
+    assert row["ml_state"] in ("faulty", "healthy") and 0 <= row["ml_probability"] <= 1
+    assert row["ml_model"].startswith("fault-ml@") and row["ml_trained_on"] == "synthetic"
+    assert row["ml_features"]["lights_off"] == 1.0
+    assert set(ML_COLUMNS) <= set(row)
+
+
+def test_the_learned_model_never_changes_the_rules_verdict(monkeypatch):
+    """Whatever the model says, `state` is the rules'."""
+    store = HealthStore()
+    store.result_up = True
+    store.add_flight_batch("b1", {"a.png": b"ok"})
+    lie = faultml.MlVerdict(0.99, "faulty", "fault-ml@x", "synthetic", {})
+    monkeypatch.setattr(faultml, "predict", lambda *a, **k: lie)
+    worker(store).run_once()
+    assert store.health[FLIGHT]["state"] == "ok"
+    assert store.health[FLIGHT]["ml_state"] == "faulty"
+
+
+@pytest.mark.parametrize("how", ["raises", "none"])
+def test_without_the_learned_model_the_rules_still_run(monkeypatch, how):
+    store = HealthStore()
+    store.result_up = True
+    store.add_flight_batch("b1", {"a.png": b"dark"})
+
+    def boom(*a, **k):
+        raise RuntimeError("model broke")
+
+    monkeypatch.setattr(faultml, "predict", boom if how == "raises" else lambda *a, **k: None)
+    worker(store).run_once()
+    row = store.health[FLIGHT]
+    assert row["state"] == "fault"
+    assert all(row[c] is None for c in ML_COLUMNS)
+
+
+def test_findings_deltas_reach_the_model_through_the_store():
+    store = HealthStore()
+    store.result_up = True
+    store.findings = [{"signal": "temperature", "severity": "warning", "sentence": "w",
+                       "delta": 9.0, "unit": "F"}]
+    store.add_flight_batch("b1", {"a.png": b"ok"})
+    worker(store).run_once()
+    assert store.health[FLIGHT]["ml_features"]["temp_dev_c"] == pytest.approx(5.0)

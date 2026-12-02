@@ -642,6 +642,7 @@ def cmd_health(args: argparse.Namespace) -> int:
     """The fault verdict (pipeline/health.py) for one flight's readings. Reads files and
     photos; touches no radio. Without --flight, --result, --temperature or --pressure the
     temperature and pressure are missing, and the verdict says so."""
+    from dronedeck.pipeline import faultml
     from dronedeck.pipeline.gauge import EXTENSIONS, UnreadableImage, read_photo
     from dronedeck.pipeline.health import FindingSummary, assess
 
@@ -662,7 +663,11 @@ def cmd_health(args: argparse.Namespace) -> int:
             findings = [f for f in findings if f.signal != signal]
             if level != "ok":
                 note = f"a {level} {signal} event (simulated)"
-                findings.append(FindingSummary(signal, level, note))
+                # a departure of the size the severity stands for (interpret.txt's bands)
+                delta = {("temperature", "warning"): 2.0, ("temperature", "critical"): 5.0,
+                         ("pressure", "warning"): 0.5, ("pressure", "critical"): 1.2}[
+                    (signal, level)]
+                findings.append(FindingSummary(signal, level, note, delta, "C"))
             analysed = True
             if not (args.flight or args.result):
                 source = "simulated findings"
@@ -683,8 +688,13 @@ def cmd_health(args: argparse.Namespace) -> int:
                          f"{result.system.summary}  |  lights {result.lights.label}")
 
     verdict = assess(findings, rows, analysed=analysed)
+    learned = faultml.predict(findings, rows, analysed)
     if args.json:
         print(json.dumps({"state": verdict.state, "faulty": verdict.faulty,
+                          "learned": None if learned is None else {
+                              "state": learned.state, "probability": round(learned.probability, 4),
+                              "model": learned.model, "trained_on": learned.trained_on,
+                              "features": learned.features},
                           "reasons": verdict.reasons,
                           "evidence": [{"source": e.source, "level": e.level, "reason": e.reason}
                                        for e in verdict.evidence]}))
@@ -699,6 +709,14 @@ def cmd_health(args: argparse.Namespace) -> int:
         print()
         for item in verdict.evidence:
             print(f"    {item.source:15} {item.level:9} {item.reason}")
+        print()
+        if learned is None:
+            print("  LEARNED MODEL  not available")
+        else:
+            print(f"  LEARNED MODEL  {learned.state.upper()}  "
+                  f"(probability of a fault {learned.probability:.2f}; {learned.model}, "
+                  f"trained on {learned.trained_on.upper()} data)")
+            print("                 beside the rules, never instead of them")
     return 1 if verdict.state == "fault" else 0
 
 
@@ -974,10 +992,16 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         if not has_crypto:
             failed.append("jwt crypto")
             print("  FAILED  PyJWT loaded without cryptography")
+    # The learned fault model is a data file inside the bundle (the spec's datas): a build
+    # that left it out would quietly lose it, since the rules go on without it.
+    from dronedeck.pipeline import faultml
+    if faultml.load_model() is None:
+        failed.append("learned fault model")
+        print("  FAILED  the learned fault model's file is missing from the bundle")
     if failed:
-        print(f"\n  {len(failed)} of {len(SELFTEST_MODULES) + 1} did not load")
+        print(f"\n  {len(failed)} of {len(SELFTEST_MODULES) + 2} did not load")
         return 1
-    print(f"  imports ok ({len(SELFTEST_MODULES) + 1} checked)")
+    print(f"  imports ok ({len(SELFTEST_MODULES) + 2} checked)")
     return 0
 
 

@@ -65,11 +65,16 @@ class FindingSummary:
     signal: str
     severity: str
     sentence: str
+    # the event's departure from expected, in `unit`: what the learned model reads
+    delta: float | None = None
+    unit: str = "C"
 
     @classmethod
     def from_result(cls, result: Mapping[str, Any]) -> list[FindingSummary]:
         """The findings of a saved flight result (result.json, as the sink writes it)."""
-        return [cls(str(f["signal"]), str(f["severity"]), str(f.get("sentence", "")))
+        return [cls(str(f["signal"]), str(f["severity"]), str(f.get("sentence", "")),
+                    None if f.get("delta") is None else float(f["delta"]),
+                    str(f.get("unit") or "C"))
                 for f in result.get("findings") or []]
 
 

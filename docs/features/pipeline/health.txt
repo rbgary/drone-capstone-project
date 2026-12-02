@@ -4,8 +4,9 @@ This file was created on 12/01/2026 with the assistance of Claude Code in VS Cod
 ================================================================================
 HEALTH — is the machine faulty? One verdict from temperature, pressure, the two
 gauges and the lights
-Last verified: 2026-12-01 on fault-model-health — ruff, mypy and the full agent suite
-(1604) green, incl. tests/pipeline/test_health.py (30) and tests/test_flight_health.py (23:
+Last verified: 2026-12-02 on fault-model-health — the LEARNED model added (section 8);
+ruff, mypy and the full agent suite (1630) green. Before that, 2026-12-01 — the full agent
+suite (1604) green, incl. tests/pipeline/test_health.py (30) and tests/test_flight_health.py (23:
 the trigger, the store against a fake Supabase, the routes). NOT run: migration
 20261201000024 on any database (the owner applies it); the real client against the hosted
 project; a real fault; a real flight with its photos; the pasted normal temperature and
@@ -22,6 +23,8 @@ STATUS  (Last verified: 2026-12-01)
   supabase  BUILT, NOT APPLIED — public.flight_health, migration 20261201000024:
             the owner applies it (`cd backend && supabase db push --remote`); until
             then the agent logs "apply migration ..." and carries on
+  agent     BUILT, ON SYNTHETIC DATA — a learned model runs beside the rules (section 8)
+  supabase  BUILT, NOT APPLIED — migration 20261202000025 adds its columns to flight_health
   frontend  NOT BUILT — someone else's: read flight_health (web) or the two routes
             (desktop)
   NOT BUILT any check against a REAL fault: the project has no labelled fault runs
@@ -43,6 +46,10 @@ It says why: HealthVerdict.reasons, worst first, missing evidence last.
 2. WHERE IT LIVES
 --------------------------------------------------------------------------------
 backend/agent/dronedeck/pipeline/health.py          assess(), Evidence, HealthVerdict
+backend/agent/dronedeck/pipeline/faultml.py          the learned model, numpy only; features_of, predict
+backend/agent/dronedeck/pipeline/models/            fault-ml-*.json (the trees) and MODELS.json
+ml/fault-demo/fault_demo.py                         trains it on synthetic flights and --export
+backend/supabase/migrations/20261202000025_flight_health_ml.sql   its columns
 backend/agent/dronedeck/flight_health.py            when it is ready, gathering, storing, the two hooks
 backend/agent/dronedeck/sync/cloud.py               health_inputs / health_save / health_get
 backend/agent/dronedeck/sync/syncer.py              on_result_sent: after a flight's result is up
@@ -89,6 +96,9 @@ backend/agent/tests/test_flight_health.py           the trigger, the store, the 
   operator-only policy; every signed-in user reads.
 • A BATCH OF NO FLIGHT HAS NO VERDICT: photos uploaded on the web by themselves,
   with no flight_id, never trigger it.
+• THE LEARNED MODEL IS SHIPPED ON SYNTHETIC DATA, AT THE OWNER'S CALL (2026-12-02), so
+  a demo could run in the product: stored beside the rules, labelled, never the
+  verdict. Runner-up: keep it in ml/ until real labelled flights exist.
 • PER FLIGHT, NOT PER POINT. gauge_images carries session_id and flight_id but no
   inspection point, so the photos cannot be tied to a point.
 • AN info FINDING IS NOT A WARNING: an event beyond any normal wander, short of 2x.
@@ -136,6 +146,43 @@ POST /health/flights/{id}/run asks for it now; ?force=true runs it on whatever i
 there (missing readings count as missing: insufficient_data).
 
 --------------------------------------------------------------------------------
+8. THE LEARNED MODEL, BESIDE THE RULES  (faultml.py; added 2026-12-02)
+--------------------------------------------------------------------------------
+Whenever the rules run (section 7) the learned model runs on the same five readings,
+and its answer goes in the same flight_health row: ml_probability, ml_state (faulty |
+healthy, at 0.5), ml_model (name@version), ml_trained_on, ml_features. `state` stays
+the RULES' verdict. The two can disagree, and both are shown.
+
+*** TRAINED ON SYNTHETIC DATA. *** No labelled fault flights exist, so ml/fault-demo/
+fault_demo.py makes 3000 up (anchored to the project's measured bands and the light
+reader's habit of saying "unknown") and the model learns THAT generator's idea of a
+fault. ml_trained_on says 'synthetic'; every page that shows ml_* must say so. Its
+scores on that data (F1 ~0.9) are the method's, not the machine's. Replace the model
+when real labelled flights exist (the plan: 30-50+ per class, faults planted
+deliberately, a held-out set chosen by day, labels written first).
+
+  * What it is: a gradient-boosted decision-tree classifier (scikit-learn
+    HistGradientBoostingClassifier, 100 trees, depth 4), exported as arrays
+    (pipeline/models/fault-ml-<version>.json, listed with a checksum in MODELS.json)
+    and run with numpy alone: scikit-learn is NOT in the agent or the installer
+    (dpp-contract.txt, rule 11). `fault_demo.py --export` refuses to write the file
+    unless the numpy predictor matches scikit-learn to 1e-9 on every training flight;
+    the file carries 40 scikit-learn answers that tests/pipeline/test_faultml.py checks.
+  * Its five inputs (features_of): temp_dev_c and pressure_dev_hpa, the largest event's
+    departure (0 when the flight had none, a normal flight's wander being under the
+    events' minimum; °F converted to C; None when not analysed); pressure_gauge_kpa and
+    system_gauge, the highest readable needle over the photos; lights_off, the most
+    lights any photo shows off. None = missing, which the model handles natively.
+  * Retraining: `python ml/fault-demo/fault_demo.py --export` (needs scikit-learn and
+    matplotlib: ml/fault-demo/requirements.txt). A new file is a new version.
+  * It never raises into the verdict: a model that cannot load, or breaks, leaves the ml_*
+    columns null and the rules' verdict is stored as before. `dronedeck selftest` fails a
+    frozen build that lost the file (the spec's datas carry the models folder).
+  * `dronedeck health` prints it under the rules' verdict; --json has a "learned" object.
+  * NOT RUN: the frozen build (PyInstaller) with the model inside; migration 25 on any
+    database.
+
+--------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
 depends-on        classify.txt
@@ -153,6 +200,7 @@ depends-on        ../backend/agent-api.txt
 depends-on        ../backend/offline-sync.txt
                   the syncer's on_result_sent, after a flight's result is up
 shares-data-with  ../supabase/data-model.txt
-                  public.flight_health, and the pipeline_findings and gauge_images it reads
+                  public.flight_health (its ml_* columns too), and the pipeline_findings
+                  and gauge_images it reads
 depends-on        calibrate.txt
                   the thresholds it would measure; until then these are PROVISIONAL

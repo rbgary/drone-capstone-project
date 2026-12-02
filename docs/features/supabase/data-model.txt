@@ -215,7 +215,8 @@ THE TABLES
   gauge_images     one row per photo: its status and both gauges' readings.
   flight_health    ONE row per flight: the fault verdict (migration 20261201000024) —
                    state, evidence, reasons; derived, replaced when computed again.
-                   See ../pipeline/health.txt.
+                   Its ml_* columns (20261202000025) hold a learned model's answer
+                   beside it, trained on SYNTHETIC data. See ../pipeline/health.txt.
 
 
 DECISIONS

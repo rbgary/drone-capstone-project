@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
+from dronedeck.pipeline import faultml
 from dronedeck.pipeline.health import (
     HEALTH_VERSION,
     FindingSummary,
@@ -76,7 +77,8 @@ def waiting_for(inputs: HealthInputs) -> list[str]:
     return missing
 
 
-def health_row(flight_id: str, inputs: HealthInputs, verdict: HealthVerdict) -> dict[str, Any]:
+def health_row(flight_id: str, inputs: HealthInputs, verdict: HealthVerdict,
+               ml: faultml.MlVerdict | None = None) -> dict[str, Any]:
     return {
         "flight_id": flight_id,
         "session_id": inputs.session_id,
@@ -87,7 +89,23 @@ def health_row(flight_id: str, inputs: HealthInputs, verdict: HealthVerdict) -> 
         "photo_count": len(inputs.photos),
         "health_version": HEALTH_VERSION,
         "computed_at": datetime.now(UTC).isoformat(),
+        # the learned model, beside the rules and never instead of them; all null without it
+        "ml_probability": None if ml is None else round(ml.probability, 4),
+        "ml_state": None if ml is None else ml.state,
+        "ml_model": None if ml is None else ml.model,
+        "ml_trained_on": None if ml is None else ml.trained_on,
+        "ml_features": None if ml is None else ml.features,
     }
+
+
+def _learned(findings: list[FindingSummary], inputs: HealthInputs) -> faultml.MlVerdict | None:
+    """The learned model's answer, or None: whatever goes wrong there, the rules' verdict
+    is still made and stored."""
+    try:
+        return faultml.predict(findings, inputs.photos, inputs.has_result)
+    except Exception:
+        log.exception("the learned fault model failed; the rules' verdict stands alone")
+        return None
 
 
 def compute(store: HealthStore, flight_id: str, *, force: bool = False) -> HealthOutcome:
@@ -97,12 +115,16 @@ def compute(store: HealthStore, flight_id: str, *, force: bool = False) -> Healt
     missing = waiting_for(inputs)
     if missing and not force:
         return HealthOutcome("waiting", missing)
-    findings = [FindingSummary(str(f["signal"]), str(f["severity"]), str(f.get("sentence") or ""))
+    findings = [FindingSummary(str(f["signal"]), str(f["severity"]), str(f.get("sentence") or ""),
+                               None if f.get("delta") is None else float(f["delta"]),
+                               str(f.get("unit") or "C"))
                 for f in inputs.findings]
     verdict = assess(findings, inputs.photos, analysed=inputs.has_result)
-    row = health_row(flight_id, inputs, verdict)
+    ml = _learned(findings, inputs)
+    row = health_row(flight_id, inputs, verdict, ml)
     store.health_save(row)
-    log.info("flight %s: %s", flight_id[:8], verdict.state)
+    log.info("flight %s: rules %s, learned %s", flight_id[:8], verdict.state,
+             "none" if ml is None else f"{ml.state} ({ml.probability:.2f})")
     return HealthOutcome("computed", health=row)
 
 
