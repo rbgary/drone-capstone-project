@@ -1,3 +1,6 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the Replay tab sharing the flight page's header (v3 page 15).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It records redesign v3: the flight page and the temperature/pressure chart.
 
@@ -66,6 +69,14 @@ the room (reception, drift, a guard, an operator), and only the recording has
 them. The simulator's job is CI (../development/releases.txt, agent-tests.yml).
 
 --------------------------------------------------------------------------------
+
+REPLAY AS A TAB (redesign v3 page 15, 2026-12-02): on a flight's page the
+Replay tab embeds FlightPlaybackView with `embedded` — no back link or title of
+its own, one slim line "From Supabase · the plan as flown, N points · 42.2 s
+recorded · 387 readings" with Full screen — so both tabs share the flight
+page's header. Opened standalone (All flights › Play back) it keeps its own
+back link and title. The temperature and pressure chart sits under the map.
+
 2. WHERE IT LIVES
 --------------------------------------------------------------------------------
 agent    backend/agent/dronedeck/playback.py   files_of, load (files),

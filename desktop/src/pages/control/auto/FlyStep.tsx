@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 5: in the air the step is the map alone;
+// the progress is a shared card (MissionProgressCard) with an elapsed-of-estimate clock.
+// Page 7: landed, the outcome and choices lead, beside this flight's results.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -177,8 +182,62 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
   };
   const why = reason();
 
+  // In the air (redesign v3 page 5): the map alone, as tall as it is given.
+  // The mission card cannot change mid-flight, and the progress is the right
+  // column's card (AutoControl) — L and the takeover are said on the Keys card.
+  if (flying) {
+    return error ? (
+      <div className="grid gap-3 border border-[var(--border)] p-4">
+        <Message tone="critical" text={error} />
+        <div><Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button></div>
+      </div>
+    ) : room ? (
+      <RoomMap
+        outer={room.outer} fence={room.geofence} obstacles={room.obstacles}
+        path={path} takeoffHeight={mission.cruise_height_m}
+        drone={drone} droneHeight={telemetry?.height_m ?? null}
+        droneYaw={telemetry?.values["stabilizer.yaw"] ?? null}
+        progress={progressOf(mission, progress)} heightClass={heightClass}
+        label={`${mission.name}, flying: the room, the path and the drone`}
+      />
+    ) : (
+      <div className="border border-[var(--border)] p-4"><Spinner label="Loading the room…" /></div>
+    );
+  }
+
   return (
     <div className="grid gap-3">
+      {/* Landed (redesign v3 page 7): what just happened comes first — the
+          outcome and the two choices, beside this flight's results — then the
+          photos, then the card to fly again, the map and the progress. */}
+      {finished && progress && (
+        <div className="@container">
+          <div className="grid items-start gap-3 @3xl:grid-cols-2">
+            <div className="grid gap-3">
+              <Message tone={OUTCOME[progress.state]?.tone ?? "idle"} text={OUTCOME[progress.state]?.text ?? progress.state} />
+              {/* The flight is already saved and queued when it lands
+                  (Session._finish_flight). What was confusing (owner,
+                  2026-11-29): End session as the big primary button, red, after
+                  a flight that went perfectly. It only closes the session, so
+                  it is one of two plain choices, each saying what it does. */}
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={onPlanAnother}>Fly another mission</Button>
+                {canEnd && (
+                  <Button onClick={() => void run(api.endSession, "End session")}>End session — done flying</Button>
+                )}
+              </div>
+            </div>
+            <Panel title="This flight's results" bodyClassName="grid gap-2 px-4 py-3">
+              <FlightResults session={session} run={run} />
+            </Panel>
+          </div>
+        </div>
+      )}
+
+      {finished && session.state !== "signed_out" && (
+        <GaugePhotosPanel session={session} label={mission.name} />
+      )}
+
       <section aria-label="Start the mission" className="flex flex-wrap items-end justify-between gap-3 border border-[var(--border)] bg-[var(--surface)] p-3">
         <div className="min-w-0">
           <p className="eyebrow">Mission · revision {mission.revision}</p>
@@ -230,38 +289,6 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
         )}
       </section>
 
-      {finished && progress && (
-        <div className="grid gap-2">
-          <Message tone={OUTCOME[progress.state]?.tone ?? "idle"} text={OUTCOME[progress.state]?.text ?? progress.state} />
-          {/* The flight is already saved and queued when it lands
-              (Session._finish_flight). Its gauge photos are asked for by the
-              required dialog (GaugePhotosRequired.tsx). What was confusing
-              (owner, 2026-11-29): End session was the big primary button, red
-              in two more places, after a flight that went perfectly — it read
-              as something gone wrong, or as a step the flight still needed.
-              It is neither: it only closes the session, so here it is one of
-              two plain choices, each saying what it does. */}
-          <div className="grid gap-2">
-            <div className="grid gap-3 @container">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Button onClick={onPlanAnother}>Fly another mission</Button>
-              </div>
-              {canEnd && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Button onClick={() => void run(api.endSession, "End session")}>End session — done flying</Button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* The drone has no camera: once it has landed, the operator photographs
-          the gauges on the route and uploads them here (GaugePhotos.tsx). */}
-      {finished && session.state !== "signed_out" && (
-        <GaugePhotosPanel session={session} label={mission.name} />
-      )}
-
       <div className="@container">
       <div className="grid gap-3 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
         <div className="min-w-0">
@@ -287,44 +314,93 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
           )}
         </div>
 
-        <Panel
-          title="Progress"
-          action={progress
-            ? <StatusDot tone={progress.state === "done" ? "good" : TERMINAL.includes(progress.state) ? "warning" : "idle"}>{progress.state.replace("_", " ")}</StatusDot>
-            : <StatusDot tone="idle">not started</StatusDot>}
-          bodyClassName="grid gap-2 px-4 py-3"
-        >
-          <ol className="grid gap-1">
-            {flownPoints(mission).map((p) => {
-              const done = progress?.completed_point_ids.includes(p.id) ?? false;
-              const current = progress?.current_point_id === p.id;
-              return (
-                <li key={p.id} className="grid gap-0.5">
-                  <span className="mono flex flex-wrap items-baseline gap-2 text-xs">
-                    <span aria-hidden="true" className="w-4 text-center"
-                          style={{ color: done || current ? "var(--primary)" : "var(--muted)" }}>
-                      {done ? "✓" : current ? "●" : "○"}
-                    </span>
-                    <span className="font-semibold">{p.id}</span>
-                    <span className="min-w-0 wrap-anywhere text-[var(--muted)]">{p.label ?? ""}</span>
-                    <span className="sr-only">{done ? " — done" : current ? " — holding here now" : " — ahead"}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          {progress?.last_event && (
-            <p className="border-t border-[var(--border)] pt-2 text-xs">{progress.last_event.detail}</p>
-          )}
-        </Panel>
+        <MissionProgressCard mission={mission} progress={progress} />
       </div>
       </div>
 
-      {(finished || session.processing?.last_flight_id) && !flying && (
+      {/* Not just landed: the session's last flight, if any, under the map. */}
+      {!finished && session.processing?.last_flight_id && (
         <Panel title="Results" note="The data pipeline's verdict for each inspection point of the last flight." bodyClassName="grid gap-2 px-4 py-3">
           <FlightResults session={session} run={run} />
         </Panel>
       )}
     </div>
+  );
+}
+
+/** m:ss, for the flight clock. */
+function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Now, every second while `active` — the flight clock's tick. */
+function useNow(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return now;
+}
+
+/**
+ * The mission's progress: each point done, current or ahead, and the last
+ * thing the controller did. On the ground it sits beside the map (FlyStep);
+ * in the air it heads the right column (AutoControl, redesign v3 page 5).
+ *
+ * THE CLOCK IS "ELAPSED OF ABOUT THE ESTIMATE", NEVER "TIME LEFT" (page 5,
+ * 2026-12-02). The agent reports no remaining time, and estimate minus elapsed
+ * goes wrong — or negative — the moment a hold runs long. Elapsed is timed by
+ * this window from when it saw the mission take off (`takeoffAt`): the agent's
+ * event times are its own monotonic clock, not a time since takeoff. A window
+ * opened mid-flight counts from when it opened.
+ */
+export function MissionProgressCard({ mission, progress, title = "Progress", takeoffAt = null }: {
+  mission: MissionView;
+  progress: MissionProgress | null;
+  /** In the air: the agent's own line ("Holding at P2"). */
+  title?: string;
+  /** Epoch ms this window saw the mission take off; null on the ground. */
+  takeoffAt?: number | null;
+}) {
+  const now = useNow(takeoffAt != null);
+  return (
+    <Panel
+      title={title}
+      action={progress
+        ? <StatusDot tone={progress.state === "done" ? "good" : TERMINAL.includes(progress.state) ? "warning" : "idle"}>{progress.state.replace("_", " ")}</StatusDot>
+        : <StatusDot tone="idle">not started</StatusDot>}
+      bodyClassName="grid gap-2 px-4 py-3"
+    >
+      {takeoffAt != null && (
+        <p className="mono text-xs">
+          {clock(now - takeoffAt)} <span className="text-[var(--muted)]">of about {formatDuration(mission.estimated_duration_s)}</span>
+        </p>
+      )}
+      <ol className="grid gap-1">
+        {flownPoints(mission).map((p) => {
+          const done = progress?.completed_point_ids.includes(p.id) ?? false;
+          const current = progress?.current_point_id === p.id;
+          return (
+            <li key={p.id} className="grid gap-0.5">
+              <span className="mono flex flex-wrap items-baseline gap-2 text-xs">
+                <span aria-hidden="true" className="w-4 text-center"
+                      style={{ color: done || current ? "var(--primary)" : "var(--muted)" }}>
+                  {done ? "✓" : current ? "●" : "○"}
+                </span>
+                <span className="font-semibold">{p.id}</span>
+                <span className="min-w-0 wrap-anywhere text-[var(--muted)]">{p.label ?? ""}</span>
+                <span className="sr-only">{done ? " — done" : current ? " — holding here now" : " — ahead"}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {progress?.last_event && (
+        <p className="border-t border-[var(--border)] pt-2 text-xs">{progress.last_event.detail}</p>
+      )}
+    </Panel>
   );
 }

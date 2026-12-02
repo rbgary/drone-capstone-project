@@ -1,3 +1,7 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the startup screen filling the window (redesign v3 page 1)
+and where Fly differs from the mockup on purpose (pages 2–3, 6).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It records redesign v3's places: Fly, Missions, Flights, Drone,
 Settings — and where each old page went.
@@ -48,6 +52,32 @@ attitude dial and compass), the Keys card with Manual's own controls, the
 motor test, the last flight. The attitude dial moved from the console into the
 Live card; the room/log divider still folds the log over the map.
 
+WHERE FLY DIFFERS FROM THE v3 MOCKUP ON PURPOSE (decided 2026-12-02, page 2):
+  - Start motors stays disabled while the checks fail, with the reason under
+    it. The mockup drew it active; a pressable-looking start on a failed check
+    is wrong for a drone.
+  - The Checks card keeps Retry, Reset drone and the confirm-the-area block
+    (Look again / Fly on the barometer). The mockup omitted them; the agent
+    refuses confirm_area without accept_unassisted, so the barometer button is
+    the consent.
+  - The battery & motor test stays its own panel, not a row in Checks: it is
+    the operator's test, not one of the agent's checks.
+  - Once run, its button reads "Test motors again" — not "Test again", which
+    read as the Checks card's Retry (every check).
+  - The sidebar card says "N checks failed", counted from session.checks.
+  - Page 6: while anything flies (activity manual, program or mission) the
+    header's action row is hidden — every button in it is disabled then, and
+    Land and Emergency stop are in the strip. Manual's Hover moved beside its
+    height field in the Keys card. NO End session in the air, though the
+    mockup drew one: the app disables it until the drone has landed. The Keys
+    card no longer repeats Height (the Live card's; the no-base-station
+    warning says when it is the barometer's).
+  - Page 3: the Last flight row reads "none yet this session" until the agent
+    reports a landed flight (processing.last_flight_id); it still opens.
+  - Page 3: Fly's compact attitude dial shows roll, pitch and yaw only. The
+    gyro rates (x, y, z) moved to Drone › Live sensors › Motion on purpose —
+    not a missing reading; the right column's room goes to the keys.
+
 The old page names still mean where they did (App.tsx Destination): "setup",
 "sessions", "playback", a sensor window's key, "home" and "control".
 
@@ -71,6 +101,40 @@ What each old page shows, now inside the places above:
   Motion       accelerometer and gyroscope
   Positioning  base stations received vs. calibrated vs. geometry
 
+
+Every message on every page follows design/operator-text.txt (STANDING): plain
+words, never technical or blank.
+
+ONE SESSION (page 13, 2026-12-02): under the title, the operator's name ONLY —
+not the drone's hardware address the mockup showed ("cf-4a3b"). The project has
+one drone, DroneDeck gives drones no human name (the agent registers the
+address as the name), and nothing on the airframe shows it; decided by the
+owner, who then ruled the address out EVERYWHERE (design/operator-text.txt). If
+a second drone arrives, add a drone name the operator chooses, shown here and
+on Drone. Each flight's badge is an icon of its kind (Missions icon
+for a mission, Fly for Manual and the hover test), not the number its label
+already says; a hover test is labelled "Hover test", not "Mission".
+
+ONE FLIGHT (page 14, 2026-12-02): the subtitle is when, who flew it (the
+session's operator) and how long — NOT the mockup's per-flight battery and
+highest point: those exist for the session only (its tiles), and working them
+out per flight would mean downloading the replay recording to fill a subtitle.
+The pipeline's stand-in classifier reads "Automatic verdicts aren't available
+yet, so every point shows 'insufficient data'. The readings themselves are
+recorded." (DataPipeline.tsx — also Fly's Last flight and the landed results).
+
+LIVE SENSORS (page 17, 2026-12-02): the five sensor buttons share a row with
+"● Live" and Past sessions log (SensorWindow `controls`), no repeated heading.
+Positioning names stations by channel ("Ch 1", stationsHeard channelOf) like
+Fly and Set up, says "Measured in this room" (not "valid geometry"), and takes
+"Position trusted" from the drone's own verdict (telemetry.positioned) — not
+a count of "2 usable stations", which could disagree with Fly (flight rule 5).
+
+NO ALL-CAPS LABELS (redesign v3 page 11, 2026-12-02): .eyebrow (styles.css) is a
+small sentence-case label, Tabs and the console's own labels (log, vitals tail,
+full-screen bars) are sentence case at 12 px, and fields.tsx's inputs and
+SmallButton are rounded. One rule at the source, so every page follows it;
+do not add `uppercase` back to a label.
 
 WHERE IT LIVES
 
@@ -98,7 +162,10 @@ WHERE IT LIVES
   desktop/src/pages/windows/             the five live sensor windows, LiveChart
   desktop/src/pages/sessions/            RecentSessions, SessionsPage, WindowLog,
                                          and the parts they share
-  desktop/src/pages/startup/             the loading state
+  desktop/src/pages/startup/             the loading state — the whole window (v3), not a
+                                         page in the shell: the wordmark, which wait it is
+                                         in (agent / sign-in), the 12 s warning, and the
+                                         agent's exit reason and log path if it stopped
   desktop/src/lib/                       agent.ts, format.ts, web.ts
   desktop/src/harness.tsx                the layout harness (see below)
 
@@ -212,8 +279,9 @@ test, the mode slot, Start session, End session), in Auto three (no mode slot).
 THE MODE SLOT IS MANUAL'S. Until 2026-11-20 Auto's was the preset "Hover demo";
 it moved to step ① Plan as the Hover test, beside its own settings
 (auto-control.txt, DECISIONS), and Auto's rail has no second slot. In Manual it
-is Start motors until the props are turning, and then
-"Hover at N m" — which is NOT the Auto Hover test. That one needs a position
+is Start motors. Once the props are turning the whole header row steps aside
+(redesign v3 page 6) and Manual's "Hover" button sits in the Keys card beside
+its "Hover to (m)" field — which is NOT the Auto Hover test. That one needs a position
 estimate and is refused without base stations; this one asks the manual
 controller to rise and hold (../backend/manual-control.txt), so it works on the
 barometer, which is the state this drone is usually in. The height field beside
@@ -582,6 +650,8 @@ should stay that way.
 
 RELATED
 
+depends-on        ../../design/operator-text.txt
+                  every message on every page is plain words (STANDING)
 shares-data-with  manual-room-map.txt
                   Manual's Vitals tab hosts the room (ConsolePane `map`); the
                   strip's VitalsNow gains Base stations

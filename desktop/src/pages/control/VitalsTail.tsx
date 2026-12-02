@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 /**
  * The drone's vitals, now and for the last minute.
  *
@@ -45,7 +48,7 @@ export function VitalsTail({ history }: { history: History }) {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="mono grid shrink-0 grid-cols-[3.6rem_1fr] gap-x-2 border-b border-[var(--console-line)] bg-[var(--console)] px-3 py-1 text-[10px] uppercase tracking-[0.06em] text-[var(--console-dim)]">
+      <div className="mono grid shrink-0 grid-cols-[3.6rem_1fr] gap-x-2 border-b border-[var(--console-line)] bg-[var(--console)] px-3 py-1 text-xs text-[var(--console-dim)]">
         <span>Elapsed</span>
         <span>z · vbat · roll · pitch · yaw · thrust · motors</span>
       </div>
@@ -92,7 +95,7 @@ export function VitalsTail({ history }: { history: History }) {
         )}
       </div>
 
-      <p className="mono border-t border-[var(--console-line)] bg-[var(--console)] px-3 py-1.5 text-[10px] uppercase tracking-[0.08em] text-[var(--console-dim)]">
+      <p className="mono border-t border-[var(--console-line)] bg-[var(--console)] px-3 py-1.5 text-xs text-[var(--console-dim)]">
         Last {HISTORY_S}s at one line per second · the same stream the guards and the CSV read
       </p>
     </div>

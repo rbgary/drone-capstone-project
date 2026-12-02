@@ -1,3 +1,9 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+// Page 12: flights named by flightLabel, results by flightOutcomeLabel; Refresh in the card header.
+// Page 13: each flight's badge is an icon of its kind; a hover test is labelled as one, not "Mission".
+// Page 14: the flight page is told who flew it.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: flights labelled and opened to their Results and
 // Replay, mission names from the saved missions, Session readings as its own section; shorter text — intros and notes that repeated
@@ -8,10 +14,21 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Run } from "@/App";
 import { AgentError, api, type FlightRecord, type Mode, type Session, type SessionRecord } from "@/lib/agent";
-import { endReasonLabel, formatDateTime, formatDuration, formatNumber, formatTime } from "@/lib/format";
+import { endReasonLabel, flightOutcomeLabel, formatDateTime, formatDuration, formatNumber, formatTime } from "@/lib/format";
 import { Button, Message, PageHeader, Panel, Spinner, Stat, StatusDot } from "@/components/ui";
 import { WINDOWS, WINDOW_VARIABLES } from "@/pages/windows/SensorWindow";
-import { flightTitle } from "./AllFlights";
+import { flightLabel, useMissionNames } from "./AllFlights";
+import { NAV_GROUPS } from "@/components/nav-items";
+
+/** The kind of flight, for its badge and label (redesign v3 page 13): a
+ *  mission, the hover test, or Manual — an icon in the badge, not the number
+ *  the label already says. */
+function flightKind(f: FlightRecord): { label: string; icon: string } {
+  const icon = (key: string) => NAV_GROUPS.flatMap((g) => g.items).find((i) => i.key === key)?.icon ?? "";
+  if (f.program?.startsWith("mission:")) return { label: "Mission", icon: icon("missions") };
+  if (f.program === "hover-test") return { label: "Hover test", icon: icon("fly") };
+  return { label: f.mode === "manual" ? "Manual" : "Program", icon: icon("fly") };
+}
 import { FlightPage } from "@/pages/flights/FlightPage";
 import {
   Disclosure, HiddenByMode, Load, LoadState, MODE_LABEL, ReadingsTable, SessionRow,
@@ -41,15 +58,11 @@ export function SessionsPage({ refreshKey, mode, selectedId, onSelect, session =
   return (
     <div className="grid gap-4">
       {/* The title and the dashboard link are Flights' (redesign v3). */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <HiddenByMode mode={mode} hidden={hidden} onShowAll={() => setAllModes(true)} />
-        <button type="button" onClick={() => void reload()}
-                className="ml-auto text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]">
-          Refresh
-        </button>
-      </div>
+      <HiddenByMode mode={mode} hidden={hidden} onShowAll={() => setAllModes(true)} />
 
-      <Panel title={allModes ? "All sessions" : `${MODE_LABEL[mode]} sessions`}>
+      {/* Refresh in the card's header, as on All flights (redesign v3 page 12). */}
+      <Panel title={allModes ? "All sessions" : `${MODE_LABEL[mode]} sessions`}
+             action={<Button onClick={() => void reload()}>Refresh</Button>}>
         <LoadState
           state={state}
           reload={reload}
@@ -67,24 +80,6 @@ export function SessionsPage({ refreshKey, mode, selectedId, onSelect, session =
   );
 }
 
-/**
- * What a flight is called on this page: the mission's name when the program
- * tag ("mission:<id>@r<revision>") names a mission saved on this computer,
- * otherwise the tag or the mode, exactly as before (AllFlights.tsx flightTitle).
- */
-function flightName(f: FlightRecord, names?: Map<string, string>): string {
-  const id = f.program?.match(/^mission:([^@]+)@r\d+$/)?.[1];
-  return (id && names?.get(id)) || flightTitle(f);
-}
-
-/** The saved missions' names by id — a lookup only; if it fails, the tags show. */
-function useMissionNames(): Map<string, string> {
-  const [names, setNames] = useState<Map<string, string>>(new Map());
-  useEffect(() => {
-    api.missions().then((list) => setNames(new Map(list.map((m) => [m.id, m.name])))).catch(() => undefined);
-  }, []);
-  return names;
-}
 
 function SessionDetail({ id, mode, onBack, session, run, openFlightId }: {
   id: string; mode: Mode | null; onBack: () => void; session: Session | null; run: Run | null;
@@ -112,7 +107,8 @@ function SessionDetail({ id, mode, onBack, session, run, openFlightId }: {
 
   // The flight opened from this session: its Results and Replay (redesign v3).
   if (playing) {
-    return <FlightPage flight={playing} title={flightName(playing, names)} sessionId={id}
+    return <FlightPage flight={playing} title={flightLabel(playing, names)} sessionId={id}
+                       operator={state.kind === "ready" ? state.data.operator_name ?? state.data.operator_email : null}
                        session={session} run={run} onBack={() => setPlaying(null)} />;
   }
 
@@ -174,25 +170,23 @@ function SessionDetailBody({ record, mode, onPlay, names }: {
             {record.flights.filter((f) => !mode || f.mode === mode).map((f, index) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--surface-2)] text-xs font-semibold text-[var(--primary)]">
-                    {index + 1}
+                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--surface-2)] text-[var(--primary)]">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d={flightKind(f).icon} fillRule="evenodd" clipRule="evenodd" /></svg>
                   </span>
                   <span className="min-w-0">
                     {/* Labelled as a flight, so a mission's name in the list is
                         not read as a session or a mission plan (redesign v3). */}
-                    <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                      Flight {index + 1} · {f.mode === "manual" ? "Manual" : "Mission"}
+                    <span className="block text-[11px] font-semibold text-[var(--muted)]">
+                      Flight {index + 1} · {flightKind(f).label}
                     </span>
-                    <span className="block font-medium">{flightName(f, names)}</span>
+                    <span className="block font-medium">{flightLabel(f, names)}</span>
                     <span className="block text-[var(--muted)]">
                       {formatTime(f.started_at)} – {formatTime(f.ended_at)}
                     </span>
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-3">
-                  {f.abort_reason
-                    ? <StatusDot tone="warning">Aborted: {f.abort_reason.replace(/_/g, " ")}</StatusDot>
-                    : <StatusDot tone="good">{(f.outcome ?? "completed").replace(/_/g, " ")}</StatusDot>}
+                  <StatusDot tone={f.abort_reason ? "warning" : "good"}>{flightOutcomeLabel(f.outcome, f.abort_reason)}</StatusDot>
                   <Button onClick={() => onPlay(f)} title="This flight's results and replay">Open flight</Button>
                 </span>
               </li>

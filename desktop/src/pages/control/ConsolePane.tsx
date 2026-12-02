@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: attitude={false} — the room over the log, the dial
 // having moved to Fly's Live card.
@@ -179,7 +182,7 @@ export function ConsolePane({
       onSelect={setTab}
       action={
         <>
-          <span className="mono text-[10px] uppercase tracking-[0.08em]">
+          <span className="mono text-xs">
             <StatusDot tone={telemetry ? "good" : "idle"}>
               {telemetry ? "10 Hz" : "no stream"}
             </StatusDot>
@@ -190,7 +193,7 @@ export function ConsolePane({
               onClick={() => setFull(true)}
               title="Show this view full screen"
               aria-label="Show this view full screen"
-              className="mono min-h-8 min-w-8 whitespace-nowrap px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)] hover:text-[var(--foreground)]"
+              className="mono min-h-8 min-w-8 whitespace-nowrap px-2 text-xs font-semibold text-[var(--muted)] hover:text-[var(--foreground)]"
             >
               Full screen ⤢
             </button>
@@ -230,7 +233,7 @@ export function ConsolePane({
 
 function PaneTitle({ children }: { children: string }) {
   return (
-    <h3 className="mono shrink-0 border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
+    <h3 className="mono shrink-0 border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]">
       {children}
     </h3>
   );

@@ -1,3 +1,8 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen fills the window.
+// Plain operator text: no bare "Something went wrong"; the log path is labelled "Log file".
+// Page 10: the Missions page says how to fly from it.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Fly, Missions, Flights, Drone and Settings;
 // the old page names still lead where they did.
@@ -208,7 +213,8 @@ export default function App() {
       await action();
       if (label) pushLog("ok", `${label} accepted`);
     } catch (e) {
-      const message = e instanceof AgentError ? e.message : "Something went wrong.";
+      // Never "something went wrong" alone (ui.tsx Message's own rule).
+      const message = e instanceof AgentError ? e.message : "That did not work. The agent's log has the details.";
       setError(message);
       pushLog("refused", label ? `${label} refused` : "Command refused", message);
     }
@@ -330,6 +336,13 @@ export default function App() {
     else void run(() => api.setMode(mode), `Set mode to ${mode}`);
   };
 
+  // Redesign v3 page 1: until the agent answers and the saved sign-in is
+  // tried, the whole window is the startup screen (StartupPage.tsx). A refusal
+  // keeps the shell: it is an answer, shown where it always was.
+  if (starting && !refused) {
+    return <StartupPage connected={connected} agentExit={agentExit} logPath={logPath} error={error} />;
+  }
+
   return (
     <div className="flex h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar
@@ -364,8 +377,9 @@ export default function App() {
               <Message
                 tone="critical"
                 text={agentExit
-                  ? `Not connected to the flight agent on this computer. ${agentExit}` +
-                    (logPath ? ` Log: ${logPath}` : "")
+                  // The shell's sentence already says the agent stopped (lib.rs).
+                  ? `${agentExit}` +
+                    (logPath ? ` Log file: ${logPath}` : "")
                   : "Not connected to the flight agent on this computer."}
               />
             )}
@@ -377,8 +391,6 @@ export default function App() {
           <div className="grid gap-5 px-4 py-5">
             {refused ? (
               <Message tone="critical" text={refused} />
-            ) : starting ? (
-              <StartupPage connected={connected} />
             ) : page === "fly" && open && session && viewMode !== session.mode ? (
               <ModeLock session={session} looking={viewMode} onBack={() => setLookingAt(null)} />
             ) : page === "fly" ? (
@@ -406,6 +418,9 @@ export default function App() {
                   run={run}
                   telemetry={telemetry}
                   selectedId={null}
+                  // The mockup's "pick it on Fly › step 1" was wrong here: a
+                  // mission opened on this page can be flown (redesign v3 page 10).
+                  listNote="Open a mission to fly it, or choose it in Fly › Auto › ① Plan."
                   // Picking one to fly is what Auto's step 1 does: Fly opens
                   // on it, in Auto — the sidebar's switch, pressed for you.
                   onUse={(mission) => {

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator text is plain words: the battery test's failure no
+# longer shows an exception class (redesign v3).
+
 """One connection to one drone — the only way anything in the agent flies.
 
 Before this, five paths could move the drone: the CLI's ``hover``, ``goto`` and
@@ -420,10 +424,10 @@ class DroneLink:
         motors = self.prop_test()
         try:
             battery = self.battery_test()
-        except Exception as e:
+        except Exception:
             log.exception("battery test did not report")
             return HealthTestResult(
-                motors, None, f"The battery test did not report ({type(e).__name__}).")
+                motors, None, "The battery test did not report. Run the test again.")
         return HealthTestResult(motors, battery)
 
     # ── flying ───────────────────────────────────────────────────────────

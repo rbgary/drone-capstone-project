@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
+# them: Fly, and Drone › Set up & health.
+
 # This file was modified on 11/4/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A decoded station whose place is not stored is
 # reported as the blocker only when too few stations are usable, matching the agent's
@@ -73,7 +77,8 @@ def first_blocker(status: PositioningStatus, *, deck_detected: bool | None,
         lit = f" ({status.light_sensors} of 4 sensors)" if status.light_sensors else ""
         return Blocker(
             "decoded", f"Light reaches the deck{lit}, but no station's sweep is decoded.",
-            "Give each base station its own channel — Ch 1 and Ch 2 (Set up, step 3).")
+            "Give each base station its own channel — Ch 1 and Ch 2 "
+            "(Drone › Set up & health › Base stations).")
     # Only a blocker while too few stations are usable — the same rule as
     # PositioningStatus.problems() (2026-11-04). With enough usable, a second
     # station merely in view does not stop the drone being placed.

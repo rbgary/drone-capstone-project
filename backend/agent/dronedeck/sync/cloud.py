@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). operator_words: why Supabase failed, in one of five plain
+# reasons for the screen; sign-in messages no longer append the error code (logged instead).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Every call renews the sign-in first when it is about
 # to expire: the library's own timer gave up, and sync failed with 401 for five days.
@@ -76,6 +80,48 @@ def _why(e: BaseException) -> str:
     if isinstance(code, str | int) and code:
         return f"{type(e).__name__} {code}"
     return type(e).__name__
+
+
+#: Network failures by class name, so this module need not import httpx to
+#: recognise them (supabase-py raises httpx's; the OS raises OSError).
+_NETWORK_NAMES = frozenset({
+    "ConnectError", "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout",
+    "TimeoutException", "NetworkError", "TransportError", "RemoteProtocolError",
+})
+_SIGNED_OUT_CODES = frozenset({"401", "PGRST301", "PGRST303"})
+_REFUSED_CODES = frozenset({"403", "42501"})
+
+
+def _chain(e: BaseException) -> list[BaseException]:
+    seen: list[BaseException] = []
+    current: BaseException | None = e
+    while current is not None and current not in seen:
+        seen.append(current)
+        current = current.__cause__ or current.__context__
+    return seen
+
+
+def operator_words(e: BaseException) -> str:
+    """Why talking to Supabase failed, for the operator to read and act on.
+
+    _why() above is for the LOG: "APIError 42501" is what found five days of
+    401s (2026-11-29), and every caller still logs it. The screen gets one of
+    five reasons instead (redesign v3) — never a class name or a code:
+    """
+    # The whole chain first, then the verdict: a sign-in renewal that failed
+    # because the Wi-Fi dropped is a network problem, not an expired sign-in.
+    chain = _chain(e)
+    codes = {str(getattr(x, "code", "") or getattr(x, "status", "") or "") for x in chain}
+    if any(isinstance(x, StorageError) and x.full for x in chain):
+        return "Supabase's storage is full — ask the project owner"
+    if any(isinstance(x, CloudRefused) for x in chain) or codes & _REFUSED_CODES:
+        return "Supabase refused this — ask the project owner"
+    if any({k.__name__ for k in type(x).__mro__} & _NETWORK_NAMES
+           or (isinstance(x, OSError) and not isinstance(x, CloudError)) for x in chain):
+        return "No connection to Supabase — check this computer's internet"
+    if codes & _SIGNED_OUT_CODES or any("renew the sign-in" in str(x) for x in chain):
+        return "Your sign-in has expired — sign out and in again"
+    return "Supabase could not be reached"
 
 
 class CloudRefused(CloudError):
@@ -306,11 +352,11 @@ class SupabaseCloud:
         """
         try:
             return self._connect()
-        except Exception as e:
+        except Exception:
             log.exception("the Supabase client could not be created")
             raise AuthError(
-                f"Sign-in could not start on this computer: the Supabase client failed to "
-                f"load ({_why(e)}). The agent's log has the details."
+                "Sign-in could not start on this computer: the Supabase client failed to "
+                "load. The agent's log has the details."
             ) from None
 
     def _sign_in(self, email: str, password: str) -> Operator:
@@ -320,9 +366,10 @@ class SupabaseCloud:
         except Exception as e:
             # Never echo the password or the provider's raw error, which can
             # contain the submitted credentials.
+            log.info("sign-in failed: %s", _why(e))
             raise AuthError(
                 f"Could not sign in as {email}. Check the email and password, and that "
-                f"this computer is online. ({_why(e)})"
+                f"this computer is online."
             ) from None
 
         user = getattr(response, "user", None)
@@ -344,9 +391,8 @@ class SupabaseCloud:
         try:
             response = client.auth.refresh_session(refresh_token)
         except Exception as e:
-            raise AuthError(
-                f"The saved sign-in has expired. Please sign in again. ({_why(e)})"
-            ) from None
+            log.info("the saved sign-in could not be renewed: %s", _why(e))
+            raise AuthError("The saved sign-in has expired. Please sign in again.") from None
         user = getattr(response, "user", None)
         if user is None:
             raise AuthError("The saved sign-in has expired. Please sign in again.")
@@ -368,9 +414,10 @@ class SupabaseCloud:
             # Signed in, but who they are is unknown: do not keep half a
             # session. Before, this escaped as a bare 500 — "That did not work".
             self._discard_session()
+            log.info("the profile could not be read: %s", _why(e))
             raise AuthError(
-                f"Signed in, but your profile could not be read. Check this computer's "
-                f"internet connection and try again. ({_why(e)})"
+                "Signed in, but your profile could not be read. Check this computer's "
+                "internet connection and try again."
             ) from None
         row = getattr(profile, "data", None) or {}
         operator = Operator(
@@ -419,8 +466,9 @@ class SupabaseCloud:
                 try:                        # spent twice is refused
                     client.auth.get_session()
                 except Exception as e:
+                    log.info("sign-in renewal failed: %s", _why(e))
                     raise CloudError(
-                        f"could not renew the sign-in ({_why(e)}); "
+                        "could not renew the sign-in; "
                         "if this persists, sign out and in again") from e
         return client
 

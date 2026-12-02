@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: rounded cards; the corner tag in sentence case.
+
 /**
  * One object's card in the editor's form: the room, an obstacle, a point, the
  * start — framed on all four sides so it reads as a thing, and framed in
@@ -69,7 +72,7 @@ export function ObjectCard({ selected, flagged = false, onSelect, label, as = "l
       // four sides when selected (6.07:1 light, 3.95:1 dark — both over the
       // 3:1 a non-text boundary needs). The padding gives back the extra pixel, so
       // selecting never shifts a card's contents.
-      className={`grid gap-2 bg-[var(--surface-2)] ${
+      className={`grid gap-2 rounded-lg bg-[var(--surface-2)] ${
         selected ? "border-2 border-[var(--primary)] p-[9px]"
         : flagged ? "border-2 border-[var(--status-critical)] p-[9px]"
         : "border border-[var(--muted)] p-[10px] hover:border-[var(--foreground)]"} ${className}`}
@@ -82,6 +85,6 @@ export function ObjectCard({ selected, flagged = false, onSelect, label, as = "l
 /** The corner tag: "Selected", or what a click will do. */
 export function CardState({ selected }: { selected: boolean }) {
   return selected
-    ? <span className="mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--heading)]">Selected</span>
-    : <span className="text-[10px] text-[var(--muted)]">Click to select and edit</span>;
+    ? <span className="text-xs font-semibold text-[var(--heading)]">Selected</span>
+    : <span className="text-xs text-[var(--muted)]">Click to select and edit</span>;
 }

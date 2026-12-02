@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A failed hover test's flight record says so in words; the
+# exception goes to the log (redesign v3).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). on_flight_landed tells the agent each flight that
 # lands, so it can ask for that flight's gauge photos (gauge_uploads.py).
@@ -1157,8 +1161,11 @@ class Session:
         self.flight = flight
         try:
             result = run_hover_test(flight, program)
-        except Exception as e:
-            self._finish_flight(status="failed", error=f"{type(e).__name__}: {e}")
+        except Exception:
+            # The flight record's error is read in the apps: words, with the
+            # class and traceback in the log (redesign v3).
+            log.exception("hover test %s failed", flight_id)
+            self._finish_flight(status="failed", error="an unexpected error ended the flight")
             audit.record(Action.PROGRAM_RUN, Result.FAILED, session_id=self._snapshot.session_id,
                          flight_id=flight_id, detail={"program": program.key})
             self._set(state=State.READY, activity=None, retry_required=True,

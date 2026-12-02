@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The standby line no longer shows the drone's hardware address.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Home's body becomes Fly's getting-started block.
 
@@ -83,7 +86,8 @@ function RadioRow({ session, run }: { session: Session; run: Run }) {
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm">
       <StatusDot tone={connected ? "good" : radio.state === "searching" || radio.state === "restarting" ? "warning" : "idle"}>
         {connected
-          ? `Drone on standby${radio.hardware_id ? ` (${radio.hardware_id})` : ""} — vitals live, motors off.`
+          // No hardware address (owner, 2026-12-02): one drone, nothing to tell apart.
+          ? "Drone on standby — vitals live, motors off."
           : radio.message ?? "No drone connected."}
       </StatusDot>
       {connected ? (

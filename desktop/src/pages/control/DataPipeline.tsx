@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 14: the not-yet-available verdicts in plain words; the Processed time in the normal font.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -51,6 +54,7 @@ export function ProcessingSwitch({ session, run }: { session: Session; run: Run 
       <Switch
         on={on}
         label="Process flights (DPP)"
+        bare
         disabled={signedOut}
         title={signedOut ? "Sign in first." : undefined}
         onClick={() => void run(() => api.setProcessing(!on), on ? "Turn data processing off" : "Turn data processing on")}
@@ -171,11 +175,13 @@ export function FlightResults({ session, run, flightId, pointDetail }: {
     && p.reasons.some((why) => why.includes("no classifier yet")));
   return (
     <div className="grid gap-2">
-      <p className="mono text-xs text-[var(--muted)]">
+      <p className="text-xs text-[var(--muted)]">
         Processed {formatTime(r.created_at)}
       </p>
       {placeholder && (
-        <Message tone="idle" text="Classifier not built yet — every point reads “insufficient data”." />
+        // Not the team's word "classifier" (redesign v3 page 14): what it means
+        // for the operator, and that the readings are not lost.
+        <Message tone="idle" text="Automatic verdicts aren’t available yet, so every point shows “insufficient data”. The readings themselves are recorded." />
       )}
       <ul className="grid gap-1.5">
         {r.points.map((p) => {

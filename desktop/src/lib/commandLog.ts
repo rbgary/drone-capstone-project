@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The example log line no longer shows a hardware address.
+
 /**
  * What the window did, and what the agent said back.
  *
@@ -100,7 +103,7 @@ const CHECK_KIND: Record<Check["status"], LogKind> = {
  *
  *   › Start session
  *   — idle → starting
- *   ✓ Radio: cf-4a3b… answered
+ *   ✓ Radio: The drone answered over the radio
  *   ✓ Battery: 3.82 V — the drone reports it can fly
  *   ✗ Positioning: only 0 of 4 base stations are being received
  *   — starting → checks_failed

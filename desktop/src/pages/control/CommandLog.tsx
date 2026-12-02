@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -105,7 +108,7 @@ export function CommandLog({ lines, onClear, canExpand = true }: {
       )}
 
       <div className="flex items-center justify-between gap-3 border-t border-[var(--console-line)] bg-[var(--console)] px-3 py-1.5">
-        <p className="mono min-w-0 truncate text-[10px] uppercase tracking-[0.08em] text-[var(--console-dim)]">
+        <p className="mono min-w-0 truncate text-xs text-[var(--console-dim)]">
           {lines.length} line{lines.length === 1 ? "" : "s"}
         </p>
         <div className="flex shrink-0 items-center gap-1">
@@ -113,7 +116,7 @@ export function CommandLog({ lines, onClear, canExpand = true }: {
             <button
               type="button"
               onClick={() => setFull(true)}
-              className="mono min-h-7 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--console-dim)] hover:text-[var(--console-ink)]"
+              className="mono min-h-7 px-2 text-xs font-semibold text-[var(--console-dim)] hover:text-[var(--console-ink)]"
             >
               Full screen ⤢
             </button>
@@ -122,7 +125,7 @@ export function CommandLog({ lines, onClear, canExpand = true }: {
             type="button"
             onClick={onClear}
             disabled={lines.length === 0}
-            className="mono min-h-7 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--console-dim)] hover:text-[var(--console-ink)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="mono min-h-7 px-2 text-xs font-semibold text-[var(--console-dim)] hover:text-[var(--console-ink)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Clear
           </button>
@@ -173,7 +176,7 @@ function FullScreenLog({ lines, onClear, onClose }: {
           type="button"
           onClick={onClear}
           disabled={lines.length === 0}
-          className="mono min-h-8 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--console-dim)] hover:text-[var(--console-ink)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="mono min-h-8 px-3 text-xs font-semibold text-[var(--console-dim)] hover:text-[var(--console-ink)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Clear
         </button>
@@ -208,7 +211,7 @@ function FullScreenLog({ lines, onClear, onClose }: {
         )}
       </div>
 
-      <p className="mono shrink-0 border-t border-[var(--console-line)] px-4 py-1.5 text-[10px] uppercase tracking-[0.08em] text-[var(--console-dim)]">
+      <p className="mono shrink-0 border-t border-[var(--console-line)] px-4 py-1.5 text-xs text-[var(--console-dim)]">
         This window only, not the flight record · the audit trail is in the dashboard
       </p>
     </FullScreenOverlay>

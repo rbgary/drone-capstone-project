@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
+# them: Fly, and Drone › Set up & health.
+
 # This file was modified on 11/4/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Positioning readiness no longer fails on a received
 # base station that cannot be used yet (no calibration or stored place) when enough other
@@ -257,8 +261,8 @@ class PositioningStatus:
             out.append(
                 f"Light reaches the positioning deck ({self.light_sensors} of 4 sensors), "
                 "but no base station's sweep is decoded. Two stations on the same "
-                "channel blur into none: give each its own — Ch 1 and Ch 2 (Set up, "
-                "step 3)."
+                "channel blur into none: give each its own — Ch 1 and Ch 2 (Drone › "
+                "Set up & health › Base stations)."
             )
         elif not self.received:
             out.append(
@@ -297,7 +301,7 @@ class PositioningStatus:
                 out.append(
                     f"Base station {ids} is received and its sweeps decoded, but the "
                     f"drone does not know where the station stands, so it cannot turn "
-                    f"them into a position. Measure it once in Control › Auto › ② Position: "
+                    f"them into a position. Measure it once in Fly › Auto › ② Position: "
                     f"one press, the drone where it sits, no motors."
                 )
             if waiting:

@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
+// them: Fly, and Drone › Set up & health.
+
 /** The last few sessions, on the Control page. */
 
 import { useState } from "react";
@@ -28,7 +32,7 @@ export function RecentSessions({ refreshKey, mode, onOpen, onOpenAll }: {
           reload={reload}
           empty={state.kind === "ready" && state.data.length === 0}
           emptyText={
-            <p>No sessions on this computer yet. Start one from Control — it will be listed here
+            <p>No sessions on this computer yet. Start one from Fly — it will be listed here
               with who ran it and when.</p>
           }
         >

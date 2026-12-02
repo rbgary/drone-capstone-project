@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Failure text the operator sees is plain words; class names
+# and exit codes go to the log (v3 page 8).
+
 # This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Each pass first sends the photo batches uploaded on
 # Control (before_pass), and a lost connection while recording a failed photo releases it.
@@ -107,7 +111,8 @@ def read_in_child(data: bytes, filename: str) -> Outcome:
         try:
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         except OSError as e:
-            raise PhotoFailed(f"the reader would not start ({type(e).__name__})") from e
+            log.warning("gauge reader would not start: %s: %s", type(e).__name__, e)
+            raise PhotoFailed("the photo reader could not start") from e
         _lower_priority(process)
         try:
             stdout, _ = process.communicate(timeout=READ_TIMEOUT_S)
@@ -118,10 +123,12 @@ def read_in_child(data: bytes, filename: str) -> Outcome:
         lines = stdout.decode("utf-8", "replace").splitlines()
         line = next((ln for ln in reversed(lines) if ln.startswith("{")), None)
         if line is None:
-            raise PhotoFailed(f"the reader stopped without an answer (exit {process.returncode})")
+            log.warning("gauge reader stopped without an answer (exit %s)", process.returncode)
+            raise PhotoFailed("the photo reader stopped without an answer")
         answer = json.loads(line)
-        if answer.get("failed"):
-            raise PhotoFailed(str(answer["failed"]))
+        if "failed" in answer:
+            # Never blank: an empty reason still fails, in words.
+            raise PhotoFailed(str(answer["failed"] or "").strip() or "the photo could not be read")
         picture = out / "photo_read.png"
         values = {k: v for k, v in answer.items() if k not in ("file", "annotated")}
         return Outcome(values, picture.read_bytes() if picture.is_file() else None)
@@ -229,9 +236,9 @@ class GaugeWorker:
             log.info("gauge photo %s failed: %s", image_id, e)
             self._save_failed(store, image_id, str(e))
             return False
-        except Exception as e:                              # a reader bug must not stop the batch
+        except Exception:                                   # a reader bug must not stop the batch
             log.exception("gauge photo %s: the reader broke", image_id)
-            self._save_failed(store, image_id, f"the reader failed ({type(e).__name__})")
+            self._save_failed(store, image_id, "the photo reader failed")
             return False
         values = dict(outcome.values)
         try:

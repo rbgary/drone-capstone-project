@@ -1,3 +1,9 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 9: the photos-read notice is coloured by the
+// worst result and waits for the drone to land; pages 7–8: the window is rounded with a 1 px amber
+// border and says the flight keys are paused.
+// Page 11: no all-caps labels — sentence case at 12 px.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: View results in the reading window; a batch closed
 // while still being read is watched and announced when done; shorter text — intros and notes that repeated
@@ -61,8 +67,13 @@ export function GaugePhotosRequired({ session, connected, flying, onViewResults 
     if (!watched || inProgress(watched)) return;
     setWatching(null);
     setFinished(watched);
-    void announcePhotosRead(watched, readSummary(watched));
   }, [watched]);
+  // Held while the drone is in the air (redesign v3 page 9): the corner is
+  // where the in-flight layout keeps the keys and Hover. Shown, and announced
+  // to the computer, once it is back on the ground.
+  useEffect(() => {
+    if (finished && !flying) void announcePhotosRead(finished, readSummary(finished));
+  }, [finished, flying]);
   const close = (live: GaugeBatch) => {
     if (inProgress(live)) setWatching(live);
     setUploaded(null);
@@ -92,7 +103,7 @@ export function GaugePhotosRequired({ session, connected, flying, onViewResults 
 
   const current = owed[0] ?? null;
   const show = !flying && (uploaded !== null || current !== null);
-  const notice = finished && (
+  const notice = finished && !flying && (
     <PhotosRead batch={finished} onDismiss={() => setFinished(null)}
                 onView={onViewResults ? () => { setFinished(null); onViewResults(finished); } : undefined} />
   );
@@ -152,7 +163,7 @@ function Frame({ labelledBy, children }: { labelledBy: string; children: ReactNo
     >
       <div
         ref={box} role="dialog" aria-modal="true" aria-labelledby={labelledBy} onKeyDown={onKeyDown}
-        className="grid w-full max-w-3xl gap-4 border-2 border-[var(--status-warning)] bg-[var(--surface)] p-5 shadow-2xl"
+        className="grid w-full max-w-3xl gap-4 rounded-xl border border-[var(--status-warning)] bg-[var(--surface)] p-5 shadow-2xl"
       >
         {children}
       </div>
@@ -192,7 +203,7 @@ export function Required({ flight, waiting, onUploaded, onDeclined, startDeclini
 
   return (
     <Frame labelledBy={titleId}>
-      <p className="text-sm font-bold uppercase tracking-[0.06em]">
+      <p className="text-sm font-semibold">
         <StatusDot tone="warning">Required</StatusDot>
       </p>
       <h2 id={titleId} className="text-2xl font-bold text-[var(--heading)]">
@@ -218,6 +229,9 @@ export function Required({ flight, waiting, onUploaded, onDeclined, startDeclini
               No photos for this flight…
             </button>
           </div>
+          {/* The keys are blocked silently (onKeyDown, above); an operator
+              pressing W with nothing happening is told why (v3 page 7). */}
+          <p className="text-xs text-[var(--muted)]">Flight keys are paused while this is open.</p>
         </>
       ) : (
         <div className="grid gap-3">
@@ -262,7 +276,7 @@ export function Received({ batch, onDone, onViewResults }: {
   const live = useBatch(batch);
   return (
     <Frame labelledBy={titleId}>
-      <p className="text-sm font-bold uppercase tracking-[0.06em]">
+      <p className="text-sm font-semibold">
         <StatusDot tone="good">Photos received</StatusDot>
       </p>
       <h2 id={titleId} className="text-2xl font-bold text-[var(--heading)]">Reading the photos</h2>
@@ -295,6 +309,15 @@ function readSummary(b: GaugeBatch): string {
   return parts.join(" · ");
 }
 
+/** The batch's worst result: red for any danger reading, amber for a warning
+ *  or a photo that could not be read, green only when all is well (v3 page 9 —
+ *  it was green over "1 danger" when no photo had failed). */
+export function worstTone(b: GaugeBatch): "critical" | "warning" | "good" {
+  if (b.photos.some((p) => p.state === "danger" || p.system_state === "danger")) return "critical";
+  if (b.failed_count || b.photos.some((p) => p.state === "warning" || p.system_state === "warning")) return "warning";
+  return "good";
+}
+
 /** The corner notice when a watched batch has been read — on whatever page is showing.
  *  Exported for the layout harness. */
 export function PhotosRead({ batch, onView, onDismiss }: { batch: GaugeBatch; onView?: () => void; onDismiss: () => void }) {
@@ -302,7 +325,7 @@ export function PhotosRead({ batch, onView, onDismiss }: { batch: GaugeBatch; on
     <div role="status" aria-live="polite"
          className="fixed bottom-5 right-5 z-[55] grid w-[min(24rem,calc(100vw-2.5rem))] gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl">
       <p className="text-sm font-semibold">
-        <StatusDot tone={batch.failed_count ? "warning" : "good"}>Photos read{batch.name ? ` · ${batch.name}` : ""}</StatusDot>
+        <StatusDot tone={worstTone(batch)}>Photos read{batch.name ? ` · ${batch.name}` : ""}</StatusDot>
       </p>
       <p className="pl-5 text-xs text-[var(--muted)]">{readSummary(batch)}</p>
       <div className="flex flex-wrap gap-2 pl-5 pt-1">

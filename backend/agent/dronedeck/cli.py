@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The reader's failure answer is plain words: a disk error
+# without its errno or path (v3 page 8).
+
 # This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). `dronedeck gauge` shows the lights; new `dronedeck health`.
 
@@ -54,6 +58,18 @@ from dronedeck.telemetry.row import parse_ambient
 from dronedeck.telemetry.sinks import CsvSink
 
 log = logging.getLogger("dronedeck")
+
+
+def _photo_failure(e: BaseException) -> str:
+    """Why a photo could not be read, in words for the operator (`gauge --json`,
+    shown in the apps). A disk error is its description alone — "no space left
+    on device" — never its errno or the temporary path it names."""
+    if isinstance(e, OSError):
+        why = (e.strerror or "").strip().rstrip(".")
+        if not why:
+            return "the photo could not be opened"
+        return f"the photo could not be opened: {why[:1].lower()}{why[1:]}"
+    return str(e).strip() or "the photo could not be read"
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -743,7 +759,7 @@ def cmd_gauge(args: argparse.Namespace) -> int:
         except (UnreadableImage, OSError) as e:
             unreadable += 1
             if args.json:
-                print(json.dumps({"file": file.name, "failed": str(e)}), flush=True)
+                print(json.dumps({"file": file.name, "failed": _photo_failure(e)}), flush=True)
             else:
                 print(f"{i:3d}     -- kPa  cannot read {file.name}: {e}")
             continue

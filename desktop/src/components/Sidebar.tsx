@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 2: the status card counts the failed checks.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the new places, a softer mode switch, a drone
 // status card at the foot, and Settings in place of the dashboard link and dark mode.
@@ -310,7 +313,12 @@ function NavButton({ item, current, expanded, badge, onNavigate }: {
 export function droneStatus(session: Session | null, battery: number | null): { tone: Tone; title: string; detail: string } {
   const volts = battery != null ? `${battery.toFixed(2)} V` : null;
   if (!session || session.state === "signed_out") return { tone: "idle", title: "Signed out", detail: "Sign in on Fly" };
-  if (session.state === "checks_failed") return { tone: "critical", title: "Not ready", detail: "Checks failed" };
+  if (session.state === "checks_failed") {
+    // How many, from the agent's own list (redesign v3 page 2) — never a count of our own.
+    const failed = session.checks.filter((check) => check.status === "failed").length;
+    return { tone: "critical", title: "Not ready",
+             detail: failed ? `${failed} check${failed === 1 ? "" : "s"} failed` : "Checks failed" };
+  }
   if (session.state === "ready" || session.state === "busy") {
     return { tone: "good", title: session.activity ? "Flying" : "Drone ready", detail: volts ?? "In session" };
   }
