@@ -1,22 +1,49 @@
+This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). The lights are green or red now (section 0).
+
 This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 (Claude Sonnet 5.5, Anthropic, 2026). It records the indicator-light reader, split out of gauge.txt.
 
 ================================================================================
-THE LIGHTS — the two indicator domes on top of the machine: ON, off, unknown,
-or not in the photo
-Last verified: 2026-12-01 on light-reader-integration — ruff, mypy and the 45
-tests of tests/pipeline/test_gauge.py green; run by eye on the 13 sample photos
-(images/), whose true states are NOT recorded anywhere.
-SOURCE: backend/agent/dronedeck/pipeline/gauge/lights.py
+THE LIGHTS — the two indicator domes on top of the machine: both GREEN (ok),
+both RED (danger), one of each (can't tell), or not in the photo
+Last verified: 2026-12-04 on redesign-desktop-app — ruff, mypy, the full agent
+suite (1667) and desktop pnpm build green. Read on DRAWN pictures only: no
+photo of the green/red lights exists yet. Check on 5-10 real photos.
+SOURCE: backend/agent/dronedeck/pipeline/gauge/lights.py, band.py
 ================================================================================
 
 --------------------------------------------------------------------------------
-STATUS  (Last verified: 2026-12-01)
+STATUS  (Last verified: 2026-12-04)
 --------------------------------------------------------------------------------
-  agent     BUILT — read in every photo, boxed and given a LIGHTS line on the picture
-  NOT BUILT the desktop panel shows no lights; no column (they ride in detail)
-  NOT BUILT far-away lights (IMG_1921, IMG_1927) are not found; a lit close-up
-            (IMG_1924) reads unknown, not ON
+  agent     BUILT — read in every photo, boxed green/red and given a LIGHTS line
+  desktop   BUILT — a "Lights · OK / Danger / Can't tell" chip on each photo
+            (GaugePhotos.tsx); a lights photo leaves out the gauges it lacks
+  NOT BUILT the website's Results page shows no lights
+  NOT TUNED on real photos of the green/red domes (none taken yet)
+
+--------------------------------------------------------------------------------
+0. GREEN OR RED (2026-12-04, Yordi)
+--------------------------------------------------------------------------------
+The domes now always glow, both the same colour: GREEN = the machine is ok, RED =
+something is wrong. The reader looks for a matched pair of solid, strongly
+coloured green or red blobs (a blown-out white middle is filled in) above the
+gauges. One of each is "mixed" (state) / "Can't tell" (app): never guessed.
+Sections 1-2 below describe the white on/off domes this replaced.
+  * Stored as before in gauge_images.detail.lights: state green | red | mixed |
+    not_visible, and per side {color, on, box}. `on` is kept and means GREEN, so
+    health.py ("the right light is red") and faultml.py (lights_off = red count)
+    read it unchanged. Rows read before 2026-12-04 (state on/off/unknown) show no
+    chip: white domes on or off do not mean ok or danger (rest.py _lights_shown).
+  * LIGHTS NO LONGER READ AS DIALS (band.py). The gauge finders work in grey and
+    took round domes for dials ("needle not found", a made-up 59 kPa on IMG_2138).
+    In a colour photo a found dial must now show the scale band: >= 1% of the ring
+    0.55-1.0 r green AND >= 1% red. Real gauges measure 5-6% of each; a glowing
+    dome is one colour, a white dome neither. On the 21 uploaded photos it dropped
+    every made-up reading (2135, 2137 S, 2138, 2139 S, 2140 P, 2141) and kept every
+    real one; IMG_2139's pressure passes only just (green 1.1%): its circle is found
+    off-centre, so the ring misses most of the dull green band.
+  * No training: rules and hand-set numbers (HUES, MIN_SAT, MAX_AREA_FRAC...).
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS

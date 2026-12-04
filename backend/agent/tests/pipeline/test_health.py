@@ -60,7 +60,7 @@ def test_any_one_critical_is_a_fault(rows, findings):
 def test_a_dark_light_is_the_fault_not_a_lit_one():
     assert assess([], [photo(left=True, right=True)]).state == "ok"
     verdict = assess([], [photo(left=True, right=False)])
-    assert verdict.state == "fault" and "right light is off" in verdict.reasons[0]
+    assert verdict.state == "fault" and "right light is red" in verdict.reasons[0]
 
 
 def test_one_warning_is_a_suspect():

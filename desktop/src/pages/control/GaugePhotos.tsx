@@ -1,3 +1,7 @@
+// This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A Lights chip (green OK, red Danger, grey Can't tell) on each photo; a lights photo
+// leaves out the gauges it does not show; "No gauge read" became "Nothing read".
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 8: failures read without the Python class
 // name (kept in the agent's log, not on hover); an unreadable dial's reason shows under its pills; pills wrap;
@@ -44,7 +48,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  api, AgentError, type GaugeBatch, type GaugePhoto, type GaugeState, type Session,
+  api, AgentError, type GaugeBatch, type GaugePhoto, type GaugeState, type LightsState, type Session,
 } from "@/lib/agent";
 import { formatTime } from "@/lib/format";
 import { Button, Message, Panel, Spinner, StatusDot, TONE_COLOR, TONE_ICON, type Tone } from "@/components/ui";
@@ -60,6 +64,14 @@ const BAND: Record<GaugeState, { tone: Tone; text: string }> = {
   danger: { tone: "critical", text: "Danger" },
   unreadable: { tone: "idle", text: "Unreadable" },
 };
+
+/** The lights glow green (ok) or red (danger); one of each cannot be told. */
+const LIGHTS_BAND: Record<LightsState, { tone: Tone; text: string }> = {
+  ok: { tone: "good", text: "OK" },
+  danger: { tone: "critical", text: "Danger" },
+  unknown: { tone: "idle", text: "Can't tell" },
+};
+const LIGHTS_RETAKE = "Retake it closer, facing the lights.";
 
 /** Not finished: keep asking the agent — through a lost connection or a
  *  sign-out too, so the readings appear once either comes back. */
@@ -364,16 +376,43 @@ function Reading({ name, value, state, error, chip = false }: {
   );
 }
 
+function LightsReading({ state, chip = false }: { state: LightsState; chip?: boolean }) {
+  const band = LIGHTS_BAND[state];
+  if (chip) {
+    return (
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+            style={{ borderColor: TONE_COLOR[band.tone], color: "var(--foreground)" }}>
+        <span aria-hidden="true" style={{ color: TONE_COLOR[band.tone] }}>{TONE_ICON[band.tone]}</span>
+        <span className="min-w-0 wrap-anywhere">Lights · {band.text}</span>
+      </span>
+    );
+  }
+  return (
+    <Band tone={band.tone}>
+      <span className="font-semibold">Lights:</span> {band.text}{state === "unknown" ? `. ${LIGHTS_RETAKE}` : ""}
+    </Band>
+  );
+}
+
 function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo: GaugePhoto; compact?: boolean }) {
   const pressure = photo.kpa === null ? null : `${photo.kpa.toFixed(1)} kPa`;
   const system = photo.system_value === null ? null : `${photo.system_value.toFixed(0)} / 100`;
   const waiting = !photo.sent ? "Saved on this laptop"
     : photo.status === "processing" ? "Reading…"
       : photo.status === "pending" || photo.status === null ? "Waiting to be read" : null;
+  const lights = photo.lights ?? null;
+  // A photo shows what is in it: on a photo of the lights, the gauges it does not show
+  // are left out rather than listed as unreadable.
+  const showPressure = !(lights && photo.state === "unreadable");
+  const showSystem = !(lights && photo.system_state === "unreadable");
   const noGauge = photo.state === "unreadable" && photo.system_state === "unreadable";
+  const nothing = noGauge && !lights;
+  const lightsWords = lights ? `lights ${LIGHTS_BAND[lights].text}` : null;
   const summary = photo.status === "done"
-    ? noGauge ? "no gauge read; kept with the flight's record"
-      : `pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`
+    ? nothing ? "nothing read; kept with the flight's record"
+      : noGauge ? lightsWords ?? ""
+        : [`pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`, lightsWords]
+          .filter(Boolean).join(", ")
     : photo.status === "failed" ? "could not be read" : (waiting ?? "");
   const body = (
     <>
@@ -382,34 +421,37 @@ function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo
           <span className="font-semibold">Failed:</span> {plainError(photo.error ?? "") || "the photo could not be read"}
         </Band>
       )}
-      {photo.status === "done" && (noGauge ? (
-        // A light, or another part of the machine: the reader found neither
-        // gauge. Not a failure — the photo is kept — but a gauge photo that
-        // reads this way needs retaking, so it says so.
+      {photo.status === "done" && (nothing ? (
+        // Another part of the machine: no gauge and no lights found. Not a
+        // failure — the photo is kept — but a gauge or lights photo that reads
+        // this way needs retaking, so it says so.
         <Band tone="idle">
-          <span className="font-semibold">No gauge read</span> (pressure and system status: unreadable).
-          Kept with this flight's record. If it shows a gauge, retake it square to the dial.
+          <span className="font-semibold">Nothing read</span> (no gauge or lights found).
+          Kept with this flight's record. If it shows a gauge or the lights, retake it straight on.
         </Band>
       ) : (
         compact ? (
           <span className="grid gap-1">
             <span className="flex flex-wrap gap-1.5">
-              <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />
-              <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />
+              {showPressure && <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />}
+              {showSystem && <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />}
+              {lights && <LightsReading chip state={lights} />}
             </span>
             {/* Why a dial could not be read — the agent's reason, which the
                 pill alone dropped (redesign v3 page 8). */}
-            {photo.state === "unreadable" && plainError(photo.error ?? "") && (
+            {showPressure && photo.state === "unreadable" && plainError(photo.error ?? "") && (
               <span className="text-xs text-[var(--muted)]">Pressure: {plainError(photo.error ?? "")}</span>
             )}
-            {photo.system_state === "unreadable" && plainError(photo.system_error ?? "") && (
+            {showSystem && photo.system_state === "unreadable" && plainError(photo.system_error ?? "") && (
               <span className="text-xs text-[var(--muted)]">Status: {plainError(photo.system_error ?? "")}</span>
             )}
+            {lights === "unknown" && <span className="text-xs text-[var(--muted)]">{LIGHTS_RETAKE}</span>}
           </span>
         ) : (
           <>
-            <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />
-            <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />
+            {showPressure && <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />}
+            {showSystem && <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />}
+            {lights && <LightsReading state={lights} />}
           </>
         )
       ))}

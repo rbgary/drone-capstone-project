@@ -1,3 +1,6 @@
+// This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). GaugePhoto carries the lights reading (green ok, red danger).
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Operator text is never technical or blank: no API route in the no-answer message, and a blank
 // refusal falls back to the caller's sentence (redesign v3).
@@ -747,6 +750,7 @@ export type GaugeOwed = {
 
 /** A gauge's band (pipeline/gauge: dial.py, status.py), or no reading. */
 export type GaugeState = "ok" | "warning" | "danger" | "unreadable";
+export type LightsState = "ok" | "danger" | "unknown";
 
 /** One photo of a batch and, once read, both its gauges (gauge_images). */
 export type GaugePhoto = {
@@ -765,6 +769,9 @@ export type GaugePhoto = {
   system_raw_value: number | null;
   system_state: GaugeState | null;
   system_error: string | null;
+  /** The two lights, when the photo shows them: both green (ok), both red (danger),
+   *  or one of each (unknown: retake). null when no lights are in the photo. */
+  lights?: LightsState | null;
   /** The annotated picture exists (api.gaugePicture). */
   annotated: boolean;
 };

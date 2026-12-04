@@ -181,7 +181,7 @@ def test_a_dark_light_in_the_photos_is_a_fault():
     store.add_flight_batch("b1", {"a.png": b"ok", "b.png": b"dark"})
     worker(store).run_once()
     row = store.health[FLIGHT]
-    assert row["state"] == "fault" and "right light is off" in row["reasons"][0]
+    assert row["state"] == "fault" and "right light is red" in row["reasons"][0]
 
 
 def test_findings_of_the_flight_count():

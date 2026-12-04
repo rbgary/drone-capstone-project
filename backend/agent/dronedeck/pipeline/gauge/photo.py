@@ -1,3 +1,7 @@
+# This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A dial with no green-to-red scale band is not a gauge
+# (band.py): lights are no longer read as dials.
+
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Operator-facing gauge text in plain words: no class names,
 # raw numbers or blanks (v3 page 8).
@@ -36,7 +40,7 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image, ImageOps
 
-from dronedeck.pipeline.gauge import color, dial, lights, status, status_color
+from dronedeck.pipeline.gauge import band, color, dial, lights, status, status_color
 from dronedeck.pipeline.gauge.annotate import annotate
 from dronedeck.pipeline.gauge.dial import Reading
 from dronedeck.pipeline.gauge.lights import LightsReading
@@ -183,7 +187,14 @@ def read_photo(data: bytes, label: str = "") -> PhotoResult:
     else:
         pressure, reader = color.read_gauge_color(bgr), "color"
         system, system_reader = status_color.read_gauge_color(bgr), "color"
-    # The lights are read in colour (white domes: bright and unsaturated). They may simply
+        # A dial in a colour photo must show the gauges' green-to-red scale band: a light
+        # dome is round too, and was read as one ("needle not found", or a made-up
+        # pressure). A sensor frame is grey, so it cannot be checked (band.py).
+        if pressure.circle and not band.has_scale_band(bgr, pressure.circle):
+            pressure = Reading(None, "dial not found")
+        if system.circle and not band.has_scale_band(bgr, system.circle):
+            system = StatusReading(None, "dial not found")
+    # The lights are read in colour (green or red domes). They may simply
     # not be in the photo, and sit above the gauges: no dome at or below the top of the
     # highest dial counts. (A sensor frame is already grey and has its crosshair removed.)
     tops = [c[1] - 1.3 * c[2] for c in (pressure.circle, system.circle) if c]

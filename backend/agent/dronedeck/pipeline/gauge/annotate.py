@@ -1,3 +1,6 @@
+# This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The lights are green or red domes now (lights.py).
+
 # This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). Boxes the lights and adds a LIGHTS line to the corner panel.
 
@@ -97,12 +100,9 @@ def _crop_box(shape: tuple[int, ...], readings: list[DialReading],
 
 
 def lights_colour(lights: LightsReading) -> Colour:
-    """Green when both lights are on, red when either is known to be off (a dark light is
-    the fault), grey when that cannot be said."""
-    seen = [light.on for light in (lights.left, lights.right) if light]
-    if False in seen:
-        return RED
-    return GREEN if len(seen) == 2 and all(seen) else GREY
+    """Green when both lights glow green, red when both glow red (the fault), grey when
+    that cannot be said (not in the photo, or one of each)."""
+    return {"green": GREEN, "red": RED}.get(lights.state, GREY)
 
 
 def annotate(bgr: Bgr, pressure: DialReading, system: DialReading, label: str = "",
@@ -134,7 +134,7 @@ def annotate(bgr: Bgr, pressure: DialReading, system: DialReading, label: str = 
             if light:
                 lx, ly, lw, lh = light.box
                 (ax, ay), (bx, by) = to_out((lx - 3, ly - 3)), to_out((lx + lw + 3, ly + lh + 3))
-                box_colour = GREY if light.on is None else GREEN if light.on else RED
+                box_colour = GREEN if light.on else RED
                 cv2.rectangle(out, (ax, ay), (bx, by), box_colour, 2, cv2.LINE_AA)
 
     if label:

@@ -1,3 +1,7 @@
+# This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Each gauge photo carries its lights reading (ok,
+# danger or unknown) for the app.
+
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Operator text is plain words: the unexpected-error answer
 # has no class name, and every cloud error the screen shows is operator_words; the cloud
@@ -658,6 +662,18 @@ class GaugeBatchRequest(BaseModel):
     flight_id: str | None = Field(default=None, max_length=64)
 
 
+#: The lights' reading as the page shows it (lights.py). A photo read before the lights
+#: glowed green or red (2026-12-04: "on", "off", "unknown") shows none: white domes on
+#: or off do not mean ok or danger.
+_LIGHTS_SHOWN = {"green": "ok", "red": "danger", "mixed": "unknown"}
+
+
+def _lights_shown(read: dict) -> str | None:
+    """"ok" | "danger" | "unknown" when the lights are in the photo, else None."""
+    lights = (read.get("detail") or {}).get("lights") or {}
+    return _LIGHTS_SHOWN.get(str(lights.get("state")))
+
+
 def _gauge_refusal(e: UploadError) -> HTTPException:
     return HTTPException(status_code=400, detail=str(e))
 
@@ -687,6 +703,7 @@ def _gauge_view(batch: dict) -> dict:
         photos.append({
             "id": photo["id"], "filename": photo["filename"], "sent": photo["sent"],
             **{k: read.get(k) for k in _GAUGE_READING},
+            "lights": _lights_shown(read),
             "annotated": bool(read.get("annotated_path")),
         })
     return {

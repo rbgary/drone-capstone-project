@@ -1,3 +1,6 @@
+# This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The lights glow green or red now: a red one is the fault.
+
 # This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). The fault verdict that combines the five readings.
 
@@ -147,17 +150,17 @@ def _gauge(rows: Sequence[Mapping[str, Any]], source: str, state_key: str, value
 
 
 def _lights(rows: Sequence[Mapping[str, Any]]) -> Evidence:
-    """Both domes should be ON. A dome known to be off is the fault; a dome that is
-    unknown (only its bottom shows) or not in the photo says nothing either way."""
+    """Both domes should glow green ("on": True). A red dome ("on": False) is the fault;
+    one that is unknown or not in the photo says nothing either way."""
     seen = []
     for row in rows:
         lights = (row.get("detail") or {}).get("lights") or {}
         ons = [(lights.get(side) or {}).get("on") for side in ("left", "right")]
         if False in ons:
             side = "left" if ons[0] is False else "right"
-            seen.append(Evidence("lights", "critical", f"the {side} light is off"))
+            seen.append(Evidence("lights", "critical", f"the {side} light is red"))
         elif ons == [True, True]:
-            seen.append(Evidence("lights", "ok", "both lights are on"))
+            seen.append(Evidence("lights", "ok", "both lights are green"))
     return _worst(seen, "lights", "no photo showed both lights")
 
 
