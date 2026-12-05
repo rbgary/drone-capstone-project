@@ -1,6 +1,18 @@
 PORTFOLIO — projects, the team, and the website admin
 =====================================================
 
+TEAM IS NAME, ROLE AND PICTURE ONLY (2026-12-05, the owner)
+
+The team was cut to the minimum: /team shows each person's picture, name and
+role; the list beside each project shows the same; /admin/team edits only those
+three. Removed: the per-person pages (/team/<slug> now redirects to /team), the
+bio, headline, about, working-on-now, location, website, email, hobbies, links
+and photos — on screen and in the editor — with MemberSidebar, MemberLinks,
+HobbyGrid, PhotoWall and the admin ListEditor. The columns are still in
+team_members and the editor carries them through a save unchanged, so nothing
+stored was lost. The sections below describe the profile pages as they were.
+
+
 WHAT IT IS
 
 The public side of the website: /projects lists the projects, /projects/<slug>

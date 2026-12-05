@@ -10,7 +10,6 @@ export const SETUP = "/setup";
 export const setupPath = (slug: string) => `${SETUP}/${encodeURIComponent(slug)}`;
 export const HARDWARE = "/setup/hardware";
 export const TEAM = "/team";
-export const memberPath = (slug: string) => `${TEAM}/${encodeURIComponent(slug)}`;
 
 export const LOGIN = "/login";
 export const AUTH_CALLBACK = "/auth/callback";

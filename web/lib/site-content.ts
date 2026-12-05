@@ -399,10 +399,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     eyebrow: "Team 18",
     title: "The team",
     intro:
-      "Four people. Hannah — autonomous flight and the photos after landing; Reagan — anomaly " +
-      "detection and reading the gauges; Kevin — the data pipeline and the database; Yordanos " +
-      "— battery safety, temperature correction, the apps' design and documentation. " +
-      "Testing is shared.",
+      "The four people who built DroneDeck.",
   },
   "setup-index": {
     eyebrow: "Set Up",

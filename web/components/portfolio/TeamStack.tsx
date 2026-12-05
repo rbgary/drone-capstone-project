@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). A team member is only a name, a role and a picture.
+
 "use client";
 
 import Image from "next/image";
@@ -26,12 +28,7 @@ function Avatar({ member, size }: { member: TeamMemberRow; size: number }) {
   );
 }
 
-/** One person, laid out as a row: photo, name, role, the short bio, and links.
- *
- * The bio belongs here. The admin has always called it "Short bio — used
- * beside projects", and this is beside the project — but nothing rendered it,
- * so a bio written here appeared nowhere once the long About was filled in.
- * Clamped to two lines: the column has to stay short enough to stay in view. */
+/** One person, laid out as a row: picture, name and role — nothing else. */
 function MemberRow({ member }: { member: TeamMemberRow }) {
   return (
     <div className="flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
@@ -39,20 +36,6 @@ function MemberRow({ member }: { member: TeamMemberRow }) {
       <div className="min-w-0">
         <p className="font-display truncate text-[15px] font-semibold">{member.full_name}</p>
         {member.role && <p className="truncate text-xs text-[var(--muted)]">{member.role}</p>}
-        {member.bio && (
-          <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--muted)]">{member.bio}</p>
-        )}
-        {member.website_url && (
-          <a href={member.website_url} target="_blank" rel="noopener noreferrer"
-             className="mt-0.5 block truncate text-xs font-medium text-[var(--heading)] underline-offset-2 hover:underline">
-            {member.website_url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-          </a>
-        )}
-        {member.email && (
-          <a href={`mailto:${member.email}`} className="block truncate text-xs text-[var(--muted)] hover:underline">
-            {member.email}
-          </a>
-        )}
       </div>
     </div>
   );
