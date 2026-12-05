@@ -4,6 +4,7 @@ import { getRecentSessions } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { ListCard, ListRow, Panel, StatusDot } from "@/components/desk/ui";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
 import { SESSIONS } from "@/lib/routes";
 import { flightDuration } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
@@ -22,7 +23,7 @@ export default async function SessionsPage() {
   if (sessions.length === 0) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Sessions" description="Every session the desktop app has recorded." />
+        <PageHeader nav={<SectionSwitch section="flights" current={SESSIONS} />} title="Sessions" description="Every session the desktop app has recorded." />
         <EmptyState
           title="No sessions recorded yet"
           hint="A session shows here once the desktop app starts one and uploads it."
@@ -33,7 +34,7 @@ export default async function SessionsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader nav={<SectionSwitch section="flights" current={SESSIONS} />}
         title="Sessions"
         description="Every session the desktop app has recorded, newest first, with or without a flight."
       />

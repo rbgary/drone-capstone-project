@@ -31,11 +31,12 @@ export function OperatorSidebar({ account, isOperator }: { account: OperatorAcco
       </div>
 
       <nav aria-label="Operator" className="flex-1 space-y-4 overflow-y-auto px-2 pb-3">
-        {groups.map((group) => (
+        {groups.map((group, g) => (
           <div key={group.label}>
-            <p className="eyebrow px-2 pb-1.5">{group.label}</p>
+            {/* The desktop's first group has no heading; the website group keeps one. */}
+            {g > 0 && <p className="eyebrow px-2 pb-1.5">{group.label}</p>}
             <ul className="space-y-0.5">
-              {group.items.map((item) => {
+              {group.items.filter((item) => !item.foot).map((item) => {
                 const current = item.href === active;
                 return (
                   <li key={item.href}>
@@ -49,7 +50,8 @@ export function OperatorSidebar({ account, isOperator }: { account: OperatorAcco
                       }`}
                     >
                       <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
-                        <path d={item.icon} />
+                        <path d={item.icon} fillRule={item.evenOdd ? "evenodd" : undefined}
+                              clipRule={item.evenOdd ? "evenodd" : undefined} />
                       </svg>
                       {item.label}
                     </Link>
@@ -62,6 +64,27 @@ export function OperatorSidebar({ account, isOperator }: { account: OperatorAcco
       </nav>
 
       <div className="space-y-1 border-t border-[var(--border)] p-2">
+        {/* Settings at the foot, where the desktop app keeps it. */}
+        {groups.flatMap((g) => g.items).filter((item) => item.foot).map((item) => {
+          const current = item.href === active;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={current ? "page" : undefined}
+              className={`flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-medium transition-colors ${
+                current
+                  ? "bg-[var(--surface-2)] text-[var(--foreground)]"
+                  : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+                <path d={item.icon} fillRule="evenodd" clipRule="evenodd" />
+              </svg>
+              {item.label}
+            </Link>
+          );
+        })}
         <div className="flex items-center gap-1">
           <Link
             href={HOME}

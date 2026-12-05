@@ -16,10 +16,13 @@ export function PageHeader({
   title,
   description,
   action,
+  nav,
 }: {
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
+  /** The tab's switch between its pages (SectionSwitch), under the title as on the desktop. */
+  nav?: ReactNode;
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
@@ -30,6 +33,7 @@ export function PageHeader({
         )}
       </div>
       {action}
+      {nav && <div className="basis-full">{nav}</div>}
     </header>
   );
 }

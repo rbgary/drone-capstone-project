@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The tabs grouped as the desktop app's: Fly, Missions, Flights, with Settings at the foot.
+
 import {
   ADMIN_GALLERY, ADMIN_PAGES, ADMIN_PROJECTS, ADMIN_TEAM,
   COMPARE, FLIGHTS, LIVE, MANUAL, OPERATOR_HOME, PLAN, PROCESSED, SESSIONS, SETTINGS, ZONES,
@@ -7,23 +9,35 @@ import {
  * The operator view's navigation, in two groups. Icons are 24×24 path data,
  * the shape ../doctor-portfolio's AdminSidebar uses.
  */
-export type OperatorNavItem = { href: string; label: string; icon: string };
+export type OperatorNavItem = {
+  href: string;
+  label: string;
+  icon: string;
+  /** Pages this tab also holds (its switch's other views): they light it too. */
+  also?: string[];
+  /** The desktop's icons are drawn even-odd (desktop/src/components/Sidebar.tsx). */
+  evenOdd?: boolean;
+  /** Drawn at the foot of the sidebar, as the desktop app keeps Settings. */
+  foot?: boolean;
+};
 export type OperatorNavGroup = { label: string; operatorOnly?: boolean; items: OperatorNavItem[] };
 
+/**
+ * The tabs, grouped as the desktop app's are (2026-12-05: "almost the same as
+ * the desktop app"). Fly, Missions and Flights are the desktop's names and
+ * icons; each holds several web pages, switched at the top of the page
+ * (SectionSwitch.tsx). Every page keeps its own address.
+ */
 export const OPERATOR_GROUPS: OperatorNavGroup[] = [
   {
     label: "Flight data",
     items: [
       { href: OPERATOR_HOME, label: "Dashboard", icon: "M4 5a1 1 0 011-1h5v7H4V5zm0 8h6v7H5a1 1 0 01-1-1v-6zm8-9h4a1 1 0 011 1v4h-5V4zm0 7h5v8a1 1 0 01-1 1h-4v-9z" },
-      { href: LIVE, label: "Live", icon: "M12 4a8 8 0 100 16 8 8 0 000-16zm0 4.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7z" },
-      { href: SESSIONS, label: "Sessions", icon: "M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 7h14v11H5V9zm2 2v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2z" },
-      { href: FLIGHTS, label: "Flights", icon: "M3 17l6-6 4 4 8-8v4h2V4h-7v2h4l-7 7-4-4-7 7z" },
-      { href: PROCESSED, label: "Processed data", icon: "M3 4h18l-7 8.5V18l-4 2v-7.5L3 4z" },
-      { href: ZONES, label: "Zones", icon: "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" },
-      { href: COMPARE, label: "Compare", icon: "M9 3h2v18H9V3zm4 5h2v13h-2V8zM5 11h2v10H5V11zm12-4h2v14h-2V7z" },
-      { href: PLAN, label: "Plan", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" },
-      { href: MANUAL, label: "Manual", icon: "M7 9h10a4 4 0 014 4v2a4 4 0 01-4 4H7a4 4 0 01-4-4v-2a4 4 0 014-4zm1 3v2H6v1.5h2V17h1.5v-1.5h2V14h-2v-2H8zm8 1a1 1 0 100 2 1 1 0 000-2z" },
-      { href: SETTINGS, label: "Settings", icon: "M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.4 4.9l1.6 1.2-2 3.4-1.9-.7a7.9 7.9 0 01-1.7 1l-.3 2h-4l-.3-2a7.9 7.9 0 01-1.7-1l-1.9.7-2-3.4 1.6-1.2a8 8 0 010-2L2 9.2l2-3.4 1.9.7a7.9 7.9 0 011.7-1l.3-2h4l.3 2a7.9 7.9 0 011.7 1l1.9-.7 2 3.4-1.6 1.2a8 8 0 010 2z" },
+      { href: LIVE, label: "Fly", icon: "M5 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M5 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M10 10h4v4h-4z M7.2 6.4l3.4 3.4-.8.8-3.4-3.4z M16.8 6.4l.8.8-3.4 3.4-.8-.8z M7.2 17.6l3.4-3.4.8.8-3.4 3.4z M16.8 17.6l-3.4-3.4.8-.8 3.4 3.4z", also: [MANUAL], evenOdd: true },
+      { href: PLAN, label: "Missions", icon: "M6 15a3 3 0 110 6 3 3 0 010-6zm12-12a3 3 0 110 6 3 3 0 010-6zM11 5h4v2h-4a2 2 0 000 4h2a4 4 0 010 8H9v-2h4a2 2 0 000-4h-2a4 4 0 010-8z", also: [ZONES], evenOdd: true },
+      { href: FLIGHTS, label: "Flights", icon: "M4 5h16v2H4V5zm0 5h16v2H4v-2zm0 5h10v2H4v-2z", also: [SESSIONS, COMPARE], evenOdd: true },
+      { href: PROCESSED, label: "Results", icon: "M3 4h18l-7 8.5V18l-4 2v-7.5L3 4z" },
+      { href: SETTINGS, label: "Settings", icon: "M10.6 2h2.8l.5 2.7 1.9.8 2.3-1.6 2 2-1.6 2.3.8 1.9 2.7.5v2.8l-2.7.5-.8 1.9 1.6 2.3-2 2-2.3-1.6-1.9.8-.5 2.7h-2.8l-.5-2.7-1.9-.8-2.3 1.6-2-2 1.6-2.3-.8-1.9L2 13.4v-2.8l2.7-.5.8-1.9-1.6-2.3 2-2 2.3 1.6 1.9-.8.5-2.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z", evenOdd: true, foot: true },
     ],
   },
   {
@@ -44,7 +58,8 @@ export function activeHref(pathname: string, groups: OperatorNavGroup[]): string
     .flatMap((g) => g.items)
     // The dashboard (/app) is its own page only: a page with no item of its
     // own (/app/notifications) must not claim to be the dashboard.
-    .filter((i) => pathname === i.href
-      || (i.href !== OPERATOR_HOME && pathname.startsWith(i.href + "/")))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    .flatMap((i) => [i.href, ...(i.also ?? [])].map((path) => ({ tab: i.href, path })))
+    .filter(({ path }) => pathname === path
+      || (path !== OPERATOR_HOME && pathname.startsWith(path + "/")))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.tab;
 }

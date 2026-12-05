@@ -73,6 +73,12 @@ DECISIONS
       phone bar keeps the bell. Flights and Sessions are the desktop's list
       rows (whole row opens the record), Settings is one card of rows,
       Dashboard is Panels of Stat cards. Page gutter 16 px, parts 20 px apart.
+      THE TABS are the desktop's (components/operator/nav-items.ts): Dashboard,
+      Fly (Live · Manual), Missions (Plan · Zones), Flights (All flights ·
+      Sessions · Compare), Results (Processed data), Settings at the sidebar's
+      foot. A tab's pages switch with SectionSwitch.tsx under the page title
+      (links, so every page keeps its address); `also` on a tab lights it for
+      the pages it holds. The website-editing group is unchanged.
       "Recent flights" on the Dashboard counts the last 5 (getDashboardSummary
       reads 5): it was labelled "Flights recorded", which overstated it.
   KEPT, on purpose: the Live page's charts and readouts (the team watches them

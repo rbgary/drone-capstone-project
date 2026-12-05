@@ -3,6 +3,8 @@
 import { getMissions, getZones, isOperator } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
+import { PLAN } from "@/lib/routes";
 import { MissionPlanner } from "@/components/mission-planner";
 import { MissionQueue } from "@/components/mission-queue";
 
@@ -13,7 +15,7 @@ export default async function PlanPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader nav={<SectionSwitch section="missions" current={PLAN} />}
         title="Plan a mission"
         description="Choose zones in the order the drone should visit them. The drone's laptop picks up the mission and flies it."
       />

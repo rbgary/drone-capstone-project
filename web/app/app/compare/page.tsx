@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getFlightTelemetry, getRecentFlights } from "@/lib/queries";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
 import { TimeSeries } from "@/components/ui/time-series";
 import { COMPARE, FLIGHTS } from "@/lib/routes";
 import { flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
@@ -29,7 +30,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
   if (flights.length === 0) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Compare flights" />
+        <PageHeader nav={<SectionSwitch section="flights" current={COMPARE} />} title="Compare flights" />
         <EmptyState
           title="No flights to compare"
           hint="Once two or more flights are recorded, they can be laid over each other here."
@@ -72,7 +73,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader nav={<SectionSwitch section="flights" current={COMPARE} />}
         title="Compare flights"
         description={`Lay up to ${MAX_COMPARE} flights over each other, aligned by time since each one started.`}
       />

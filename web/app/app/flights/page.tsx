@@ -5,6 +5,7 @@ import { getRecentFlights } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { ListCard, ListRow, Panel, StatusDot } from "@/components/desk/ui";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
 import { FLIGHTS, PLAN } from "@/lib/routes";
 import { flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
@@ -17,7 +18,7 @@ export default async function FlightsPage() {
   if (flights.length === 0) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Flights" description="Every flight the drone has recorded." />
+        <PageHeader nav={<SectionSwitch section="flights" current={FLIGHTS} />} title="Flights" description="Every flight the drone has recorded." />
         <EmptyState
           title="No flights recorded yet"
           hint="A flight shows here as soon as the desktop app finishes it and uploads its readings."
@@ -36,7 +37,7 @@ export default async function FlightsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader nav={<SectionSwitch section="flights" current={FLIGHTS} />}
         title="Flights"
         description="Every flight the drone has recorded, newest first."
       />

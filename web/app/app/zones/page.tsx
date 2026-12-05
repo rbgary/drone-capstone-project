@@ -4,8 +4,9 @@ import Link from "next/link";
 import { getLatestZoneHealth, getZones } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
 import { ZoneLegend, ZoneMap } from "@/components/ui/zone-map";
-import { FLIGHTS } from "@/lib/routes";
+import { FLIGHTS, ZONES } from "@/lib/routes";
 import { LocalTime } from "@/components/ui/local-time";
 
 export const metadata = { title: "Zones" };
@@ -16,7 +17,7 @@ export default async function ZonesPage() {
   if (zones.length === 0) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Zones" />
+        <PageHeader nav={<SectionSwitch section="missions" current={ZONES} />} title="Zones" />
         <EmptyState
           title="No zones defined"
           hint="Zones split the flight area into the parts the drone reports on. None have been added yet."
@@ -27,7 +28,7 @@ export default async function ZonesPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader nav={<SectionSwitch section="missions" current={ZONES} />}
         title="Zones"
         description="The flight area from above. Each zone shows its most recent health estimate, from whichever flight last covered it."
       />
