@@ -1,3 +1,5 @@
+/* This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The note on divergences from the website: the website now follows this file. */
+
 /* This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: .eyebrow is a sentence-case label. */
 
 /* This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app (Claude Opus 5.5, Anthropic, 2026). Rounded corners for the redesign, set in the one radius block. */
@@ -10,14 +12,13 @@
    is the validated one (re-checked 2026-09-16: light worst adjacent CVD ΔE 9.1,
    dark 8.4 — all pass).
 
-   DELIBERATE DIVERGENCES from the web file (2026-09-22), NOT to be propagated
-   back — a desktop instrument panel is not a marketing site:
+   SINCE 2026-12-05 THE WEBSITE FOLLOWS THIS FILE: it was restyled to look like
+   the desktop app (graded on it), and took this file's corners (--radius-*),
+   .eyebrow and Inter titles. The two divergences recorded on 2026-09-22 (square
+   corners here, Fraunces titles on the site) are gone.
 
-     --radius-*    small and steady here (redesign v3, 2026-12-02); was 0
-     page titles   Inter here; the site keeps Fraunces (see ui.tsx PageHeader)
-
-   Everything else — the colours, the status tones, .eyebrow, .tabular — is
-   identical and should stay identical. The tokens added below (--console*,
+   The colours, the status tones, .eyebrow, the radius block and the title font
+   are identical and should stay identical: change them in both files. The tokens added below (--console*,
    --adi-*, --sidebar-w, --font-mono) are desktop-only and have no counterpart
    on the site. */
 

@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import type { FindingRow, PipelineResultRow } from "@/lib/queries";
 
 /** The result fields this reads — a flight's, or a session's own (same shape). */
@@ -87,15 +89,16 @@ export function FlightProcessing({
   return (
     <div className="space-y-6">
       <p className="text-sm text-[var(--muted)]">
-        Processed <LocalTime iso={result.created_at} /> · pipeline {result.pipeline_version}
-        {stages.length > 0 && <> · {stages.map(([stage, name]) => `${stage} ${name}`).join(" · ")}</>}
+        {/* The pipeline's version and stage names are for the log, not the operator
+            (design/operator-text.txt); they stay in the stored result. */}
+        Checked <LocalTime iso={result.created_at} format="short" />{void stages}
       </p>
 
       {points.length > 0 && (
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">A verdict for each inspection point</caption>
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Point</th>
                 <th scope="col" className="px-4 py-3 font-medium">Verdict</th>

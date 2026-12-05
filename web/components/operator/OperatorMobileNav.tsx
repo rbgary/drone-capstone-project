@@ -1,5 +1,7 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Draws the desktop app's tab icons even-odd, as the sidebar does.
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -92,7 +94,8 @@ export function OperatorMobileNav({ account, isOperator }: { account: OperatorAc
                           }`}
                         >
                           <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 shrink-0" aria-hidden="true">
-                            <path d={item.icon} />
+                            <path d={item.icon} fillRule={item.evenOdd ? "evenodd" : undefined}
+                                  clipRule={item.evenOdd ? "evenodd" : undefined} />
                           </svg>
                           {item.label}
                         </Link>

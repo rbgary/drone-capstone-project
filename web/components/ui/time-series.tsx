@@ -1,5 +1,8 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
+
 import { useId, useState } from "react";
 import { formatLocal, useIsClient } from "@/components/ui/local-time";
 import {
@@ -401,9 +404,9 @@ export function TimeSeries({
       {/* The relief the palette's contrast WARN obliges. Also the accessible
           path to exact figures, which a chart cannot give. */}
       {showTable && (
-        <div id={tableId} className="mt-3 max-h-80 overflow-auto rounded-lg border border-[var(--border)]">
+        <div id={tableId} className="mt-3 max-h-80 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 bg-[var(--surface-2)]">
+            <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-3 py-2 font-medium">
                   {xLabel ?? xKey}

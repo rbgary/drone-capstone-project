@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import Link from "next/link";
 import { getEditedPages } from "@/lib/queries";
 import { adminPagePath } from "@/lib/routes";
@@ -16,7 +18,7 @@ export default async function AdminPagesPage() {
       <header>
         <h1 className="font-display text-3xl font-semibold">Pages</h1>
         <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-          Every word on the visitor site. Projects, the team and the gallery have their own sections;
+          Every word on the visitor site. Projects and the team have their own sections;
           their page headings are edited here.
         </p>
       </header>

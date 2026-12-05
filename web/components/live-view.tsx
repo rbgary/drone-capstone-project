@@ -1,5 +1,8 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
+
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { FlightRow, TelemetryRow, ZoneRow } from "@/lib/queries";
@@ -76,7 +79,7 @@ function FeedBanner({ lastAt }: { lastAt: string | null }) {
       <span className="font-medium">{text}</span>
       {stale && (
         <span className="text-[var(--muted)]">
-          The drone may have landed, or the agent may have lost its connection to Supabase.
+          The drone may have landed, or its laptop may have lost the internet.
         </span>
       )}
     </p>
@@ -171,7 +174,7 @@ export function LiveView({
       ) : (
         <div className="grid gap-10 lg:grid-cols-2">
           <section aria-labelledby="live-height" className="space-y-3">
-            <h2 id="live-height" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="live-height" className="text-lg font-semibold text-[var(--foreground)]">
               Height above ground (m)
             </h2>
             <TimeSeries
@@ -185,13 +188,13 @@ export function LiveView({
             />
           </section>
           <section aria-labelledby="live-path" className="space-y-3">
-            <h2 id="live-path" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="live-path" className="text-lg font-semibold text-[var(--foreground)]">
               Position
             </h2>
             <FlightPath rows={rows} zones={zones} />
           </section>
           <section aria-labelledby="live-temp" className="space-y-3">
-            <h2 id="live-temp" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="live-temp" className="text-lg font-semibold text-[var(--foreground)]">
               Temperature (°{unit})
             </h2>
             <TimeSeries
@@ -204,7 +207,7 @@ export function LiveView({
             />
           </section>
           <section aria-labelledby="live-battery" className="space-y-3">
-            <h2 id="live-battery" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="live-battery" className="text-lg font-semibold text-[var(--foreground)]">
               Battery (V)
             </h2>
             <TimeSeries

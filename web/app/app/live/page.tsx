@@ -1,5 +1,9 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app.
+
 import { getFlightTelemetry, getRunningFlight, getZones } from "@/lib/queries";
 import { PageHeader } from "@/components/ui/page-header";
+import { SectionSwitch } from "@/components/operator/SectionSwitch";
+import { LIVE } from "@/lib/routes";
 import { LiveView } from "@/components/live-view";
 import { LocalTime } from "@/components/ui/local-time";
 
@@ -12,13 +16,13 @@ export default async function LivePage() {
   const initial = flight ? await getFlightTelemetry(flight.id) : [];
 
   return (
-    <div className="space-y-8">
-      <PageHeader
+    <div className="space-y-5">
+      <PageHeader nav={<SectionSwitch section="fly" current={LIVE} />}
         title="Live"
         description={
           flight ? (
             <>
-              Flight started <LocalTime iso={flight.started_at} />. Readings arrive from the agent
+              Flight started <LocalTime iso={flight.started_at} />. Readings arrive from the drone&apos;s laptop
               as they are recorded.
             </>
           ) : (

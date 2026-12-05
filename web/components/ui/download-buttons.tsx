@@ -1,14 +1,13 @@
-import Link from "next/link";
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import { bundleFile, formatBytes } from "@/lib/installers";
 import type { Product } from "@/lib/products";
-import { appPath } from "@/lib/routes";
 
 /**
  * One product's downloads, inside its setup guide.
  *
- * The full listing — sizes, build dates, the unsigned-build instructions — is
- * /apps/<slug>. This is the short form for someone already following the steps,
- * so it shows the buttons and points there.
+ * The Apps download page was removed on 2026-12-05 (nothing was published to
+ * download); if installers return, these buttons are where they show.
  *
  * Whether each file exists is checked, not assumed: see lib/installers.ts.
  */
@@ -45,11 +44,6 @@ export async function DownloadButtons({ product }: { product: Product }) {
           ),
         )}
       </div>
-      <p className="text-sm text-[var(--muted)]">
-        <Link href={appPath(product.slug)} className="underline underline-offset-4">
-          All downloads, with what to do about the security warning
-        </Link>
-      </p>
     </div>
   );
 }

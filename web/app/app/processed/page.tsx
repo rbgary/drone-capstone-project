@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import {
   getPipelineResults,
@@ -70,7 +72,7 @@ export default async function ProcessedPage() {
 
   if (!overview.migrated) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" />
         <Note>
           Pipeline results are not on the web yet: the database has no pipeline tables. Apply
@@ -84,7 +86,7 @@ export default async function ProcessedPage() {
   const { flights, sessions, findings, findingsTotal } = overview;
   if (flights.length === 0) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" description="What the data pipeline made of each flight." />
         <EmptyState
           title="No flight has been processed yet"
@@ -116,7 +118,7 @@ export default async function ProcessedPage() {
   const sessionOf = new Map(sessions.map((s) => [s.id, s]));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <PageHeader
         title="Processed data"
         description="What the data pipeline made of every flight: cleaned readings and each stretch that departed from what was expected — with what it means."
@@ -131,7 +133,7 @@ export default async function ProcessedPage() {
       </section>
 
       <section aria-labelledby="anomalies-heading" className="space-y-3">
-        <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--foreground)]">
           All anomalies
         </h2>
         {findings.length === 0 ? (
@@ -160,13 +162,13 @@ export default async function ProcessedPage() {
       </section>
 
       <section aria-labelledby="sessions-heading" className="space-y-3">
-        <h2 id="sessions-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="sessions-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Sessions with processed flights
         </h2>
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">Sessions with processed flights, newest first</caption>
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Started</th>
                 <th scope="col" className="px-4 py-3 font-medium">Run by</th>

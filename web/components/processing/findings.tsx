@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import type { FindingRow } from "@/lib/queries";
 import { GROUPS, SEVERITY, clock, groupColor, groupTint, severityOf, unitSymbol, type ExcerptRow } from "@/lib/pipeline";
@@ -37,7 +39,7 @@ function Readings({ f, excerpt }: { f: FindingRow; excerpt: Excerpt }) {
           <caption className="sr-only">
             Readings in this stretch: {excerpt.rows.length} of {excerpt.total}, in {unit}
           </caption>
-          <thead className="bg-[var(--surface-2)]">
+          <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
             <tr>
               <th scope="col" className="px-2 py-1.5 font-medium">Reading</th>
               <th scope="col" className="px-2 py-1.5 font-medium">Time</th>

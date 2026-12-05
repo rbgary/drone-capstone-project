@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Image from "next/image";
 import Link from "next/link";
 import { text, type ContentObject } from "@/lib/site-content";
@@ -33,7 +35,7 @@ function PartCard({ item }: { item: ContentObject }) {
       )}
       <div className="flex flex-1 flex-col p-6">
         {text(item, "status") && <StatusTag status={text(item, "status")} className="self-start" />}
-        <h3 className="font-display mt-3 text-lg font-semibold group-hover:text-[var(--heading)]">{text(item, "title")}</h3>
+        <h3 className="font-display mt-3 text-lg font-semibold group-hover:text-[var(--foreground)]">{text(item, "title")}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--muted)]">{text(item, "body")}</p>
         {href && <p className="mt-4 text-sm font-medium text-[var(--heading)]">Read how it is built →</p>}
       </div>

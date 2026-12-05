@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 /**
  * The four states every async surface must have.
  *
@@ -102,7 +104,7 @@ export function Stat({
 
   return (
     <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-      <p className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</p>
+      <p className="text-xs text-[var(--muted)]">{label}</p>
       <p className="mt-1 flex items-baseline gap-1">
         <span
           className={`tabular text-2xl font-semibold ${

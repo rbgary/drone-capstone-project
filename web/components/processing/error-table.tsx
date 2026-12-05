@@ -1,5 +1,8 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
+
 import { useMemo, useState } from "react";
 import { formatLocal, useIsClient } from "@/components/ui/local-time";
 import { MarkShape } from "@/components/ui/mark-legend";
@@ -147,8 +150,8 @@ export function ErrorTable({ marks, rows, indexKey = "index", table, unit, what 
             {VALUES.map((v) => <col key={v.key} className="w-[6.5rem]" />)}
             <col className="w-[4rem]" />
           </colgroup>
-          <thead className="bg-[var(--surface-2)]">
-            <tr className="text-[11px] uppercase tracking-wide">
+          <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
+            <tr className="text-xs">
               <th scope="col" className="px-2 py-2 font-semibold">Time</th>
               <th scope="col" className="px-2 py-2 font-semibold">Into {what}</th>
               <th scope="col" className="px-2 py-2 font-semibold">Readings</th>

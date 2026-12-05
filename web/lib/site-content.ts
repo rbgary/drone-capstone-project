@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, Samuel removed from the site's text.
+
 /**
  * The wording of every public page, editable from /admin/pages.
  *
@@ -108,7 +110,7 @@ export const PAGE_SPECS = {
     title: "Home",
     description: "The landing page every visitor sees first.",
     path: "/",
-    defaultsRevised: "2026-09-28T00:00:00Z",
+    defaultsRevised: "2026-12-05T00:00:00Z",
     fields: [
       { type: "text", key: "eyebrow", label: "Small label above the name" },
       { type: "text", key: "title", label: "Tagline", hint: "The line under the DroneDeck name." },
@@ -152,35 +154,13 @@ export const PAGE_SPECS = {
       { type: "textarea", key: "planBody", label: "Plan document text" },
       { type: "text", key: "planLinkLabel", label: "Plan document link label" },
       { type: "text", key: "planFile", label: "Plan document file", hint: "A site path, e.g. /docs/dronedeck-project-management-planning.pdf" },
-      { type: "boolean", key: "showGallery", label: "Show a strip of photos from the gallery" },
-      { type: "text", key: "galleryTitle", label: "Title of the photo strip" },
       { type: "text", key: "teamLine", label: "Line above the footer" },
       { type: "text", key: "teamLinkLabel", label: "Team link label" },
     ],
   },
-  projects: {
-    key: "projects", title: "Projects", description: "The heading of the projects list.",
-    path: "/projects", fields: HEADER_FIELDS,
-  },
   team: {
     key: "team", title: "Team", description: "The heading of the team page.",
     path: "/team", fields: HEADER_FIELDS,
-  },
-  gallery: {
-    key: "gallery", title: "Gallery", description: "The heading of the gallery.",
-    path: "/gallery", fields: HEADER_FIELDS,
-  },
-  apps: {
-    key: "apps",
-    title: "Apps",
-    description: "The download page. The builds themselves come from CI, not from here.",
-    path: "/apps",
-    fields: [
-      ...HEADER_FIELDS,
-      { type: "textarea", key: "note", label: "Note above the downloads", hint: "Shown in a shaded box." },
-      { type: "text", key: "unsignedTitle", label: "Heading of the 'it will warn you' section" },
-      { type: "textarea", key: "unsignedIntro", label: "Text of that section" },
-    ],
   },
   "setup-index": {
     key: "setup-index",
@@ -231,7 +211,7 @@ export const PAGE_SPECS = {
 } satisfies Record<string, PageSpec>;
 
 export type PageKey =
-  | "site" | "home" | "projects" | "team" | "gallery" | "apps"
+  | "site" | "home" | "team"
   | "setup-index" | "setup-desktop" | "setup-web" | "hardware";
 export const PAGE_KEYS = Object.keys(PAGE_SPECS) as PageKey[];
 
@@ -249,25 +229,25 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     eyebrow: "Team 18 · Capstone project",
     title: "An autonomous drone that inspects the site it is deployed in.",
     intro:
-      "DroneDeck flies a Crazyflie 2.1 through a route of inspection points, records temperature, " +
-      "pressure and images at each one, and flags equipment that looks wrong — on a desktop app " +
-      "that flies it, and a dashboard that shows what it found.",
+      "DroneDeck flies a Crazyflie 2.1 through a route of inspection points by itself, records " +
+      "temperature and pressure at each one, and lands where it started. Photos of the " +
+      "equipment's gauges and lights, taken by hand after landing, are read by the app, and " +
+      "anything that looks wrong is flagged with its reason — on a desktop app that flies the " +
+      "drone, and a website that shows what it found.",
     primaryCta: "See how it is built",
     secondaryCta: "Dashboard",
     heroImage: "/brand/drone-hero.webp",
     heroImageAlt: "A grey quadcopter drone hovering against a white background",
     stats: [
       { value: "41", label: "User stories · 34 MVP, 7 stretch" },
-      { value: "13", label: "Stories built before Sprint 1" },
       { value: "689", label: "Person-hours planned" },
-      { value: "695", label: "Automated tests on the flight code" },
+      { value: "1,671", label: "Automated tests on the flight code" },
     ],
     capabilitiesTitle: "Six parts, one system",
     capabilitiesIntro:
-      "Our planning document splits the work into six parts. The apps and the flight software " +
-      "under them are built; autonomous flight and the data pipeline are this sprint's work. " +
-      "Each part has its own page: what it does, how it was built or will be, who owns it, " +
-      "and what is left.",
+      "Our planning document splits the work into six parts. All six are built: the drone flies " +
+      "full missions by itself, and every flight is checked once it lands. Each part has its own " +
+      "page: what it does, how it was built, who worked on it, and what is left.",
     capabilities: [
       {
         image: "/projects/apps.webp",
@@ -282,37 +262,37 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
       {
         image: "/projects/autonomous-flight.webp",
         title: "Autonomous flight and navigation",
-        status: "In progress",
+        status: "Built",
         body:
-          "Take off, fly a planned route from one inspection point to the next, and land where " +
-          "it started — inside a virtual fence, on Lighthouse positioning. The fence and the route " +
-          "planner are built; the flights are Sprint 1.",
+          "Takes off, flies a planned route from one inspection point to the next, and lands where " +
+          "it started — inside a virtual fence, on Lighthouse positioning. On a low battery it " +
+          "stops the mission and flies home to land.",
         href: "/projects/autonomous-flight",
       },
       {
         image: "/projects/data-collection.webp",
         title: "Data collection",
-        status: "In progress",
+        status: "Built",
         body:
-          "Temperature, pressure and position ten times a second, greyscale images from the AI " +
-          "deck, written to disk first and uploaded after. Next: capturing at each inspection " +
-          "point and tagging every reading with its point.",
+          "Temperature, pressure and position ten times a second, each reading tagged with its " +
+          "inspection point, written to the laptop first and uploaded after. Photos of the " +
+          "gauges and lights are taken by hand after every landing.",
         href: "/projects/data-collection",
       },
       {
         image: "/projects/data-processing.webp",
         title: "Anomaly detection and alerts",
-        status: "In progress",
+        status: "Built",
         body:
-          "One pipeline per flight — clean the readings, sharpen the images, classify, " +
-          "interpret — ending in a verdict for every inspection point and an alert with its " +
-          "reason. Training data and the first classifier start in Sprint 1.",
+          "Every flight is cleaned, checked and explained once it lands: a verdict for each " +
+          "inspection point, the pressure gauge, status gauge and lights read from the photos, " +
+          "and one verdict on the machine — each alert with its reason.",
         href: "/projects/anomaly-detection",
       },
       {
         image: "/projects/documentation.webp",
         title: "Documentation",
-        status: "In progress",
+        status: "Built",
         body:
           "Setup, operating and waypoint guides written so someone outside the team can run a " +
           "mission, plus a record of every decision and problem, kept each sprint.",
@@ -321,19 +301,17 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
       {
         image: "/projects/testing.webp",
         title: "Testing and experiment design",
-        status: "In progress",
+        status: "Built",
         body:
-          "Boxes standing in for equipment, a written definition of faulty, a hand warmer for " +
-          "an abnormal reading, and a thermometer and barometer to check the drone against.",
+          "A test machine with gauges and lights, a written definition of faulty, a hand warmer " +
+          "for an abnormal reading, and a thermometer and barometer to check the drone against.",
         href: "/projects/testing",
       },
     ],
     roadmapTitle: "Where the project stands",
     roadmapIntro:
-      "Sprint by sprint, from our planning document. Sprint 0 is what was built before the plan " +
-      "was written; Sprint 1 is the backlog we committed to on 28 September. Later sprints show " +
-      "the order the remaining stories are planned in — the dates for each task are in our Jira " +
-      "timeline.",
+      "Sprint by sprint: what we built in each. The plan these follow, with every task's owner " +
+      "and estimate, is our planning document below.",
     roadmap: [
       {
         when: "Sprint 0 · 16–27 Sep",
@@ -341,64 +319,63 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         title: "The apps and the flight software under them",
         body:
           "Website and desktop app, one sign-in with an operator role enforced in the database, " +
-          "keyboard flight that holds its position, live sensor windows, the live camera, " +
-          "flight history and comparison, pre-flight checks with an audit trail, a one-command " +
-          "install on macOS, Windows and Linux, the virtual fence, the mission planner, and " +
-          "recording plus upload of every reading and frame.",
+          "keyboard flight that holds its position, live sensor windows, flight history and " +
+          "comparison, pre-flight checks with an audit trail, a one-command install on macOS, " +
+          "Windows and Linux, the virtual fence, and recording plus upload of every reading.",
       },
       {
         when: "Sprint 1 · 28 Sep – 11 Oct",
-        status: "Now",
-        title: "First autonomous flights, the test rig and the first model",
+        status: "Done",
+        title: "The mission controller, and one pipeline per flight",
         body:
-          "Hannah and Samuel: measure the base stations, fly take-off → Point A → Point B → land " +
-          "three times in a row. Hannah and Yordanos: build the test boxes, define faulty, take " +
-          "reference readings and photograph the boxes for training. Kevin: clean bad sensor " +
-          "readings, sharpen and colourise frames. Reagan: sharpen frames, train the first " +
-          "faulty / not-faulty image classifier.",
+          "The mission controller that flies a route point by point; a cleaner that flags bad " +
+          "sensor readings; one pipeline that turns a recorded flight into a verdict for every " +
+          "inspection point; the hand-warmer flights measured; alerts on the website and the " +
+          "desktop.",
       },
       {
         when: "Sprint 2 · 12–25 Oct",
-        status: "Next",
-        title: "Capture at every point, and one pipeline",
+        status: "Done",
+        title: "Positioning, and reading the gauges",
         body:
-          "Return to base at the end of every mission; capture images and readings while holding " +
-          "at each inspection point and tag them with the point's ID; one command that runs a " +
-          "recorded flight through the pipeline; thresholds and a sensor classifier that flag " +
-          "anomalies with a reason; hand-warmer tests; the setup guide.",
+          "Every base station measured from one press; the room drawn from them with the drone " +
+          "in it; the first program that reads the pressure and status gauges from a photo; the " +
+          "project renamed DroneDeck.",
       },
       {
         when: "Sprint 3 · 26 Oct – 8 Nov",
-        status: "Next",
-        title: "Missions from the website, alerts on the dashboard",
+        status: "Done",
+        title: "Temperature and battery",
         body:
-          "The flight agent picks up routes queued on the website; flagged equipment is " +
-          "highlighted on the dashboard and each alert opens to its reading or image and " +
-          "reason; the operating guide; a full mission over the test boxes, end to end.",
+          "The temperature correction modelled for the board's own heat and the motors; a warning " +
+          "when the battery falls under 30 %; position checks that let a flight start with one " +
+          "station settled.",
       },
       {
         when: "Sprint 4 · 9–22 Nov",
-        status: "Next",
-        title: "The waypoint guide, and the first stretch goals",
+        status: "Done",
+        title: "Full missions on the drone",
         body:
-          "Marker and waypoint guide for a new indoor space; return to base on low battery; " +
-          "flagging change against a baseline image; anomaly detection during the flight " +
-          "rather than after it.",
+          "Missions flown end to end on the drone; return to base on low battery; motors that no " +
+          "longer lock after a mission lands. The drone's camera was taken off: photos are now " +
+          "taken by hand.",
       },
       {
         when: "Thanksgiving · 23–29 Nov",
-        status: "Next",
-        title: "A lighter week",
-        body: "Hannah and Reagan work ten hours rather than twelve; everyone else keeps their usual hours.",
+        status: "Done",
+        title: "Photos after every landing",
+        body:
+          "The app asks for photos of the equipment after every landing, uploads them and reads " +
+          "the gauges in each; the app always hears how a mission ended.",
       },
       {
         when: "Sprint 5 · 30 Nov – 6 Dec",
-        status: "Next",
-        title: "Remaining stretch goals",
+        status: "Now",
+        title: "One verdict per machine, and a cleaner look",
         body:
-          "A second, closer pass over a flagged point; a model that combines images, readings " +
-          "and the equipment's history; obstacle detection with a range sensor; plain-English " +
-          "commands.",
+          "One fault verdict per flight from temperature, pressure, both gauges and the lights; " +
+          "the indicator lights read by colour; the desktop app and this website redesigned in " +
+          "plain words.",
       },
       {
         when: "Final · 7–13 Dec",
@@ -409,54 +386,20 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     ],
     planTitle: "Our project management plan",
     planBody:
-      "Everything above comes from this document: the person-hours each of us has, all 41 user " +
-      "stories with their owners, estimates and acceptance criteria, the Gantt chart, and the " +
-      "Sprint 1 backlog.",
+      "The plan we started from: the person-hours each of us has, all 41 user stories with their " +
+      "owners, estimates and acceptance criteria, the Gantt chart, and the Sprint 1 backlog.",
     planLinkLabel: "Read the plan (PDF)",
     planFile: "/docs/dronedeck-project-management-planning.pdf",
-    showGallery: true,
-    galleryTitle: "From the gallery",
     teamLine:
-      "Built by Hannah Alexander, Reagan Gary, Kevin Loi, Yordanos Tessema and Samuel Zih, on a " +
+      "Built by Hannah Alexander, Reagan Gary, Kevin Loi and Yordanos Tessema, on a " +
       "Crazyflie 2.1 with Lighthouse positioning.",
     teamLinkLabel: "Meet the team",
-  },
-  projects: {
-    eyebrow: "Six parts",
-    title: "How DroneDeck is built",
-    intro:
-      "The six parts our planning document divides the work into, one page each: what the part " +
-      "does, how we built it or plan to, who owns which story, and what is left. The team's " +
-      "design document is here too.",
   },
   team: {
     eyebrow: "Team 18",
     title: "The team",
     intro:
-      "Five people, one part each to lead: Hannah — autonomous flight; Kevin — data " +
-      "collection; Reagan — anomaly detection; Samuel — the apps, manual flight and live view; " +
-      "Yordanos — documentation. Testing is shared.",
-  },
-  gallery: {
-    eyebrow: "Gallery",
-    title: "The kit, the team, and the drone in the air",
-    intro: "Photos and videos from building and flying DroneDeck, grouped into albums.",
-  },
-  apps: {
-    eyebrow: "Apps",
-    title: "Get DroneDeck",
-    intro:
-      "The desktop app is not downloaded: each computer builds and installs its own copy with " +
-      "one command, on macOS, Windows or Linux. The dashboard is this website — nothing to install.",
-    note:
-      "The desktop app has to run on the computer with the Crazyradio plugged in — the radio " +
-      "is a USB dongle, so no website can command the drone.",
-    unsignedTitle: "Why there is no download",
-    unsignedIntro:
-      "A capstone project has no Apple or Microsoft code-signing certificate, so a downloaded " +
-      "build meets a security warning on every machine — and an Intel Mac and an Apple-silicon " +
-      "Mac each need their own. Building on the computer that will run it avoids both: the " +
-      "install command checks the computer first and says exactly what to install.",
+      "The four people who built DroneDeck.",
   },
   "setup-index": {
     eyebrow: "Set Up",
