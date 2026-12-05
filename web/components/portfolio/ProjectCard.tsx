@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Image from "next/image";
 import Link from "next/link";
 import { categoryColor } from "@/lib/categories";
@@ -32,7 +34,7 @@ export function ProjectCard({ project, priority = false }: { project: ProjectCar
           </div>
         )}
         {project.category && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-[var(--surface)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider shadow-sm">
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold shadow-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: categoryColor(project.category) }} />
             {project.category}
           </span>
@@ -45,7 +47,7 @@ export function ProjectCard({ project, priority = false }: { project: ProjectCar
             {[project.date_label, project.location].filter(Boolean).join(" · ")}
           </p>
         )}
-        <h2 className="font-display text-xl font-semibold leading-snug transition-colors group-hover:text-[var(--heading)]">
+        <h2 className="font-display text-xl font-semibold leading-snug transition-colors group-hover:text-[var(--foreground)]">
           {project.title}
         </h2>
         {project.summary && (

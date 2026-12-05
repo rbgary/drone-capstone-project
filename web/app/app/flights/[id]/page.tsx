@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -128,7 +130,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
       </section>
 
       <section aria-labelledby="findings-heading" className="space-y-3">
-        <h2 id="findings-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="findings-heading" className="text-lg font-semibold text-[var(--foreground)]">
           What the pipeline found
         </h2>
         {!results.migrated || !findings.migrated ? (
@@ -161,7 +163,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
 
       {result && (
         <section aria-labelledby="processing-heading" className="space-y-3">
-          <h2 id="processing-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="processing-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Data processing
           </h2>
           <FlightProcessing result={result} telemetry={telemetry} findings={findings.rows} />
@@ -169,7 +171,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
       )}
 
       <section aria-labelledby="temp-heading" className="space-y-3">
-        <h2 id="temp-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="temp-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Temperature (°{unit})
         </h2>
         <p className="text-sm text-[var(--muted)]">
@@ -193,7 +195,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
       {/* Different units, so different charts — never a second y-axis. */}
       <div className="grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="alt-heading" className="space-y-3">
-          <h2 id="alt-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="alt-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Height above ground (m)
           </h2>
           <TimeSeries
@@ -208,7 +210,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
         </section>
 
         <section aria-labelledby="battery-heading" className="space-y-3">
-          <h2 id="battery-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="battery-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Battery (V)
           </h2>
           <TimeSeries
@@ -222,7 +224,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
         </section>
 
         <section aria-labelledby="pressure-heading" className="space-y-3">
-          <h2 id="pressure-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="pressure-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Station pressure (hPa)
           </h2>
           <TimeSeries
@@ -236,7 +238,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
         </section>
 
         <section aria-labelledby="path-heading" className="space-y-3">
-          <h2 id="path-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="path-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Flight path
           </h2>
           <FlightPath rows={telemetry} zones={zones} />
@@ -245,7 +247,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
 
       {result && (
         <section aria-labelledby="errors-heading" className="space-y-3">
-          <h2 id="errors-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="errors-heading" className="text-lg font-semibold text-[var(--foreground)]">
             What went wrong
           </h2>
           <p className="text-sm text-[var(--muted)]">
@@ -257,7 +259,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
       )}
 
       <section aria-labelledby="raw-heading" className="space-y-3">
-        <h2 id="raw-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="raw-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Raw readings
         </h2>
         <RawReadings rows={telemetry} unit={unit} marks={readingMarks} id="flight-readings" />

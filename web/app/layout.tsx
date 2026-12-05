@@ -1,13 +1,14 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Titles are Inter, as in the desktop app: Fraunces is no longer loaded.
+
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
+import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-// Inter for reading, Fraunces for titles — the portfolio's pairing, shared with
-// the desktop app so the two read as one product. Space Grotesk is the
+// Inter for reading and for titles, as in the desktop app (Fraunces was dropped
+// 2026-12-05, when the website was made to look like the desktop app). Space Grotesk is the
 // DroneDeck wordmark's face and is used for nothing else.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], weight: ["500", "700"] });
 
@@ -40,7 +41,7 @@ export default function RootLayout({
             page never flashes the other theme. See lib/theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}>
+      <body className={`${inter.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}>
         {/* Keyboard users land here first — WCAG 2.2 AA. */}
         <a
           href="#main"

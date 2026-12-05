@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+
 import Link from "next/link";
 import { getRecentFlights } from "@/lib/queries";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
@@ -15,10 +17,10 @@ export default async function FlightsPage() {
   if (flights.length === 0) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Flights" description="Every flight the agent has recorded." />
+        <PageHeader title="Flights" description="Every flight the drone has recorded." />
         <EmptyState
           title="No flights recorded yet"
-          hint="Flights appear here as soon as the agent completes one and uploads its telemetry."
+          hint="A flight shows here as soon as the desktop app finishes it and uploads its readings."
           action={
             <Link
               href={PLAN}
@@ -36,15 +38,15 @@ export default async function FlightsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Flights"
-        description="Every flight the agent has recorded, newest first."
+        description="Every flight the drone has recorded, newest first."
       />
 
-      <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+      <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">
             Recorded flights, newest first
           </caption>
-          <thead className="bg-[var(--surface-2)]">
+          <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">Started</th>
               <th scope="col" className="px-4 py-3 font-medium">Status</th>

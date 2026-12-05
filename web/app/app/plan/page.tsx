@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+
 import { getMissions, getZones, isOperator } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,7 +15,7 @@ export default async function PlanPage() {
     <div className="space-y-10">
       <PageHeader
         title="Plan a mission"
-        description="Choose zones in the order the drone should visit them. The mission is queued in Supabase and flown by the agent on the computer with the radio."
+        description="Choose zones in the order the drone should visit them. The drone's laptop picks up the mission and flies it."
       />
 
       {zones.length === 0 ? (
@@ -28,7 +30,7 @@ export default async function PlanPage() {
       )}
 
       <section aria-labelledby="queue-heading" className="space-y-3">
-        <h2 id="queue-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="queue-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Recent missions
         </h2>
         <MissionQueue missions={missions} canQueue={operator} />

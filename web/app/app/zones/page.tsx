@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import { getLatestZoneHealth, getZones } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
@@ -62,12 +64,12 @@ export default async function ZonesPage() {
 
       {/* The table view: every figure on the map, readable without colour. */}
       <section aria-labelledby="table-heading" className="space-y-3">
-        <h2 id="table-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="table-heading" className="text-lg font-semibold text-[var(--foreground)]">
           All zones
         </h2>
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Zone</th>
                 <th scope="col" className="px-4 py-3 font-medium">Health score</th>

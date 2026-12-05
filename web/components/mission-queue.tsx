@@ -1,5 +1,8 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
+
 import { useState, useTransition } from "react";
 import type { MissionRow } from "@/lib/queries";
 import { cancelMission } from "@/lib/mutations";
@@ -57,9 +60,9 @@ export function MissionQueue({ missions, canQueue }: { missions: MissionRow[]; c
   }
 
   return (
-    <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+    <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-[var(--surface-2)]">
+        <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">Mission</th>
             <th scope="col" className="px-4 py-3 font-medium">Status</th>

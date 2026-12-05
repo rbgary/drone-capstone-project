@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import { getCurrentProfile, getNotifications, getUnreadCount } from "@/lib/queries";
 import { NotificationsProvider } from "./notifications";
 import { OperatorMobileNav } from "./OperatorMobileNav";
@@ -22,12 +24,12 @@ export async function OperatorShell({ children, wide = false }: { children: Reac
     <div className="min-h-screen bg-[var(--background)]">
       {/* z-40: the notifications panel opens out of the sidebar over the page;
           the page's own stacking contexts (overflow tables) must not cover it. */}
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
+      <div className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
         <OperatorSidebar account={account} isOperator={isOperator} />
       </div>
-      <div className="lg:pl-64">
+      <div className="lg:pl-60">
         <OperatorMobileNav account={account} isOperator={isOperator} />
-        <main id="main" className={`mx-auto w-full px-5 py-8 sm:px-8 sm:py-10 ${wide ? "max-w-[96rem]" : "max-w-6xl"}`}>
+        <main id="main" className={`mx-auto w-full px-5 py-6 sm:px-6 sm:py-6 ${wide ? "max-w-[96rem]" : "max-w-6xl"}`}>
           {children}
         </main>
       </div>

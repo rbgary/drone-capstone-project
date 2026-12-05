@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+
 import Link from "next/link";
 import { getRecentSessions } from "@/lib/queries";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
@@ -21,10 +23,10 @@ export default async function SessionsPage() {
   if (sessions.length === 0) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Sessions" description="Every session the agent has recorded." />
+        <PageHeader title="Sessions" description="Every session the desktop app has recorded." />
         <EmptyState
           title="No sessions recorded yet"
-          hint="A session appears here once the desktop app starts one and the agent uploads it."
+          hint="A session shows here once the desktop app starts one and uploads it."
         />
       </div>
     );
@@ -34,13 +36,13 @@ export default async function SessionsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Sessions"
-        description="Every session the agent has recorded, newest first — with or without a flight."
+        description="Every session the desktop app has recorded, newest first, with or without a flight."
       />
 
-      <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+      <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">Recorded sessions, newest first</caption>
-          <thead className="bg-[var(--surface-2)]">
+          <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">Started</th>
               <th scope="col" className="px-4 py-3 font-medium">Status</th>

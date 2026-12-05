@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import { getFlightTelemetry, getRecentFlights } from "@/lib/queries";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
@@ -93,7 +95,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
       </nav>
 
       <section aria-labelledby="chart-heading" className="space-y-3">
-        <h2 id="chart-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="chart-heading" className="text-lg font-semibold text-[var(--foreground)]">
           {meta.label} ({unit})
         </h2>
 
@@ -124,15 +126,15 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
       </section>
 
       <section aria-labelledby="pick-heading" className="space-y-3">
-        <h2 id="pick-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="pick-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Flights{" "}
           <span className="text-sm font-normal text-[var(--muted)]">
             {selection.length} of {MAX_COMPARE} selected
           </span>
         </h2>
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Compare</th>
                 <th scope="col" className="px-4 py-3 font-medium">Started</th>

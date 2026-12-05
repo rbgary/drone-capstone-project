@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Image from "next/image";
 import Link from "next/link";
 import type { AlbumCard as AlbumCardData } from "@/lib/queries";
@@ -44,7 +46,7 @@ export function AlbumCard({ album, priority = false }: { album: AlbumCardData; p
         )}
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
         {album.category && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-900 shadow-sm backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-neutral-900 shadow-sm backdrop-blur">
             {album.category}
           </span>
         )}
@@ -60,7 +62,7 @@ export function AlbumCard({ album, priority = false }: { album: AlbumCardData; p
 
       <div className="flex flex-1 flex-col p-6">
         {album.date_label && <p className="eyebrow mb-2">{album.date_label}</p>}
-        <h2 className="font-display text-xl font-semibold leading-snug transition-colors group-hover:text-[var(--heading)]">
+        <h2 className="font-display text-xl font-semibold leading-snug transition-colors group-hover:text-[var(--foreground)]">
           {album.title}
         </h2>
         {album.summary && (

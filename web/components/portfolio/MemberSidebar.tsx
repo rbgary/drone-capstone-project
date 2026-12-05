@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Image from "next/image";
 import Link from "next/link";
 import { categoryColor } from "@/lib/categories";
@@ -105,7 +107,7 @@ export function MemberSidebar({
                     <span aria-hidden="true" className="absolute inset-y-2 left-1.5 w-1 rounded-full bg-[var(--accent)]" />
                     <span className="block text-sm font-medium leading-snug">{p.title}</span>
                     {p.category && (
-                      <span className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--muted)]">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                         {p.category}
                       </span>

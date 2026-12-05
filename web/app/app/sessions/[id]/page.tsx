@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -164,7 +166,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       </section>
 
       <section aria-labelledby="findings-heading" className="space-y-3">
-        <h2 id="findings-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="findings-heading" className="text-lg font-semibold text-[var(--foreground)]">
           What the pipeline found
         </h2>
         {!results.migrated || !findings.migrated ? (
@@ -215,7 +217,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
 
       {results.rows.length > 0 && (
         <section aria-labelledby="processing-heading" className="space-y-6">
-          <h2 id="processing-heading" className="text-lg font-semibold text-[var(--heading)]">
+          <h2 id="processing-heading" className="text-lg font-semibold text-[var(--foreground)]">
             Data processing, flight by flight
           </h2>
           {flights.filter((f) => resultOf.has(f.id)).map((f) => (
@@ -237,7 +239,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       )}
 
       <section aria-labelledby="temp-heading" className="space-y-3">
-        <h2 id="temp-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="temp-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Session vitals: temperature (°C)
         </h2>
         <p className="text-sm text-[var(--muted)]">
@@ -254,7 +256,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       {!noVitals && (
         <div className="grid gap-10 lg:grid-cols-2">
           <section aria-labelledby="alt-heading" className="space-y-3">
-            <h2 id="alt-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="alt-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Height above ground (m)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="m" digits={3}
@@ -262,7 +264,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           </section>
 
           <section aria-labelledby="battery-heading" className="space-y-3">
-            <h2 id="battery-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="battery-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Battery (V)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="V"
@@ -270,7 +272,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           </section>
 
           <section aria-labelledby="pressure-heading" className="space-y-3">
-            <h2 id="pressure-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="pressure-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Station pressure (hPa)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="hPa"
@@ -278,7 +280,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           </section>
 
           <section aria-labelledby="path-heading" className="space-y-3">
-            <h2 id="path-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="path-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Where the drone was
             </h2>
             <FlightPath rows={path} zones={zones} what="session" />
@@ -287,16 +289,16 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       )}
 
       <section aria-labelledby="flights-heading" className="space-y-3">
-        <h2 id="flights-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="flights-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Flights in this session
         </h2>
         {flights.length === 0 ? (
           <Note>No flights in this session — the drone stayed on the ground. Its vitals are above.</Note>
         ) : (
-          <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+          <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <caption className="sr-only">Flights in this session, in order</caption>
-              <thead className="bg-[var(--surface-2)]">
+              <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">Started</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
@@ -341,15 +343,15 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       </section>
 
       <section aria-labelledby="events-heading" className="space-y-3">
-        <h2 id="events-heading" className="text-lg font-semibold text-[var(--heading)]">What happened</h2>
+        <h2 id="events-heading" className="text-lg font-semibold text-[var(--foreground)]">What happened</h2>
         {events.length === 0 ? (
           <Note>No events recorded for this session (operators see the audit trail).</Note>
         ) : (
           <div tabIndex={0} role="region" aria-label="Session events"
-               className="max-h-[28rem] overflow-auto rounded-lg border border-[var(--border)]">
+               className="max-h-[28rem] overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <caption className="sr-only">Session events, in order</caption>
-              <thead className="sticky top-0 bg-[var(--surface-2)]">
+              <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]">
                 <tr>
                   <th scope="col" className="px-4 py-2 font-medium">When</th>
                   <th scope="col" className="px-4 py-2 font-medium">What</th>
@@ -376,7 +378,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       </section>
 
       <section aria-labelledby="raw-heading" className="space-y-3">
-        <h2 id="raw-heading" className="text-lg font-semibold text-[var(--heading)]">Raw readings</h2>
+        <h2 id="raw-heading" className="text-lg font-semibold text-[var(--foreground)]">Raw readings</h2>
         <h3 className="text-base font-semibold">The session, one a second</h3>
         {noVitals ?? (
           <>

@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+
 import Link from "next/link";
 import { getDashboardSummary } from "@/lib/queries";
 import { EmptyState, Stat } from "@/components/ui/states";
@@ -36,7 +38,7 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--heading)]">Dashboard</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">Dashboard</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Last flight{" "}
             <LocalTime iso={latest.started_at} />
@@ -96,7 +98,7 @@ export default async function DashboardPage() {
         <Stat
           label="Missions queued"
           value={summary.queued}
-          hint={summary.queued > 0 ? "Waiting for the agent" : undefined}
+          hint={summary.queued > 0 ? "Waiting for the drone's laptop" : undefined}
         />
         <Stat label="Flight status" value={latest.status} />
       </section>

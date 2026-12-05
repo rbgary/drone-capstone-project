@@ -1,5 +1,7 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+
 import { useCallback, useEffect, useRef } from "react";
 import { EMPTY_INTENT, useManualStore, type Intent } from "@/lib/store";
 
@@ -88,7 +90,7 @@ export function ManualControl() {
       // A page served over https may refuse to open ws:// at all.
       setSocket(
         "error",
-        "This browser would not open a connection to the agent. Use the DroneDeck desktop app for manual control.",
+        "This browser could not connect to the drone. Use the DroneDeck desktop app to fly by hand.",
       );
       return;
     }
@@ -120,11 +122,11 @@ export function ManualControl() {
       const wasReady = useManualStore.getState().socket === "ready";
       teardown();
       if (event.code === 1008) {
-        setSocket("error", "The agent refused this page. Its allowed-origins list does not include this site.");
+        setSocket("error", "The DroneDeck app on this computer turned this page away. Use the desktop app to fly by hand.");
       } else if (useManualStore.getState().socket !== "error") {
         setSocket(
           "disconnected",
-          wasReady ? "Control released. The agent lands the drone by itself if this page stops responding." : null,
+          wasReady ? "Control released. The drone lands by itself if this page stops responding." : null,
         );
       }
     });
@@ -132,7 +134,7 @@ export function ManualControl() {
     ws.addEventListener("error", () => {
       setSocket(
         "error",
-        "Could not reach the agent on this computer. Check that DroneDeck is running and the radio is plugged in — or use the desktop app, which some browsers require.",
+        "Could not reach the DroneDeck app on this computer. Check that it is running and the radio is plugged in, or use the desktop app.",
       );
     });
   };
@@ -152,7 +154,7 @@ export function ManualControl() {
   const panic = useCallback(() => {
     send({ type: "panic" });
     void fetch(`${AGENT_URL}/flight/stop`, { method: "POST" }).catch(() => {
-      setSocket("error", "Could not reach the agent to cut the motors. Unplug the battery if the drone is still flying.");
+      setSocket("error", "Could not cut the motors. Unplug the battery if the drone is still flying.");
     });
     updateIntent(EMPTY_INTENT);
   }, [setSocket, updateIntent]);
@@ -234,7 +236,7 @@ export function ManualControl() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
         <dl className="flex flex-wrap gap-8">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-[var(--muted)]">Connection</dt>
+            <dt className="text-xs text-[var(--muted)]">Connection</dt>
             <dd className="mt-1 flex items-center gap-2 font-semibold" role="status" aria-live="polite">
               <span
                 aria-hidden="true"
@@ -252,11 +254,11 @@ export function ManualControl() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-[var(--muted)]">Controller</dt>
+            <dt className="text-xs text-[var(--muted)]">Controller</dt>
             <dd className="tabular mt-1 font-semibold">{controlState}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-[var(--muted)]">Thrust</dt>
+            <dt className="text-xs text-[var(--muted)]">Thrust</dt>
             <dd className="tabular mt-1 font-semibold">{thrust.toLocaleString()}</dd>
           </div>
         </dl>
@@ -305,12 +307,12 @@ export function ManualControl() {
         <p className="text-sm text-[var(--muted)]">
           {connected
             ? "Hold the keys below. The drone descends whenever you are not asking it to climb."
-            : "Connects to the agent on this computer. Stay in the room with the drone."}
+            : "Connects to the DroneDeck app on this computer. Stay in the room with the drone."}
         </p>
       </div>
 
       <section aria-labelledby="keys-heading" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 id="keys-heading" className="mb-4 text-lg font-semibold text-[var(--heading)]">
+        <h2 id="keys-heading" className="mb-4 text-lg font-semibold text-[var(--foreground)]">
           Keys
         </h2>
         <dl className="grid gap-3 sm:grid-cols-2">

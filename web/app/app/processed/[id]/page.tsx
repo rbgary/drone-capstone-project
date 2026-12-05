@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -134,7 +136,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
       ) : (
         <>
           <section aria-labelledby="anomalies-heading" className="space-y-3">
-            <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Anomalies in this session
             </h2>
             {all.length === 0 ? (
@@ -164,7 +166,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
               <section key={f.id} id={`flight-${f.id}`} aria-labelledby={`flight-${f.id}-heading`}
                        className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h2 id={`flight-${f.id}-heading`} className="text-lg font-semibold text-[var(--heading)]">
+                  <h2 id={`flight-${f.id}-heading`} className="text-lg font-semibold text-[var(--foreground)]">
                     Flight {flightNumber.get(f.id)}{" "}
                     <span className="text-base font-normal text-[var(--muted)]">
                       · <LocalTime iso={f.started_at} /> · {f.program ?? f.mode ?? "flight"}
@@ -203,7 +205,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
 
           <section id="session-own" aria-labelledby="own-heading"
                    className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
-            <h2 id="own-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="own-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Around the flights — the session, one reading a second
             </h2>
             {!own.migrated ? (
