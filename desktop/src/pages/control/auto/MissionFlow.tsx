@@ -1,4 +1,8 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A session that ends answers its landed run, so "What next?"
+// never comes back in the next session.
+
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). One source for the chosen mission; a landed run shows only
 // "What next?" until answered; a mission saved in ① is chosen.
 
@@ -136,8 +140,15 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   // A session that ENDS (open → closed) leaves nothing chosen.
   const hadSession = useRef(session.session_id !== null);
   useEffect(() => {
-    if (hadSession.current && session.session_id === null) { setChosen(null); setFlyable(false); setStep(1); }
+    if (hadSession.current && session.session_id === null) {
+      // However it ended (What next?, the flight strip, the agent), its landed
+      // run is answered: the agent keeps `mission` after the session closes,
+      // and the next session must not open on the old "What next?".
+      if (progress) answeredRun = runKey(progress);
+      setChosen(null); setFlyable(false); setStep(1);
+    }
     hadSession.current = session.session_id !== null;
+    // Only the session opening or closing re-runs this; `progress` is read as it is then.
   }, [session.session_id]);
 
   // A mission in the air pins the flow to Fly.

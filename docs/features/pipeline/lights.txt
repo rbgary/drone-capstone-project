@@ -1,5 +1,6 @@
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). One light is enough; checked on 31 real photos (section 0b).
+Modified again on 12/05/2026 (Claude Opus 5.5): the verdict names both red lights as both.
 
 This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). The lights are green or red now (section 0).
@@ -35,8 +36,11 @@ gauges. One of each is "mixed" (state) / "Can't tell" (app): never guessed.
 Sections 1-2 below describe the white on/off domes this replaced.
   * Stored as before in gauge_images.detail.lights: state green | red | mixed |
     not_visible, and per side {color, on, box}. `on` is kept and means GREEN, so
-    health.py ("the right light is red") and faultml.py (lights_off = red count)
-    read it unchanged. Rows read before 2026-12-04 (state on/off/unknown) show no
+    health.py and faultml.py (lights_off = red count) read it unchanged. Since
+    2026-12-05 health.py gathers the red sides across ALL the flight's photos and
+    names them together — "both lights are red" when both were seen red (a single
+    dome counts for both), "the left light is red" only when one was. It used to
+    name the first red side of one photo, so two red lights read as "the left". Rows read before 2026-12-04 (state on/off/unknown) show no
     chip: white domes on or off do not mean ok or danger (rest.py _lights_shown).
   * LIGHTS NO LONGER READ AS DIALS (band.py). The gauge finders work in grey and
     took round domes for dials ("needle not found", a made-up 59 kPa on IMG_2138).

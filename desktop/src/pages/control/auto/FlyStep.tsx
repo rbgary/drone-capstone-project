@@ -1,4 +1,8 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). "What next?" goes away when answered: End session shows
+// "Ending the session…" at once, then the flow returns to ①.
+
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The room temperature is a number and a °C/°F toggle; Start mission waits for a valid one.
 // Landed: a "What next?" choice (run another / finish), and no card to fly the same mission again.
 
@@ -136,6 +140,18 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
   const airborne = ["manual", "program", "mission"].includes(session.activity ?? "");
   const canEnd = !["signed_out", "idle"].includes(session.state) && !airborne
     && session.state !== "ending";
+  // Finish — end session: the panel says so at once; when the agent is done
+  // the choice counts as answered and the flow goes back to ①.
+  const [ending, setEnding] = useState(false);
+  const endSession = async () => {
+    setEnding(true);
+    try {
+      await run(api.endSession, "End session");
+    } finally {
+      setEnding(false);
+      onPlanAnother();
+    }
+  };
   const drone = dronePosition(telemetry);
   // Where this flight took off: fixed for the flight, so the start does not
   // follow the drone round the room.
@@ -225,6 +241,16 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
                   nothing else until it is made. Not a pop-up: the vitals and
                   this flight's results stay visible. Not red: ending is how a
                   good day finishes (2026-11-29). The flight is already saved. */}
+              {/* Answered, it goes (2026-12-05, the team: the buttons lingered).
+                  Ending takes seconds — landing check, saving, upload queued —
+                  so the choice is replaced at once by what is happening, from
+                  this button or the flight strip's End session alike. */}
+              {ending || session.state === "ending" ? (
+                <Panel title="Ending the session" bodyClassName="grid gap-1.5 px-4 py-3">
+                  <Spinner label="Saving this session's data…" />
+                  <p className="text-xs text-[var(--muted)]">The flight is already saved. The data uploads in the background.</p>
+                </Panel>
+              ) : (
               <Panel title="What next?" bodyClassName="grid gap-3 px-4 py-3 sm:grid-cols-2">
                 <div className="grid content-start gap-1.5">
                   <Button variant="primary" onClick={onPlanAnother}>Run another mission</Button>
@@ -232,11 +258,12 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
                 </div>
                 {canEnd && (
                   <div className="grid content-start gap-1.5">
-                    <Button variant="primary" onClick={() => void run(api.endSession, "End session")}>Finish — end session</Button>
+                    <Button variant="primary" onClick={() => void endSession()}>Finish — end session</Button>
                     <p className="text-xs text-[var(--muted)]">Done flying for now: the session closes and its data uploads.</p>
                   </div>
                 )}
               </Panel>
+              )}
             </div>
             <Panel title="This flight's results" bodyClassName="grid gap-2 px-4 py-3">
               <FlightResults session={session} run={run} />

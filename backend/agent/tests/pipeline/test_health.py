@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Both red lights are named as both, across photos.
+
 # This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). Tests for the fault verdict.
 
@@ -61,6 +64,21 @@ def test_a_dark_light_is_the_fault_not_a_lit_one():
     assert assess([], [photo(left=True, right=True)]).state == "ok"
     verdict = assess([], [photo(left=True, right=False)])
     assert verdict.state == "fault" and "right light is red" in verdict.reasons[0]
+
+
+def test_both_red_lights_are_named_as_both():
+    verdict = assess([], [photo(left=False, right=False)])
+    assert "both lights are red" in verdict.reasons[0]
+
+
+def test_red_lights_add_up_across_the_photos():
+    """One photo shows the left red, another both: in the end both are red."""
+    verdict = assess([], [photo(left=False, right=True), photo(left=False, right=False)])
+    assert "both lights are red" in verdict.reasons[0]
+    verdict = assess([], [photo(left=False, right=True), photo(left=True, right=False)])
+    assert "both lights are red" in verdict.reasons[0]
+    verdict = assess([], [photo(left=False, right=True), photo(left=True, right=True)])
+    assert "left light is red" in verdict.reasons[0]
 
 
 def test_one_warning_is_a_suspect():

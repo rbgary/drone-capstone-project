@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Red lights add up across all photos; both red says "both".
+
 # This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The lights glow green or red now: a red one is the fault.
 
@@ -151,17 +154,24 @@ def _gauge(rows: Sequence[Mapping[str, Any]], source: str, state_key: str, value
 
 def _lights(rows: Sequence[Mapping[str, Any]]) -> Evidence:
     """Both domes should glow green ("on": True). A red dome ("on": False) is the fault;
-    one that is unknown or not in the photo says nothing either way."""
-    seen = []
+    one that is unknown or not in the photo says nothing either way.
+
+    The red ones are gathered across ALL the photos and named together: a photo of
+    both red (or of one dome alone, which the reader counts for both) says "both
+    lights are red", never just the first side it found."""
+    red: set[str] = set()
+    green = False
     for row in rows:
         lights = (row.get("detail") or {}).get("lights") or {}
         ons = [(lights.get(side) or {}).get("on") for side in ("left", "right")]
-        if False in ons:
-            side = "left" if ons[0] is False else "right"
-            seen.append(Evidence("lights", "critical", f"the {side} light is red"))
-        elif ons == [True, True]:
-            seen.append(Evidence("lights", "ok", "both lights are green"))
-    return _worst(seen, "lights", "no photo showed both lights")
+        red |= {side for side, on in zip(("left", "right"), ons, strict=True) if on is False}
+        green = green or ons == [True, True]
+    if red:
+        which = "both lights are red" if len(red) == 2 else f"the {red.pop()} light is red"
+        return Evidence("lights", "critical", which)
+    if green:
+        return Evidence("lights", "ok", "both lights are green")
+    return Evidence("lights", "missing", "no photo showed both lights")
 
 
 def assess(findings: Sequence[FindingLike], gauge_rows: Sequence[Mapping[str, Any]], *,
