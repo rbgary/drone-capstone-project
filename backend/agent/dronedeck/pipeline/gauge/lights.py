@@ -1,3 +1,8 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). One light is enough: the domes always match, so a
+# photo that shows only one (the other hidden behind it) is read by that one's colour;
+# a pair may also sit one above the other, and a dome seen from afar is a thin oval.
+
 # This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The lights now glow GREEN (machine ok) or RED
 # (fault): each dome is read by its colour, not by whether it is lit.
@@ -15,13 +20,19 @@ the photo: a photo of a dial, or of any other part of the machine, shows none.
 That is a normal result ("not visible"), never a failure.
 
 Each dome is found as a solid, strongly coloured green or red blob (a lit dome's
-middle can be blown out to white: holes inside the coloured blob are filled), one
-of a matched pair side by side. Domes that disagree (one green, one red: glare, or
-a reflection) are "mixed": the photo cannot say, so it is not guessed.
+middle can be blown out to white: holes inside the coloured blob are filled). A
+matched pair is looked for first: side by side, or one above the other (the box
+photographed from its side). Domes that disagree (one green, one red: glare, or a
+reflection) are "mixed": the photo cannot say, so it is not guessed.
+
+With no pair, ONE dome is enough (changed 2026-12-05): the two always glow the same
+colour, and a photo along the box shows one hiding the other. The largest dome is
+read, and stands for both (`single`); "mixed" cannot be told from one.
 
 Not lights, by construction: the gauges' coloured scale bands are thin arcs (they
-fail MIN_FILL), the green push button is alone (no pair), and nothing at or below
-the top of the highest gauge dial counts (`above`).
+fail MIN_FILL), the green push button is a dull green (it fails MIN_SAT / MIN_VAL:
+measured at saturation ~75, brightness ~94 on the 2026-12-04 photos), and nothing at
+or below the top of the highest gauge dial counts (`above`).
 
 The reading is made on a working copy of at most WORK_PX on its long side; the
 boxes come back in the photo's own pixels. The photo itself is not touched.
@@ -50,8 +61,9 @@ MIN_SAT, MIN_VAL = 90, 110
 MIN_AREA = 40
 # Of the image: larger is a wall, not a dome (a close-up dome is ~1.5-4.5%).
 MAX_AREA_FRAC = 0.12
-# Width / height of a dome: round face-on, wider seen from the side.
-MIN_ASPECT, MAX_ASPECT = 0.6, 4.0
+# Width / height of a dome: round face-on, wider seen from the side (the whole machine
+# from the front: a thin oval, ~5:1 on IMG_2166 and IMG_2177).
+MIN_ASPECT, MAX_ASPECT = 0.6, 6.0
 # Blob area over bounding box: a dome is solid, a scale band is a thin arc.
 MIN_FILL = 0.5
 # The smaller dome is at least this fraction of the larger.
@@ -86,6 +98,7 @@ class LightsReading:
     left: Light | None = None
     right: Light | None = None
     error: str | None = None           # why no light was read (they are simply not in the photo)
+    single: bool = False               # only one dome was seen: it stands for both
 
     @property
     def found(self) -> bool:
@@ -93,7 +106,8 @@ class LightsReading:
 
     @property
     def boxes(self) -> list[tuple[int, int, int, int]]:
-        return [light.box for light in (self.left, self.right) if light]
+        boxes = [light.box for light in (self.left, self.right) if light]
+        return boxes[:1] if self.single else boxes
 
     @property
     def state(self) -> str:
@@ -149,7 +163,21 @@ def _blobs(bgr: Bgr, limit_y: float) -> list[Blob]:
 
 
 def _pair(blobs: list[Blob]) -> tuple[Blob, Blob] | None:
-    """Best matched pair: alike in size, level with each other, one dome-gap apart."""
+    """Best matched pair: alike in size, level with each other, one dome-gap apart,
+    side by side or (seen from the box's side) one above the other."""
+    side = _pair_across(blobs)
+    if side is not None:
+        return side
+    flip = sorted((b[1], b[0], b[3], b[2], b[4], b[5]) for b in blobs)    # rows <-> columns
+    upright = _pair_across(flip)
+    if upright is None:
+        return None
+    a, b = ((x[1], x[0], x[3], x[2], x[4], x[5]) for x in upright)
+    return a, b
+
+
+def _pair_across(blobs: list[Blob]) -> tuple[Blob, Blob] | None:
+    """The best pair side by side; `blobs` sorted left to right."""
     best: tuple[Blob, Blob] | None = None
     best_score = 0.0
     for i, a in enumerate(blobs):
@@ -181,10 +209,15 @@ def read_lights(bgr: Bgr, above: float | None = None) -> LightsReading:
     limit = MAX_CENTRE_Y * work.shape[0]
     if above is not None:
         limit = min(limit, above / k)
-    pair = _pair(_blobs(work, limit))
-    if pair is None or min(pair[0][2], pair[1][2]) < MIN_WIDTH_FRAC * work.shape[1]:
-        return LightsReading(error=NOT_VISIBLE)
+    wide = [b for b in _blobs(work, limit) if b[2] >= MIN_WIDTH_FRAC * work.shape[1]]
 
     def light(b: Blob) -> Light:
         return Light((round(b[0] * k), round(b[1] * k), round(b[2] * k), round(b[3] * k)), b[5])
-    return LightsReading(light(pair[0]), light(pair[1]))
+    pair = _pair(wide)
+    if pair is not None:
+        return LightsReading(light(pair[0]), light(pair[1]))
+    if not wide:
+        return LightsReading(error=NOT_VISIBLE)
+    # One dome, the other hidden behind it: they always match, so it stands for both.
+    one = light(max(wide, key=lambda b: b[4]))
+    return LightsReading(one, one, single=True)

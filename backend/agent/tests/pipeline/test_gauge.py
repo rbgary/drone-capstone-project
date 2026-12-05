@@ -1,3 +1,7 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Tests that one light is enough, that a pair one above
+# the other is read, and that a thin oval dome (seen from afar) is read.
+
 # This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Tests for the green/red lights and the scale-band check,
 # on drawn pictures.
@@ -306,9 +310,51 @@ def test_plain_white_domes_are_not_read_as_glowing():
     assert lights.read_lights(photo_with_lights(None, None)).state == "not_visible"
 
 
-def test_one_green_button_alone_is_not_the_lights():
+def one_dome(glow: str, *, axes: tuple[int, int] = (36, 28),
+             centres: tuple[tuple[int, int], ...] = ((414, 140),)) -> np.ndarray:
+    """A grey machine with glowing domes at `centres`, drawn as photo_with_lights does."""
     img = np.full((621, 828, 3), (90, 100, 95), np.uint8)
-    cv2.circle(img, (400, 150), 30, (60, 170, 40), -1)
+    ax, ay = axes
+    for c in centres:
+        cv2.ellipse(img, c, (int(ax * 1.5), int(ay * 1.5)), 0, 0, 360, GLOW_BGR[glow], -1)
+    img = cv2.GaussianBlur(img, (0, 0), 6)
+    for c in centres:
+        cv2.ellipse(img, c, (ax, ay), 0, 0, 360, GLOW_BGR[glow], -1)
+        cv2.ellipse(img, c, (ax // 3, ay // 3), 0, 0, 360, (255, 255, 255), -1)
+    return img
+
+
+@pytest.mark.parametrize("glow", ["green", "red"])
+def test_one_light_alone_is_read_by_its_colour(glow):
+    """Photographed along the box, one dome hides the other (IMG_2172, 2174, 2182, 2184):
+    the two always match, so the one seen stands for both."""
+    reading = lights.read_lights(one_dome(glow))
+    assert reading.found and reading.single and reading.state == glow
+    assert reading.left.on is reading.right.on is (glow == "green")   # health.py reads both
+    assert len(reading.boxes) == 1                                     # boxed once, not twice
+    assert reading.to_detail()["state"] == glow
+
+
+def test_two_lights_one_above_the_other_are_a_pair():
+    """The box photographed from its side (IMG_2173, 2183, 2186)."""
+    reading = lights.read_lights(one_dome("red", centres=((414, 120), (414, 260))))
+    assert reading.found and not reading.single and reading.state == "red"
+    assert len(reading.boxes) == 2 and reading.left.box != reading.right.box
+
+
+def test_a_thin_oval_dome_seen_from_afar_is_read():
+    """The whole machine from the front: a dome's top is ~5 times as wide as tall."""
+    reading = lights.read_lights(one_dome("green", axes=(45, 9),
+                                          centres=((300, 120), (530, 120))))
+    assert reading.state == "green" and not reading.single
+
+
+def test_the_dull_green_push_button_alone_is_not_the_lights():
+    """The real button measured saturation ~75, brightness ~94: under MIN_SAT / MIN_VAL."""
+    hsv = np.uint8([[[60, 75, 94]]])
+    button = tuple(int(v) for v in cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)[0, 0])
+    img = np.full((621, 828, 3), (90, 100, 95), np.uint8)
+    cv2.circle(img, (400, 150), 30, button, -1)
     assert lights.read_lights(img).found is False
 
 

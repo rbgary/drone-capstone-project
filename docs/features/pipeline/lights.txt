@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). One light is enough; checked on 31 real photos (section 0b).
+
 This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). The lights are green or red now (section 0).
 
@@ -7,9 +10,9 @@ This file was created on 12/01/2026 with the assistance of Claude Code in VS Cod
 ================================================================================
 THE LIGHTS — the two indicator domes on top of the machine: both GREEN (ok),
 both RED (danger), one of each (can't tell), or not in the photo
-Last verified: 2026-12-04 on redesign-desktop-app — ruff, mypy, the full agent
-suite (1667) and desktop pnpm build green. Read on DRAWN pictures only: no
-photo of the green/red lights exists yet. Check on 5-10 real photos.
+Last verified: 2026-12-05 on redesign-desktop-app — ruff, mypy, the full agent
+suite (1671) green; 31 of 31 real photos (~/Desktop/Light Pictures, IMG_2156-2186)
+read right, judged by eye (section 0b).
 SOURCE: backend/agent/dronedeck/pipeline/gauge/lights.py, band.py
 ================================================================================
 
@@ -20,7 +23,7 @@ STATUS  (Last verified: 2026-12-04)
   desktop   BUILT — a "Lights · OK / Danger / Can't tell" chip on each photo
             (GaugePhotos.tsx); a lights photo leaves out the gauges it lacks
   NOT BUILT the website's Results page shows no lights
-  NOT TUNED on real photos of the green/red domes (none taken yet)
+  TUNED     on 31 real photos, 2026-12-05 (section 0b)
 
 --------------------------------------------------------------------------------
 0. GREEN OR RED (2026-12-04, Yordi)
@@ -44,6 +47,28 @@ Sections 1-2 below describe the white on/off domes this replaced.
     real one; IMG_2139's pressure passes only just (green 1.1%): its circle is found
     off-centre, so the ring misses most of the dull green band.
   * No training: rules and hand-set numbers (HUES, MIN_SAT, MAX_AREA_FRAC...).
+
+--------------------------------------------------------------------------------
+0b. ONE LIGHT IS ENOUGH (2026-12-05, Yordi) — 31 real photos
+--------------------------------------------------------------------------------
+Run on Yordi's 31 photos (IMG_2156-2186, ~/Desktop/Light Pictures, not in the
+repo), the 2026-12-04 reader read 21 of 31 right (9 of the 21 with lights showing).
+It missed three kinds, each now handled:
+  * THE MACHINE FROM THE FRONT, FROM AFAR (2166, 2177): a dome's top is a thin
+    oval, ~5:1. MAX_ASPECT 4.0 -> 6.0.
+  * THE BOX FROM ITS SIDE (2173, 2175, 2176, 2183, 2185, 2186): the domes are one
+    above the other. A pair is looked for side by side, then one above the other.
+  * ALONG THE BOX (2172, 2174, 2182, 2184): one dome hides the other. The domes
+    always match (Yordi: "strictly both red or both green"), so with no pair the
+    largest dome is read and stands for both: `single`, left == right, boxed once.
+    "Mixed" cannot come from one dome. A stray bright red or green thing near the
+    top of a photo could now read as a light: none of the 31 did.
+  * The green push button is kept out by its COLOUR, not by having no pair: it
+    measured saturation ~75, brightness ~94 (MIN_SAT 90, MIN_VAL 110).
+After: 31 of 31 (5 read as one light: 2172, 2174, 2182, 2184, 2185). The 10
+photos of the old WHITE domes and a dial close-up read "not visible", rightly.
+Seen, not looked into: no front photo of the machine got a gauge reading (every
+dial "dial not found"), and IMG_2161 reads 365 kPa where the needle looks ~300.
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS
