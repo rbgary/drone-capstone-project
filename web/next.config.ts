@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   // Old links land somewhere real instead of a 404. The albums stay in the database.
   async redirects() {
     return [
+      // The Projects list repeated the home page's six parts (2026-12-05).
+      { source: "/projects", destination: "/", permanent: false },
       { source: "/apps", destination: "/setup", permanent: false },
       { source: "/apps/:slug", destination: "/setup/:slug", permanent: false },
       { source: "/gallery", destination: "/", permanent: false },

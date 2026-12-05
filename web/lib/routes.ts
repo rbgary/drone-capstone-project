@@ -58,7 +58,6 @@ export function isProtectedPath(pathname: string): boolean {
 
 export const PUBLIC_NAV = [
   { href: HOME, label: "Overview" },
-  { href: PROJECTS, label: "Projects" },
   { href: SETUP, label: "Set Up" },
   { href: TEAM, label: "Team" },
 ] as const;

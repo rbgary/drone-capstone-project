@@ -6,7 +6,7 @@ import Link from "next/link";
 import { PartCards, StatusTag } from "@/components/site/PartCards";
 import { Wordmark } from "@/components/site/Wordmark";
 import { getPageContent } from "@/lib/queries";
-import { OPERATOR_HOME, PROJECTS, TEAM } from "@/lib/routes";
+import { OPERATOR_HOME, TEAM, projectPath } from "@/lib/routes";
 import { items, text } from "@/lib/site-content";
 
 export const metadata = {
@@ -47,7 +47,7 @@ export default async function LandingPage() {
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--muted)]">{text(home, "intro")}</p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={PROJECTS}
+            <Link href={projectPath("dronedeck")}
                   className="inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 font-medium text-[var(--on-primary)]">
               {text(home, "primaryCta")}
             </Link>
@@ -75,7 +75,9 @@ export default async function LandingPage() {
 
       {stats.length > 0 && (
         <section aria-label="The project in numbers" className="mt-14">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
+          <dl className={`grid gap-px overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--border)] ${
+            // One column per figure, so a row of three leaves no empty cell.
+            stats.length % 2 ? "grid-cols-1" : "grid-cols-2"} ${stats.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
             {stats.map((stat, i) => (
               <div key={`${text(stat, "label")}-${i}`} className="bg-[var(--surface)] p-5">
                 <dt className="text-sm text-[var(--muted)]">{text(stat, "label")}</dt>
@@ -99,9 +101,14 @@ export default async function LandingPage() {
             </div>
           )}
           <PartCards parts={parts} className="mt-8" />
-          <Link href={PROJECTS} className="mt-6 inline-flex min-h-11 items-center text-sm font-medium text-[var(--heading)] underline-offset-4 hover:underline">
-            All six parts, the overview and the design document →
-          </Link>
+          <p className="mt-6 flex flex-wrap gap-x-6">
+            <Link href={projectPath("dronedeck")} className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--heading)] underline-offset-4 hover:underline">
+              The whole system on one page →
+            </Link>
+            <Link href={projectPath("design-document")} className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--heading)] underline-offset-4 hover:underline">
+              Our design document →
+            </Link>
+          </p>
         </section>
       )}
 

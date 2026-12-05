@@ -120,6 +120,25 @@ the setup guides — a second copy of /setup. /apps and /apps/<slug> redirect to
 is kept for when installers return. The Gallery was removed the same day:
 see gallery.txt.
 
+The Projects LIST (/projects) was removed the same day: it repeated the home
+page's six part cards word for word. /projects redirects to the home page; the
+part pages (/projects/<slug>) stay, linked from the home page's cards, and the
+home page links the overview (dronedeck) and the design document directly. The
+menu is now Overview, Set Up, Team.
+
+THE WORDING WAS BROUGHT UP TO DATE ON 2026-12-05 (owner's ask: everything on
+the public pages current). The home page's defaults in lib/site-content.ts were
+rewritten (defaultsRevised bumped): all six parts Built, the roadmap as what
+each sprint actually built (from git), 1,671 agent tests. The team cards, the
+six part write-ups and the overview were edited in /admin, so they live in the
+database, not in the seed: the seed scripts (backend/supabase/seed/) still hold
+the September wording and would put it back if re-applied. Facts that only the
+team could confirm (the test machine, reference readings and hand-warmer test
+done; the operating and waypoint guides written; full missions flown) came from
+the owner in chat. Team roles follow each person's commits. The placeholder
+hobbies and "Placeholder photo · Unsplash" pictures on the team pages were
+removed; Hannah's and Kevin's own hobbies were kept.
+
 /setup/hardware is a real page, not a product slug — a static route beats the
 dynamic one, which is why the parts page still works.
 

@@ -41,7 +41,7 @@ export default async function SetupIndexPage() {
             footer={
               product.platforms.length > 0
                 ? `${product.platforms.map((p) => p.os).join(" · ")} download`
-                : "No download"
+                : undefined
             }
           />
         ))}
