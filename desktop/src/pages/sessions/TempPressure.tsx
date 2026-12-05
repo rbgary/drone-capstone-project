@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Temperature shown in the chosen unit, with a °C/°F toggle in each chart's key.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). New for redesign v3: one flight's temperature and pressure,
 // as a chart under the replay map and as each inspection point's readings, from the recording
@@ -17,12 +20,25 @@
  *                       and the table — opened one at a time. On the flight's
  *                       Results.
  *
- * Temperature is shown in the flight's own unit (temp_unit), as recorded.
+ * Temperature is RECORDED in the flight's own unit (temp_unit) and SHOWN in the
+ * chosen one (lib/tempUnit.ts), with a °C/°F toggle in each chart's key
+ * (2026-12-05). Until then the key read "(F)" or "(C)", the raw letter.
  */
 
 import { useMemo, useState } from "react";
 import type { PlaybackSample } from "@/lib/agent";
 import { formatNumber } from "@/lib/format";
+import { convertTemp, recordedUnit, tempSymbol, useTempUnit } from "@/lib/tempUnit";
+import { TempUnitToggle } from "@/components/TempUnit";
+
+/** The samples with temp in the chosen unit — the one place this file converts. */
+function useShownSamples(samples: PlaybackSample[], unit: string | null): PlaybackSample[] {
+  const [shown] = useTempUnit();
+  return useMemo(() => {
+    const from = recordedUnit(unit);
+    return from === shown ? samples : samples.map((s) => ({ ...s, temp: convertTemp(s.temp, from, shown) }));
+  }, [samples, unit, shown]);
+}
 
 type Band = { point: string; from: number; to: number };
 
@@ -82,23 +98,26 @@ function Lines({ samples, height, t, showBands }: {
   );
 }
 
-function Key({ unit }: { unit: string | null }) {
+function Key() {
+  const [shown] = useTempUnit();
   return (
-    <span className="flex flex-wrap gap-x-4 text-xs font-semibold">
-      <span style={{ color: "var(--series-2)" }}>— Temperature{unit ? ` (${unit})` : ""}</span>
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+      <span style={{ color: "var(--series-2)" }}>— Temperature ({tempSymbol(shown)})</span>
       <span style={{ color: "var(--series-1)" }}>— Pressure (hPa)</span>
+      <TempUnitToggle />
     </span>
   );
 }
 
 /** Under the replay map: the whole flight, the replay's position marked. */
-export function TempPressureChart({ samples, t, unit }: { samples: PlaybackSample[]; t: number; unit: string | null }) {
+export function TempPressureChart({ samples: recorded, t, unit }: { samples: PlaybackSample[]; t: number; unit: string | null }) {
+  const samples = useShownSamples(recorded, unit);
   const has = samples.some((s) => s.temp != null || s.pressure_hpa != null);
   if (!has) return null;
   return (
     <section aria-label="Temperature and pressure" className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Key unit={unit} />
+        <Key />
         <span className="text-xs text-[var(--muted)]">Whole flight · shaded: holding at a point</span>
       </div>
       <Lines samples={samples} height={96} t={t} showBands />
@@ -107,7 +126,9 @@ export function TempPressureChart({ samples, t, unit }: { samples: PlaybackSampl
 }
 
 /** On the flight's Results: each inspection point's readings, opened one at a time. */
-export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; unit: string | null }) {
+export function PointReadings({ samples: recorded, unit }: { samples: PlaybackSample[]; unit: string | null }) {
+  const samples = useShownSamples(recorded, unit);
+  const [shown] = useTempUnit();
   const byPoint = useMemo(() => {
     const map = new Map<string, PlaybackSample[]>();
     for (const s of samples) {
@@ -139,10 +160,11 @@ export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; un
               <span className="w-10 font-semibold">{point}</span>
               <span className="font-medium text-[var(--primary)]">{list.length} readings {isOpen ? "⌄" : "›"}</span>
               <span className="ml-auto text-xs text-[var(--muted)]">
-                {range(list, (s) => s.temp, 1)}{unit ? ` ${unit}` : ""} · {range(list, (s) => s.pressure_hpa, 1)} hPa
+                {range(list, (s) => s.temp, 1)} {tempSymbol(shown)} · {range(list, (s) => s.pressure_hpa, 1)} hPa
               </span>
             </button>
-            {isOpen && <div className="mt-2"><OnePoint list={list} unit={unit} /></div>}
+            {/* Already in the chosen unit: said so, not converted twice. */}
+            {isOpen && <div className="mt-2"><OnePoint list={list} unit={shown} /></div>}
           </li>
         );
       })}
@@ -152,13 +174,15 @@ export function PointReadings({ samples, unit }: { samples: PlaybackSample[]; un
 
 /** One point's readings — a small chart and the table (the flight page opens it
  *  from the point's reading count in Results). */
-export function OnePoint({ list, unit }: { list: PlaybackSample[]; unit: string | null }) {
+export function OnePoint({ list: recorded, unit }: { list: PlaybackSample[]; unit: string | null }) {
+  const list = useShownSamples(recorded, unit);
+  const [shown] = useTempUnit();
   const [all, setAll] = useState(false);
   if (list.length === 0) return <p className="text-xs text-[var(--muted)]">No readings were recorded at this point.</p>;
   const rows = all ? list : list.slice(0, 8);
   return (
     <div className="grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-      <Key unit={unit} />
+      <Key />
       <Lines samples={list} height={64} showBands={false} />
       <div className="overflow-x-auto">
         <table className="mono w-full text-xs">
@@ -169,7 +193,7 @@ export function OnePoint({ list, unit }: { list: PlaybackSample[]; unit: string 
             {rows.map((s) => (
               <tr key={s.t_s}>
                 <td className="py-0.5">{formatNumber(s.t_s, 1)} s</td>
-                <td>{s.temp == null ? "—" : `${formatNumber(s.temp, 2)}${unit ? ` ${unit}` : ""}`}</td>
+                <td>{s.temp == null ? "—" : `${formatNumber(s.temp, 2)} ${tempSymbol(shown)}`}</td>
                 <td>{s.pressure_hpa == null ? "—" : `${formatNumber(s.pressure_hpa, 2)} hPa`}</td>
               </tr>
             ))}

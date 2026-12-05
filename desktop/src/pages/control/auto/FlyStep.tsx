@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The room temperature is a number and a °C/°F toggle; Start mission waits for a valid one.
+// Landed: a "What next?" choice (run another / finish), and no card to fly the same mission again.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 5: in the air the step is the map alone;
 // the progress is a shared card (MissionProgressCard) with an elapsed-of-estimate clock.
@@ -54,7 +58,8 @@ import {
 } from "@/lib/agent";
 import { formatDuration } from "@/lib/format";
 import { Button, Message, Panel, Spinner, StatusDot, type Tone } from "@/components/ui";
-import { Field } from "../ControlPage";
+import { ambientProblem } from "@/lib/tempUnit";
+import { RoomTempField } from "@/components/TempUnit";
 import { FlightResults } from "../DataPipeline";
 import { GaugePhotosPanel } from "../GaugePhotos";
 import { checkComplete } from "./CheckStep";
@@ -178,7 +183,7 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
     if (!checkComplete(session)) return "The session is not ready.";
     if (!session.assisted) return `The drone does not know where it is, so it cannot fly a mission. ${session.unassisted_reason ?? ""} Measure it in ② Position, then Check again.`;
     if (blockers && blockers.length) return blockers[0].message;
-    return null;
+    return ambientProblem(ambient);
   };
   const why = reason();
 
@@ -215,17 +220,23 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
           <div className="grid items-start gap-3 @3xl:grid-cols-2">
             <div className="grid gap-3">
               <Message tone={OUTCOME[progress.state]?.tone ?? "idle"} text={OUTCOME[progress.state]?.text ?? progress.state} />
-              {/* The flight is already saved and queued when it lands
-                  (Session._finish_flight). What was confusing (owner,
-                  2026-11-29): End session as the big primary button, red, after
-                  a flight that went perfectly. It only closes the session, so
-                  it is one of two plain choices, each saying what it does. */}
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={onPlanAnother}>Fly another mission</Button>
+              {/* THE FLIGHT DONE SCREEN (2026-12-05, the owner): one decision,
+                  in plain sight, before anything else on Fly — MissionFlow shows
+                  nothing else until it is made. Not a pop-up: the vitals and
+                  this flight's results stay visible. Not red: ending is how a
+                  good day finishes (2026-11-29). The flight is already saved. */}
+              <Panel title="What next?" bodyClassName="grid gap-3 px-4 py-3 sm:grid-cols-2">
+                <div className="grid content-start gap-1.5">
+                  <Button variant="primary" onClick={onPlanAnother}>Run another mission</Button>
+                  <p className="text-xs text-[var(--muted)]">The session stays open: choose or build the next mission.</p>
+                </div>
                 {canEnd && (
-                  <Button onClick={() => void run(api.endSession, "End session")}>End session — done flying</Button>
+                  <div className="grid content-start gap-1.5">
+                    <Button variant="primary" onClick={() => void run(api.endSession, "End session")}>Finish — end session</Button>
+                    <p className="text-xs text-[var(--muted)]">Done flying for now: the session closes and its data uploads.</p>
+                  </div>
                 )}
-              </div>
+              </Panel>
             </div>
             <Panel title="This flight's results" bodyClassName="grid gap-2 px-4 py-3">
               <FlightResults session={session} run={run} />
@@ -238,6 +249,9 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
         <GaugePhotosPanel session={session} label={mission.name} />
       )}
 
+      {/* Landed: no card to fly the same mission again, no map — the choice
+          above decides what comes next (2026-12-05). */}
+      {!finished && (<>
       <section aria-label="Start the mission" className="flex flex-wrap items-end justify-between gap-3 border border-[var(--border)] bg-[var(--surface)] p-3">
         <div className="min-w-0">
           <p className="eyebrow">Mission · revision {mission.revision}</p>
@@ -247,8 +261,8 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-28">
-            <Field label="Room temp" value={ambient} onChange={setAmbient} hint="74F or 22C" />
+          <div className="w-44">
+            <RoomTempField ambient={ambient} setAmbient={setAmbient} />
           </div>
           <div className="grid gap-1">
             <Button
@@ -317,6 +331,7 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
         <MissionProgressCard mission={mission} progress={progress} />
       </div>
       </div>
+      </>)}
 
       {/* Not just landed: the session's last flight, if any, under the map. */}
       {!finished && session.processing?.last_flight_id && (

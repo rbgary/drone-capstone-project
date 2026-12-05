@@ -1,3 +1,9 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Point labels go to the clearest side of their point, in screen
+// space every frame (LabelLayout, labels.ts), off their own sphere and the others. No "Forward"
+// or "front-left" text, no origin, no station L/R: the base stations orient the view. Labels keep
+// off the room map and geofence outlines.
+
 /**
  * The room map in 3-D: the room's flying space, its obstacles at their real
  * height, the path at the heights it is flown, and the drone — orbitable,
@@ -29,12 +35,14 @@
  * workers are fetched (labels are HTML, not a downloaded font).
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
+import {
+  createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode,
+} from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Edges, GizmoHelper, GizmoViewport, Line, OrbitControls } from "@react-three/drei";
 import {
   BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, FrontSide, Matrix4, Plane, Quaternion,
-  Shape, SRGBColorSpace, Vector3, type PerspectiveCamera,
+  Shape, SRGBColorSpace, Vector3, type PerspectiveCamera, type Sprite,
 } from "three";
 import type { Geofence, InspectionPoint, Obstacle, OuterBound, Problem, StationMarker, XY } from "@/lib/agent";
 import { fovEdges, stationLabel } from "./stations";
@@ -46,6 +54,7 @@ import { landsAt, legsOf, unflownIds, type PathSource } from "./path";
 import { insideOutline, type SpaceLayer } from "./space";
 import type { Trail } from "./trail";
 import { KEY_DIRECTIONS, unit, type KeyArrows } from "./keyArrows";
+import { placeLabels, type Disc, type LabelItem, type Pt, type Rect, type Segment, type Side } from "./labels";
 import { isRoomObject, sameHandle, type Handle, type PointState } from "./PlanCanvas";
 
 /** What of drei's OrbitControls this file uses — the orbit's centre, and
@@ -206,9 +215,11 @@ function Scene({
     select?.(handle);
   };
   const focusOn = useFocus(box, ceiling);
+  const layout = useMemo<LabelRegistry>(() => ({ labels: new Set(), markers: new Set(), segments: new Set() }), []);
 
   return (
-    <>
+    <LabelsContext.Provider value={layout}>
+      <LabelLayout registry={layout} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[box.xMin - 2, box.yMin - 3, 6]} intensity={1.1} />
       {/* The camera frames the stations too: they stand at the room's edges,
@@ -286,14 +297,13 @@ function Scene({
       {drone && <Drone at={drone} height={droneHeight ?? 0} yaw={droneYaw ?? 0} palette={palette} box={box}
                        scale={droneScale} keyArrows={keyArrows} lost={droneLost} />}
 
-      <RoomOrigin palette={palette} />
       {stations.map((st) => <BaseStation key={st.id ?? stationLabel(st)} station={st} palette={palette} />)}
 
       <GizmoHelper alignment="bottom-right" margin={[56, 56]}>
         <GizmoViewport labels={["L", "W", "H"]} axisColors={[palette.critical, palette.good, palette.primary]}
                        labelColor={palette.surface} />
       </GizmoHelper>
-    </>
+    </LabelsContext.Provider>
   );
 }
 
@@ -388,6 +398,8 @@ function Floor({ box, outer, palette, onClick }: {
     return out;
   }, [box.xMin, box.xMax, box.yMin, box.yMax]);
   const outline = [...outer.vertices, outer.vertices[0]].map(([x, y]) => [x, y, 0.002] as [number, number, number]);
+  // The room map's edge, for the placed labels to keep off (LabelLayout).
+  useSegments(outline.slice(1).map((b, i) => [outline[i], b]));
   const w = box.xMax - box.xMin;
   const d = box.yMax - box.yMin;
   return (
@@ -398,8 +410,6 @@ function Floor({ box, outer, palette, onClick }: {
       </mesh>
       {lines.map((points, i) => <Line key={i} points={points} color={palette.grid} lineWidth={1} />)}
       <Line points={outline} color={palette.muted} lineWidth={1.2} dashed dashSize={0.1} gapSize={0.08} />
-      {/* where "from left" and "from front" are measured from */}
-      <TextLabel text="front-left · 0, 0" position={[box.xMin + 0.02, box.yMin - 0.12, 0]} palette={palette} quiet />
     </group>
   );
 }
@@ -438,6 +448,11 @@ function FenceWalls({ fence, palette, mine, faded, onClick, onDoubleClick }: {
 }) {
   const walls = useMemo(() => wallGeometry(fence.vertices, fence.z_min, fence.z_max),
     [fence.vertices, fence.z_min, fence.z_max]);
+  // Its floor and ceiling edges, for the placed labels to keep off (LabelLayout).
+  useSegments([fence.z_min, fence.z_max].flatMap((z) => fence.vertices.map((a, i): [V3, V3] => {
+    const b = fence.vertices[(i + 1) % fence.vertices.length];
+    return [[a[0], a[1], z], [b[0], b[1], z]];
+  })));
   const floorShape = useMemo(() => {
     const shape = new Shape();
     fence.vertices.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y)));
@@ -770,6 +785,8 @@ function PathLayer({ path, takeoffHeight, bad, palette, faded, progress, editing
   const lastStop = landsAt(path);
   const opacity = faded ? FADED : 1;
   const [hx, hy] = path.home;
+  // The legs, for the point labels to keep clear of (LabelLayout).
+  useSegments(legs.map((leg) => [[leg.a[0], leg.a[1], leg.za], [leg.b[0], leg.b[1], leg.zb]]));
 
   return (
     <group>
@@ -831,6 +848,9 @@ function PointMarker({ point: p, palette, opacity, wrong, skipped, isEnd, state,
   const colour = wrong ? palette.critical : state === "done" ? palette.good
     : state === "current" ? palette.warning : palette.primary;
   const alpha = (skipped ? 0.35 : 1) * opacity;
+  // The sphere (and the END ring round it) is what the labels keep off.
+  const reach = isEnd ? 0.115 : selected ? 0.065 : 0.05;
+  useMarker([p.x_m, p.y_m, p.z_m], reach);
   return (
     <group>
       <Line points={[[p.x_m, p.y_m, 0], [p.x_m, p.y_m, p.z_m]]} color={colour} lineWidth={1}
@@ -889,8 +909,9 @@ function PointMarker({ point: p, palette, opacity, wrong, skipped, isEnd, state,
         </mesh>
       )}
       <TextLabel text={`${p.id} · ${p.z_m.toFixed(2)} m${isEnd ? " · END" : ""}${skipped ? " · not flown" : ""}${wrong ? " !" : ""}`}
-                 position={[p.x_m, p.y_m, p.z_m + 0.1]} palette={palette} strong={selected || isEnd}
-                 opacity={Math.max(alpha, 0.35)} />
+                 position={[p.x_m, p.y_m, p.z_m]} palette={palette} strong={selected || isEnd}
+                 opacity={Math.max(alpha, 0.35)}
+                 place={{ id: p.id, gap: reach, rank: (isEnd ? 4 : 0) + (selected ? 2 : 0) + (wrong ? 1 : 0) }} />
     </group>
   );
 }
@@ -901,6 +922,7 @@ function StartPad({ at, palette, opacity, bad, selected, editing, box, select, m
 }) {
   const drag = useFloorDrag(!!editing && selected, (dx, dy) =>
     editing?.onHome([cm(clamp(at[0] + dx, box.xMin, box.xMax)), cm(clamp(at[1] + dy, box.yMin, box.yMax))]));
+  useMarker([at[0], at[1], 0.01], 0.11);
   return (
     <group>
       <mesh position={[at[0], at[1], 0.01]}
@@ -926,6 +948,7 @@ function Drone({ at, height, yaw, palette, scale: bigger = 1, keyArrows = null, 
   const DRONE_SCALE = BASE_DRONE_SCALE * bigger;
   const arm = 0.046 * DRONE_SCALE;
   const z = Math.max(0.02, height);
+  useMarker([at[0], at[1], z], arm + 0.022 * DRONE_SCALE);
   return (
     <group>
       <mesh position={[at[0], at[1], 0.005]}>
@@ -975,6 +998,11 @@ function KeyArrows3D({ at, z, arrows, scale, palette }: {
 }) {
   const from = 0.15 * scale;
   const to = 0.42 * scale;
+  // The four arrows, for the placed labels to keep off (LabelLayout).
+  useSegments(KEY_DIRECTIONS.map((d) => {
+    const [ux, uy] = unit(arrows.forwardDeg + d.offsetDeg);
+    return [[at[0] + ux * from, at[1] + uy * from, z], [at[0] + ux * to, at[1] + uy * to, z]];
+  }));
   return (
     <group>
       {KEY_DIRECTIONS.map((d) => {
@@ -1010,9 +1038,8 @@ function KeyArrows3D({ at, z, arrows, scale, palette }: {
  */
 // ── the base stations and the room's own frame (2026-10-24) ──────────────
 
-/** How far each station's facing and its left/right are drawn, in metres. */
+/** How far each station's facing is drawn, in metres. */
 const FACING_M = 0.7;
-const SIDE_M = 0.32;
 
 /**
  * One base station as it stands: a tripod from the floor to its head, the
@@ -1024,11 +1051,11 @@ const SIDE_M = 0.32;
 function BaseStation({ station: st, palette }: { station: StationMarker; palette: Palette }) {
   const [x, y, z] = st.origin;
   const head: [number, number, number] = [x, y, Math.max(0.05, z)];
+  useMarker(head, 0.06);
   const quaternion = useMemo(() => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(
     new Vector3(...st.forward), new Vector3(...st.left), new Vector3(...st.up))), [st.forward, st.left, st.up]);
   const at = (dir: [number, number, number], m: number): [number, number, number] =>
     [head[0] + dir[0] * m, head[1] + dir[1] * m, head[2] + dir[2] * m];
-  const right: [number, number, number] = [-st.left[0], -st.left[1], -st.left[2]];
   const feet = [0, 120, 240].map((deg) => {
     const r = (deg * Math.PI) / 180;
     return [x + Math.cos(r) * 0.22, y + Math.sin(r) * 0.22, 0] as [number, number, number];
@@ -1054,37 +1081,15 @@ function BaseStation({ station: st, palette }: { station: StationMarker; palette
       <Line points={[...edges.map((dir) => at(dir, FACING_M)), at(edges[0], FACING_M)]}
             color={palette.primary} lineWidth={1} transparent opacity={0.55} />
       <Line points={[head, at(st.forward, FACING_M)]} color={palette.primary} lineWidth={2.5} />
-      <Line points={[head, at(st.left, SIDE_M)]} color={palette.muted} lineWidth={2} />
-      <Line points={[head, at(right, SIDE_M)]} color={palette.muted} lineWidth={2} />
-      <TextLabel text="L" position={at(st.left, SIDE_M + 0.05)} palette={palette} quiet />
-      <TextLabel text="R" position={at(right, SIDE_M + 0.05)} palette={palette} quiet />
-      <TextLabel text={`${stationLabel(st)} · ${z.toFixed(2)} m up`} position={[head[0], head[1], head[2] + 0.18]}
-                 palette={palette} strong />
+      {/* No L and R arms since 2026-12-05: a setup detail, and the hardest
+          labels on the map to read. The head and its facing say enough. */}
+      <TextLabel text={`${stationLabel(st)} · ${z.toFixed(2)} m up`} position={head} palette={palette} strong
+                 place={{ id: `station:${stationLabel(st)}`, gap: 0.08, rank: -1 }} />
     </group>
   );
 }
 
-/** (0, 0, 0) — where the drone sat when the stations were measured — and the
- *  room's forward, +x: the way the drone flies when told forward. */
-function RoomOrigin({ palette }: { palette: Palette }) {
-  return (
-    <group>
-      <mesh position={[0, 0, 0.004]}>
-        <ringGeometry args={[0.05, 0.075, 32]} />
-        <meshBasicMaterial color={palette.critical} />
-      </mesh>
-      <Line points={[[0, 0, 0.006], [0.55, 0, 0.006]]} color={palette.critical} lineWidth={2.5} />
-      <mesh position={[0.58, 0, 0.006]} rotation={[0, 0, -Math.PI / 2]}>
-        <coneGeometry args={[0.035, 0.08, 16]} />
-        <meshBasicMaterial color={palette.critical} />
-      </mesh>
-      <TextLabel text="Forward" position={[0.7, 0, 0.06]} palette={palette} />
-      <TextLabel text="Origin 0, 0" position={[0, -0.14, 0.06]} palette={palette} quiet />
-    </group>
-  );
-}
-
-function TextLabel({ text, position, palette, strong = false, quiet = false, ring, opacity = 1 }: {
+function TextLabel({ text, position, palette, strong = false, quiet = false, ring, opacity = 1, place }: {
   text: string;
   position: [number, number, number];
   palette: Palette;
@@ -1093,6 +1098,10 @@ function TextLabel({ text, position, palette, strong = false, quiet = false, rin
   /** Draw it as a round badge ringed in this colour — the drone's D. */
   ring?: string;
   opacity?: number;
+  /** A point's label: LabelLayout moves it to the clearest side of `position`,
+   *  `gap` metres off it. Without this a label stays centred where it is,
+   *  and the placed ones keep clear of it. */
+  place?: { id: string; gap: number; rank: number };
 }) {
   const { texture, aspect } = useMemo(() => {
     const scale = 2;                                     // crisp on a 2× display
@@ -1134,9 +1143,133 @@ function TextLabel({ text, position, palette, strong = false, quiet = false, rin
   }, [text, strong, quiet, ring, palette.surface, palette.foreground, palette.muted]);
   useEffect(() => () => texture.dispose(), [texture]);
   const h = ring ? 0.05 : 0.036;
+  const sprite = useRef<Sprite>(null);
+  const registry = useContext(LabelsContext);
+  const entry = useRef<LabelEntry | null>(null);
+  entry.current ??= { sprite: null, at: position, w: h * aspect, h, place };
+  Object.assign(entry.current, { at: position, w: h * aspect, h, place });
+  useLayoutEffect(() => {
+    const mine = entry.current;
+    if (!registry || !mine) return;
+    mine.sprite = sprite.current;
+    registry.labels.add(mine);
+    return () => { registry.labels.delete(mine); };
+  }, [registry]);
   return (
-    <sprite position={position} scale={[h * aspect, h, 1]} renderOrder={10}>
+    <sprite ref={sprite} position={position} scale={[h * aspect, h, 1]} renderOrder={10}>
       <spriteMaterial map={texture} transparent opacity={opacity} depthTest={false} sizeAttenuation={false} />
     </sprite>
   );
+}
+
+// ── where the point labels go (labels.ts, 2026-12-05) ────────────────────
+
+type V3 = [number, number, number];
+/** A label sprite: its world anchor and size (sprite scale, which with
+ *  sizeAttenuation off is a share of the view, not metres). */
+type LabelEntry = { sprite: Sprite | null; at: V3; w: number; h: number; place?: { id: string; gap: number; rank: number } };
+type MarkerEntry = { at: V3; r: number };
+type SegmentEntry = { ends: [V3, V3][] };
+type LabelRegistry = { labels: Set<LabelEntry>; markers: Set<MarkerEntry>; segments: Set<SegmentEntry> };
+
+const LabelsContext = createContext<LabelRegistry | null>(null);
+
+/** Something a point label must not cover: a sphere of `r` metres at `at`. */
+function useMarker(at: V3, r: number) {
+  const registry = useContext(LabelsContext);
+  const entry = useRef<MarkerEntry>({ at, r });
+  entry.current.at = at;
+  entry.current.r = r;
+  useLayoutEffect(() => {
+    const mine = entry.current;
+    registry?.markers.add(mine);
+    return () => { registry?.markers.delete(mine); };
+  }, [registry]);
+}
+
+/** Lines a point label should keep off: the path's legs. */
+function useSegments(ends: [V3, V3][]) {
+  const registry = useContext(LabelsContext);
+  const entry = useRef<SegmentEntry>({ ends });
+  entry.current.ends = ends;
+  useLayoutEffect(() => {
+    const mine = entry.current;
+    registry?.segments.add(mine);
+    return () => { registry?.segments.delete(mine); };
+  }, [registry]);
+}
+
+/**
+ * Every frame drawn, the point labels are placed in SCREEN space — where they
+ * land depends on where the camera is — on the side of their point that covers
+ * the fewest other labels, markers and legs (labels.ts), and moved there by the
+ * sprite's own anchor (sprite.center): nothing in the scene moves. Labels that
+ * are not points' (the D, the stations, Forward, an obstacle's name) stay where
+ * they are and are avoided. A label keeps its side while it is no worse, so it
+ * does not hop as the view turns.
+ *
+ * Runs at useFrame's default priority, so R3F still renders (a priority above
+ * 0 would take the render over).
+ */
+function LabelLayout({ registry }: { registry: LabelRegistry }) {
+  const previous = useRef(new Map<string, Side>());
+  const v = useMemo(() => new Vector3(), []);
+  const right = useMemo(() => new Vector3(), []);
+  useFrame(({ camera, size }) => {
+    const W = size.width, H = size.height;
+    if (!W || !H) return;
+    const e = camera.projectionMatrix.elements;
+    // Screen pixels with y UP (labels.ts); null behind the camera.
+    const screen = (p: V3): Pt | null => {
+      v.set(p[0], p[1], p[2]).project(camera);
+      if (v.z > 1 || v.z < -1) return null;
+      return [((v.x + 1) / 2) * W, ((v.y + 1) / 2) * H];
+    };
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    // A world radius at a point, in pixels: the point and one `r` to the camera's right.
+    const radius = (p: V3, r: number, c: Pt) => {
+      const edge = screen([p[0] + right.x * r, p[1] + right.y * r, p[2] + right.z * r]);
+      return edge ? Math.hypot(edge[0] - c[0], edge[1] - c[1]) : 0;
+    };
+    // A sprite with sizeAttenuation off spans its scale × the projection's own scale of the view.
+    const pixels = (l: LabelEntry) => [Math.abs(e[0]) * l.w / 2 * W, Math.abs(e[5]) * l.h / 2 * H] as const;
+
+    const rects: Rect[] = [];
+    const items: (LabelItem & { rank: number; entry: LabelEntry })[] = [];
+    for (const l of registry.labels) {
+      const c = screen(l.at);
+      if (!c || !l.sprite) continue;
+      const [w, h] = pixels(l);
+      if (l.place) {
+        items.push({ id: l.place.id, at: c, w, h, gap: radius(l.at, l.place.gap, c) + 4, rank: l.place.rank, entry: l });
+      } else {
+        rects.push({ x0: c[0] - w / 2, x1: c[0] + w / 2, y0: c[1] - h / 2, y1: c[1] + h / 2 });
+      }
+    }
+    if (items.length === 0) return;
+    const discs: Disc[] = [];
+    for (const m of registry.markers) {
+      const c = screen(m.at);
+      if (c) discs.push({ x: c[0], y: c[1], r: radius(m.at, m.r, c) });
+    }
+    const segments: Segment[] = [];
+    for (const s of registry.segments) {
+      for (const [a, b] of s.ends) {
+        const pa = screen(a), pb = screen(b);
+        if (pa && pb) segments.push([pa, pb]);
+      }
+    }
+    items.sort((a, b) => b.rank - a.rank);
+    const placed = placeLabels(items, { rects, discs, segments, bounds: { x0: 0, y0: 0, x1: W, y1: H },
+                                        lineClearance: 3 }, previous.current);
+    for (const item of items) {
+      const at = placed.get(item.id);
+      if (!at || !item.entry.sprite) continue;
+      // sprite.center is the anchor within the label: (0.5, 0.5) centres it on
+      // its position; (-g/w, 0.5) puts its left edge g pixels to the right.
+      item.entry.sprite.center.set(-(at.rect.x0 - item.at[0]) / item.w, -(at.rect.y0 - item.at[1]) / item.h);
+      previous.current.set(item.id, at.side);
+    }
+  });
+  return null;
 }

@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records that no heat-source flights will be flown.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #9; nothing in it changed.
 
@@ -14,8 +17,9 @@ STATUS  (Last verified: 2026-10-09)
 --------------------------------------------------------------------------------
   agent     BUILT — `dronedeck calibrate --flight <id> --at P2` (repeatable),
             the report saved to <data folder>/calibration/
-  OWED      the flights themselves: until they are flown, every anomaly
-            threshold is PROVISIONAL (measured on normal flights only)
+  NOT PLANNED the flights themselves (no heat-source flights will be flown — the owner, 2026-12-05):
+            every anomaly threshold stays PROVISIONAL (measured on normal
+            flights only). The command is kept, unused.
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS

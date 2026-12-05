@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A finding keeps its peak, and a template to fill in a unit.
+
 """Interpret — stage 4: the classifier's events → findings an inspector can act
 on, and a verdict for every inspection point.
 
@@ -136,7 +139,11 @@ def _beyond_noise(z: float) -> str:
     return "far beyond its noise" if z >= FAR_BEYOND_NOISE else f"{z:.0f}× its noise"
 
 
-def _sentence(event: Event, height_measured: bool, ground: bool = False) -> str:
+def _sentence(event: Event, height_measured: bool, ground: bool = False,
+              template: bool = False) -> str:
+    """The finding in words. With `template`, a temperature's two figures are
+    left as {peak} and {delta} for an app to fill in its reader's unit
+    (contracts.Finding.sentence_template) — the same words, one place."""
     sym = _symbol(event.unit)
     word = "above" if event.direction == "rise" else "below"
     held = event.t_end_s - event.t_start_s
@@ -146,8 +153,10 @@ def _sentence(event: Event, height_measured: bool, ground: bool = False) -> str:
     if event.signal == "temperature":
         trend = ("its own trend there (the board warming or settling)" if ground
                  else "the drone's normal cooling curve")
-        what = (f"the temperature sensor read {abs(event.peak):.1f} {sym} {word} {trend} at "
-                f"its peak ({abs(event.delta):.1f} {sym} on average, "
+        peak = "{peak}" if template else f"{abs(event.peak):.1f} {sym}"
+        average = "{delta}" if template else f"{abs(event.delta):.1f} {sym}"
+        what = (f"the temperature sensor read {peak} {word} {trend} at "
+                f"its peak ({average} on average, "
                 f"{_beyond_noise(event.z)})")
     else:
         corrected = "as measured (the drone was on the ground)" if ground else (
@@ -182,7 +191,8 @@ class FindingInterpreter:
                 t_start_s=event.t_start_s, t_end_s=event.t_end_s, unit=event.unit,
                 observed=event.observed, expected=event.expected, delta=event.delta,
                 z=event.z, point_ids=event.point_ids, x_m=event.x_m, y_m=event.y_m,
-                z_m=event.z_m))
+                z_m=event.z_m, peak=event.peak,
+                sentence_template=_sentence(event, height_ok, ground, template=True)))
         points = ctx.points or (data.point,)
         whole = not ctx.points
         return InterpretResult(

@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A finding's sentence_template, filled, is its sentence.
+
 """Interpret (stage 3), findings@1: events → findings with a severity and words,
 and a verdict per inspection point. The telemetry is the evidence."""
 
@@ -102,6 +105,25 @@ def test_the_sentence_says_when_where_how_much_and_how_long():
         "read 3.1 °C above the drone's normal cooling curve at its peak (1.9 °C on average, "
         "9× its noise), for 13 s.")
     assert finding.title == "Warmer than expected near P2"
+
+
+@pytest.mark.parametrize(("peak", "unit"), [(3.1, "C"), (-4.6, "F")])
+def test_the_template_filled_in_its_own_unit_is_the_sentence(peak, unit):
+    """sentence_template (2026-12-05): the same words, its temperatures left as
+    {peak} and {delta} — filled in the finding's own unit, it IS the sentence,
+    so an app filling it in another unit says nothing the agent did not."""
+    (finding,) = run((event(peak, unit=unit),)).findings
+    assert finding.peak == peak
+    assert "{peak}" in finding.sentence_template and "{delta}" in finding.sentence_template
+    sym = "°C" if unit == "C" else "°F"
+    filled = finding.sentence_template.replace("{peak}", f"{abs(finding.peak):.1f} {sym}") \
+        .replace("{delta}", f"{abs(finding.delta):.1f} {sym}")
+    assert filled == finding.sentence
+
+
+def test_a_pressure_template_is_its_sentence():
+    (finding,) = run((event(0.5, signal="pressure", unit="hPa"),)).findings
+    assert finding.sentence_template == finding.sentence
 
 
 def test_a_huge_departure_is_far_beyond_the_noise_not_a_huge_number():

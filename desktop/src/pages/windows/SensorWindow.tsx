@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Temperature in the chosen unit, with a °C/°F toggle on its chart.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 17: sensor buttons share the Live row; channel
 // names; "Measured in this room"; the drone's own positioned verdict.
@@ -33,11 +36,17 @@ import { LiveChart, type Sample } from "@/pages/windows/LiveChart";
 import type { Session, Telemetry } from "@/lib/agent";
 import { Button, PageHeader, Panel, Stat, StatusDot } from "@/components/ui";
 import { channelOf } from "@/lib/stationsHeard";
+import { convertTemp, tempSymbol, useTempUnit } from "@/lib/tempUnit";
+import { TempUnitToggle } from "@/components/TempUnit";
 
 export type WindowKey = "flight" | "power" | "environment" | "motion" | "positioning";
 
 /** A variable a window's log lists. `name` is the column in the session record. */
-export type Variable = { name: string; label: string; unit?: string; digits?: number };
+export type Variable = {
+  name: string; label: string; unit?: string; digits?: number;
+  /** A temperature in °C from the drone: shown in the chosen unit (lib/tempUnit.ts). */
+  temp?: true;
+};
 
 /**
  * What each window's detail log shows, per reading. The live window and its log
@@ -61,7 +70,7 @@ export const WINDOW_VARIABLES: Record<WindowKey, Variable[]> = {
     { name: "motor.m4", label: "M4", digits: 0 },
   ],
   environment: [
-    { name: "baro.temp", label: "Temperature", unit: "°C", digits: 1 },
+    { name: "baro.temp", label: "Temperature", unit: "°C", digits: 1, temp: true },
     { name: "baro.pressure", label: "Pressure", unit: "hPa", digits: 1 },
   ],
   motion: [
@@ -253,18 +262,21 @@ const POWER_STATES: Record<number, string> = {
 };
 
 function EnvironmentWindow({ telemetry, history, onOpenLog }: WindowProps) {
+  // The sensor reports °C; shown in the chosen unit, flipped from the chart.
+  const [unit] = useTempUnit();
   return (
     <div className="grid gap-4">
       <section className="grid gap-3 sm:grid-cols-2">
-        <Stat label="Temperature, raw sensor" value={value(telemetry, "baro.temp")} unit="°C"
+        <Stat label="Temperature, raw sensor" value={convertTemp(value(telemetry, "baro.temp"), "C", unit)} unit={tempSymbol(unit)}
               digits={1} />
         <Stat label="Pressure" value={value(telemetry, "baro.pressure")} unit="hPa" digits={1} />
       </section>
       <Panel
-        title="Temperature (°C, raw)"
+        title={`Temperature (${tempSymbol(unit)}, raw)`}
+        action={<TempUnitToggle />}
       >
         <ChartLink onOpen={onOpenLog}>
-          <LiveChart samples={series(history, (f) => f.values["baro.temp"] ?? null)} unit="°C" />
+          <LiveChart samples={series(history, (f) => convertTemp(f.values["baro.temp"], "C", unit))} unit={tempSymbol(unit)} />
         </ChartLink>
       </Panel>
       <Panel title="Pressure (hPa)">

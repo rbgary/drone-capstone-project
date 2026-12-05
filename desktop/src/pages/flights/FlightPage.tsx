@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Open on the web ↗: this flight's dashboard page, beside Results and Replay.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 12: the flight's result in plain words (flightOutcomeLabel).
 // Redesign v3 page 14: the subtitle names who flew it. Page 15: one header for both tabs;
@@ -28,6 +31,7 @@ import { AgentError, api, type FlightPlayback, type FlightRecord, type GaugeBatc
 import { Button, Message, Panel, Segmented, Spinner, StatusDot } from "@/components/ui";
 import { flightOutcomeLabel, formatDateTime, formatDuration } from "@/lib/format";
 import { FlightResults } from "@/pages/control/DataPipeline";
+import { openDashboard } from "@/lib/web";
 import { BatchView, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
 import { OnePoint, PointReadings } from "@/pages/sessions/TempPressure";
@@ -73,7 +77,15 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack, ope
           {flightOutcomeLabel(flight.outcome, flight.abort_reason)}
         </StatusDot>
       </div>
-      {tabs}
+      {/* The tabs, and this flight's page on the web — the page to share
+          (2026-12-05). A flight still uploading appears there once it is sent. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {tabs}
+        <Button onClick={() => void openDashboard(`/app/flights/${flight.id}`)}
+                title="Opens this flight's page in your browser, to look at with others or share. A flight still uploading appears there once it is sent.">
+          Open on the web <span aria-hidden="true">↗</span>
+        </Button>
+      </div>
       {/* One header for both tabs (redesign v3 page 15): Replay is the same
           page, its replay view embedded without a title of its own. */}
       {view === "replay" ? (

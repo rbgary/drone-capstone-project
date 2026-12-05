@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Finding has peak and sentence_template (version 5).
+
 """The contract every pipeline stage builds against — version 3.
 
 The same types as docs/handoffs/sprint-1/done/dpp-contract.txt — this file is the
@@ -280,6 +283,15 @@ class Finding:
     x_m: float | None
     y_m: float | None
     z_m: float | None
+    #: The largest block's departure, signed, in `unit` — the sentence's "at
+    #: its peak" figure (delta is its "on average" one).
+    peak: float = 0.0
+    #: `sentence` with its temperatures left as {peak} and {delta}: |peak| and
+    #: |delta|, each a temperature DIFFERENCE in `unit` (2026-12-05). An app
+    #: fills them in the reader's unit — a difference converts × 9/5 or × 5/9,
+    #: never ± 32 — to one decimal with the unit's symbol. A pressure finding
+    #: has no placeholders: its template is its sentence.
+    sentence_template: str = ""
 
 
 @dataclass(frozen=True)

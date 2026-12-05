@@ -1,3 +1,10 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). One source for the chosen mission; a landed run shows only
+// "What next?" until answered; a mission saved in ① is chosen.
+
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The Hover test is back in step ① Plan, above the mission list.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 pages 4–5: the Plan row gives the mission's estimated length;
 // in the air the flow is the map alone, without the step row. Page 11: ① Plan's editor opening is
@@ -16,7 +23,9 @@
  * ① Plan → ② Position → ③ Flyable space → ④ Auto-correct → ⑤ Fly.
  *
  * ① also offers the Hover test above the mission list (HoverTestPanel.tsx,
- * 2026-11-20): flown instead of a mission, so it needs none chosen.
+ * 2026-11-20): flown instead of a mission, so it needs none chosen. Redesign v3
+ * moved it to Drone › Set up & health, where it was hard to find; it came back
+ * here on 2026-12-05 (the owner) — it is flown, so it belongs on Fly.
  *
  * Adapted from the Zoomaa booking flow (booking_flow_screen.dart): one screen,
  * a step bar across the top, back always allowed, forward only once the step
@@ -33,34 +42,37 @@
  *   ⑤ Fly           the session, its checks and the area first (CheckStep),
  *                   then Start mission; LOCKED here while a mission flies
  *
- * The chosen mission is remembered per machine (localStorage), a convenience
- * only: the agent re-reads and re-validates the mission when it is started.
+ * The chosen mission has one source (below, 2026-12-05): picked, saved new in
+ * ①, sent from the Missions page, or in the air. Nothing is remembered on the
+ * machine. A landed run shows only FlyStep's "What next?" until answered.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { History, Run } from "@/App";
-import { api, type MissionView, type Session, type Telemetry } from "@/lib/agent";
+import { api, type MissionProgress, type MissionView, type Session, type Telemetry } from "@/lib/agent";
 import { CheckStep, checkComplete } from "./CheckStep";
 import { FlyStep } from "./FlyStep";
 import { MissionStep } from "./plan/MissionStep";
 import { StepList, type FlowStep, type StepState } from "./StepBar";
 import { PositionStep } from "./PositionStep";
 import { FlightPlanCheck } from "./FlightPlanCheck";
+import { HoverTestPanel } from "./HoverTestPanel";
 import { useStation } from "@/components/StationStages";
 import { formatDuration } from "@/lib/format";
 
-const CHOSEN_KEY = "dronedeck.auto.mission";
+/**
+ * A mission run that landed and was answered ("Run another mission" or the
+ * session ended): kept for as long as the app is open, so leaving Fly and
+ * coming back does not skip the choice, and the same run never asks twice.
+ */
+let answeredRun: string | null = null;
 
-function remembered(): string | null {
-  try { return localStorage.getItem(CHOSEN_KEY); } catch { return null; }
+/** One landed run, told apart from the next run of the same mission. */
+function runKey(p: MissionProgress): string {
+  return `${p.id}:${p.state}:${p.last_event?.at_s ?? ""}`;
 }
 
-function remember(id: string | null): void {
-  try {
-    if (id) localStorage.setItem(CHOSEN_KEY, id);
-    else localStorage.removeItem(CHOSEN_KEY);
-  } catch { /* a private window: the choice lasts until the window closes */ }
-}
+const TERMINAL: MissionProgress["state"][] = ["done", "aborted", "interrupted", "failed"];
 
 /** Where the flow opens. The app never sets it (it opens on ①, or ③ while a
  *  mission flies); the layout harness does, to measure every step. */
@@ -90,12 +102,43 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   const station = useStation(session.radio?.state === "connected" || session.session_id != null);
   const positioned = station?.connected === true && station.ready;
 
-  // Reopen on the mission chosen last time, if it is still here.
+  /*
+   * ONE SOURCE FOR THE CHOSEN MISSION (2026-12-05, the owner: "why does it
+   * bring us back to the old mission when we tried to build a new one"). It
+   * used to be pieced together from the session's last-flown mission, a
+   * choice remembered on this machine and the Missions page's request, so an
+   * old mission kept coming back. Now a mission is chosen only by picking it,
+   * saving a new one in ① (MissionStep onUse), or the Missions page sending
+   * one here — and the one in the air while it flies. Landing and the
+   * session ending clear it.
+   */
+  const progress = session.mission;
+  const landed = progress !== null && progress !== undefined && TERMINAL.includes(progress.state) && !flying
+    && session.session_id !== null && answeredRun !== runKey(progress);
+  const [, rerender] = useState(0);
+  const answer = () => {
+    if (progress) answeredRun = runKey(progress);
+    setChosen(null);
+    setFlyable(false);
+    setStep(1);
+    rerender((n) => n + 1);
+  };
+  // The Missions page's request is used ONCE: after "Run another" it must not
+  // bring that mission back.
+  const startUsed = useRef(false);
   useEffect(() => {
-    const id = session.mission?.id ?? start?.missionId ?? remembered();
-    if (!id || chosen) return;
-    api.mission(id).then(setChosen).catch(() => remember(null));
-  }, [session.mission?.id, start?.missionId, chosen]);
+    const fromStart = !startUsed.current ? start?.missionId : undefined;
+    const id = flying || landed ? progress?.id : fromStart;
+    if (!id || chosen?.id === id) return;
+    if (id === fromStart) startUsed.current = true;
+    api.mission(id).then(setChosen).catch(() => undefined);
+  }, [flying, landed, progress?.id, start?.missionId, chosen?.id]);
+  // A session that ENDS (open → closed) leaves nothing chosen.
+  const hadSession = useRef(session.session_id !== null);
+  useEffect(() => {
+    if (hadSession.current && session.session_id === null) { setChosen(null); setFlyable(false); setStep(1); }
+    hadSession.current = session.session_id !== null;
+  }, [session.session_id]);
 
   // A mission in the air pins the flow to Fly.
   useEffect(() => { if (flying) setStep(5); }, [flying]);
@@ -103,7 +146,6 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   const choose = (mission: MissionView) => {
     setChosen(mission);
     setFlyable(false);
-    remember(mission.id);
     setStep(2);
   };
 
@@ -139,12 +181,14 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
   // In the air (redesign v3 page 5): no step row — only ⑤ could be open, and
   // its line ("Start session → checks → …") says nothing mid-flight. The map
   // is the section; Full screen stays, with Land and Stop in its bar.
-  if (flying && chosen) {
+  // Landed and not yet answered: only the flight's outcome and "What next?" —
+  // no step list to carry on past it (2026-12-05).
+  if ((flying || landed) && chosen) {
     return (
-      <section aria-label="Mission in the air" className="grid content-start gap-2">
-        {fullScreenButton && <div className="flex justify-end">{fullScreenButton}</div>}
+      <section aria-label={flying ? "Mission in the air" : "Flight done"} className="grid content-start gap-2">
+        {flying && fullScreenButton && <div className="flex justify-end">{fullScreenButton}</div>}
         <FlyStep session={session} run={run} telemetry={telemetry} history={history} mission={chosen}
-                 ambient={ambient} setAmbient={setAmbient} onPlanAnother={() => setStep(1)} heightClass={heightClass} />
+                 ambient={ambient} setAmbient={setAmbient} onPlanAnother={answer} heightClass={heightClass} />
       </section>
     );
   }
@@ -155,10 +199,11 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
           flies), so the flight is shown on its own — the map at the top. */}
       <StepList steps={flying ? steps.filter((x) => x.step === 5) : steps} current={step} onSelect={setStep}
                 action={fullScreenButton}>
-      {/* The Hover test moved to Drone › Set up & health (redesign v3), still Auto only. */}
+      {/* The Hover test sits above the mission list: flown instead of a mission. */}
       {step === 1 && (
-        <MissionStep run={run} telemetry={telemetry} selectedId={chosen?.id ?? null} onUse={choose} onEditing={onEditing}
-                     openEditor={start?.view === "edit" ? start.missionId : undefined} heightClass={heightClass} />
+        <MissionStep run={run} telemetry={telemetry} selectedId={chosen?.id ?? null} onUse={choose} chooseSaved onEditing={onEditing}
+                     openEditor={start?.view === "edit" ? start.missionId : undefined} heightClass={heightClass}
+                     aside={<HoverTestPanel session={session} run={run} ambient={ambient} setAmbient={setAmbient} />} />
       )}
       {step === 2 && <PositionStep session={session} run={run} onContinue={() => setStep(3)} />}
       {step === 3 && chosen && (
@@ -170,7 +215,7 @@ export function MissionFlow({ session, run, telemetry, history, ambient, setAmbi
       )}
       {step === 5 && chosen && (flying || (ready && session.assisted)
         ? <FlyStep session={session} run={run} telemetry={telemetry} history={history} mission={chosen}
-                   ambient={ambient} setAmbient={setAmbient} onPlanAnother={() => setStep(1)} heightClass={heightClass} />
+                   ambient={ambient} setAmbient={setAmbient} onPlanAnother={answer} heightClass={heightClass} />
         : <CheckStep session={session} run={run} mission={chosen} />)}
       </StepList>
     </section>

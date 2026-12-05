@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). PIPELINE_VERSION 5: a finding has its peak and template.
+
 """The data pipeline: a recorded flight → findings, and a verdict for every
 inspection point.
 
@@ -23,4 +26,6 @@ pipeline must run with no radio, and in a process of its own beside a flight.
 
 #: Bumped whenever the shape of a result changes. Recorded in every result.
 #: "4" (2026-11-15): no frames, no enhance stage, no image fields on a finding.
-PIPELINE_VERSION = "4"
+#: "5" (2026-12-05): a finding carries its peak and its sentence_template, so an
+#: app can say its temperatures in the unit the reader chose.
+PIPELINE_VERSION = "5"

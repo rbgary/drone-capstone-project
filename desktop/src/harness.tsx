@@ -1,3 +1,9 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). DronePage takes its view from the sidebar; a Shell frame can highlight its page;
+// a frame for Auto's ① with a ready session, where the Hover test can fly; ?unit=F, the Environment
+// window, and the room temperature accepted and refused; ?findings=1 adds findings to the result;
+// a signed-out frame (Sign in's password eye).
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen's three states,
 // each framed alone (?only=startup). The plan-that-will-fly answers carry every FlyingPlan field.
@@ -34,7 +40,7 @@ import { GettingStarted, HomePage } from "@/pages/home/HomePage";
 import { ControlPage } from "@/pages/control/ControlPage";
 import { ModeLock } from "@/pages/control/ModeLock";
 import type { FlowStart } from "@/pages/control/auto/MissionFlow";
-import type { Run } from "@/App";
+import type { Page, Run } from "@/App";
 import { SensorWindow, WINDOWS } from "@/pages/windows/SensorWindow";
 import { WindowLog } from "@/pages/sessions/WindowLog";
 import { SessionsPage } from "@/pages/sessions/SessionsPage";
@@ -43,6 +49,8 @@ import { PlaybackPage } from "@/pages/playback/PlaybackPage";
 import { StartupPage } from "@/pages/startup/StartupPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { DronePage } from "@/pages/drone/DronePage";
+import { RoomTempField } from "@/components/TempUnit";
+import { setTempUnit } from "@/lib/tempUnit";
 import { FlightsPage } from "@/pages/flights/FlightsPage";
 import { FlightPage } from "@/pages/flights/FlightPage";
 import { Install, SetupPage } from "@/pages/setup/SetupPage";
@@ -420,6 +428,22 @@ if (!agentToken) {
           points: ["P1", "P2", "P3"].map((id) => ({ point_id: id, verdict: "insufficient_data",
             reasons: ["No model gave a verdict: no classifier yet."], alerts: [] })),
           summary: { P1: { readings: 60 }, P2: { readings: 52 }, P3: { readings: 81 } },
+          // ?findings=1 (2026-12-05): a v5 finding (its template is said in the
+          // window's unit), an older one (as written, with its unit noted), and
+          // a pressure one (hPa either way).
+          ...(query.get("findings") ? { findings: [
+            { id: "fd1", signal: "temperature", severity: "warning", title: "Warmer than expected near P2",
+              unit: "C", peak: 3.1, delta: 1.86, t_start_s: 42, t_end_s: 55,
+              sentence: "From 0:42 to 0:55, near P2, the temperature sensor read 3.1 °C above the drone's normal cooling curve at its peak (1.9 °C on average, 9× its noise), for 13 s.",
+              sentence_template: "From 0:42 to 0:55, near P2, the temperature sensor read {peak} above the drone's normal cooling curve at its peak ({delta} on average, 9× its noise), for 13 s." },
+            { id: "fd2", signal: "temperature", severity: "info", title: "Cooler than expected near P1",
+              unit: "C", delta: -0.9, t_start_s: 12, t_end_s: 20,
+              sentence: "From 0:12 to 0:20, near P1, the temperature sensor read 1.2 °C below the drone's normal cooling curve at its peak (0.9 °C on average, 5× its noise), for 8 s." },
+            { id: "fd3", signal: "pressure", severity: "info", title: "Pressure higher than expected near P3",
+              unit: "hPa", peak: 0.31, delta: 0.22, t_start_s: 70, t_end_s: 78,
+              sentence: "From 1:10 to 1:18, near P3, the station pressure, corrected for height, was 0.31 hPa above its trend at its peak (0.22 hPa on average, 6× its noise), for 8 s.",
+              sentence_template: "From 1:10 to 1:18, near P3, the station pressure, corrected for height, was 0.31 hPa above its trend at its peak (0.22 hPa on average, 6× its noise), for 8 s." },
+          ] } : {}),
         },
       });
     }
@@ -513,6 +537,8 @@ const logLines: LogLine[] = [
  * the DOM measurement cannot see into — gets looked at at all.
  */
 const only = query.get("only")?.toLowerCase();
+// ?unit=F shows every temperature in °F (lib/tempUnit.ts), as Settings would.
+if (query.get("unit") === "F" || query.get("unit") === "C") setTempUnit(query.get("unit") as "C" | "F");
 
 /** A whole-window screen, framed on its own — no sidebar, no strip. */
 function Frame({ label, children }: { label: string; children: React.ReactNode }) {
@@ -525,14 +551,14 @@ function Frame({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Shell({ label, children }: { label: string; children: React.ReactNode }) {
+function Shell({ label, page = "fly", children }: { label: string; page?: Page; children: React.ReactNode }) {
   if (only && !label.toLowerCase().includes(only)) return null;
   return (
     <section className="border-b-4 border-[var(--primary)]">
       <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">{label}</p>
       <div className="flex h-[900px] bg-[var(--background)] text-[var(--foreground)]">
         <Sidebar
-          page="fly"
+          page={page}
           onNavigate={() => {}}
           session={session}
           starting={false}
@@ -642,19 +668,33 @@ createRoot(document.getElementById("root")!).render(
       </div>
     </Shell>
     <Shell label="Settings"><SettingsPage session={session} run={runHere} /></Shell>
-    <Shell label="Drone · set up & health">
-      <DronePage view="setup" onView={() => {}} sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+    <Shell label="Drone · set up & health" page="setup">
+      <DronePage view="setup" sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
                  session={setupSession} setup={setupNew} telemetry={telemetry} history={history}
                  run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
     </Shell>
     {/* Page 16: nothing missing — step ② folds to a done row with Check and Commands. */}
-    <Shell label="Drone · set up & health, all installed">
-      <DronePage view="setup" onView={() => {}} sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+    <Shell label="Drone · set up & health, all installed" page="setup">
+      <DronePage view="setup" sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
                  session={setupSession} setup={setupDone} telemetry={telemetry} history={history}
                  run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
     </Shell>
-    <Shell label="Drone · live sensors">
-      <DronePage view="sensors" onView={() => {}} sensor="positioning" onSensor={() => {}} logOpen={false} onLog={() => {}}
+    <Shell label="Drone · live sensors, environment" page="sensors">
+      <DronePage view="sensors" sensor="environment" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={session} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {/* 2026-12-05: the room temperature as a number and a °C/°F toggle, accepted and refused. */}
+    <Shell label="Room temp · accepted and refused">
+      <div className="grid max-w-md gap-6">
+        <RoomTempField ambient="72F" setAmbient={() => {}} />
+        <RoomTempField ambient="150F" setAmbient={() => {}} />
+        <RoomTempField ambient="72 degF" setAmbient={() => {}} />
+        <RoomTempField ambient="F" setAmbient={() => {}} />
+      </div>
+    </Shell>
+    <Shell label="Drone · live sensors" page="sensors">
+      <DronePage view="sensors" sensor="positioning" onSensor={() => {}} logOpen={false} onLog={() => {}}
                  session={session} setup={setupNew} telemetry={telemetry} history={history}
                  run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
     </Shell>
@@ -702,6 +742,9 @@ createRoot(document.getElementById("root")!).render(
     {control("Fly · idle, no radio", { state: "idle", session_id: null, message: null, checks: [], health_test: null,
       radio: { state: "searching", message: "No Crazyradio found. Plug the dongle in, directly rather than through a hub.", hardware_id: null } },
       undefined, { telemetry: { values: {}, height_m: null, positioned: false, at: 0 }, history: [] })}
+    {/* 2026-12-05: Sign in, its password with the eye button. */}
+    {control("Fly · signed out", { state: "signed_out", operator: null, session_id: null, message: null,
+                                   checks: [], health_test: null })}
     {control("Fly · checks failed", { state: "checks_failed" })}
     {control("Control · awaiting confirmation", { state: "awaiting_confirmation" })}
     {control("Control · retry required", {
@@ -710,6 +753,8 @@ createRoot(document.getElementById("root")!).render(
     })}
     {control("Control · Auto, ready", { state: "ready", mode: "manual", assisted: true, message: null })}
     {control("Auto · ① Mission list", { state: "idle", mode: "auto", assisted: true, message: null, checks: [], health_test: null })}
+    {/* 2026-12-05: the Hover test is back in ① Plan; a ready session shows its height and hold. */}
+    {control("Auto · ① Mission list, session ready", { state: "ready", mode: "auto", assisted: true, message: null, retry_required: false })}
     {control("Auto · ① Mission editor", { state: "idle", mode: "auto", assisted: true, message: null, checks: [], health_test: null },
              { step: 1, missionId: "m-long", view: "edit" })}
     {control("Auto · ② Check", { state: "awaiting_confirmation", mode: "auto", assisted: true, message: null },

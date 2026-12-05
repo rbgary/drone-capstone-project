@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The session's temperature range is shown in the chosen unit.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
 // Page 12: flights named by flightLabel, results by flightOutcomeLabel; Refresh in the card header.
@@ -19,6 +22,7 @@ import { Button, Message, PageHeader, Panel, Spinner, Stat, StatusDot } from "@/
 import { WINDOWS, WINDOW_VARIABLES } from "@/pages/windows/SensorWindow";
 import { flightLabel, useMissionNames } from "./AllFlights";
 import { NAV_GROUPS } from "@/components/nav-items";
+import { convertTemp, tempSymbol, useTempUnit } from "@/lib/tempUnit";
 
 /** The kind of flight, for its badge and label (redesign v3 page 13): a
  *  mission, the hover test, or Manual — an icon in the badge, not the number
@@ -138,6 +142,8 @@ function SessionDetailBody({ record, mode, onPlay, names }: {
   names: Map<string, string>;
 }) {
   const s = record.summary;
+  // temp_min_c / temp_max_c are the drone's raw °C; shown in the chosen unit.
+  const [unit] = useTempUnit();
   return (
     <>
       <PageHeader title={`Session · ${formatDateTime(record.started_at)}`}>
@@ -156,8 +162,8 @@ function SessionDetailBody({ record, mode, onPlay, names }: {
         <Stat label="Battery start" value={s.battery_start_v} unit="V" />
         <Stat label="Battery lowest" value={s.battery_min_v} unit="V" />
         <Stat label="Highest" value={s.max_height_m} unit="m" />
-        <Stat label="Temperature" value={s.temp_min_c != null ? `${formatNumber(s.temp_min_c, 1)}–${formatNumber(s.temp_max_c, 1)}` : null}
-              unit="°C" />
+        <Stat label="Temperature" value={s.temp_min_c != null ? `${formatNumber(convertTemp(s.temp_min_c, "C", unit), 1)}–${formatNumber(convertTemp(s.temp_max_c, "C", unit), 1)}` : null}
+              unit={tempSymbol(unit)} />
       </section>
 
       <Panel title={`Flights in this session · ${record.flights.filter((f) => !mode || f.mode === mode).length}`}>

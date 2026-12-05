@@ -1,3 +1,8 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records Set up & health and Live sensors as two sidebar entries,
+the default mode back to Auto, Settings without the DPP switch, the temperature unit, and the
+dashboard link in the sidebar and on a flight's page.
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the startup screen filling the window (redesign v3 page 1)
 and where Fly differs from the mockup on purpose (pages 2–3, 6).
@@ -38,10 +43,14 @@ as before, and each old page lives on inside a place):
                flow on it — the same as choosing it in Auto's step 1.
   Flights      Sessions and Playback as two views (pages/flights/), the same
                two lists, never merged: they read different stores.
-  Drone        Set up, and the five live sensor windows as five choices on
-               one page (pages/drone/).
-  Settings     the DPP switch (moved from Control's header, its own rules and
-               note unchanged), dark mode, the dashboard link, the account.
+  Set up & health  Set up, the hover and motor tests, position (pages/drone/).
+  Live sensors     the five live sensor windows as five choices on one page.
+               These two were one "Drone" entry with a toggle inside until
+               2026-12-05, and Live sensors went unnoticed; now each is an
+               entry in the same list as Fly, Missions and Flights.
+  Settings     the account, dark mode, the temperature unit. The DPP switch
+               was here until 2026-12-05 and is gone: every flight is
+               processed once it lands (../pipeline/data-pipeline.txt).
 
 FLY'S LAYOUT (the approved v3 design, 2026-12-02): the title, a status line
 and the four actions (ActionRail layout="row") in the header; LEFT — Get
@@ -152,7 +161,7 @@ WHERE IT LIVES
   desktop/src/measure.ts                 the layout measurement (see below)
   desktop/src/pages/home/                Fly's getting-started block
   desktop/src/pages/flights/             Flights: Sessions | All flights
-  desktop/src/pages/drone/               Drone: Set up | Live sensors
+  desktop/src/pages/drone/               Set up & health, and Live sensors
   desktop/src/pages/settings/            Settings
   desktop/src/pages/control/             the session flow, both modes, and:
                                            ConsolePane      the console (Vitals)
@@ -417,13 +426,59 @@ session, cleared however the attempt ends. Before that, the window rendered the
 signed-out page and swapped it for the operator's account a second later.
 
 
+THE WEB DASHBOARD LINK (2026-12-05). Out of Settings — it is a place to go,
+not a preference, and nobody looks under Settings to go somewhere. Why one goes:
+every laptop's flights (this one holds its own), results to compare and
+share with someone who has no desktop app, notifications, and the live view
+and mission queue away from the laptop. So it is where those needs arise:
+  - the sidebar's foot, "Web dashboard ↗" beside Settings (components/
+    Sidebar.tsx DashboardButton): always one click; ↗ because it leaves the app
+  - a flight's page, "Open on the web ↗" beside Results and Replay
+    (pages/flights/FlightPage.tsx): that flight's page on the web — the one to
+    share. No per-flight upload state exists here, so the button's title says a
+    flight still uploading appears there once it is sent
+  - "View all in the dashboard" on Flights and a sensor window's log, as before
+Not on Fly: nothing should send the operator to a browser mid-flight.
+
+
+THE TEMPERATURE UNIT (2026-12-05)
+
+One setting, °C or °F (lib/tempUnit.ts), remembered on this machine and set
+from Settings or from any °C/°F toggle — they all move together. It decides:
+
+  - THE ROOM TEMPERATURE you enter before a flight (components/TempUnit.tsx
+    RoomTempField, on Manual's keys card, Auto's ⑤ Fly and the Hover test): a
+    number and the toggle, sent to the agent as "<number>F" or "<number>C".
+    That unit is the unit the flight is STORED in (../supabase/data-model.txt).
+    It was free text ("74F or 22C") until this date, and a missing letter
+    silently meant °C, so "55" meant as °F was stored as 55 °C. A value the
+    agent would refuse is said under the field, in the agent's own words, and
+    holds Start motors, Start mission and Fly hover test until it is fixed.
+  - EVERY TEMPERATURE ON SCREEN, converted for display only: Fly's Live card,
+    the Environment window (its chart has a toggle), its past-sessions log, a
+    session's temperature range, the replay's chart (toggle) and "At this
+    moment", and a flight's readings per point (toggle). The drone's sensor is
+    always °C; a recorded flight is in its own temp_unit; both convert here.
+
+FINDINGS TOO (pipeline version 5): a finding's sentence is written by the
+agent in the flight's own unit, and since 2026-12-05 also as
+sentence_template, its two temperatures left as {peak} and {delta}
+(../pipeline/interpret.txt). lib/tempUnit.ts findingSentence fills them in the
+window's unit — as DIFFERENCES, × 9/5 or × 5/9, never ± 32 — and a point's
+reasons, which quote the sentence, follow it. An older finding has no
+template: it is shown as written, with "Figures in °C, as recorded." beside
+it. Titles carry no numbers. The numbers are never found inside the words:
+rewriting text is how a wrong figure would appear.
+
+
 WHEN A LOG LOOKS EMPTY
 
 Every history view follows the Auto/Manual toggle. The toggle started on Auto
 until 2026-09-23, and an operator whose flights were all manual therefore saw
 "no sessions" on every log page with 45 readings sitting on disk (2026-09-17).
-THE DEFAULT IS NOW MANUAL (../backend/sessions-and-modes.txt), which removes the
-usual cause rather than only its symptom. The views still
+The default was Manual from 2026-09-23 to remove that cause; it is AUTO again
+since 2026-12-05 (../backend/sessions-and-modes.txt), so the hidden-count
+link below is what keeps a Manual-only history findable. The views still
 count what the filter hid and offer it — "2 manual sessions are hidden by the
 Auto toggle · Show every session" — and each page's heading carries the link
 that opens the web dashboard in the operator's browser, which holds every flight
@@ -630,9 +685,8 @@ gauge photos are uploaded or declined with a reason (../pipeline/gauge.txt,
 4b). It is the only modal with no way to dismiss it.
 
 END SESSION IS NOT RED (2026-11-29), in the strip or the Actions rail: ending
-is how a good day finishes, not an emergency. Red is the Emergency stop's. The DPP SWITCH itself is
-in the page header, beside Recent sessions, in Auto and Manual alike — on by
-default (2026-10-09).
+is how a good day finishes, not an emergency. Red is the Emergency stop's. (The DPP switch that once
+sat in the page header was removed from the app on 2026-12-05.)
 
 
 DELIBERATE DIVERGENCES FROM web/

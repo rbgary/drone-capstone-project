@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A point's and an obstacle's Remove ask first when the press
+// selected the card (CardRemoveButton).
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: one-row header (← Missions, the name, Cancel, Save); points outside
 // the flyable space say so in the list.
@@ -58,7 +62,7 @@ import { isRoomObject, sameHandle, type Handle } from "./PlanCanvas";
 import { RoomMap } from "./RoomMap";
 import { outsideSpace, type SpaceLayer } from "./space";
 import { SplitPane } from "@/components/SplitPane";
-import { CardState, CARD_ATTR, ObjectCard } from "./ObjectCard";
+import { CardRemoveButton, CardState, CARD_ATTR, ObjectCard } from "./ObjectCard";
 import { FenceFields, ObstacleFields, PointFields } from "./shapeFields";
 
 /** Side by side, with a divider, from this editor width; stacked below it. */
@@ -674,7 +678,7 @@ function ObstacleRow({ obstacle, box, selected, onSelect, onChange, onRemove }: 
                    onChange={(label) => onChange({ ...obstacle, label: label || null })} width="w-40" />
         <div className="flex items-center gap-2">
           <CardState selected={selected} />
-          <SmallButton tone="danger" onClick={onRemove}>Remove</SmallButton>
+          <CardRemoveButton name={obstacle.label ?? kind} onRemove={onRemove} />
         </div>
       </div>
       <ObstacleFields obstacle={obstacle} box={box} onChange={onChange} locked={!selected} />
@@ -880,7 +884,7 @@ function PointRow({ point: p, index, count, flagged, skipped, ends, explicitEnd,
                        title={explicitEnd ? "Clear the end point — fly every point" : "End the flight here; later points are not flown"}>
             {explicitEnd ? "End ✓" : "End here"}
           </SmallButton>
-          <SmallButton tone="danger" onClick={onRemove}>Remove</SmallButton>
+          <CardRemoveButton name={p.id} onRemove={onRemove} />
         </div>
       </div>
       {(ends || skipped) && (

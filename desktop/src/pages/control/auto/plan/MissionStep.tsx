@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). chooseSaved: on Fly, a mission saved in the editor is chosen.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 10: the mission list is one rounded card of
 // rows with a status pill beside Edit, a plain Room label, and an optional note under the list.
@@ -60,7 +63,10 @@ export function dronePosition(telemetry: Telemetry | null): XY | null {
   return x === undefined || y === undefined ? null : [x, y];
 }
 
-export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, heightClass, aside, listNote, onEditing }: {
+export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, heightClass, aside, listNote, onEditing, chooseSaved = false }: {
+  /** Fly's ①: a mission saved in the editor is the one chosen (2026-12-05) —
+   *  building a new one used to leave the old one chosen. Not on Missions. */
+  chooseSaved?: boolean;
   /** Told when the editor opens and closes — ① Plan fills the window for it
    *  (redesign v3 page 11). */
   onEditing?: (editing: boolean) => void;
@@ -151,6 +157,7 @@ export function MissionStep({ run, telemetry, selectedId, onUse, openEditor, hei
           void load();
           setJustSaved({ id: saved.id, name: saved.name, revision: saved.revision });
           setView({ kind: "list" });
+          if (chooseSaved) onUse(saved);
         }}
       />
     );

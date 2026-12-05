@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). --ambient and --reference are checked as read, in plain words.
+
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The reader's failure answer is plain words: a disk error
 # without its errno or path (v3 page 8).
@@ -76,10 +79,20 @@ def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--uri", default=core.DEFAULT_URI, help="Crazyflie radio URI")
 
 
+def _temperature(text: str) -> str:
+    """An --ambient or --reference value, checked as it is read: a refusal is
+    argparse's usage line and the plain words, never a traceback."""
+    try:
+        parse_ambient(text)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+    return text
+
+
 def _add_flight_common(p: argparse.ArgumentParser) -> None:
     _add_common(p)
     p.add_argument(
-        "--ambient", default="22C",
+        "--ambient", default="22C", type=_temperature,
         help="room temperature, e.g. 74F or 22C. The unit you use here is the "
              "unit every temperature in this flight is stored in.",
     )
@@ -207,9 +220,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="the temperature correction on the bench: sensors only, motors never armed")
     _add_common(thermal)
     thermal.add_argument("--minutes", type=float, default=10.0, help="how long to record")
-    thermal.add_argument("--ambient", default="22C",
+    thermal.add_argument("--ambient", default="22C", type=_temperature,
                          help="room temperature to seed the correction, e.g. 74F or 22C")
-    thermal.add_argument("--reference", default=None,
+    thermal.add_argument("--reference", default=None, type=_temperature,
                          help="a reference thermometer's reading, e.g. 74.2F — "
                               "the summary's error is measured against it")
     thermal.add_argument("--out", type=Path, default=None, help="CSV path (default: "

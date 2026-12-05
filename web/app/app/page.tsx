@@ -1,9 +1,15 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The latest temperature in the reader's unit, with a °C/°F toggle.
+
 import Link from "next/link";
 import { getDashboardSummary } from "@/lib/queries";
 import { EmptyState, Stat } from "@/components/ui/states";
 import { FLIGHTS, PLAN, SETUP } from "@/lib/routes";
 import { batteryStatus } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
+import { convertTempOrNull, tempSymbol } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Dashboard" };
 
@@ -13,7 +19,9 @@ export default async function DashboardPage() {
 
   const lastRow = telemetry.at(-1) ?? null;
   const battery = lastRow?.battery_v ?? null;
-  const unit = latest?.temp_unit ?? "C";
+  // Stored in the flight's unit; shown in the reader's (lib/temperature.ts).
+  const unit = await getTempUnit();
+  const temp = convertTempOrNull(lastRow?.corrected_temp, latest?.temp_unit, unit);
 
   if (!latest) {
     return (
@@ -42,12 +50,15 @@ export default async function DashboardPage() {
             <LocalTime iso={latest.started_at} />
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <TempUnitToggle unit={unit} />
         <Link
           href={PLAN}
           className="inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 font-medium text-[var(--on-primary)]"
         >
           Plan a mission
         </Link>
+        </div>
       </header>
 
       <section
@@ -66,13 +77,9 @@ export default async function DashboardPage() {
           }
         />
         <Stat
-          label={`Temperature (${unit})`}
-          value={
-            lastRow?.corrected_temp != null
-              ? lastRow.corrected_temp.toFixed(1)
-              : null
-          }
-          unit={`°${unit}`}
+          label="Temperature"
+          value={temp != null ? temp.toFixed(1) : null}
+          unit={tempSymbol(unit)}
           hint="Corrected for onboard heat"
         />
         <Stat

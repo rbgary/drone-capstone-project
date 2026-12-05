@@ -1,3 +1,8 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). setProcessing removed with the DPP switch; a finding's unit,
+// delta, peak and sentence_template (pipeline v5). The key help says the map's arrows, not the
+// room's forward.
+
 // This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). GaugePhoto carries the lights reading (green ok, red danger).
 
@@ -148,6 +153,14 @@ export type PipelineFinding = {
   severity: "info" | "warning" | "critical";
   title: string;
   sentence: string;
+  /** The flight's unit, "C" or "F" (or "hPa" for pressure). */
+  unit?: string;
+  /** "on average" and "at its peak", signed, in `unit` (peak: pipeline v5). */
+  delta?: number;
+  peak?: number;
+  /** `sentence` with its temperatures as {peak} and {delta} — pipeline v5,
+   *  said in the window's unit by lib/tempUnit.ts findingSentence. */
+  sentence_template?: string;
   t_start_s: number;
   t_end_s: number;
   point_ids: string[];
@@ -692,8 +705,6 @@ export const api = {
     command<{ blockers: MissionBlocker[] }>("/session/program/blockers", undefined, "GET"),
   missionBlockers: (missionId: string) =>
     command<{ blockers: MissionBlocker[] }>(`/missions/${encodeURIComponent(missionId)}/blockers`, undefined, "GET"),
-  /** The DPP switch for this session. */
-  setProcessing: (on: boolean) => command<Session>("/session/processing", { on }),
   /** Which way the arrow keys move the drone. Works in the air. */
   setKeyFrame: (frame: KeyFrameChoice) => command<Session>("/controls/frame", { frame }),
   /** "I'm here": the drone's position now becomes the operator's spot. */
@@ -1074,8 +1085,8 @@ export class LiveConnection {
  * hold-to-activate with no keyboard shortcut at all.
  */
 export const KEY_LABELS: { keys: { label: string; field?: keyof Intent }[]; action: string }[] = [
-  { keys: [{ label: "↑", field: "forward" }, { label: "↓", field: "back" }], action: "Away from you / back (Room: the room's forward / back)" },
-  { keys: [{ label: "←", field: "left" }, { label: "→", field: "right" }], action: "Round to your left / right (Room: the room's left / right)" },
+  { keys: [{ label: "↑", field: "forward" }, { label: "↓", field: "back" }], action: "Away from you / back (Room: the map's F / B arrows)" },
+  { keys: [{ label: "←", field: "left" }, { label: "→", field: "right" }], action: "Round to your left / right (Room: the map's L / R arrows)" },
   { keys: [{ label: "W", field: "up" }, { label: "S", field: "down" }], action: "Rise / descend, gently" },
   { keys: [{ label: "A", field: "yaw_left" }, { label: "D", field: "yaw_right" }], action: "Rotate left / right" },
   { keys: [{ label: "L" }], action: "Land gracefully" },

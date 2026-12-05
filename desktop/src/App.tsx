@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Set up & health and Live sensors are two places in the sidebar, not one Drone page;
+// Set up & health's hover test button opens Fly in Auto at step 1.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen fills the window.
 // Plain operator text: no bare "Something went wrong"; the log path is labelled "Log file".
@@ -61,7 +65,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { StartupPage } from "@/pages/startup/StartupPage";
 import { type WindowKey } from "@/pages/windows/SensorWindow";
 import { FlightsPage, type FlightsView } from "@/pages/flights/FlightsPage";
-import { DronePage, type DroneView } from "@/pages/drone/DronePage";
+import { DronePage } from "@/pages/drone/DronePage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
 import type { FlowStart } from "@/pages/control/auto/MissionFlow";
@@ -77,15 +81,15 @@ const HISTORY_LIMIT = HISTORY_S * 10;      // 10 Hz
 export type History = { t: number; values: Record<string, number>; height_m: number | null }[];
 
 /** The places in the sidebar (redesign v3, 2026-12-02). */
-export type Page = "fly" | "missions" | "flights" | "drone" | "settings";
+export type Page = "fly" | "missions" | "flights" | "setup" | "sensors" | "settings";
 
 /**
  * Where a button can send the operator: a place, or one of the old page names,
- * which still mean exactly where they used to — "setup" is Drone › Set up,
- * "sessions" is Flights › Sessions, "playback" is Flights › All flights, a
- * sensor window's key is Drone › Live sensors on that window.
+ * which still mean exactly where they used to — "sessions" is Flights ›
+ * Sessions, "playback" is Flights › All flights, a sensor window's key is
+ * Live sensors on that window.
  */
-export type Destination = Page | "home" | "control" | "setup" | "sessions" | "playback" | WindowKey;
+export type Destination = Page | "home" | "control" | "sessions" | "playback" | WindowKey;
 
 /** A command, and what to call it in the log. */
 export type Run = (action: () => Promise<unknown>, label?: string) => Promise<void>;
@@ -97,13 +101,12 @@ export default function App() {
   const [history, setHistory] = useState<History>([]);
   const [connected, setConnected] = useState(false);
   const [page, setPageState] = useState<Page>("fly");
-  // Views and drill-downs within a page: Flights' list and one session, Drone's
-  // view and sensor window and that window's history log.
+  // Views and drill-downs within a page: Flights' list and one session, Live
+  // sensors' window and that window's history log.
   const [flightsView, setFlightsView] = useState<FlightsView>("sessions");
   const [sessionId, setSessionId] = useState<string | null>(null);
   // A flight to open inside that session — View results on gauge photos.
   const [openFlightId, setOpenFlightId] = useState<string | null>(null);
-  const [droneView, setDroneView] = useState<DroneView>("setup");
   const [sensor, setSensor] = useState<WindowKey>("flight");
   const [logOpen, setLogOpen] = useState(false);
   // A mission picked on the Missions page opens Fly's flow on it.
@@ -114,11 +117,10 @@ export default function App() {
     setLogOpen(false);
     switch (to) {
       case "home": case "control": case "fly": setPageState("fly"); break;
-      case "setup": setDroneView("setup"); setPageState("drone"); break;
       case "sessions": setFlightsView("sessions"); setPageState("flights"); break;
       case "playback": setFlightsView("all"); setPageState("flights"); break;
       case "flight": case "power": case "environment": case "motion": case "positioning":
-        setSensor(to); setDroneView("sensors"); setPageState("drone"); break;
+        setSensor(to); setPageState("sensors"); break;
       default: setPageState(to);
     }
   }, []);
@@ -436,12 +438,18 @@ export default function App() {
                            sessionId={sessionId} onSelectSession={(id) => { setSessionId(id); setOpenFlightId(null); }}
                            openFlightId={openFlightId}
                            session={session} run={run} />
-            ) : page === "drone" ? (
-              <DronePage view={droneView} onView={(v) => { setDroneView(v); setLogOpen(false); }}
+            ) : page === "setup" || page === "sensors" ? (
+              <DronePage view={page}
                          sensor={sensor} onSensor={(k) => { setSensor(k); setLogOpen(false); }}
                          logOpen={logOpen} onLog={setLogOpen}
                          session={session} setup={setupState} telemetry={telemetry} history={history}
                          run={run} onGo={setPage} refreshKey={historyKey} mode={viewMode}
+                         // The Hover test is in Auto's ① Plan, as Missions opens it.
+                         onHoverTest={() => {
+                           if (viewMode !== "auto") setMode("auto");
+                           setFlyStart({ step: 1 });
+                           setPage("fly");
+                         }}
                          logLines={logLines} onClearLog={clearLog} />
             ) : (
               <SettingsPage session={session} run={run} />

@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the password fields' show/hide eye on web and desktop.
+
 ACCOUNTS AND ROLES — one account, both apps
 ===========================================
 
@@ -19,6 +22,11 @@ WHERE IT LIVES
   backend/agent/dronedeck/sync/cloud.py        the agent's sign-in
   desktop/src/ControlPage.tsx                    the desktop sign-in form
   web/components/ui/login-form.tsx               the web sign-in form
+  web/components/ui/password-input.tsx           its password field, with an eye button
+                                                 that shows what was typed (2026-12-05);
+                                                 the desktop Sign in has the same one
+                                                 (desktop/src/components/PasswordInput.tsx).
+                                                 Shown, spellcheck and autocorrect stay off.
   desktop/src-tauri/src/lib.rs                   which project the app points at
 
 

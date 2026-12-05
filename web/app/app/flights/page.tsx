@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The room temperature column in the reader's unit, with a °C/°F toggle.
+
 import Link from "next/link";
 import { getRecentFlights } from "@/lib/queries";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
@@ -6,11 +9,15 @@ import { FLIGHTS, PLAN } from "@/lib/routes";
 import { flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
 import { Owner } from "@/components/ui/owner";
+import { formatTemp } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Flights" };
 
 export default async function FlightsPage() {
   const flights = await getRecentFlights(50);
+  const unit = await getTempUnit();
 
   if (flights.length === 0) {
     return (
@@ -37,6 +44,7 @@ export default async function FlightsPage() {
       <PageHeader
         title="Flights"
         description="Every flight the agent has recorded, newest first."
+        action={<TempUnitToggle unit={unit} />}
       />
 
       <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
@@ -78,9 +86,8 @@ export default async function FlightsPage() {
                   <Owner who={flight} />
                 </td>
                 <td className="tabular px-4 py-3">
-                  {flight.ambient_start != null
-                    ? `${flight.ambient_start.toFixed(1)}°${flight.temp_unit}`
-                    : "—"}
+                  {/* Entered in the flight's unit; shown in the reader's. */}
+                  {formatTemp(flight.ambient_start, flight.temp_unit, unit) ?? "—"}
                 </td>
                 <td className="tabular px-4 py-3">
                   {/* Lighthouse z = 0 is not the floor, so the captured ground

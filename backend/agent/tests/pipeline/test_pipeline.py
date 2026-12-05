@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). PIPELINE_VERSION is 5.
+
 """Loading a flight, running the stages once over the whole flight (contract v3),
 a verdict per inspection point, surviving a stage that fails or breaks the
 contract, and saving the result."""
@@ -82,7 +85,7 @@ class TestRunning:
         assert [p.verdict for p in result.points] == ["normal", "normal", "insufficient_data"]
         assert result.stages == {"clean": "robust@1", "classify": "blocks@1",
                                  "interpret": "findings@1"}
-        assert result.pipeline_version == "4"
+        assert result.pipeline_version == "5"
         saved = json.loads(Path(where).read_text())
         assert saved["flight_id"] == FLIGHT
         assert saved["summary"]["_transit"] == {"readings": 280}

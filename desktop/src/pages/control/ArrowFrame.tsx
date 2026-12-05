@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The Room button's tooltip points at the map's F arrow.
+
 /**
  * Which way the arrow keys move the drone — chosen here, said here.
  *
@@ -42,7 +45,7 @@ export function ArrowFrame({ session, run }: { session: Session; run: Run }) {
           </SmallButton>
           <SmallButton pressed={controls.key_frame === "room"}
                        onClick={() => void run(() => api.setKeyFrame("room"), "Arrows in room directions")}
-                       title="↑ is the room's forward, set with the base stations — whichever way its nose points">
+                       title="↑ flies the way the F arrow on the map points, whichever way its nose points">
             Room
           </SmallButton>
         </div>

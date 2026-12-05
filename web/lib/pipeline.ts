@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). An anomaly's mark says its sentence in the reader's temperature unit.
+
 /**
  * The data pipeline's result, as the web reads it from public.pipeline_results
  * and public.pipeline_findings (migration 20261009000016) — the shapes the
@@ -9,6 +12,7 @@
  */
 
 import type { Json } from "@/types/database";
+import { findingSentence, type TempUnit } from "@/lib/temperature";
 
 export type Severity = "info" | "warning" | "critical";
 
@@ -153,6 +157,7 @@ export type Mark = {
 type FindingLike = {
   id: string; signal: string; severity: string; start_index: number; end_index: number;
   t_start_s: number; t_end_s: number; title: string; sentence: string;
+  unit: string; sentence_template?: string | null; peak?: number | null; delta?: number | null;
 };
 
 /** The columns each signal's anomaly tints. */
@@ -161,13 +166,15 @@ const ANOMALY_COLUMNS: Record<string, string[]> = {
   pressure: ["station_pressure_hpa"],
 };
 
-export function anomalyMarks(findings: readonly FindingLike[]): Mark[] {
+/** `shown`: the reader's temperature unit, which the sentence is said in (lib/temperature.ts). */
+export function anomalyMarks(findings: readonly FindingLike[], shown?: TempUnit): Mark[] {
   return findings.map((f) => ({
     id: f.id, kind: "anomaly" as const,
     group: f.signal === "pressure" ? "pressure" as const : "temperature" as const,
     severity: severityOf(f.severity), start: f.start_index, end: f.end_index,
     tStart: f.t_start_s, tEnd: f.t_end_s,
-    columns: ANOMALY_COLUMNS[f.signal] ?? [], title: f.title, body: f.sentence,
+    columns: ANOMALY_COLUMNS[f.signal] ?? [], title: f.title,
+    body: shown ? findingSentence(f, shown) : f.sentence,
   })).sort((a, b) => a.start - b.start);
 }
 
@@ -259,8 +266,9 @@ export function timesOf(rows: readonly { [key: string]: unknown }[],
 /** Everything a table marks for one flight or session: its anomalies and the
  *  cleaner's flags as spans. */
 export function marksOf(findings: readonly FindingLike[], flags: readonly Flag[],
-                        rows: readonly { [key: string]: unknown }[], indexKey = "index"): Mark[] {
-  return [...anomalyMarks(findings), ...faultMarks(flags, timesOf(rows, indexKey))]
+                        rows: readonly { [key: string]: unknown }[], indexKey = "index",
+                        shown?: TempUnit): Mark[] {
+  return [...anomalyMarks(findings, shown), ...faultMarks(flags, timesOf(rows, indexKey))]
     .sort((a, b) => a.start - b.start);
 }
 

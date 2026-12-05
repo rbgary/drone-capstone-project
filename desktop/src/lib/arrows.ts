@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Room mode's words point at the map's F, B, L and R arrows.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -41,7 +44,7 @@ export function arrowWords(controls: Controls, assisted: boolean): ArrowWords {
   if (!live) {
     if (controls.key_frame === "room") {
       return { short: CHOICE.room, warn: false,
-        line: "↑ = the room's forward." };
+        line: "↑ = the way F points on the map." };
     }
     return { short: CHOICE.operator, warn: false,
       line: controls.operator
@@ -60,12 +63,12 @@ export function arrowWords(controls: Controls, assisted: boolean): ArrowWords {
         // spot — so that case is said calmly; near YOU is worth the ▲.
         return live.operator_source === "takeoff"
           ? { short: "room", warn: false,
-              line: "Near its takeoff spot: the arrows use the room's directions until it is 0.6 m out, then ↑ is away from there." }
+              line: "Near its takeoff spot: the arrows follow the map's F, B, L and R until it is 0.6 m out, then ↑ is away from there." }
           : { short: "near you", warn: true,
-              line: "Close to you, “away” has no clear direction: the arrows use the room's until it is 0.6 m out." };
+              line: "Close to you, “away” has no clear direction: the arrows follow the map's F, B, L and R until it is 0.6 m out." };
       }
       return { short: CHOICE.room, warn: false,
-        line: "↑ is the room's forward, whichever way the nose points." };
+        line: "↑ is the way F points on the map, whichever way the nose points." };
     case "takeoff":
       return { short: "nose", warn: false,
         line: "↑ = nose at takeoff. Shift reverses." };

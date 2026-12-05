@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Every temperature in the reader's unit, with a °C/°F toggle; findings said in it too.
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -25,6 +28,9 @@ import { LocalTime } from "@/components/ui/local-time";
 import { FindingsList } from "@/components/processing/findings";
 import { FlightProcessing } from "@/components/processing/flight-processing";
 import { OwnerStat } from "@/components/ui/owner";
+import { convertTempOrNull, tempRowsIn, tempSymbol } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Flight" };
 
@@ -51,15 +57,22 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
   const result = results.rows[0] ?? null;
   // The anomalies, marked where they show: their readings in the table and
   // each card's own excerpt.
-  const readingMarks = marksOf(findings.rows, result ? readFlags(result.flags) : [], telemetry);
+  // Stored in the flight's own unit (flight.temp_unit); shown in the reader's
+  // (lib/temperature.ts). The excerpts below keep the stored rows: the finding
+  // cards convert them with the finding's own unit.
+  const unit = await getTempUnit();
+  const readingMarks = marksOf(findings.rows, result ? readFlags(result.flags) : [], telemetry,
+                               "index", unit);
   const excerpts = excerptsFor(findings.rows, () => (result ? readTracks(result.tracks) : []),
     Object.fromEntries(findings.rows.map((f) => [
       f.id, telemetry.filter((r) => r.index >= f.start_index && r.index <= f.end_index)])));
 
-  const unit = flight.temp_unit;
-  const first = telemetry[0]?.recorded_at;
+  const sym = tempSymbol(unit);
+  const shownRows = tempRowsIn(telemetry, flight.temp_unit, unit);
+  const ambient = convertTempOrNull(flight.ambient_start, flight.temp_unit, unit);
+  const first = shownRows[0]?.recorded_at;
   // Only the columns the charts use cross into the client bundle.
-  const series = telemetry.map((r) => ({
+  const series = shownRows.map((r) => ({
     t: first ? Math.round(elapsedSeconds(r.recorded_at, first) * 10) / 10 : 0,
     raw_temp: r.raw_temp,
     corrected_temp: r.corrected_temp,
@@ -92,6 +105,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
               label={flightStatusLabel(flight.status)}
             />
           }
+          action={<TempUnitToggle unit={unit} />}
         />
       </div>
 
@@ -116,8 +130,8 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
         <Stat label="Samples" value={telemetry.length.toLocaleString()} />
         <Stat
           label="Ambient at launch"
-          value={flight.ambient_start != null ? flight.ambient_start.toFixed(1) : null}
-          unit={`°${unit}`}
+          value={ambient != null ? ambient.toFixed(1) : null}
+          unit={sym}
         />
         <Stat
           label="Ground reference"
@@ -139,16 +153,16 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
           </p>
         ) : !result ? (
           <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
-            This flight has not been processed. Process flights (DPP), at the top of the desktop
-            app&apos;s Control page, was off when it flew — press Process this flight there; the result
-            uploads here.
+            This flight has not been processed yet. Every flight is processed once it lands and its
+            result uploads here; a flight recorded while processing was switched off can be processed
+            from the desktop app (Process this flight).
           </p>
         ) : findings.rows.length === 0 ? (
           <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm">
             Nothing in this flight departed from what was expected.
           </p>
         ) : (
-          <FindingsList findings={findings.rows} excerpts={excerpts} />
+          <FindingsList findings={findings.rows} excerpts={excerpts} shown={unit} />
         )}
         {result && flight.session_id && (
           <p className="text-sm">
@@ -164,13 +178,14 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
           <h2 id="processing-heading" className="text-lg font-semibold text-[var(--heading)]">
             Data processing
           </h2>
-          <FlightProcessing result={result} telemetry={telemetry} findings={findings.rows} />
+          <FlightProcessing result={result} telemetry={telemetry} findings={findings.rows}
+                            unit={flight.temp_unit} shown={unit} />
         </section>
       )}
 
       <section aria-labelledby="temp-heading" className="space-y-3">
         <h2 id="temp-heading" className="text-lg font-semibold text-[var(--heading)]">
-          Temperature (°{unit})
+          Temperature ({sym})
         </h2>
         <p className="text-sm text-[var(--muted)]">
           The raw sensor reads warm because the drone heats it. Corrected is what the
@@ -181,11 +196,11 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
           xKey="t"
           xLabel="Time (s)"
           xFormat="seconds"
-          yLabel={`°${unit}`}
+          yLabel={sym}
           series={[
-            { key: "raw_temp", label: "Raw", slot: 1, unit: `°${unit}` },
-            { key: "corrected_temp", label: "Corrected", slot: 2, unit: `°${unit}` },
-            { key: "ambient_est", label: "Ambient estimate", slot: 3, unit: `°${unit}` },
+            { key: "raw_temp", label: "Raw", slot: 1, unit: sym },
+            { key: "corrected_temp", label: "Corrected", slot: 2, unit: sym },
+            { key: "ambient_est", label: "Ambient estimate", slot: 3, unit: sym },
           ]}
         />
       </section>
@@ -252,7 +267,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
             Every anomaly and every reading the cleaner flagged, in time order — only the data each
             one is about is filled in. Show opens it in the readings below.
           </p>
-          <ErrorTable marks={readingMarks} rows={telemetry} table="flight-readings" unit={unit} />
+          <ErrorTable marks={readingMarks} rows={shownRows} table="flight-readings" unit={unit} />
         </section>
       )}
 
@@ -260,7 +275,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
         <h2 id="raw-heading" className="text-lg font-semibold text-[var(--heading)]">
           Raw readings
         </h2>
-        <RawReadings rows={telemetry} unit={unit} marks={readingMarks} id="flight-readings" />
+        <RawReadings rows={shownRows} unit={unit} marks={readingMarks} id="flight-readings" />
       </section>
     </div>
   );

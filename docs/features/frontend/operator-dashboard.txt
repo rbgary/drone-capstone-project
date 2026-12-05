@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the °C/°F toggle.
+
 OPERATOR DASHBOARD — the signed-in web app
 ==========================================
 
@@ -162,3 +165,7 @@ RELATED
 depends-on        ../pipeline/results.txt
                   the session and flight pages, the bell and /app/notifications
                   read the pipeline's results, findings and notifications
+
+TEMPERATURE UNIT (2026-12-05): a °C/°F toggle in the header of every page
+with a temperature; the choice is a cookie, so the server draws the page in it.
+See ../pipeline/results.txt, IN THE READER'S UNIT.

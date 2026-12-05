@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A temperature column is shown in the chosen unit, °C or °F.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: session rows in the body face, figures in tabular numbers.
 
@@ -14,6 +17,7 @@ import { endReasonLabel, formatDateTime, formatDuration, formatNumber, formatTim
 import { openDashboard } from "@/lib/web";
 import { Button, Message, Spinner, StatusDot } from "@/components/ui";
 import type { Variable } from "@/pages/windows/SensorWindow";
+import { convertTemp, tempSymbol, useTempUnit } from "@/lib/tempUnit";
 
 export const MODE_LABEL: Record<Mode, string> = { auto: "Auto", manual: "Manual" };
 export const OTHER_MODE: Record<Mode, Mode> = { auto: "manual", manual: "auto" };
@@ -205,6 +209,7 @@ export function ReadingsTable({ sessionId, variables, mode, limit = READINGS_SHO
   mode: Mode | null;
   limit?: number;
 }) {
+  const [tempUnit] = useTempUnit();
   const [state, setState] = useState<Load<SampleRow[]>>({ kind: "loading" });
   const load = useCallback(async () => {
     setState({ kind: "loading" });
@@ -255,7 +260,7 @@ export function ReadingsTable({ sessionId, variables, mode, limit = READINGS_SHO
               {variables.map((v) => (
                 <th key={v.name} scope="col" className="px-3 py-1.5 text-right font-semibold">
                   {v.label}
-                  {v.unit ? <span className="font-normal text-[var(--muted)]"> {v.unit}</span> : null}
+                  {v.unit ? <span className="font-normal text-[var(--muted)]"> {v.temp ? tempSymbol(tempUnit) : v.unit}</span> : null}
                 </th>
               ))}
             </tr>
@@ -265,7 +270,9 @@ export function ReadingsTable({ sessionId, variables, mode, limit = READINGS_SHO
               <tr key={`${row.recorded_at}-${i}`}>
                 <td className="whitespace-nowrap px-3 py-1">{formatTime(row.recorded_at)}</td>
                 {variables.map((v) => {
-                  const raw = row[v.name];
+                  const read = row[v.name];
+                  // The drone's °C, in the chosen unit (lib/tempUnit.ts).
+                  const raw = v.temp && typeof read === "number" ? convertTemp(read, "C", tempUnit) : read;
                   return (
                     <td key={v.name} className="px-3 py-1 text-right">
                       {formatNumber(typeof raw === "number" ? raw : null, v.digits ?? 2)}

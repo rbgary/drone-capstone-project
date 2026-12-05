@@ -1,7 +1,29 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A finding's sentence, change and readings in the reader's temperature unit.
+
 import Link from "next/link";
 import type { FindingRow } from "@/lib/queries";
 import { GROUPS, SEVERITY, clock, groupColor, groupTint, severityOf, unitSymbol, type ExcerptRow } from "@/lib/pipeline";
 import { MarkShape } from "@/components/ui/mark-legend";
+import {
+  convertDiff, convertTemp, findingNote, findingSentence, storedUnit, tempSymbol, type TempUnit,
+} from "@/lib/temperature";
+
+/**
+ * A finding's figures in the reader's unit (lib/temperature.ts). Pressure is
+ * hPa either way. A temperature READING converts as one (± 32); a DIFFERENCE —
+ * the change, a measured-minus-expected — converts × 9/5 or × 5/9 only.
+ */
+function figures(f: FindingRow, shown: TempUnit | undefined) {
+  const temp = f.signal === "temperature" && (f.unit === "C" || f.unit === "F");
+  const to = shown ?? storedUnit(f.unit);
+  return {
+    unit: temp ? tempSymbol(to) : unitSymbol(f.unit),
+    digits: f.signal === "pressure" ? 2 : 1,
+    value: (v: number) => (temp ? convertTemp(v, f.unit, to) : v),
+    diff: (v: number) => (temp ? convertDiff(v, f.unit, to) : v),
+  };
+}
 
 /**
  * What the data pipeline found: each stretch of a flight whose temperature or
@@ -21,10 +43,9 @@ import { MarkShape } from "@/components/ui/mark-legend";
 /** A stretch's readings, for the card (lib/pipeline excerptOf). */
 export type Excerpt = { rows: ExcerptRow[]; total: number; rawLabel: string };
 
-function Readings({ f, excerpt }: { f: FindingRow; excerpt: Excerpt }) {
-  const unit = unitSymbol(f.unit);
-  const digits = f.signal === "pressure" ? 2 : 1;
-  const n = (v: number | null) => (v === null ? "—" : v.toFixed(digits));
+function Readings({ f, excerpt, shown }: { f: FindingRow; excerpt: Excerpt; shown?: TempUnit }) {
+  const { unit, digits, value, diff } = figures(f, shown);
+  const n = (v: number | null) => (v === null ? "—" : value(v).toFixed(digits));
   if (excerpt.rows.length === 0) {
     return <p className="text-xs text-[var(--muted)]">The readings of this stretch are not on the web yet.</p>;
   }
@@ -49,7 +70,7 @@ function Readings({ f, excerpt }: { f: FindingRow; excerpt: Excerpt }) {
           </thead>
           <tbody>
             {excerpt.rows.map((r) => {
-              const d = r.measured !== null && r.expected !== null ? r.measured - r.expected : null;
+              const d = r.measured !== null && r.expected !== null ? diff(r.measured - r.expected) : null;
               return (
                 <tr key={r.index} className="border-t border-[var(--border)]">
                   <th scope="row" className="tabular px-2 py-1 font-normal">{r.index}</th>
@@ -74,14 +95,13 @@ function Readings({ f, excerpt }: { f: FindingRow; excerpt: Excerpt }) {
   );
 }
 
-function Change({ f }: { f: FindingRow }) {
-  const unit = unitSymbol(f.unit);
-  const digits = f.signal === "pressure" ? 2 : 1;
+function Change({ f, shown }: { f: FindingRow; shown?: TempUnit }) {
+  const { unit, digits, value, diff } = figures(f, shown);
   if (f.observed === null || f.expected === null) return null;
   return (
     <>
-      {f.observed.toFixed(digits)} {unit} measured against {f.expected.toFixed(digits)} {unit}{" "}
-      expected — {f.delta !== null && f.delta > 0 ? "+" : ""}{f.delta?.toFixed(digits)} {unit}
+      {value(f.observed).toFixed(digits)} {unit} measured against {value(f.expected).toFixed(digits)} {unit}{" "}
+      expected — {f.delta !== null && f.delta > 0 ? "+" : ""}{f.delta !== null ? diff(f.delta).toFixed(digits) : ""} {unit}
       {f.z !== null ? (f.z >= 100 ? ", far beyond the flight's noise"
         : `, ${Math.round(f.z)}× the flight's noise`) : ""}
     </>
@@ -96,8 +116,10 @@ function Where({ f }: { f: FindingRow }) {
   return <>{points}{place}</>;
 }
 
-export function FindingCard({ f, flight, excerpt, more }: {
+export function FindingCard({ f, flight, excerpt, more, shown }: {
   f: FindingRow;
+  /** The reader's temperature unit; absent, the finding's own. */
+  shown?: TempUnit;
   /** On a session page: which flight it is from, and its page. */
   flight?: { label: string; href: string };
   /** The stretch's readings, shown under the card's facts. */
@@ -119,7 +141,12 @@ export function FindingCard({ f, flight, excerpt, more }: {
           {GROUPS[group].label} · {sev.label}
         </span>
       </header>
-      <p className="text-sm">{f.sentence}</p>
+      {/* Said in the reader's unit from its template (pipeline v5); an older
+          finding as written, with its unit said when it differs. */}
+      <p className="text-sm">{shown ? findingSentence(f, shown) : f.sentence}</p>
+      {shown && findingNote(f, shown) && (
+        <p className="text-xs text-[var(--muted)]">{findingNote(f, shown)}</p>
+      )}
       <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-[var(--muted)]">When</dt>
         <dd>
@@ -137,9 +164,9 @@ export function FindingCard({ f, flight, excerpt, more }: {
         <dt className="text-[var(--muted)]">Where</dt>
         <dd><Where f={f} /></dd>
         <dt className="text-[var(--muted)]">Change</dt>
-        <dd><Change f={f} /></dd>
+        <dd><Change f={f} shown={shown} /></dd>
       </dl>
-      {excerpt && <Readings f={f} excerpt={excerpt} />}
+      {excerpt && <Readings f={f} excerpt={excerpt} shown={shown} />}
       {more && (
         <p className="text-sm">
           <Link href={more.href} className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -151,8 +178,10 @@ export function FindingCard({ f, flight, excerpt, more }: {
   );
 }
 
-export function FindingsList({ findings, flightOf, excerpts, moreOf }: {
+export function FindingsList({ findings, flightOf, excerpts, moreOf, shown }: {
   findings: FindingRow[];
+  /** The reader's temperature unit (lib/temperature-server.ts getTempUnit). */
+  shown?: TempUnit;
   flightOf?: (flightId: string) => { label: string; href: string } | undefined;
   excerpts?: Record<string, Excerpt>;
   moreOf?: (f: FindingRow) => { label: string; href: string } | undefined;
@@ -162,7 +191,7 @@ export function FindingsList({ findings, flightOf, excerpts, moreOf }: {
       {findings.map((f) => (
         <FindingCard key={f.id} f={f}
                      flight={f.flight_id ? flightOf?.(f.flight_id) : undefined}
-                     excerpt={excerpts?.[f.id]} more={moreOf?.(f)} />
+                     excerpt={excerpts?.[f.id]} more={moreOf?.(f)} shown={shown} />
       ))}
     </div>
   );
