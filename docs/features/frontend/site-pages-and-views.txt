@@ -6,7 +6,7 @@ WHAT IT IS
 Two things that shape the whole website:
 
 1. EVERY WORD ON THE VISITOR SITE IS EDITABLE at /admin/pages — Home, the two
-   setup guides and their index, Hardware, Apps, the Projects / Team / Gallery
+   setup guides and their index, Hardware, the Projects / Team
    headings, and the footer.
    Projects, team members and gallery albums have their own admin sections.
    Home's photos are editable too: the hero image and one per capability card
@@ -112,7 +112,13 @@ holding its setup wording, and the installers CI publishes for it.
 Both indexes read that list and draw the same card (components/site/ProductCard):
 
   /setup            a card per piece  ->  /setup/<slug>   its own guide
-  /apps             a card per piece  ->  /apps/<slug>    its downloads
+
+/apps was REMOVED on 2026-12-05. Nothing has been published to download since
+CI stopped building installers (2026-09-25), so both its cards only pointed at
+the setup guides — a second copy of /setup. /apps and /apps/<slug> redirect to
+/setup and /setup/<slug> (web/next.config.ts). DownloadButtons inside a guide
+is kept for when installers return. The Gallery was removed the same day:
+see gallery.txt.
 
 /setup/hardware is a real page, not a product slug — a static route beats the
 dynamic one, which is why the parts page still works.

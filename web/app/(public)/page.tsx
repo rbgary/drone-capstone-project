@@ -1,11 +1,13 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import { PROSE_COLUMN, SITE_CONTAINER } from "@/lib/layout";
 import Image from "next/image";
 import Link from "next/link";
 import { PartCards, StatusTag } from "@/components/site/PartCards";
 import { Wordmark } from "@/components/site/Wordmark";
-import { getPageContent, getPublishedAlbums } from "@/lib/queries";
-import { GALLERY, galleryPath, OPERATOR_HOME, PROJECTS, TEAM } from "@/lib/routes";
-import { flag, items, text } from "@/lib/site-content";
+import { getPageContent } from "@/lib/queries";
+import { OPERATOR_HOME, PROJECTS, TEAM } from "@/lib/routes";
+import { items, text } from "@/lib/site-content";
 
 export const metadata = {
   title: "DroneDeck — autonomous indoor drone inspection",
@@ -20,13 +22,11 @@ export const metadata = {
  *
  * Top to bottom: the name and what it is, the numbers that size the project,
  * the six parts it is built from (each card links to that part's write-up),
- * the roadmap sprint by sprint, the planning document itself, the gallery
- * strip, and the team. Every section is left out when its fields are empty,
+ * the roadmap sprint by sprint, the planning document itself, and the team. Every section is left out when its fields are empty,
  * so an edit that clears one never leaves an empty heading behind.
  */
 export default async function LandingPage() {
   const home = await getPageContent("home");
-  const albums = flag(home, "showGallery") ? (await getPublishedAlbums()).slice(0, 4) : [];
   const hero = text(home, "heroImage");
   const stats = items(home, "stats").filter((s) => text(s, "value"));
   const parts = items(home, "capabilities");
@@ -148,38 +148,6 @@ export default async function LandingPage() {
             {text(home, "planLinkLabel")}
             <span className="sr-only"> (PDF, opens in a new tab)</span>
           </a>
-        </section>
-      )}
-
-      {albums.length > 0 && (
-        <section className="mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">{text(home, "galleryTitle")}</h2>
-            <Link href={GALLERY} className="text-sm font-medium text-[var(--heading)] underline-offset-4 hover:underline">
-              Every album
-            </Link>
-          </div>
-          <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {albums.map((album) => (
-              <li key={album.id}>
-                <Link href={galleryPath(album.slug)} className="group block">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)]">
-                    {album.cover_image_url && (
-                      <Image
-                        src={album.cover_image_url}
-                        alt=""
-                        fill
-                        sizes="(max-width: 1024px) 50vw, 25vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-2 text-sm font-medium group-hover:text-[var(--heading)]">{album.title}</p>
-                  {album.category && <p className="text-xs text-[var(--muted)]">{album.category}</p>}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 

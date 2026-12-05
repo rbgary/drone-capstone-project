@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import type { NextConfig } from "next";
 
 // Portfolio images are served from this project's Supabase storage bucket.
@@ -22,6 +24,19 @@ const nextConfig: NextConfig = {
     // document should stay small; this is headroom for the moment between the
     // paste and the upload finishing, not a licence to store images in prose.
     serverActions: { bodySizeLimit: "4mb" },
+  },
+  // The Apps and Gallery pages were removed on 2026-12-05: Apps had nothing to
+  // download and repeated Set up; the gallery was mostly placeholder photos.
+  // Old links land somewhere real instead of a 404. The albums stay in the database.
+  async redirects() {
+    return [
+      { source: "/apps", destination: "/setup", permanent: false },
+      { source: "/apps/:slug", destination: "/setup/:slug", permanent: false },
+      { source: "/gallery", destination: "/", permanent: false },
+      { source: "/gallery/:slug", destination: "/", permanent: false },
+      { source: "/admin/gallery", destination: "/admin", permanent: false },
+      { source: "/admin/gallery/:id", destination: "/admin", permanent: false },
+    ];
   },
   images: {
     remotePatterns: [

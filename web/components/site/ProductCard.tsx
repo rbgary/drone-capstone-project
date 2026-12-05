@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import Link from "next/link";
 import { categoryColor } from "@/lib/categories";
 import type { Product } from "@/lib/products";
@@ -5,9 +7,7 @@ import type { Product } from "@/lib/products";
 /**
  * One product, as a card: what it is, where it runs, and what you get.
  *
- * Used by both indexes — /setup (the guide) and /apps (the download) — so the
- * two pages present the same three things in the same order and a reader
- * recognises the second page from the first. The accent is the product's
+ * Used by the /setup index (an Apps index used it too until 2026-12-05). The accent is the product's
  * category colour, the same palette the project list uses.
  */
 export function ProductCard({

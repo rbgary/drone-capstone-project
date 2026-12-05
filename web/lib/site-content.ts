@@ -154,8 +154,6 @@ export const PAGE_SPECS = {
       { type: "textarea", key: "planBody", label: "Plan document text" },
       { type: "text", key: "planLinkLabel", label: "Plan document link label" },
       { type: "text", key: "planFile", label: "Plan document file", hint: "A site path, e.g. /docs/dronedeck-project-management-planning.pdf" },
-      { type: "boolean", key: "showGallery", label: "Show a strip of photos from the gallery" },
-      { type: "text", key: "galleryTitle", label: "Title of the photo strip" },
       { type: "text", key: "teamLine", label: "Line above the footer" },
       { type: "text", key: "teamLinkLabel", label: "Team link label" },
     ],
@@ -167,22 +165,6 @@ export const PAGE_SPECS = {
   team: {
     key: "team", title: "Team", description: "The heading of the team page.",
     path: "/team", fields: HEADER_FIELDS,
-  },
-  gallery: {
-    key: "gallery", title: "Gallery", description: "The heading of the gallery.",
-    path: "/gallery", fields: HEADER_FIELDS,
-  },
-  apps: {
-    key: "apps",
-    title: "Apps",
-    description: "The download page. The builds themselves come from CI, not from here.",
-    path: "/apps",
-    fields: [
-      ...HEADER_FIELDS,
-      { type: "textarea", key: "note", label: "Note above the downloads", hint: "Shown in a shaded box." },
-      { type: "text", key: "unsignedTitle", label: "Heading of the 'it will warn you' section" },
-      { type: "textarea", key: "unsignedIntro", label: "Text of that section" },
-    ],
   },
   "setup-index": {
     key: "setup-index",
@@ -233,7 +215,7 @@ export const PAGE_SPECS = {
 } satisfies Record<string, PageSpec>;
 
 export type PageKey =
-  | "site" | "home" | "projects" | "team" | "gallery" | "apps"
+  | "site" | "home" | "projects" | "team"
   | "setup-index" | "setup-desktop" | "setup-web" | "hardware";
 export const PAGE_KEYS = Object.keys(PAGE_SPECS) as PageKey[];
 
@@ -416,8 +398,6 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
       "Sprint 1 backlog.",
     planLinkLabel: "Read the plan (PDF)",
     planFile: "/docs/dronedeck-project-management-planning.pdf",
-    showGallery: true,
-    galleryTitle: "From the gallery",
     teamLine:
       "Built by Hannah Alexander, Reagan Gary, Kevin Loi and Yordanos Tessema, on a " +
       "Crazyflie 2.1 with Lighthouse positioning.",
@@ -438,27 +418,6 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
       "Four people, one part each to lead: Hannah — autonomous flight; Kevin — data " +
       "collection; Reagan — anomaly detection; Yordanos — documentation. The apps and " +
       "testing are shared.",
-  },
-  gallery: {
-    eyebrow: "Gallery",
-    title: "The kit, the team, and the drone in the air",
-    intro: "Photos and videos from building and flying DroneDeck, grouped into albums.",
-  },
-  apps: {
-    eyebrow: "Apps",
-    title: "Get DroneDeck",
-    intro:
-      "The desktop app is not downloaded: each computer builds and installs its own copy with " +
-      "one command, on macOS, Windows or Linux. The dashboard is this website — nothing to install.",
-    note:
-      "The desktop app has to run on the computer with the Crazyradio plugged in — the radio " +
-      "is a USB dongle, so no website can command the drone.",
-    unsignedTitle: "Why there is no download",
-    unsignedIntro:
-      "A capstone project has no Apple or Microsoft code-signing certificate, so a downloaded " +
-      "build meets a security warning on every machine — and an Intel Mac and an Apple-silicon " +
-      "Mac each need their own. Building on the computer that will run it avoids both: the " +
-      "install command checks the computer first and says exactly what to install.",
   },
   "setup-index": {
     eyebrow: "Set Up",

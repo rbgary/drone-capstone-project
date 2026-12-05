@@ -1,7 +1,7 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The tabs grouped as the desktop app's: Fly, Missions, Flights, with Settings at the foot.
 
 import {
-  ADMIN_GALLERY, ADMIN_PAGES, ADMIN_PROJECTS, ADMIN_TEAM,
+  ADMIN_PAGES, ADMIN_PROJECTS, ADMIN_TEAM,
   COMPARE, FLIGHTS, LIVE, MANUAL, OPERATOR_HOME, PROCESSED, SESSIONS, SETTINGS,
 } from "@/lib/routes";
 
@@ -47,7 +47,6 @@ export const OPERATOR_GROUPS: OperatorNavGroup[] = [
       { href: ADMIN_PAGES, label: "Pages", icon: "M6 2h9l5 5v15H6a2 2 0 01-2-2V4a2 2 0 012-2zm8 1.5V8h4.5L14 3.5zM8 12v2h8v-2H8zm0 4v2h6v-2H8z" },
       { href: ADMIN_PROJECTS, label: "Projects", icon: "M4 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" },
       { href: ADMIN_TEAM, label: "Team", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zm8 0a3 3 0 100-6 3 3 0 000 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1zm17 1v-1c0-1.9-.8-3.6-2.1-4.9 3.5.3 6.1 2.3 6.1 4.9v1h-4z" },
-      { href: ADMIN_GALLERY, label: "Gallery", icon: "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm1 11.5h14l-4.5-6-3.5 4.5-2.5-3L5 16.5zM8 8a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
     ],
   },
 ];

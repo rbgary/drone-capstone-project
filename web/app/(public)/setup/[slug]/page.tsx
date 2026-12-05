@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import { PROSE_COLUMN, SITE_CONTAINER } from "@/lib/layout";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +10,7 @@ import { DownloadButtons } from "@/components/ui/download-buttons";
 import { categoryColor } from "@/lib/categories";
 import { PRODUCTS, productBySlug } from "@/lib/products";
 import { getPageContent } from "@/lib/queries";
-import { appPath, HARDWARE, SETUP, setupPath } from "@/lib/routes";
+import { HARDWARE, SETUP, setupPath } from "@/lib/routes";
 import { flag, items, strings, text, type ContentObject } from "@/lib/site-content";
 
 /** Reference rows grouped under each distinct group name, first appearance first. */
@@ -216,14 +218,6 @@ export default async function SetupGuidePage({ params }: PageProps<"/setup/[slug
                 </li>
               ))}
             </ul>
-            {product.platforms.length > 0 && (
-              <Link
-                href={appPath(product.slug)}
-                className="mt-4 inline-block text-sm font-medium text-[var(--heading)] underline-offset-4 hover:underline"
-              >
-                Downloads for {product.name}
-              </Link>
-            )}
           </nav>
         </div>
       </div>
