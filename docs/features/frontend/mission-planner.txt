@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Records that the planner was taken off the website.
+
 MISSION PLANNER — building and queueing a scouting run
 ======================================================
 
@@ -46,6 +49,13 @@ INVARIANTS
   was reported "cancelled" and then flew. Verified with a claim injected between
   page load and click: the row stays claimed and the operator is told so.
 
+
+REMOVED FROM THE WEBSITE (2026-12-05, Yordi: "anything that works when the
+radio is connected should stay"; this does not). The Missions tab, the top
+strip's Plan a mission button and the Dashboard's Zones / Missions tiles are
+gone; /app/plan and /app/zones redirect to /app. lib/mission-plan.ts,
+mission-planner.tsx and mission-queue.tsx are kept, unused, for the rebuild
+below (Settings still reads the fence and altitude limits from mission-plan.ts).
 
 KNOWN DIVERGENCE (2026-09-28)
 

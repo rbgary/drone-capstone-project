@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/states";
 import { ButtonLink, Panel, Stat } from "@/components/desk/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { FLIGHTS, SETUP } from "@/lib/routes";
-import { batteryStatus, flightStatusLabel, flightTone } from "@/lib/flight-format";
+import { batteryStatus, flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
 
 export const metadata = { title: "Dashboard" };
@@ -63,21 +63,15 @@ export default async function DashboardPage() {
             label="Result"
             value={flightStatusLabel(latest.status)}
             tone={flightTone(latest.status)}
-            hint={`${summary.sampleCount} readings`}
+            hint={flightDuration(latest.started_at, latest.ended_at)}
           />
         </div>
       </Panel>
 
       <Panel title="Overview" action={<ButtonLink href={FLIGHTS}>See all flights</ButtonLink>}>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Stat label="Recent flights" value={summary.flightCount} digits={0} hint="The last few recorded" />
-          <Stat label="Zones mapped" value={summary.zoneCount} digits={0} />
-          <Stat
-            label="Missions waiting"
-            value={summary.queued}
-            digits={0}
-            hint={summary.queued > 0 ? "Waiting for the drone's laptop" : "None waiting"}
-          />
+          <Stat label="Readings in the last flight" value={summary.sampleCount} digits={0} />
         </div>
       </Panel>
     </div>

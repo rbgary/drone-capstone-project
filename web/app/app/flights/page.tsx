@@ -1,12 +1,11 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, and the list drawn as the desktop app's Flights rows (components/desk/ui.tsx).
 
-import Link from "next/link";
 import { getRecentFlights } from "@/lib/queries";
 import { EmptyState } from "@/components/ui/states";
 import { ListCard, ListRow, Panel, StatusDot } from "@/components/desk/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionSwitch } from "@/components/operator/SectionSwitch";
-import { FLIGHTS, PLAN } from "@/lib/routes";
+import { FLIGHTS } from "@/lib/routes";
 import { flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
 
@@ -22,14 +21,6 @@ export default async function FlightsPage() {
         <EmptyState
           title="No flights recorded yet"
           hint="A flight shows here as soon as the desktop app finishes it and uploads its readings."
-          action={
-            <Link
-              href={PLAN}
-              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 font-medium text-[var(--on-primary)]"
-            >
-              Plan a mission
-            </Link>
-          }
         />
       </div>
     );

@@ -69,12 +69,13 @@ DECISIONS
       ListRow / SettingRow / ButtonLink — PARITY marker, change both together.
       components/operator/OperatorTopStrip.tsx is the desktop's FlightStrip:
       the website cannot reach the drone, so it shows the latest flight (flying
-      now / how it ended), the bell and Plan a mission. Wide screens only; the
+      now / how it ended) and the bell. (Missions was removed the same day:
+      mission-planner.txt, REMOVED FROM THE WEBSITE.) Wide screens only; the
       phone bar keeps the bell. Flights and Sessions are the desktop's list
       rows (whole row opens the record), Settings is one card of rows,
       Dashboard is Panels of Stat cards. Page gutter 16 px, parts 20 px apart.
       THE TABS are the desktop's (components/operator/nav-items.ts): Dashboard,
-      Fly (Live · Manual), Missions (Plan · Zones), Flights (All flights ·
+      Fly (Live · Manual), Flights (All flights ·
       Sessions · Compare), Results (Processed data), Settings at the sidebar's
       foot. A tab's pages switch with SectionSwitch.tsx under the page title
       (links, so every page keeps its address); `also` on a tab lights it for

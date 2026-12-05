@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, Samuel removed from the site's text.
+
 /**
  * The wording of every public page, editable from /admin/pages.
  *
@@ -294,9 +296,9 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         title: "Data collection",
         status: "In progress",
         body:
-          "Temperature, pressure and position ten times a second, greyscale images from the AI " +
-          "deck, written to disk first and uploaded after. Next: capturing at each inspection " +
-          "point and tagging every reading with its point.",
+          "Temperature, pressure and position ten times a second, written to disk first and " +
+          "uploaded after. Photos of the gauges and lights are taken by hand and read after " +
+          "landing. Next: tagging every reading with its inspection point.",
         href: "/projects/data-collection",
       },
       {
@@ -351,7 +353,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         status: "Now",
         title: "First autonomous flights, the test rig and the first model",
         body:
-          "Hannah and Samuel: measure the base stations, fly take-off → Point A → Point B → land " +
+          "Hannah: measure the base stations, fly take-off → Point A → Point B → land " +
           "three times in a row. Hannah and Yordanos: build the test boxes, define faulty, take " +
           "reference readings and photograph the boxes for training. Kevin: clean bad sensor " +
           "readings, sharpen and colourise frames. Reagan: sharpen frames, train the first " +
@@ -417,7 +419,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     showGallery: true,
     galleryTitle: "From the gallery",
     teamLine:
-      "Built by Hannah Alexander, Reagan Gary, Kevin Loi, Yordanos Tessema and Samuel Zih, on a " +
+      "Built by Hannah Alexander, Reagan Gary, Kevin Loi and Yordanos Tessema, on a " +
       "Crazyflie 2.1 with Lighthouse positioning.",
     teamLinkLabel: "Meet the team",
   },
@@ -433,9 +435,9 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     eyebrow: "Team 18",
     title: "The team",
     intro:
-      "Five people, one part each to lead: Hannah — autonomous flight; Kevin — data " +
-      "collection; Reagan — anomaly detection; Samuel — the apps, manual flight and live view; " +
-      "Yordanos — documentation. Testing is shared.",
+      "Four people, one part each to lead: Hannah — autonomous flight; Kevin — data " +
+      "collection; Reagan — anomaly detection; Yordanos — documentation. The apps and " +
+      "testing are shared.",
   },
   gallery: {
     eyebrow: "Gallery",

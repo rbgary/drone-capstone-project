@@ -6,15 +6,15 @@
 import { getRecentFlights } from "@/lib/queries";
 import { flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
-import { ButtonLink, StatusDot, type Tone } from "@/components/desk/ui";
-import { FLIGHTS, PLAN } from "@/lib/routes";
+import { StatusDot, type Tone } from "@/components/desk/ui";
+import { FLIGHTS } from "@/lib/routes";
 import { NotificationBell } from "./notifications";
 
 /**
  * The desktop app's top strip, for the website. The desktop shows the drone's
  * own state; the website cannot reach the drone, so it shows what it does know:
- * the latest flight, flying now or how it ended. Right: the bell and the page's
- * main way forward (Plan a mission), where the desktop keeps End session.
+ * the latest flight, flying now or how it ended. Right: the bell, where the desktop keeps
+ * End session.
  *
  * Never fails the page: if the flights cannot be read, the strip says so.
  */
@@ -48,7 +48,6 @@ export async function OperatorTopStrip({ isOperator }: { isOperator: boolean }) 
       </div>
       <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 text-sm">
         {isOperator && <NotificationBell placement="below" />}
-        {isOperator && <ButtonLink href={PLAN}>Plan a mission</ButtonLink>}
       </div>
     </header>
   );

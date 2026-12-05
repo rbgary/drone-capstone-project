@@ -53,11 +53,12 @@ export function AgentReachability() {
     void check();
   }, [check]);
 
-  const rows: { label: string; value: string; tone?: "good" | "warning" | "critical" }[] =
+  const rows: { label: string; value: string; tone?: "good" | "warning" | "critical" | "idle" }[] =
+    // Not running here is normal on any computer but the drone's laptop: grey, not red.
     state.kind === "checking"
       ? []
       : state.kind === "absent"
-        ? [{ label: "DroneDeck app", value: "Not found on this computer", tone: "critical" }]
+        ? [{ label: "DroneDeck app", value: "Not running on this computer", tone: "idle" }]
         : [
             { label: "DroneDeck app", value: "Running on this computer", tone: "good" },
             ...(state.status
@@ -77,7 +78,7 @@ export function AgentReachability() {
               : [{ label: "Drone", value: "The app did not say how the drone is", tone: "warning" as const }]),
           ];
 
-  const icon = { good: "●", warning: "▲", critical: "■" } as const;
+  const icon = { good: "●", warning: "▲", critical: "■", idle: "○" } as const;
 
   return (
     <div className="space-y-4">
@@ -92,7 +93,7 @@ export function AgentReachability() {
               <dt className="text-sm text-[var(--muted)]">{row.label}</dt>
               <dd className="flex items-start gap-2 text-sm font-medium">
                 {row.tone && (
-                  <span aria-hidden="true" style={{ color: `var(--status-${row.tone})` }}>
+                  <span aria-hidden="true" style={{ color: row.tone === "idle" ? "var(--muted)" : `var(--status-${row.tone})` }}>
                     {icon[row.tone]}
                   </span>
                 )}
@@ -105,9 +106,8 @@ export function AgentReachability() {
 
       {state.kind === "absent" && (
         <p className="text-sm text-[var(--muted)]">
-          Start the DroneDeck app on the computer with the radio. If it is running and this
-          still fails, the browser may be blocking a web page from reaching this computer — the
-          desktop app is not affected.
+          That is normal unless this is the laptop with the radio. On that laptop, open the
+          DroneDeck app and check again.
         </p>
       )}
 

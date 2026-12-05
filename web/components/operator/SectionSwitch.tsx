@@ -3,7 +3,7 @@
 // desktop app's Segmented switch (Flights: Sessions · All flights).
 
 import Link from "next/link";
-import { COMPARE, FLIGHTS, LIVE, MANUAL, PLAN, SESSIONS, ZONES } from "@/lib/routes";
+import { COMPARE, FLIGHTS, LIVE, MANUAL, SESSIONS } from "@/lib/routes";
 
 /**
  * One sidebar tab holds several web pages (nav-items.ts); this switches
@@ -13,7 +13,6 @@ import { COMPARE, FLIGHTS, LIVE, MANUAL, PLAN, SESSIONS, ZONES } from "@/lib/rou
  */
 const SECTIONS = {
   fly: { label: "Fly", views: [{ href: LIVE, label: "Live" }, { href: MANUAL, label: "Manual" }] },
-  missions: { label: "Missions", views: [{ href: PLAN, label: "Plan" }, { href: ZONES, label: "Zones" }] },
   flights: {
     label: "Flights",
     views: [{ href: FLIGHTS, label: "All flights" }, { href: SESSIONS, label: "Sessions" }, { href: COMPARE, label: "Compare" }],

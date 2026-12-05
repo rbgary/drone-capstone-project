@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, Samuel removed from the site's text.
+
 import { PROSE_COLUMN, SITE_CONTAINER } from "@/lib/layout";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -59,17 +61,10 @@ export default async function AppsPage() {
         </p>
       )}
 
-      {(build?.version || built || build?.commit) && (
-        <p className="tabular mt-6 text-sm text-[var(--muted)]">
-          {[
-            build?.version && `Current version ${build.version}`,
-            built && `built ${built}`,
-            build?.commit && `commit ${build.commit.slice(0, 7)}`,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      )}
+      {/* No "Current version · built" line since 2026-12-05: CI stopped publishing
+          builds on 2026-09-25 (each computer builds its own copy), so the last
+          published date only went further out of date. */}
+      {void built}
 
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ product, footer }) => (

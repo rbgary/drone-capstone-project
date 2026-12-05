@@ -2,7 +2,7 @@
 
 import {
   ADMIN_GALLERY, ADMIN_PAGES, ADMIN_PROJECTS, ADMIN_TEAM,
-  COMPARE, FLIGHTS, LIVE, MANUAL, OPERATOR_HOME, PLAN, PROCESSED, SESSIONS, SETTINGS, ZONES,
+  COMPARE, FLIGHTS, LIVE, MANUAL, OPERATOR_HOME, PROCESSED, SESSIONS, SETTINGS,
 } from "@/lib/routes";
 
 /**
@@ -24,8 +24,9 @@ export type OperatorNavGroup = { label: string; operatorOnly?: boolean; items: O
 
 /**
  * The tabs, grouped as the desktop app's are (2026-12-05: "almost the same as
- * the desktop app"). Fly, Missions and Flights are the desktop's names and
- * icons; each holds several web pages, switched at the top of the page
+ * the desktop app"). Fly and Flights are the desktop's names and icons (Missions was removed
+ * 2026-12-05: missions are planned and flown in the desktop app, and nothing
+ * flies a mission queued here); each holds several web pages, switched at the top of the page
  * (SectionSwitch.tsx). Every page keeps its own address.
  */
 export const OPERATOR_GROUPS: OperatorNavGroup[] = [
@@ -34,7 +35,6 @@ export const OPERATOR_GROUPS: OperatorNavGroup[] = [
     items: [
       { href: OPERATOR_HOME, label: "Dashboard", icon: "M4 5a1 1 0 011-1h5v7H4V5zm0 8h6v7H5a1 1 0 01-1-1v-6zm8-9h4a1 1 0 011 1v4h-5V4zm0 7h5v8a1 1 0 01-1 1h-4v-9z" },
       { href: LIVE, label: "Fly", icon: "M5 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M5 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M10 10h4v4h-4z M7.2 6.4l3.4 3.4-.8.8-3.4-3.4z M16.8 6.4l.8.8-3.4 3.4-.8-.8z M7.2 17.6l3.4-3.4.8.8-3.4 3.4z M16.8 17.6l-3.4-3.4.8-.8 3.4 3.4z", also: [MANUAL], evenOdd: true },
-      { href: PLAN, label: "Missions", icon: "M6 15a3 3 0 110 6 3 3 0 010-6zm12-12a3 3 0 110 6 3 3 0 010-6zM11 5h4v2h-4a2 2 0 000 4h2a4 4 0 010 8H9v-2h4a2 2 0 000-4h-2a4 4 0 010-8z", also: [ZONES], evenOdd: true },
       { href: FLIGHTS, label: "Flights", icon: "M4 5h16v2H4V5zm0 5h16v2H4v-2zm0 5h10v2H4v-2z", also: [SESSIONS, COMPARE], evenOdd: true },
       { href: PROCESSED, label: "Results", icon: "M3 4h18l-7 8.5V18l-4 2v-7.5L3 4z" },
       { href: SETTINGS, label: "Settings", icon: "M10.6 2h2.8l.5 2.7 1.9.8 2.3-1.6 2 2-1.6 2.3.8 1.9 2.7.5v2.8l-2.7.5-.8 1.9 1.6 2.3-2 2-2.3-1.6-1.9.8-.5 2.7h-2.8l-.5-2.7-1.9-.8-2.3 1.6-2-2 1.6-2.3-.8-1.9L2 13.4v-2.8l2.7-.5.8-1.9-1.6-2.3 2-2 2.3 1.6 1.9-.8.5-2.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z", evenOdd: true, foot: true },

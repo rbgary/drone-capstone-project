@@ -15,8 +15,8 @@ export default function ManualPage() {
         title="Manual control"
         description={
           <>
-            Fly the drone by keyboard. This only works on the computer the radio is plugged
-            into, with DroneDeck running —{" "}
+            Fly the drone by keyboard. Works on the laptop with the radio plugged in and the
+            DroneDeck app running —{" "}
             <Link href={SETUP} className="underline underline-offset-4">
               set it up
             </Link>{" "}
