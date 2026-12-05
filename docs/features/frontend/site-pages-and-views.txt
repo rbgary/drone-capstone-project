@@ -8,7 +8,7 @@ Two things that shape the whole website:
 1. EVERY WORD ON THE VISITOR SITE IS EDITABLE at /admin/pages — Home, the two
    setup guides and their index, Hardware, the Projects / Team
    headings, and the footer.
-   Projects, team members and gallery albums have their own admin sections.
+   Projects and team members have their own admin sections.
    Home's photos are editable too: the hero image and one per capability card
    are `image` fields, defaulting to stock photos in public/home (CREDITS.txt
    names each one). The strip at the foot of the home page is not a field — it
