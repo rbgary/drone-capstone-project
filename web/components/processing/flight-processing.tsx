@@ -89,8 +89,9 @@ export function FlightProcessing({
   return (
     <div className="space-y-6">
       <p className="text-sm text-[var(--muted)]">
-        Processed <LocalTime iso={result.created_at} /> · pipeline {result.pipeline_version}
-        {stages.length > 0 && <> · {stages.map(([stage, name]) => `${stage} ${name}`).join(" · ")}</>}
+        {/* The pipeline's version and stage names are for the log, not the operator
+            (design/operator-text.txt); they stay in the stored result. */}
+        Checked <LocalTime iso={result.created_at} format="short" />{void stages}
       </p>
 
       {points.length > 0 && (

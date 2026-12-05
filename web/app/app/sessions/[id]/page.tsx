@@ -167,7 +167,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
 
       <section aria-labelledby="findings-heading" className="space-y-3">
         <h2 id="findings-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          What the pipeline found
+          What the checks found
         </h2>
         {!results.migrated || !findings.migrated ? (
           <Note>
@@ -218,7 +218,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       {results.rows.length > 0 && (
         <section aria-labelledby="processing-heading" className="space-y-6">
           <h2 id="processing-heading" className="text-lg font-semibold text-[var(--foreground)]">
-            Data processing, flight by flight
+            Each flight&apos;s inspection points
           </h2>
           {flights.filter((f) => resultOf.has(f.id)).map((f) => (
             <section key={f.id} aria-label={`Flight ${flightNumber.get(f.id)}`}

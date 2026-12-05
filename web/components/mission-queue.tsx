@@ -54,7 +54,7 @@ export function MissionQueue({ missions, canQueue }: { missions: MissionRow[]; c
   if (missions.length === 0) {
     return (
       <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
-        No missions yet. Queued missions appear here and are picked up by the agent in order.
+        No missions yet. Missions you plan show here, and the drone&apos;s laptop flies them in order.
       </p>
     );
   }

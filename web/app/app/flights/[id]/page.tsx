@@ -122,16 +122,16 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
           unit={`°${unit}`}
         />
         <Stat
-          label="Ground reference"
+          label="Floor height at takeoff"
           value={flight.ground_z_m != null ? flight.ground_z_m.toFixed(3) : null}
           unit="m"
-          hint="Lighthouse z captured at takeoff"
+          hint="Heights in this flight are measured from here"
         />
       </section>
 
       <section aria-labelledby="findings-heading" className="space-y-3">
         <h2 id="findings-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          What the pipeline found
+          What the checks found
         </h2>
         {!results.migrated || !findings.migrated ? (
           <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
@@ -164,7 +164,7 @@ export default async function FlightPage(props: PageProps<"/app/flights/[id]">) 
       {result && (
         <section aria-labelledby="processing-heading" className="space-y-3">
           <h2 id="processing-heading" className="text-lg font-semibold text-[var(--foreground)]">
-            Data processing
+            Each inspection point
           </h2>
           <FlightProcessing result={result} telemetry={telemetry} findings={findings.rows} />
         </section>

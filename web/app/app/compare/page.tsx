@@ -77,16 +77,17 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
         description={`Lay up to ${MAX_COMPARE} flights over each other, aligned by time since each one started.`}
       />
 
-      <nav aria-label="Measure" className="flex flex-wrap gap-2">
+      {/* The desktop app's Segmented switch (components/desk/ui.tsx), as links. */}
+      <nav aria-label="Measure" className="inline-flex flex-wrap gap-0.5 rounded-lg bg-[var(--surface-2)] p-0.5">
         {(Object.keys(METRICS) as Metric[]).map((key) => (
           <Link
             key={key}
             href={compareHref(COMPARE, selection, key)}
             aria-current={key === metric ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-md border px-3 text-sm ${
+            className={`inline-flex min-h-9 items-center rounded-md px-3.5 text-sm font-medium ${
               key === metric
-                ? "border-[var(--primary)] bg-[var(--surface-2)] font-medium"
-                : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
+                : "text-[var(--muted)] hover:text-[var(--foreground)]"
             }`}
           >
             {METRICS[key].label}

@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app.
+
 import { getFlightTelemetry, getRunningFlight, getZones } from "@/lib/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { LiveView } from "@/components/live-view";
@@ -18,7 +20,7 @@ export default async function LivePage() {
         description={
           flight ? (
             <>
-              Flight started <LocalTime iso={flight.started_at} />. Readings arrive from the agent
+              Flight started <LocalTime iso={flight.started_at} />. Readings arrive from the drone&apos;s laptop
               as they are recorded.
             </>
           ) : (

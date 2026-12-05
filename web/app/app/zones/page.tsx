@@ -19,7 +19,7 @@ export default async function ZonesPage() {
         <PageHeader title="Zones" />
         <EmptyState
           title="No zones defined"
-          hint="Zones divide the flight area into the areas the drone reports on. They are added to the zones table in Supabase."
+          hint="Zones split the flight area into the parts the drone reports on. None have been added yet."
         />
       </div>
     );

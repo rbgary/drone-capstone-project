@@ -62,7 +62,19 @@ DECISIONS
     * tables stay <table> (screen readers, every column kept) but sit in a
       rounded white card with a light header, like the desktop's lists
     * plain words on signed-in pages (design/operator-text.txt): "the agent",
-      Supabase, radio URIs and commands are not named on screen
+      Supabase, radio URIs, Lighthouse and pipeline stage names are not shown
+    * BUILT FROM THE DESKTOP'S PARTS (second pass, same day: "almost the same as
+      the desktop app"): web/components/desk/ui.tsx copies desktop/src/
+      components/ui.tsx (Panel, Stat, StatusDot, Segmented's look) and adds
+      ListRow / SettingRow / ButtonLink — PARITY marker, change both together.
+      components/operator/OperatorTopStrip.tsx is the desktop's FlightStrip:
+      the website cannot reach the drone, so it shows the latest flight (flying
+      now / how it ended), the bell and Plan a mission. Wide screens only; the
+      phone bar keeps the bell. Flights and Sessions are the desktop's list
+      rows (whole row opens the record), Settings is one card of rows,
+      Dashboard is Panels of Stat cards. Page gutter 16 px, parts 20 px apart.
+      "Recent flights" on the Dashboard counts the last 5 (getDashboardSummary
+      reads 5): it was labelled "Flights recorded", which overstated it.
   KEPT, on purpose: the Live page's charts and readouts (the team watches them
   for base-station lock), every web-only feature (sign-in, roles, planning,
   compare, notifications, admin). Admin pages keep their wording (team only).

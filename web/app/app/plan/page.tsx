@@ -21,7 +21,7 @@ export default async function PlanPage() {
       {zones.length === 0 ? (
         <EmptyState
           title="No zones to plan over"
-          hint="Missions are built from zones. Add zones to the zones table first."
+          hint="Missions are built from zones, and none have been added yet."
         />
       ) : (
         // The operator check here only shapes the UI. Queuing is enforced by

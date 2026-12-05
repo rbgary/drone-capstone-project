@@ -79,7 +79,7 @@ function FeedBanner({ lastAt }: { lastAt: string | null }) {
       <span className="font-medium">{text}</span>
       {stale && (
         <span className="text-[var(--muted)]">
-          The drone may have landed, or the agent may have lost its connection to Supabase.
+          The drone may have landed, or its laptop may have lost the internet.
         </span>
       )}
     </p>
