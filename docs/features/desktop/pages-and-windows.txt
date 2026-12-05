@@ -638,14 +638,13 @@ default (2026-10-09).
 DELIBERATE DIVERGENCES FROM web/
 
 styles.css and components/ui.tsx were copied from web/app/globals.css and
-web/components/ui/states.tsx and say so in their own headers. Two changes here
-were NOT propagated back, on purpose (2026-09-22):
-
-  radius 0        the desktop app is an instrument panel; the site is not
-  Inter titles    the site keeps Fraunces for page titles
-
-Colour tokens, the status tones, .eyebrow and .tabular remain identical, and
-should stay that way.
+web/components/ui/states.tsx and say so in their own headers. Since 2026-12-05
+the copy runs the OTHER way: the website was restyled to look like this app
+and took its corners (radius block), sentence-case .eyebrow and Inter titles.
+The two divergences recorded on 2026-09-22 (square corners here, Fraunces on
+the site) no longer exist. Colour tokens, status tones, .eyebrow, the radius
+block and the title font are identical in both files — change both together
+(frontend/operator-dashboard.txt, LOOKS LIKE THE DESKTOP APP).
 
 
 RELATED

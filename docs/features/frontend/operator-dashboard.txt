@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Records that the website was restyled to look like the desktop app.
+
 OPERATOR DASHBOARD — the signed-in web app
 ==========================================
 
@@ -45,6 +48,24 @@ WHERE IT LIVES
 
 
 DECISIONS
+
+- LOOKS LIKE THE DESKTOP APP (2026-12-05, Yordi: the team may be graded on the
+  website, so it should look like the desktop app as much as possible while
+  keeping what only the website does). Applies to EVERY web page, public and
+  signed-in. Taken from desktop/src/styles.css and components/ui.tsx:
+    * corners: the desktop radius block, copied into web/app/globals.css
+    * labels: .eyebrow sentence case; no uppercase labels anywhere
+    * titles: Inter, black (--foreground), the desktop PageHeader's 26 px; the
+      blue --heading stays for links and accents only. Fraunces not loaded.
+    * sidebar: the desktop's rows (grey active row, no coloured edge, 18 px
+      icons), 15 rem wide
+    * tables stay <table> (screen readers, every column kept) but sit in a
+      rounded white card with a light header, like the desktop's lists
+    * plain words on signed-in pages (design/operator-text.txt): "the agent",
+      Supabase, radio URIs and commands are not named on screen
+  KEPT, on purpose: the Live page's charts and readouts (the team watches them
+  for base-station lock), every web-only feature (sign-in, roles, planning,
+  compare, notifications, admin). Admin pages keep their wording (team only).
 
 - THE DATA PIPELINE ON BOTH PAGES (2026-10-09, Samuel: "the dirty data
   versus the clean data, the grayscale image versus the enhanced image, and
