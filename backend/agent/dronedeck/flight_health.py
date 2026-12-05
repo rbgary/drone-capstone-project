@@ -1,5 +1,7 @@
 # This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). Runs the fault model when a flight's data is all there.
+# Modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5,
+# Anthropic, 2026): the verdict is returned even when it cannot be saved (mission report).
 
 """Is the machine faulty? Runs the model once a flight's data is all in Supabase.
 
@@ -58,9 +60,14 @@ class HealthOutcome:
     status: str                                       # "computed" | "waiting"
     waiting_for: list[str] = field(default_factory=list)
     health: dict[str, Any] | None = None              # the flight_health row, when computed
+    # False when the verdict was worked out but could not be saved (the table is
+    # missing, or Supabase refused the write): the mission report still shows it.
+    stored: bool = True
+    store_error: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {"status": self.status, "waiting_for": self.waiting_for, "health": self.health}
+        return {"status": self.status, "waiting_for": self.waiting_for, "health": self.health,
+                "stored": self.stored, "store_error": self.store_error}
 
 
 def waiting_for(inputs: HealthInputs) -> list[str]:
@@ -122,7 +129,14 @@ def compute(store: HealthStore, flight_id: str, *, force: bool = False) -> Healt
     verdict = assess(findings, inputs.photos, analysed=inputs.has_result)
     ml = _learned(findings, inputs)
     row = health_row(flight_id, inputs, verdict, ml)
-    store.health_save(row)
+    try:
+        store.health_save(row)
+    except CloudError as e:
+        # The verdict is derived data: not being able to keep it (an unapplied
+        # migration) must not hide it from the operator who asked for it.
+        log.info("flight %s: verdict %s worked out but not saved: %s",
+                 flight_id[:8], verdict.state, e)
+        return HealthOutcome("computed", health=row, stored=False, store_error=str(e))
     log.info("flight %s: rules %s, learned %s", flight_id[:8], verdict.state,
              "none" if ml is None else f"{ml.state} ({ml.probability:.2f})")
     return HealthOutcome("computed", health=row)

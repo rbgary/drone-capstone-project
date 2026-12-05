@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the desktop mission report and the unsaved verdict.
+
 This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 (Claude Sonnet 5.5, Anthropic, 2026). It records the fault verdict.
 
@@ -15,7 +18,7 @@ SOURCE: backend/agent/dronedeck/pipeline/health.py
 ================================================================================
 
 --------------------------------------------------------------------------------
-STATUS  (Last verified: 2026-12-01)
+STATUS  (Last verified: 2026-12-05)
 --------------------------------------------------------------------------------
   agent     BUILT — assess(findings, gauge_rows, analysed=) -> HealthVerdict, a pure function
   agent     BUILT — `dronedeck health`, to try it by hand (section 6); runs by itself
@@ -25,8 +28,20 @@ STATUS  (Last verified: 2026-12-01)
             then the agent logs "apply migration ..." and carries on
   agent     BUILT, ON SYNTHETIC DATA — a learned model runs beside the rules (section 8)
   supabase  BUILT, NOT APPLIED — migration 20261202000025 adds its columns to flight_health
-  frontend  NOT BUILT — someone else's: read flight_health (web) or the two routes
-            (desktop)
+  desktop   BUILT (2026-12-05) — the mission report, the first tab of each flight
+            (Flights › session › flight › Report; pages/flights/MissionReport.tsx):
+            progress, the verdict, the five checks (each "from the drone" or "from
+            photos"), each point, the chart with what was found shaded. It asks
+            POST /health/flights/{id}/run whenever the readings or photos change;
+            "Decide now with what's here" sends ?force=true. The photo window's last
+            button, "Open the mission report", opens that tab.
+  agent     BUILT (2026-12-05) — a verdict Supabase cannot keep is STILL RETURNED:
+            compute() catches the CloudError from health_save and answers
+            {"status": "computed", "stored": false, "store_error": ...}. So the report
+            works before migrations 24 and 25 are applied; it says "not saved online
+            yet" in one muted line. Checked 2026-12-05: flight_health is missing on the
+            hosted project (PGRST205).
+  web       NOT BUILT — read flight_health once it exists
   NOT BUILT any check against a REAL fault: the project has no labelled fault runs
 
 --------------------------------------------------------------------------------

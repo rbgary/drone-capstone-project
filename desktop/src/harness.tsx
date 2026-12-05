@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A fault verdict for the mission report (?verdict=waiting|ok).
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen's three states,
 // each framed alone (?only=startup). The plan-that-will-fly answers carry every FlyingPlan field.
@@ -420,8 +423,26 @@ if (!agentToken) {
           points: ["P1", "P2", "P3"].map((id) => ({ point_id: id, verdict: "insufficient_data",
             reasons: ["No model gave a verdict: no classifier yet."], alerts: [] })),
           summary: { P1: { readings: 60 }, P2: { readings: 52 }, P3: { readings: 81 } },
+          findings: [{ id: "fd1", signal: "temperature", severity: "warning", title: "Warm spot",
+            sentence: "the temperature rose 2.4 °C above the room's at P2", t_start_s: 18, t_end_s: 26, point_ids: ["P2"] }],
         },
       });
+    }
+    // The mission report's verdict: a fault from the photos, which Supabase
+    // could not keep (flight_health not migrated) — the report still shows it.
+    if (path.startsWith("/health/flights/") && path.endsWith("/run")) {
+      const want = query.get("verdict");
+      if (want === "waiting") return json({ status: "waiting", waiting_for: ["1 photo batch(es) to finish being read"], health: null });
+      return json({ status: "computed", waiting_for: [], stored: false, store_error: "flight_health missing",
+        health: { flight_id: "f1c2d3e4-flight", state: want === "ok" ? "ok" : "fault", photo_count: 5, computed_at: "2026-11-24T14:06:00+00:00",
+          reasons: want === "ok" ? [] : ["the pressure gauge reads danger", "the status gauge reads danger"],
+          evidence: [
+            { source: "temperature", level: "warning", reason: "the temperature rose 2.4 °C above the room's at P2" },
+            { source: "pressure", level: "ok", reason: "no event beyond the normal wander" },
+            { source: "pressure_gauge", level: want === "ok" ? "ok" : "critical", reason: "pressure gauge is danger" },
+            { source: "system_gauge", level: want === "ok" ? "ok" : "critical", reason: "system gauge is danger" },
+            { source: "lights", level: "missing", reason: "no lights in the photos" },
+          ] } });
     }
     // Two base stations at the room's corners, as /station/poses gives them:
     // the tripods on the map (stations.ts), facing back into the room.

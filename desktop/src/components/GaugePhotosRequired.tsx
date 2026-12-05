@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The last button reads "Open the mission report" and opens the flight's Report tab.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 9: the photos-read notice is coloured by the
 // worst result and waits for the drone to land; pages 7–8: the window is rounded with a 1 px amber
@@ -286,7 +289,7 @@ export function Received({ batch, onDone, onViewResults }: {
       </p>
       <div className="max-h-[55vh] overflow-y-auto">{live && <BatchView batch={live} compact />}</div>
       <div className="flex flex-wrap gap-2">
-        {onViewResults && <Button variant="primary" onClick={() => onViewResults(live ?? batch)}>View results</Button>}
+        {onViewResults && <Button variant="primary" onClick={() => onViewResults(live ?? batch)}>Open the mission report</Button>}
         <span data-autofocus-wrap className="contents">
           <Button variant={onViewResults ? "secondary" : "primary"} onClick={() => onDone(live ?? batch)}>Done</Button>
         </span>
@@ -329,7 +332,7 @@ export function PhotosRead({ batch, onView, onDismiss }: { batch: GaugeBatch; on
       </p>
       <p className="pl-5 text-xs text-[var(--muted)]">{readSummary(batch)}</p>
       <div className="flex flex-wrap gap-2 pl-5 pt-1">
-        {onView && <Button variant="primary" onClick={onView}>View results</Button>}
+        {onView && <Button variant="primary" onClick={onView}>Open the mission report</Button>}
         <Button onClick={onDismiss}>Dismiss</Button>
       </div>
     </div>

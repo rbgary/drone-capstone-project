@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The photo window opens the flight's mission report.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen fills the window.
 // Plain operator text: no bare "Something went wrong"; the log path is labelled "Log file".
@@ -454,7 +457,7 @@ export default function App() {
           required, on whatever page the operator is (GaugePhotosRequired). */}
       <GaugePhotosRequired
         session={session} connected={connected} flying={Boolean(flying)}
-        // View results: the flight these photos follow, under Flights; a batch
+        // Open the mission report: the flight these photos follow (its Report tab), under Flights; a batch
         // with no session behind it is the last flight, on Fly.
         onViewResults={(batch) => {
           if (batch.session_id && batch.flight_id) {

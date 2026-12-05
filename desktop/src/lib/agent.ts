@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The fault verdict (FlightHealth) for the mission report.
+
 // This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). GaugePhoto carries the lights reading (green ok, red danger).
 
@@ -735,8 +738,39 @@ export const api = {
   /** "No photos for this flight" — with why; recorded on the audit trail. */
   declineGaugePhotos: (flightId: string, reason: string) =>
     command<{ owed: GaugeOwed[] }>(`/gauge/owed/${encodeURIComponent(flightId)}/decline`, { reason }),
+  /** Work out the flight's fault verdict now (flight_health.py). Waits for the
+   *  flight's data and every photo batch unless `force`. */
+  runFlightHealth: (flightId: string, force = false) =>
+    command<FlightHealthOutcome>(
+      `/health/flights/${encodeURIComponent(flightId)}/run${force ? "?force=true" : ""}`),
   gaugePicture: (batchId: string, photoId: string) =>
     pictureUrl(`/gauge/batches/${encodeURIComponent(batchId)}/photos/${encodeURIComponent(photoId)}/annotated`),
+};
+
+/** One of the five checks behind the verdict (pipeline/health.py Evidence). */
+export type HealthSource = "temperature" | "pressure" | "pressure_gauge" | "system_gauge" | "lights";
+export type HealthEvidence = {
+  source: HealthSource;
+  level: "missing" | "ok" | "warning" | "critical";
+  reason: string;
+};
+/** A flight_health row: the whole flight's verdict. */
+export type FlightHealth = {
+  flight_id: string;
+  state: "fault" | "suspect" | "insufficient_data" | "ok";
+  evidence: HealthEvidence[];
+  reasons: string[];
+  photo_count: number;
+  computed_at: string;
+};
+/** POST /health/flights/{id}/run. `stored` false: worked out, but Supabase could
+ *  not keep it (a migration not applied yet) — still shown. */
+export type FlightHealthOutcome = {
+  status: "computed" | "waiting";
+  waiting_for: string[];
+  health: FlightHealth | null;
+  stored?: boolean;
+  store_error?: string | null;
 };
 
 /** A landed mission or Manual flight whose gauge photos are owed (GET /gauge/owed). */

@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Results is now Report, the mission report on top.
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the Replay tab sharing the flight page's header (v3 page 15).
 
@@ -47,7 +50,8 @@ STATUS  (Last verified: 2026-10-11)
 --------------------------------------------------------------------------------
 REDESIGN v3 (2026-12-02): Playback is Flights › All flights (the same list).
 A flight opened from a SESSION opens the flight page instead (pages/flights/
-FlightPage.tsx) — Results (the processing result, its gauge photos, and each
+FlightPage.tsx) — Report (since 2026-12-05: the mission report on top — see
+pipeline/health.txt — then the processing result, its gauge photos, and each
 inspection point's readings) and Replay (this view). Under the replay map, a
 temperature and pressure chart for the whole flight, the time at each point
 shaded and the slider's moment marked (pages/sessions/TempPressure.tsx). Both

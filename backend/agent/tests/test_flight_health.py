@@ -1,5 +1,7 @@
 # This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). Tests the fault model's trigger, store and routes.
+# Modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5,
+# Anthropic, 2026): a verdict that cannot be saved is still returned.
 
 """The fault verdict runs by itself once a flight's data and photos are all in
 Supabase (flight_health.py): on whichever arrives last, and never before.
@@ -247,6 +249,22 @@ def test_an_unreachable_supabase_is_a_log_line_not_a_crash():
     with pytest.raises(CloudError):
         flight_health.compute(store, FLIGHT)
     assert store.health == {}
+
+
+def test_a_verdict_that_cannot_be_saved_is_still_returned(monkeypatch):
+    """flight_health missing (an unapplied migration): the report still gets the verdict."""
+    store = HealthStore()
+    store.result_up = True
+    store.add_flight_batch("b1", {"a.png": b"ok"})
+    store.batches["b1"]["status"] = "done"
+
+    def refuse(row: dict[str, Any]) -> None:
+        raise CloudError("apply migration 20261201000024")
+    monkeypatch.setattr(store, "health_save", refuse)
+    outcome = flight_health.compute(store, FLIGHT, force=True)
+    assert outcome.status == "computed" and outcome.health is not None
+    assert outcome.stored is False and "20261201000024" in (outcome.store_error or "")
+    assert outcome.to_dict()["stored"] is False
 
 
 # ── the routes a page uses ───────────────────────────────────────────────

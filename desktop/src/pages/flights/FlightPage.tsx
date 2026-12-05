@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Results becomes Report: the mission report (MissionReport.tsx)
+// on top, the photos and the findings by point below it.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 12: the flight's result in plain words (flightOutcomeLabel).
 // Redesign v3 page 14: the subtitle names who flew it. Page 15: one header for both tabs;
@@ -10,7 +14,8 @@
 /**
  * One flight, from a session on this computer.
  *
- *   Results   FlightResults (DataPipeline.tsx) for this flight id — the same
+ *   Report    MissionReport.tsx on top — the verdict, the five checks, each
+ *             point and the chart — then, below it, as before: FlightResults (DataPipeline.tsx) for this flight id — the same
  *             verdicts and findings the Data processing panel shows; the gauge
  *             photo batches filed under this flight (GET /gauge/batches?flight_id)
  *             with Upload more photos; and each inspection point's readings,
@@ -31,10 +36,11 @@ import { FlightResults } from "@/pages/control/DataPipeline";
 import { BatchView, useBatch, useGaugeUpload } from "@/pages/control/GaugePhotos";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
 import { OnePoint, PointReadings } from "@/pages/sessions/TempPressure";
+import { MissionReport, recordingOf } from "@/pages/flights/MissionReport";
 
-type View = "results" | "replay";
+type View = "report" | "replay";
 
-export function FlightPage({ flight, title, sessionId, session, run, onBack, operator = null, startView = "results", startAt = 0 }: {
+export function FlightPage({ flight, title, sessionId, session, run, onBack, operator = null, startView = "report", startAt = 0 }: {
   /** Harness only: open on a tab, and the replay at a time. */
   startView?: View;
   startAt?: number;
@@ -51,7 +57,7 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack, ope
   const [view, setView] = useState<View>(startView);
   const tabs = (
     <Segmented label="This flight" value={view} onChange={setView}
-               options={[{ key: "results", label: "Results" }, { key: "replay", label: "Replay" }]} />
+               options={[{ key: "report", label: "Report" }, { key: "replay", label: "Replay" }]} />
   );
   return (
     <div className="grid gap-4">
@@ -79,7 +85,8 @@ export function FlightPage({ flight, title, sessionId, session, run, onBack, ope
       {view === "replay" ? (
         <FlightPlaybackView flightId={flight.id} title={title} onBack={onBack} embedded startAt={startAt} />
       ) : (
-      <div className="@container">
+      <div className="@container grid gap-4">
+        <MissionReport flightId={flight.id} session={session} />
         <div className="grid gap-4 @3xl:grid-cols-2">
           <Panel title="Gauge photos">
             <FlightPhotos flightId={flight.id} sessionId={sessionId} label={title} />
@@ -160,16 +167,13 @@ function FlightPointReadings({ flightId }: { flightId: string }) {
 }
 
 /** One point's readings, read once per flight from the replay recording. */
-const recordings = new Map<string, Promise<FlightPlayback>>();
 function PointDetail({ flightId, pointId }: { flightId: string; pointId: string }) {
   const [data, setData] = useState<FlightPlayback | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    const got = recordings.get(flightId) ?? api.playback(flightId);
-    recordings.set(flightId, got);
-    got.then((d) => { if (live) setData(d); })
-       .catch((e) => { recordings.delete(flightId); if (live) setError(e instanceof AgentError ? e.message : "This flight's recording could not be read."); });
+    recordingOf(flightId).then((d) => { if (live) setData(d); })
+       .catch((e) => { if (live) setError(e instanceof AgentError ? e.message : "This flight's recording could not be read."); });
     return () => { live = false; };
   }, [flightId]);
   if (error) return <Message tone="critical" text={error} />;

@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The chart can shade what the pipeline found (the mission report).
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). New for redesign v3: one flight's temperature and pressure,
 // as a chart under the replay map and as each inspection point's readings, from the recording
@@ -25,6 +28,8 @@ import type { PlaybackSample } from "@/lib/agent";
 import { formatNumber } from "@/lib/format";
 
 type Band = { point: string; from: number; to: number };
+/** A stretch of the flight the pipeline found something in, shaded in its colour. */
+export type ChartMark = { from: number; to: number; color: string; label: string };
 
 /** Runs of samples taken at the same point, in flight order. */
 function bands(samples: PlaybackSample[]): Band[] {
@@ -55,8 +60,8 @@ function series(samples: PlaybackSample[], pick: (s: PlaybackSample) => number |
   return out;
 }
 
-function Lines({ samples, height, t, showBands }: {
-  samples: PlaybackSample[]; height: number; t?: number; showBands: boolean;
+function Lines({ samples, height, t, showBands, marks = [] }: {
+  samples: PlaybackSample[]; height: number; t?: number; showBands: boolean; marks?: ChartMark[];
 }) {
   const w = 1000;
   const t0 = samples[0]?.t_s ?? 0, t1 = samples[samples.length - 1]?.t_s ?? 1;
@@ -72,6 +77,12 @@ function Lines({ samples, height, t, showBands }: {
                 fill="var(--primary)" fillOpacity={0.07} />
           <text x={x(b.from) + 4} y={12} fontSize={11} fill="var(--primary)">{b.point}</text>
         </g>
+      ))}
+      {marks.map((m, i) => (
+        <rect key={`m${i}`} x={x(m.from)} y={0} width={Math.max(4, x(m.to) - x(m.from))} height={height}
+              fill={m.color} fillOpacity={0.18}>
+          <title>{m.label}</title>
+        </rect>
       ))}
       <path d={path(temp, t0, t1, w, height, 16)} fill="none" stroke="var(--series-2)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       <path d={path(pres, t0, t1, w, height, 16)} fill="none" stroke="var(--series-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
@@ -92,16 +103,21 @@ function Key({ unit }: { unit: string | null }) {
 }
 
 /** Under the replay map: the whole flight, the replay's position marked. */
-export function TempPressureChart({ samples, t, unit }: { samples: PlaybackSample[]; t: number; unit: string | null }) {
+export function TempPressureChart({ samples, t, unit, marks, note }: {
+  samples: PlaybackSample[]; t?: number; unit: string | null;
+  /** The mission report: what was found, shaded. */
+  marks?: ChartMark[];
+  note?: string;
+}) {
   const has = samples.some((s) => s.temp != null || s.pressure_hpa != null);
   if (!has) return null;
   return (
     <section aria-label="Temperature and pressure" className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Key unit={unit} />
-        <span className="text-xs text-[var(--muted)]">Whole flight · shaded: holding at a point</span>
+        <span className="text-xs text-[var(--muted)]">{note ?? "Whole flight · shaded: holding at a point"}</span>
       </div>
-      <Lines samples={samples} height={96} t={t} showBands />
+      <Lines samples={samples} height={marks ? 140 : 96} t={t} showBands marks={marks} />
     </section>
   );
 }
