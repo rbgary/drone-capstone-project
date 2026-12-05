@@ -1,8 +1,9 @@
-// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: no commands or Lighthouse terms on the page.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, and laid out as the desktop app's Settings: one card, a row per setting.
 
 import { getDrones } from "@/lib/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { AgentReachability } from "@/components/agent-reachability";
+import { Panel, SettingRow, SettingsCard } from "@/components/desk/ui";
 import { metresToFeet } from "@/lib/flight-format";
 import {
   ALTITUDE_MAX_M,
@@ -25,84 +26,45 @@ export default async function SettingsPage() {
   const side = FENCE_HALF_EXTENT_M * 2;
 
   return (
-    <div className="space-y-10">
-      <PageHeader
-        title="Settings"
-        description="What the drone is set to do. These limits are set on the drone's laptop, not here."
-      />
+    <div className="grid max-w-3xl gap-5">
+      <PageHeader title="Settings" />
 
-      <section aria-labelledby="agent-heading" className="space-y-3">
-        <h2 id="agent-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          Drone laptop
-        </h2>
+      {/* The desktop app's Settings: one card, a row per setting. */}
+      <SettingsCard>
+        <SettingRow title="Flight area"
+                    detail={`${FENCE_HALF_EXTENT_M.toFixed(1)} m each way from the middle of the room (${metresToFeet(side).toFixed(1)} ft square). The drone will not take off on a route that leaves it.`}>
+          <span className="tabular font-semibold">{side.toFixed(1)} × {side.toFixed(1)} m</span>
+        </SettingRow>
+        <SettingRow title="Lowest height" detail="Above the floor where the drone took off.">
+          <span className="tabular font-semibold">{ALTITUDE_MIN_M.toFixed(2)} m</span>
+        </SettingRow>
+        <SettingRow title="Highest height" detail="Above the floor where the drone took off.">
+          <span className="tabular font-semibold">{ALTITUDE_MAX_M.toFixed(2)} m</span>
+        </SettingRow>
+        <SettingRow title="Where these are set"
+                    detail="On the drone's laptop, in the desktop app. Missions planned here are checked against the same limits." />
+      </SettingsCard>
+
+      <Panel title="Drone laptop" id="agent-heading"
+             note="Whether the DroneDeck desktop app is running on this computer. It only answers on the laptop the radio is plugged into.">
         <AgentReachability />
-      </section>
+      </Panel>
 
-      <section aria-labelledby="fence-heading" className="space-y-3">
-        <h2 id="fence-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          Flight area
-        </h2>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-          <dl className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-[var(--muted)]">Flight area</dt>
-              <dd className="tabular mt-1 text-lg font-semibold">
-                {side.toFixed(1)} × {side.toFixed(1)} m
-              </dd>
-              <dd className="text-xs text-[var(--muted)]">
-                {FENCE_HALF_EXTENT_M.toFixed(1)} m each way from the middle of the room ·{" "}
-                {metresToFeet(side).toFixed(1)} ft square
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--muted)]">Lowest altitude</dt>
-              <dd className="tabular mt-1 text-lg font-semibold">{ALTITUDE_MIN_M.toFixed(2)} m</dd>
-              <dd className="text-xs text-[var(--muted)]">above the floor at takeoff</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--muted)]">Highest altitude</dt>
-              <dd className="tabular mt-1 text-lg font-semibold">{ALTITUDE_MAX_M.toFixed(2)} m</dd>
-              <dd className="text-xs text-[var(--muted)]">above the floor at takeoff</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm text-[var(--muted)]">
-            The drone will not take off on a route that leaves this area. Missions you plan here
-            are checked against the same limits, so a problem shows up while you plan.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="drones-heading" className="space-y-3">
-        <h2 id="drones-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          Drones
-        </h2>
+      <Panel title="Drones" id="drones-heading" bodyClassName="pb-1">
         {drones.length === 0 ? (
-          <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">
+          <p className="px-5 pb-4 text-sm text-[var(--muted)]">
             No drones registered yet. The desktop app uses its usual radio channel until one is.
           </p>
         ) : (
-          <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">Name</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Radio address</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {drones.map((d) => (
-                  <tr key={d.id} className="border-t border-[var(--border)]">
-                    <th scope="row" className="px-4 py-3 font-medium">{d.name}</th>
-                    <td className="tabular px-4 py-3">{d.uri}</td>
-                    <td className="px-4 py-3">{d.notes ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-[var(--border)]">
+            {drones.map((d) => (
+              <SettingRow key={d.id} title={d.name} detail={d.notes ?? undefined}>
+                <span className="tabular text-[var(--muted)]">{d.uri}</span>
+              </SettingRow>
+            ))}
+          </ul>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

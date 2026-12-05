@@ -72,7 +72,7 @@ export default async function ProcessedPage() {
 
   if (!overview.migrated) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" />
         <Note>
           Pipeline results are not on the web yet: the database has no pipeline tables. Apply
@@ -86,7 +86,7 @@ export default async function ProcessedPage() {
   const { flights, sessions, findings, findingsTotal } = overview;
   if (flights.length === 0) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" description="What the data pipeline made of each flight." />
         <EmptyState
           title="No flight has been processed yet"
@@ -118,7 +118,7 @@ export default async function ProcessedPage() {
   const sessionOf = new Map(sessions.map((s) => [s.id, s]));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <PageHeader
         title="Processed data"
         description="What the data pipeline made of every flight: cleaned readings and each stretch that departed from what was expected — with what it means."

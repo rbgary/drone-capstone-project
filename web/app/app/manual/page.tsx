@@ -7,7 +7,7 @@ export const metadata = { title: "Manual control" };
 
 export default function ManualPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title="Manual control"
         description={

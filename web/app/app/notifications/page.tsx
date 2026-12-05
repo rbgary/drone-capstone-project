@@ -26,7 +26,7 @@ export default async function NotificationsPage(props: PageProps<"/app/notificat
   const unread = rows.filter((n) => !n.read_at).length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader title="Notifications"
                   description="Findings of warning or worse in a processed flight — kept until you read them." />
       {!operator ? (

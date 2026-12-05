@@ -12,7 +12,7 @@ export default async function PlanPage() {
   const [zones, missions, operator] = await Promise.all([getZones(), getMissions(20), isOperator()]);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <PageHeader
         title="Plan a mission"
         description="Choose zones in the order the drone should visit them. The drone's laptop picks up the mission and flies it."

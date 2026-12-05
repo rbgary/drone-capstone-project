@@ -28,7 +28,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
 
   if (flights.length === 0) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Compare flights" />
         <EmptyState
           title="No flights to compare"
@@ -71,7 +71,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title="Compare flights"
         description={`Lay up to ${MAX_COMPARE} flights over each other, aligned by time since each one started.`}

@@ -12,7 +12,7 @@ export default async function LivePage() {
   const initial = flight ? await getFlightTelemetry(flight.id) : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title="Live"
         description={

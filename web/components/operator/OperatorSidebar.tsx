@@ -9,7 +9,6 @@ import { OPERATOR_GROUPS, activeHref } from "./nav-items";
 import { ProfileMenu, type OperatorAccount } from "./ProfileMenu";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Wordmark } from "@/components/site/Wordmark";
-import { NotificationBell } from "./notifications";
 
 /**
  * The operator view's left sidebar. Copied from ../doctor-portfolio's
@@ -29,7 +28,6 @@ export function OperatorSidebar({ account, isOperator }: { account: OperatorAcco
         <Link href={OPERATOR_HOME} aria-label="DroneDeck — dashboard home" className="flex min-h-11 items-center">
           <Wordmark />
         </Link>
-        <NotificationBell placement="right" />
       </div>
 
       <nav aria-label="Operator" className="flex-1 space-y-4 overflow-y-auto px-2 pb-3">

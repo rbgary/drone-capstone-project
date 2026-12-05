@@ -15,7 +15,7 @@ export default async function ZonesPage() {
 
   if (zones.length === 0) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Zones" />
         <EmptyState
           title="No zones defined"
@@ -26,7 +26,7 @@ export default async function ZonesPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title="Zones"
         description="The flight area from above. Each zone shows its most recent health estimate, from whichever flight last covered it."

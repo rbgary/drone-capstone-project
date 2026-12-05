@@ -97,7 +97,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
   const nothingProcessed = processed.length === 0 && !own.row;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <div className="space-y-4">
         <p className="flex flex-wrap gap-x-6 text-sm">
           <Link href={PROCESSED} className="inline-flex min-h-11 items-center underline underline-offset-4">

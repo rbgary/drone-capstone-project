@@ -130,7 +130,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
   ) : null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <div className="space-y-4">
         <p className="text-sm">
           <Link href={SESSIONS} className="inline-flex min-h-11 items-center underline underline-offset-4">

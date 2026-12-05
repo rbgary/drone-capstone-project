@@ -80,7 +80,7 @@ export function AgentReachability() {
   const icon = { good: "●", warning: "▲", critical: "■" } as const;
 
   return (
-    <div className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+    <div className="space-y-4">
       {state.kind === "checking" ? (
         <p role="status" aria-live="polite" className="text-sm text-[var(--muted)]">
           Looking for the DroneDeck app on this computer…
