@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The replay's temperature is shown in the chosen unit.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 15: embedded in the flight page's Replay tab it
@@ -42,6 +45,7 @@ import {
   AgentError, api, type FlightPlayback, type PlaybackControl, type PlaybackEvent, type PlaybackSample,
 } from "@/lib/agent";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { convertTemp, recordedUnit, tempSymbol, useTempUnit } from "@/lib/tempUnit";
 import { Button, Message, Panel, Spinner, Stat, StatusDot, type Tone } from "@/components/ui";
 import { FullScreenOverlay } from "@/components/FullScreenOverlay";
 import { RoomMap, type PointState } from "@/pages/control/auto/plan/RoomMap";
@@ -376,7 +380,8 @@ function Readings({ sample, control, gap, unit }: {
   gap: boolean;
   unit: string | null;
 }) {
-  const tempUnit = unit === "F" ? "°F" : "°C";
+  // Recorded in the flight's own unit; shown in the chosen one (lib/tempUnit.ts).
+  const [shown] = useTempUnit();
   const status: ReactNode = gap
     ? <StatusDot tone="critical">No data — samples lost on the link</StatusDot>
     : !sample ? <StatusDot tone="idle">Before the first sample</StatusDot>
@@ -393,7 +398,7 @@ function Readings({ sample, control, gap, unit }: {
         <Stat label="Drift" value={control?.drift_m} unit="m" hint="From where it was sent" digits={3} />
         <Stat label="Height error" value={control?.height_error_m} unit="m" digits={3} hint="Off the height it held" />
         <Stat label="Battery" value={sample?.battery_v} unit="V" />
-        <Stat label="Temperature" value={sample?.temp} unit={tempUnit} digits={1} />
+        <Stat label="Temperature" value={convertTemp(sample?.temp, recordedUnit(unit), shown)} unit={tempSymbol(shown)} digits={1} />
         <Stat label="Pressure" value={sample?.pressure_hpa} unit="hPa" digits={1} />
         <Stat label="Heading" value={sample?.yaw_deg} unit="°" digits={0}
               hint={sample?.roll_deg != null && sample?.pitch_deg != null ? `Roll ${formatNumber(sample.roll_deg, 1)}°, pitch ${formatNumber(sample.pitch_deg, 1)}°` : undefined} />

@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Set up & health and Live sensors are two pages, each with its own sidebar entry;
+// the two tests are run on Fly, and only their results are shown here, each with a button to Fly.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 16: Set up without its own heading; the
 // position chart says whether the position is trusted and which stations are heard; the motor
@@ -11,26 +15,24 @@
 // the motor test result, position uncertainty and the log; the five live sensor windows as before.
 
 /**
- * Drone — the machine itself.
+ * The drone's two places in the sidebar (2026-12-05: one each, under a "Drone"
+ * heading, instead of one Drone page with a toggle — Live sensors was missed).
  *
- *   Set up & health   SetupPage.tsx, as it was; the hover test (Auto only) and
- *                     the battery & motor test result; position uncertainty
+ *   Set up & health   SetupPage.tsx, as it was; the battery & motor test result
+ *                     and where to run the hover test (both run on Fly); position uncertainty
  *                     (live) and the window's command log beside them
  *   Live sensors      the five sensor windows (SensorWindow.tsx) as five
  *                     choices on one page instead of five sidebar entries; each
  *                     window and its history log (WindowLog.tsx) is unchanged
  */
 
-import { useState } from "react";
 import type { Destination, History, Run } from "@/App";
 import type { Mode, Session, SetupState, Telemetry } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
-import { api } from "@/lib/agent";
 import { Button, PageHeader, Panel, Segmented, StatusDot } from "@/components/ui";
-import { flightBlocked, HealthTestPanel } from "@/pages/control/ControlPage";
+import { HealthTestPanel } from "@/pages/control/ControlPage";
 import { stationsWords } from "@/pages/control/VitalsNow";
 import { useStationsHeard } from "@/lib/stationsHeard";
-import { HoverTestPanel } from "@/pages/control/auto/HoverTestPanel";
 import { CommandLog } from "@/pages/control/CommandLog";
 import { LiveChart } from "@/pages/windows/LiveChart";
 import { SetupPage } from "@/pages/setup/SetupPage";
@@ -39,14 +41,10 @@ import { WindowLog } from "@/pages/sessions/WindowLog";
 
 export type DroneView = "setup" | "sensors";
 
-const VIEWS = [
-  { key: "setup", label: "Set up & health" },
-  { key: "sensors", label: "Live sensors" },
-] as const;
+const TITLES: Record<DroneView, string> = { setup: "Set up & health", sensors: "Live sensors" };
 
 export function DronePage(props: {
   view: DroneView;
-  onView: (view: DroneView) => void;
   sensor: WindowKey;
   onSensor: (sensor: WindowKey) => void;
   logOpen: boolean;
@@ -57,25 +55,24 @@ export function DronePage(props: {
   history: History;
   run: Run;
   onGo: (to: Destination) => void;
+  /** Open Fly in Auto at ① Plan, where the Hover test is (App.tsx). */
+  onHoverTest?: () => void;
   refreshKey: unknown;
   mode: Mode;
   /** The window's command log (App.tsx), shown beside Set up. */
   logLines?: LogLine[];
   onClearLog?: () => void;
 }) {
-  const { view, onView, sensor, onSensor, logOpen, onLog } = props;
+  const { view, sensor, onSensor, logOpen, onLog } = props;
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader title="Drone" />
-        <Segmented label="Drone" options={VIEWS} value={view} onChange={onView} />
-      </div>
+      <PageHeader title={TITLES[view]} />
       {view === "setup" ? (
         <div className="@container">
           <div className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,1fr)]">
             <div className="grid min-w-0 gap-5">
               <SetupPage session={props.session} setup={props.setup} run={props.run} onGo={props.onGo} embedded />
-              <Health {...props} />
+              <Health session={props.session} onGo={props.onGo} onHoverTest={props.onHoverTest} />
             </div>
             <div className="grid min-w-0 gap-5">
               <PositionPanel telemetry={props.telemetry} history={props.history} />
@@ -132,47 +129,40 @@ function uncertaintyCm(values: Record<string, number>): number | null {
 }
 
 /**
- * The hover test and the battery & motor test, beside Set up.
+ * The two tests, as results only (2026-12-05, the owner): both are RUN on Fly —
+ * the Battery & motor test from Fly's action row, the Hover test in Auto at
+ * ① Plan, above the mission list — because they need a session and they fly.
+ * Here was a second place to run them, which hid the Hover test from Fly.
  *
- * THE HOVER TEST IS AUTO ONLY, as it was in Auto's step 1: it starts the
- * session in the mode the sidebar shows, so in Manual it would start a Manual
- * session — a different thing. In Manual it is shown, disabled, with the reason.
- * The motor test's result is the one Fly shows; it is run from Fly's header (Battery & motor test).
+ * The agent reports the last motor test (Session.health_test), so its result is
+ * shown. It keeps no last hover test, so that panel points to where it is run.
  */
-function Health({ session, run, mode }: { session: Session | null; run: Run; mode: Mode }) {
-  const [ambient, setAmbient] = useState("22C");
+function Health({ session, onGo, onHoverTest }: {
+  session: Session | null;
+  onGo: (to: Destination) => void;
+  onHoverTest?: () => void;
+}) {
   return (
     <>
-      {/* Live only when the session itself is Auto — looking at Auto during a
-          Manual session is the mode lock's case, as on Fly. */}
-      {session && mode === "auto" && session.mode === "auto" ? (
-        <HoverTestPanel session={session} run={run} ambient={ambient} setAmbient={setAmbient} />
-      ) : (
-        <Panel title="Hover test">
-          <p className="text-sm text-[var(--muted)]">Auto only. Switch the sidebar to Auto to run it.</p>
-        </Panel>
-      )}
+      {/* Run on Fly only: it spins the motors, and Fly has the session, the
+          strip with Emergency stop and the reason when it cannot run. */}
       {session?.health_test ? (
-        <HealthTestPanel result={session.health_test} />
+        <HealthTestPanel result={session.health_test}
+                         footer={<Button onClick={() => onGo("fly")}>Test again on Fly</Button>} />
       ) : (
         <Panel title="Battery & motor test">
-          <p className="text-sm text-[var(--muted)]">Not run in this session yet.</p>
+          <div className="grid gap-3">
+            <p className="text-sm text-[var(--muted)]">Not run in this session yet. Run it from Fly.</p>
+            <div><Button onClick={() => onGo("fly")}>Go to Fly</Button></div>
+          </div>
         </Panel>
       )}
-      {/* Test again here as well as on Fly (redesign v3 page 16): the same
-          request, refused for the same reason, said under the button. */}
-      {session && (() => {
-        const why = flightBlocked(session);
-        return (
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => void run(api.healthTest, "Battery & motor test")} disabled={why !== null}
-                    title={why ?? undefined}>
-              {session.activity === "health_test" ? "Testing…" : session.health_test ? "Test motors again" : "Battery & motor test"}
-            </Button>
-            {why && <span className="text-xs text-[var(--muted)]">{why}</span>}
-          </div>
-        );
-      })()}
+      <Panel title="Hover test">
+        <div className="grid gap-3">
+          <p className="text-sm text-[var(--muted)]">Rises, holds and lands where it started. Run it on Fly, in Auto, at step 1.</p>
+          <div><Button onClick={() => (onHoverTest ? onHoverTest() : onGo("fly"))}>Go to the hover test</Button></div>
+        </div>
+      </Panel>
     </>
   );
 }

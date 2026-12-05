@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The live temperature in the reader's unit.
+
 "use client";
 
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
@@ -12,6 +15,7 @@ import { ErrorState, LoadingState, Stat } from "@/components/ui/states";
 import { TimeSeries } from "@/components/ui/time-series";
 import { FlightPath } from "@/components/ui/flight-path";
 import { batteryStatus } from "@/lib/flight-format";
+import { convertTempOrNull, tempSymbol, type TempUnit } from "@/lib/temperature";
 
 /**
  * How long without a reading before the page says the feed has gone quiet.
@@ -90,10 +94,13 @@ export function LiveView({
   flight,
   initial,
   zones,
+  shown = "C",
 }: {
   flight: FlightRow | null;
   initial: TelemetryRow[];
   zones: ZoneRow[];
+  /** The reader's temperature unit (lib/temperature-server.ts getTempUnit). */
+  shown?: TempUnit;
 }) {
   const router = useRouter();
   const refresh = useCallback(() => router.refresh(), [router]);
@@ -123,7 +130,10 @@ export function LiveView({
   }
 
   const last = latestRow(rows);
-  const unit = flight.temp_unit;
+  // Stored in the flight's unit; shown in the reader's (lib/temperature.ts).
+  const sym = tempSymbol(shown);
+  const temp = (r: TelemetryRow | null | undefined) => convertTempOrNull(r?.corrected_temp, r?.temp_unit ?? flight.temp_unit, shown);
+  const lastTemp = temp(last);
   const battery = last?.battery_v ?? null;
   // `z_m` is already height above the floor — see telemetry/reader.py.
   const height = last?.z_m ?? null;
@@ -131,7 +141,7 @@ export function LiveView({
 
   const series = rows.map((r) => ({
     t: first ? Math.round((Date.parse(r.recorded_at) - Date.parse(first)) / 100) / 10 : 0,
-    corrected_temp: r.corrected_temp,
+    corrected_temp: temp(r),
     height_m: r.z_m,
     battery_v: r.battery_v,
   }));
@@ -157,9 +167,9 @@ export function LiveView({
           hint={battery !== null && battery < 3.75 ? "Below the arming threshold" : undefined}
         />
         <Stat
-          label={`Temperature (°${unit})`}
-          value={last?.corrected_temp != null ? last.corrected_temp.toFixed(1) : null}
-          unit={`°${unit}`}
+          label="Temperature"
+          value={lastTemp != null ? lastTemp.toFixed(1) : null}
+          unit={sym}
           hint="Corrected for onboard heat"
         />
         <Stat
@@ -195,15 +205,15 @@ export function LiveView({
           </section>
           <section aria-labelledby="live-temp" className="space-y-3">
             <h2 id="live-temp" className="text-lg font-semibold text-[var(--foreground)]">
-              Temperature (°{unit})
+              Temperature ({sym})
             </h2>
             <TimeSeries
               rows={series}
               xKey="t"
               xLabel="Time (s)"
               xFormat="seconds"
-              yLabel={`°${unit}`}
-              series={[{ key: "corrected_temp", label: "Corrected", slot: 1, unit: `°${unit}` }]}
+              yLabel={sym}
+              series={[{ key: "corrected_temp", label: "Corrected", slot: 1, unit: sym }]}
             />
           </section>
           <section aria-labelledby="live-battery" className="space-y-3">

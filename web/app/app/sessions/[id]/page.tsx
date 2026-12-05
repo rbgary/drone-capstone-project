@@ -1,4 +1,6 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Every temperature in the reader's unit, with a °C/°F toggle; findings said in it too.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,6 +34,9 @@ import {
 } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
 import { Owner, OwnerStat } from "@/components/ui/owner";
+import { tempRowsIn, tempSymbol } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Session" };
 
@@ -99,13 +104,19 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
       ...ownRows.map((f) => [f.id, sampleRows
         .filter((r) => r.seq >= f.start_index && r.seq <= f.end_index)]),
     ]));
-  const sessionMarks = marksOf(ownRows, own.row ? readFlags(own.row.flags) : [], rows, "seq");
+  // The session's samples are the sensor's own °C; a flight's readings are in
+  // that flight's unit. Both are shown in the reader's (lib/temperature.ts).
+  const unit = await getTempUnit();
+  const sessionMarks = marksOf(ownRows, own.row ? readFlags(own.row.flags) : [], rows, "seq", unit);
   const flightMarks = (flightId: string) => marksOf(
     findings.rows.filter((x) => x.flight_id === flightId),
-    readFlags(resultOf.get(flightId)?.flags ?? []), telemetry[flightId] ?? []);
+    readFlags(resultOf.get(flightId)?.flags ?? []), telemetry[flightId] ?? [], "index", unit);
+  const sym = tempSymbol(unit);
+  const shownSamples = tempRowsIn(rows, "C", unit);
+  const shownFlight = (f: { id: string; temp_unit: string }) => tempRowsIn(telemetry[f.id] ?? [], f.temp_unit, unit);
   const first = rows[0]?.recorded_at;
   // Only the columns the charts use cross into the client bundle.
-  const series = rows.map((r) => ({
+  const series = shownSamples.map((r) => ({
     t: first ? Math.round(elapsedSeconds(r.recorded_at, first)) : 0,
     raw_temp: r.raw_temp,
     height_m: r.height_m,
@@ -143,6 +154,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
             <StatusBadge status={session.ended_at ? "good" : "warning"}
                          label={session.ended_at ? `Ended${session.end_reason ? ` — ${session.end_reason}` : ""}` : "Open"} />
           }
+          action={<TempUnitToggle unit={unit} />}
         />
       </div>
 
@@ -197,13 +209,13 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
                 ? ` — ${flights.length - processed} not processed yet` : ""}. The readings are the
               evidence.
             </p>
-            <FindingsList findings={findings.rows} flightOf={flightOf} excerpts={excerpts} />
+            <FindingsList findings={findings.rows} flightOf={flightOf} excerpts={excerpts} shown={unit} />
           </>
         )}
         {ownRows.length > 0 && (
           <>
             <h3 className="text-base font-semibold">On the ground, around the flights</h3>
-            <FindingsList findings={ownRows} excerpts={excerpts} />
+            <FindingsList findings={ownRows} excerpts={excerpts} shown={unit} />
           </>
         )}
         {(processed > 0 || own.row) && (
@@ -232,7 +244,8 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
                 </span>
               </h3>
               <FlightProcessing result={resultOf.get(f.id)!} telemetry={telemetry[f.id] ?? []}
-                                findings={findings.rows.filter((x) => x.flight_id === f.id)} />
+                                findings={findings.rows.filter((x) => x.flight_id === f.id)}
+                                unit={f.temp_unit} shown={unit} />
             </section>
           ))}
         </section>
@@ -240,15 +253,15 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
 
       <section aria-labelledby="temp-heading" className="space-y-3">
         <h2 id="temp-heading" className="text-lg font-semibold text-[var(--foreground)]">
-          Session vitals: temperature (°C)
+          Session vitals: temperature ({sym})
         </h2>
         <p className="text-sm text-[var(--muted)]">
           The barometer&apos;s own sensor, which the drone warms. Corrected room temperatures are
           worked out per flight — open a flight below for them.
         </p>
         {noVitals ?? (
-          <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="°C"
-                      series={[{ key: "raw_temp", label: "Sensor", slot: 1, unit: "°C" }]} />
+          <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel={sym}
+                      series={[{ key: "raw_temp", label: "Sensor", slot: 1, unit: sym }]} />
         )}
       </section>
 
@@ -383,10 +396,10 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
         {noVitals ?? (
           <>
             {own.row && (
-              <ErrorTable marks={sessionMarks} rows={rows} indexKey="seq" table="session-readings"
-                          unit="C" what="session" />
+              <ErrorTable marks={sessionMarks} rows={shownSamples} indexKey="seq" table="session-readings"
+                          unit={unit} what="session" />
             )}
-            <RawReadings rows={rows} unit="C" columns={SESSION_COLUMNS} what="session" indexKey="seq"
+            <RawReadings rows={shownSamples} unit={unit} columns={SESSION_COLUMNS} what="session" indexKey="seq"
                          marks={sessionMarks} id="session-readings" />
           </>
         )}
@@ -399,10 +412,10 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
             </summary>
             <div className="mt-3 space-y-4">
               {resultOf.has(f.id) && (
-                <ErrorTable marks={flightMarks(f.id)} rows={telemetry[f.id] ?? []}
-                            table={`flight-${f.id}-readings`} unit={f.temp_unit} />
+                <ErrorTable marks={flightMarks(f.id)} rows={shownFlight(f)}
+                            table={`flight-${f.id}-readings`} unit={unit} />
               )}
-              <RawReadings rows={telemetry[f.id] ?? []} unit={f.temp_unit} marks={flightMarks(f.id)}
+              <RawReadings rows={shownFlight(f)} unit={unit} marks={flightMarks(f.id)}
                            id={`flight-${f.id}-readings`} />
             </div>
           </details>

@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The raw temperature is shown in the chosen unit, °C or °F.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: a 10-second trace beside each reading, and x, y.
 
@@ -21,6 +24,7 @@
 import type { History } from "@/App";
 import type { Session, Telemetry } from "@/lib/agent";
 import { formatNumber } from "@/lib/format";
+import { convertSpan, convertTemp, tempSymbol, useTempUnit } from "@/lib/tempUnit";
 import { StatusDot, type Tone } from "@/components/ui";
 import { channelOf, useStationsHeard, type StationsHeard } from "@/lib/stationsHeard";
 
@@ -78,6 +82,8 @@ export function VitalsNow({ telemetry, session, history }: {
   const canfly = read(telemetry, "sys.canfly");
   const stations = useStationsHeard(telemetry);
   const battery = telemetry?.battery ?? null;
+  // The sensor reports °C; shown in the window's unit (lib/tempUnit.ts).
+  const [unit] = useTempUnit();
 
   return (
     // Tiles (redesign v3): two columns, a hairline between them.
@@ -98,8 +104,8 @@ export function VitalsNow({ telemetry, session, history }: {
       />
       <Vital label="Thrust" value={read(telemetry, "stabilizer.thrust")} unit="" digits={0}
              trace={trace(history, (f) => f.values["stabilizer.thrust"] ?? null)} floor={500} />
-      <Vital label="Temp, raw" value={read(telemetry, "baro.temp")} unit="°C" digits={1}
-             trace={trace(history, (f) => f.values["baro.temp"] ?? null)} floor={0.2} />
+      <Vital label="Temp, raw" value={convertTemp(read(telemetry, "baro.temp"), "C", unit)} unit={tempSymbol(unit)} digits={1}
+             trace={trace(history, (f) => convertTemp(f.values["baro.temp"], "C", unit))} floor={convertSpan(0.2, unit)} />
       <XY telemetry={telemetry} history={history} />
       {/* The drone's own verdict, never a voltage threshold guessed here. */}
       <div className="min-w-0">

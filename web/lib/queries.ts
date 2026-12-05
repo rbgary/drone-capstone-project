@@ -1,4 +1,6 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). getFindingsByIds, for notifications said in the reader's unit.
 
 import "server-only";
 import { cache } from "react";
@@ -315,6 +317,22 @@ export const getFindings = cache(
     const rank = { critical: 2, warning: 1, info: 0 } as Record<string, number>;
     return { rows: [...data].sort((a, b) => (rank[b.severity] ?? 0) - (rank[a.severity] ?? 0)),
              migrated: true };
+  },
+);
+
+/** These findings by id — what notifications point at. Missing ones are left
+ *  out; an unmigrated or unreadable table gives none, and the page falls back
+ *  to the words the notification was made with. */
+export const getFindingsByIds = cache(
+  async (ids: readonly string[]): Promise<FindingRow[]> => {
+    if (ids.length === 0) return [];
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("pipeline_findings").select("*").in("id", [...ids]);
+    if (error) {
+      if (notMigrated(error, "pipeline_findings")) return [];
+      failed(error, "findings");
+    }
+    return data;
   },
 );
 

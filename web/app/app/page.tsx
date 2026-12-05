@@ -1,4 +1,6 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The latest temperature in the reader's unit, with a °C/°F toggle.
 
 import Link from "next/link";
 import { getDashboardSummary } from "@/lib/queries";
@@ -8,6 +10,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FLIGHTS, SETUP } from "@/lib/routes";
 import { batteryStatus, flightDuration, flightStatusLabel, flightTone } from "@/lib/flight-format";
 import { LocalTime } from "@/components/ui/local-time";
+import { convertTempOrNull, tempSymbol } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Dashboard" };
 
@@ -17,7 +22,9 @@ export default async function DashboardPage() {
 
   const lastRow = telemetry.at(-1) ?? null;
   const battery = lastRow?.battery_v ?? null;
-  const unit = latest?.temp_unit ?? "C";
+  // Stored in the flight's unit; shown in the reader's (lib/temperature.ts).
+  const unit = await getTempUnit();
+  const temp = convertTempOrNull(lastRow?.corrected_temp, latest?.temp_unit, unit);
 
   if (!latest) {
     return (
@@ -38,7 +45,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Dashboard" />
+      <PageHeader title="Dashboard" action={<TempUnitToggle unit={unit} />} />
 
       {/* The desktop app's Home: panels of Stat cards. */}
       <Panel title={<>Last flight · <LocalTime iso={latest.started_at} format="short" /></>}
@@ -53,9 +60,9 @@ export default async function DashboardPage() {
           />
           <Stat
             label="Room temp"
-            value={lastRow?.corrected_temp ?? null}
+            value={temp}
             digits={1}
-            unit={`°${unit}`}
+            unit={tempSymbol(unit)}
             hint="Corrected for the drone's own heat"
           />
           <Stat label="Pressure" value={lastRow?.station_pressure_hpa ?? null} digits={1} unit="hPa" />

@@ -1,3 +1,7 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Logs the owner's asks for clean maps and for edits that take
+effect the first time (each asked twice on 12/05).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Adds the STANDING rule: operator text is plain words.
 
@@ -21,6 +25,20 @@ here with a pointer.
 LOG  (asked twice — watching for a third)
 --------------------------------------------------------------------------------
 (date · what was asked · where it was applied)
+2026-12-05 · an edit takes effect the first time — a typed height saved
+            however its box is left, a card's button acting on the click that
+            selects it (Remove asks instead) · asked twice the same day ("type
+            and save a height multiple times", then the card buttons) ·
+            -> features/desktop/auto-control.txt, A NUMBER TYPED IS KEPT and
+            ONE CLICK DOES WHAT IT SAYS. Replaces the owner's 2026-09-29 rule
+            that the selecting click did nothing else.
+2026-12-05 · maps carry only what helps read them — no arbitrary direction
+            words ("Forward", "front"), no origin, no captions that repeat a
+            control; the base stations orient the map; one legend line that
+            names only what is drawn; red only for what needs attention ·
+            asked twice the same day (remove the direction words, then "a
+            clear but clean visual") · -> features/desktop/auto-control.txt,
+            A CLEAN MAP. A third time makes it a design/layout.txt rule.
 2026-09-27 · "just copy" means copy — do not rename, replace or delete what is
             already there · the project skills: the global /feature and
             /copy-adapt were copied beside /preflight and /adapt, not over them.

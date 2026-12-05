@@ -1,3 +1,8 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A comment no longer points to the removed DPP switch;
+// HealthTestPanel takes an optional footer under the result; the room temperature is a number
+// and a °C/°F toggle, and Start motors waits for a valid one. Sign in's password has an eye button.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 pages 2–5: the motor test's button reads
 // "Test motors again" once it has run; the Last flight row says when there is none yet; on a
@@ -58,6 +63,9 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import type { History, Run } from "@/App";
 import { api, KEY_LABELS, type HealthTest, type Intent, type Session, type Telemetry } from "@/lib/agent";
+import { ambientProblem, defaultAmbient } from "@/lib/tempUnit";
+import { RoomTempField } from "@/components/TempUnit";
+import { PasswordInput } from "@/components/PasswordInput";
 import type { LogLine } from "@/lib/commandLog";
 import { Button, Message, PageHeader, Panel, Spinner, StatusDot, TONE_COLOR } from "@/components/ui";
 import { SplitPane } from "@/components/SplitPane";
@@ -101,7 +109,9 @@ export function ControlPage({
   // Held here because two subtrees need them: the action rail, which starts a
   // flight, and the step panels, which set one up.
   const [height, setHeight] = useState("0.30");
-  const [ambient, setAmbient] = useState("22C");
+  // The room temperature, as sent: "<number>C" or "<number>F", starting in
+  // the window's unit (lib/tempUnit.ts) — never a bare number.
+  const [ambient, setAmbient] = useState(() => defaultAmbient());
 
   if (session === null) {
     return <Spinner label="Connecting to the flight agent…" />;
@@ -161,8 +171,8 @@ export function ControlPage({
   return (
     <div className="grid gap-5">
       {/* Fly (redesign v3): the title, the session in one line, and the four
-          actions — the same ActionRail, laid out in a row. The DPP switch is
-          on Settings; Sessions is under Flights. */}
+          actions — the same ActionRail, laid out in a row. Sessions is
+          under Flights. */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           <PageHeader title="Fly" />
@@ -320,8 +330,8 @@ function ActionRail({ session, run, ready, height, ambient, layout = "column" }:
     : {
         label: "Start motors",
         variant: "primary",
-        disabled: !ready,
-        reason: flightReason(),
+        disabled: !ready || ambientProblem(ambient) !== null,
+        reason: flightReason() ?? ambientProblem(ambient),
         onClick: () => void run(() => api.armManual(ambient), "Start motors"),
       };
 
@@ -473,17 +483,20 @@ export function SignIn({ run }: { run: Run }) {
             className="min-h-10 border border-[var(--border)] bg-[var(--surface-2)] px-3"
           />
         </label>
-        <label className="grid gap-1 text-sm">
-          Password
-          <input
-            type="password"
+        {/* The eye shows what was typed (components/PasswordInput.tsx). The
+            label names the input by id: a label wrapping it would also wrap
+            the eye button. */}
+        <div className="grid gap-1 text-sm">
+          <label htmlFor="sign-in-password">Password</label>
+          <PasswordInput
+            id="sign-in-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
             className="min-h-10 border border-[var(--border)] bg-[var(--surface-2)] px-3"
           />
-        </label>
+        </div>
         <Button type="submit" variant="primary" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </Button>
@@ -671,7 +684,11 @@ export function ResetDroneButton({ run }: { run: Run }) {
  * call, so there is one button and TWO result tiles — the split the operator
  * wants is in the reading, not in the request.
  */
-export function HealthTestPanel({ result }: { result: HealthTest }) {
+export function HealthTestPanel({ result, footer }: {
+  result: HealthTest;
+  /** Under the result, inside the card — Set up & health's "Test again on Fly". */
+  footer?: ReactNode;
+}) {
   const failed = new Set(result.motors.failed);
   return (
     <Panel
@@ -721,6 +738,7 @@ export function HealthTestPanel({ result }: { result: HealthTest }) {
           )}
         </div>
       </div>
+      {footer && <div className="mt-3">{footer}</div>}
       </div>
     </Panel>
   );
@@ -809,8 +827,8 @@ function ManualControls({ session, run, ambient, setAmbient, height, setHeight }
             </p>
           </div>
         ) : (
-          <div className="grid max-w-[12rem] gap-3">
-            <Field label="Room temp (°F or °C)" value={ambient} onChange={setAmbient} hint="74F or 22C" />
+          <div className="grid max-w-[16rem] gap-3">
+            <RoomTempField ambient={ambient} setAmbient={setAmbient} />
           </div>
         )}
       </div>

@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The room temperature needs its unit; refusals in plain words.
+
 """Row assembly and unit handling.
 
 The unit tests here guard a specific, invisible class of bug: converting a
@@ -102,8 +105,9 @@ class TestParseAmbient:
             ("74F", 23.333, TempUnit.FAHRENHEIT),
             ("22C", 22.0, TempUnit.CELSIUS),
             ("  74f  ", 23.333, TempUnit.FAHRENHEIT),
-            ("22", 22.0, TempUnit.CELSIUS),
             ("72°F", 22.222, TempUnit.FAHRENHEIT),
+            ("72 °F", 22.222, TempUnit.FAHRENHEIT),
+            ("-5.5c", -5.5, TempUnit.CELSIUS),
         ],
     )
     def test_accepts_expected_forms(self, text, celsius, unit):
@@ -112,19 +116,29 @@ class TestParseAmbient:
         assert u is unit
 
     def test_rejects_empty(self):
-        with pytest.raises(ValueError, match="required"):
+        with pytest.raises(ValueError, match="Enter the room temperature"):
             parse_ambient("   ")
+
+    def test_a_bare_number_needs_its_unit(self):
+        """It used to mean Celsius: 55 meant as °F was stored as 55 °C."""
+        with pytest.raises(ValueError, match="Say whether 55 is °F or °C"):
+            parse_ambient("55")
 
     def test_rejects_implausible_values(self):
         """Catches the operator typing 22F when they meant 22C."""
-        with pytest.raises(ValueError, match="plausible"):
+        with pytest.raises(ValueError, match="outside the range DroneDeck accepts"):
             parse_ambient("500C")
-        with pytest.raises(ValueError, match="plausible"):
+        with pytest.raises(ValueError, match="outside the range DroneDeck accepts"):
             parse_ambient("-100C")
+        with pytest.raises(ValueError, match="141°F is outside"):
+            parse_ambient("141F")
 
-    def test_rejects_nonsense(self):
-        with pytest.raises(ValueError):
-            parse_ambient("warm")
+    @pytest.mark.parametrize("text", ["warm", "72 deg F", "72FF", "1e1C", "F"])
+    def test_rejects_nonsense_in_words(self, text):
+        """Never the parser's "could not convert string to float"."""
+        with pytest.raises(ValueError, match="is not a room temperature") as refused:
+            parse_ambient(text)
+        assert "float" not in str(refused.value)
 
 
 class TestSerialisation:

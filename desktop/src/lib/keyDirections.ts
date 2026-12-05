@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Room mode's words point at the map's F arrow, not "the room's forward".
+
 /**
  * Which way ↑ moves the drone right now, for drawing — Manual's map.
  *
@@ -73,7 +76,7 @@ export function keyForward(controls: Controls | null | undefined, drone: XY | nu
 /** What ↑ means now, in words, beside the map. */
 export const FRAME_WORDS: Record<KeyFrameNow, string> = {
   operator: "↑ is away from you",
-  room: "↑ is the room's forward",
+  room: "↑ is the way F points on the map",
   takeoff: "↑ is the way the nose pointed at takeoff",
   nose: "↑ is the way the nose points",
 };

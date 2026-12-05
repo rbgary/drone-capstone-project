@@ -1,4 +1,8 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). convertTemp comes from lib/temperature.ts.
+
 import type { FlightRow, TelemetryRow } from "@/lib/queries";
+import { convertTemp, storedUnit } from "@/lib/temperature";
 
 /**
  * Pure logic for /app/compare: the URL-encoded selection, and the merged rows.
@@ -64,11 +68,8 @@ export function compareHref(base: string, selection: Selection, metric: Metric):
   return `${base}?${params.toString()}`;
 }
 
-/** °F ↔ °C. Temperatures are stored in the unit the operator chose at launch. */
-export function convertTemp(value: number, from: string, to: string): number {
-  if (from === to) return value;
-  return to === "C" ? ((value - 32) * 5) / 9 : (value * 9) / 5 + 32;
-}
+/** °F ↔ °C — one implementation, in lib/temperature.ts. */
+export { convertTemp } from "@/lib/temperature";
 
 /** Samples are bucketed to this many seconds so flights sampled at slightly different instants line up. */
 export const BUCKET_S = 0.5;
@@ -107,7 +108,7 @@ function metricValue(row: TelemetryRow, metric: Metric, displayUnit: string): nu
     case "corrected_temp":
     case "raw_temp": {
       const v = row[metric];
-      return v == null ? null : convertTemp(v, row.temp_unit, displayUnit);
+      return v == null ? null : convertTemp(v, row.temp_unit, storedUnit(displayUnit));
     }
     case "height_m":
       // Already ground-relative: the agent stores `z_m` as metres above the

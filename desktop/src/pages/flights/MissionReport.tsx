@@ -1,6 +1,7 @@
 // This file was created on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The mission report: every result of one flight together —
-// the drone's readings, what the photos showed, and the overall fault verdict.
+// the drone's readings, what the photos showed, and the overall fault verdict. Temperatures
+// follow the operator's °C/°F choice (lib/tempUnit.ts), as the chart below does.
 
 /**
  * The top of a flight's Report tab (FlightPage.tsx).
@@ -29,6 +30,7 @@ import { Button, Message, Spinner, StatusDot, TONE_COLOR, TONE_ICON, type Tone }
 import { formatNumber } from "@/lib/format";
 import { inProgress } from "@/pages/control/GaugePhotos";
 import { TempPressureChart, type ChartMark } from "@/pages/sessions/TempPressure";
+import { convertTemp, findingSentence, reasonIn, recordedUnit, tempSymbol, useTempUnit, type TempUnit } from "@/lib/tempUnit";
 
 /** A flight's replay recording, read once per flight and shared with PointDetail. */
 const recordings = new Map<string, Promise<FlightPlayback>>();
@@ -81,6 +83,8 @@ function readPhotos(batches: GaugeBatch[]): GaugePhoto[] {
 export function MissionReport({ flightId, session }: { flightId: string; session: Session | null }) {
   const job = session?.processing?.jobs?.find((j) => j.flight_id === flightId && (j.kind ?? "flight") === "flight") ?? null;
   const jobState = job?.state ?? null;
+  // Temperatures in the unit the operator chose (Settings, or any chart's key).
+  const [shown] = useTempUnit();
 
   // ── the readings: the pipeline's result and the recording ──
   const [result, setResult] = useState<FlightResult | null | undefined>(undefined);
@@ -152,12 +156,13 @@ export function MissionReport({ flightId, session }: { flightId: string; session
     } else if (c.source === "pressure_gauge") level = worstGauge(photos, (p) => p.state);
     else if (c.source === "system_gauge") level = worstGauge(photos, (p) => p.system_state);
     else level = worstGauge(photos, (p) => p.lights ?? null);
-    return { ...c, level, reason: ev?.reason ?? null, value: valueOf(c.source, recording, photos) };
+    return { ...c, level, reason: ev ? reasonIn(ev.reason, findings, shown) : null,
+             value: valueOf(c.source, recording, photos, shown) };
   });
 
   const marks: ChartMark[] = findings
     .filter((f) => f.severity !== "info")
-    .map((f) => ({ from: f.t_start_s, to: f.t_end_s, label: `${f.title}: ${f.sentence}`,
+    .map((f) => ({ from: f.t_start_s, to: f.t_end_s, label: `${f.title}: ${findingSentence(f, shown)}`,
                    color: TONE_COLOR[f.severity === "critical" ? "critical" : "warning"] }));
 
   return (
@@ -166,6 +171,7 @@ export function MissionReport({ flightId, session }: { flightId: string; session
                 done={done} total={total} batches={batches} verdict={health ? "done" : asking ? "running" : "waiting"} />
 
       <Verdict outcome={outcome} error={verdictError} asking={asking}
+               say={(r) => reasonIn(r, findings, shown)}
                reading={reading ? `the photos to finish being read (${done} of ${total} so far)` : null}
                onAsk={(force) => void ask(force)} />
 
@@ -177,7 +183,7 @@ export function MissionReport({ flightId, session }: { flightId: string; session
 
       <div className="@container">
         <div className="grid gap-4 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <PointsTable result={result} recording={recording} />
+          <PointsTable result={result} recording={recording} shown={shown} />
           {recording
             ? <TempPressureChart samples={recording.samples} unit={recording.temp_unit} marks={marks}
                                  note={marks.length ? "Shaded: where something was found · hover for what" : "Whole flight · shaded: holding at a point"} />
@@ -188,11 +194,12 @@ export function MissionReport({ flightId, session }: { flightId: string; session
   );
 }
 
-function valueOf(source: HealthSource, rec: FlightPlayback | null, photos: GaugePhoto[]): string | null {
+function valueOf(source: HealthSource, rec: FlightPlayback | null, photos: GaugePhoto[], shown: TempUnit): string | null {
   const nums = (list: (number | null | undefined)[]) => list.filter((v): v is number => v != null && Number.isFinite(v));
   if (source === "temperature" && rec) {
-    const v = nums(rec.samples.map((s) => s.temp));
-    return v.length ? `up to ${formatNumber(Math.max(...v), 1)}${rec.temp_unit ? ` °${rec.temp_unit.replace("°", "")}` : ""}` : null;
+    const from = recordedUnit(rec.temp_unit);
+    const v = nums(rec.samples.map((s) => convertTemp(s.temp, from, shown)));
+    return v.length ? `up to ${formatNumber(Math.max(...v), 1)} ${tempSymbol(shown)}` : null;
   }
   if (source === "pressure" && rec) {
     const v = nums(rec.samples.map((s) => s.pressure_hpa));
@@ -240,8 +247,10 @@ function Progress({ readings, done, total, batches, verdict }: {
   );
 }
 
-function Verdict({ outcome, error, asking, reading, onAsk }: {
+function Verdict({ outcome, error, asking, reading, onAsk, say }: {
   outcome: FlightHealthOutcome | null; error: string | null; asking: boolean;
+  /** A reason in the operator's temperature unit. */
+  say: (reason: string) => string;
   /** Photos still being read: the verdict is not asked for until they are. */
   reading: string | null;
   onAsk: (force: boolean) => void;
@@ -284,7 +293,7 @@ function Verdict({ outcome, error, asking, reading, onAsk }: {
       <p className="text-xl font-semibold"><StatusDot tone={v.tone}>{v.title}</StatusDot></p>
       {h.reasons.length > 0 && (
         <ul className="grid gap-0.5 text-sm">
-          {h.reasons.map((r) => <li key={r}>{r.charAt(0).toUpperCase() + r.slice(1)}.</li>)}
+          {h.reasons.map((r) => { const t = say(r); return <li key={r}>{t.charAt(0).toUpperCase() + t.slice(1)}{t.endsWith(".") ? "" : "."}</li>; })}
         </ul>
       )}
       <p className="text-xs text-[var(--muted)]">
@@ -319,7 +328,9 @@ const POINT_VERDICT: Record<string, { tone: Tone; text: string }> = {
   insufficient_data: { tone: "idle", text: "Not enough data" },
 };
 
-function PointsTable({ result, recording }: { result: FlightResult | null | undefined; recording: FlightPlayback | null }) {
+function PointsTable({ result, recording, shown }: {
+  result: FlightResult | null | undefined; recording: FlightPlayback | null; shown: TempUnit;
+}) {
   const rows = useMemo(() => {
     const ids: string[] = [];
     for (const s of recording?.samples ?? []) if (s.point_id && !ids.includes(s.point_id)) ids.push(s.point_id);
@@ -330,16 +341,17 @@ function PointsTable({ result, recording }: { result: FlightResult | null | unde
     };
     return ids.map((id) => {
       const here = (recording?.samples ?? []).filter((s) => s.point_id === id);
-      return { id, temp: mean(here.map((s) => s.temp)), pressure: mean(here.map((s) => s.pressure_hpa)),
+      const from = recordedUnit(recording?.temp_unit);
+      return { id, temp: mean(here.map((s) => convertTemp(s.temp, from, shown))), pressure: mean(here.map((s) => s.pressure_hpa)),
                verdict: result?.result.points.find((p) => p.point_id === id)?.verdict ?? null };
     });
-  }, [result, recording]);
+  }, [result, recording, shown]);
 
   if (result === undefined && !recording) return <Spinner label="Loading the points…" />;
   if (rows.length === 0) {
     return <p className="text-sm text-[var(--muted)]">No readings were taken at an inspection point on this flight.</p>;
   }
-  const unit = recording?.temp_unit ? ` (°${recording.temp_unit.replace("°", "")})` : "";
+  const unit = ` (${tempSymbol(shown)})`;
   return (
     <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <table className="w-full border-collapse text-left text-sm">

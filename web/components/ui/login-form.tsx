@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The password field has an eye button to show what was typed.
+
 "use client";
 
 import { useState } from "react";
@@ -5,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { OPERATOR_HOME, safeNext } from "@/lib/routes";
 import { ErrorState } from "@/components/ui/states";
+import { PasswordInput } from "@/components/ui/password-input";
 
 /**
  * Email/password and Google, side by side.
@@ -96,14 +100,15 @@ export function LoginForm({ next }: { next?: string }) {
           <label htmlFor="password" className="block text-sm font-medium">
             Password
           </label>
-          <input
+          {/* The eye shows what was typed (components/ui/password-input.tsx). */}
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
+            wrapperClassName="mt-1"
+            className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3"
           />
         </div>
 

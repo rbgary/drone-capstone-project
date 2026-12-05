@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It notes the app no longer calls POST /session/processing.
+
 This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
 (Claude Sonnet 5.5, Anthropic, 2026). It lists the /health/flights routes (the fault verdict).
 
@@ -190,7 +193,8 @@ ROOMS, MISSIONS AND FLYING ONE (2026-09-28)
 
 THE DATA PIPELINE (2026-09-29)
 
-  POST /session/processing           {on}: the DPP switch for this session
+  POST /session/processing           {on}: the DPP switch for this session —
+                                     the app no longer calls it (2026-12-05)
   GET  /flights/{id}/result          results/<id>/result.json and its job; a
                                      404 in words while there is none yet
   POST /flights/{id}/process         process a recorded flight now

@@ -1,3 +1,7 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records that the room temperature's unit is required, and
+pipeline_findings.peak and sentence_template (migration 26).
+
 This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
 (Claude Sonnet 5.5, Anthropic, 2026). It records flight_health (the fault verdict).
 
@@ -228,6 +232,12 @@ DECISIONS
   index the server holds.
 - The ambient temperature unit is stored in the row, not converted at write
   time — the operator chose it at launch and the record should say which.
+  Since 2026-12-05 the unit must be given (telemetry/row.py parse_ambient): a
+  bare number used to mean °C without a word. The desktop app and the web
+  show any temperature in the reader's chosen unit; the stored rows are
+  unchanged. pipeline_findings.peak and .sentence_template (migration
+  20261205000026) let a finding's sentence be said in that unit too
+  (../pipeline/results.txt, IN THE READER'S UNIT).
 - claim_mission(uuid, text) is a function, not an UPDATE from the client, so
   claiming is atomic and a second agent cannot claim the same mission.
 

@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A number typed is saved however the box is left, locked or not.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: rounded inputs and small buttons, shared by the editor, the room
 // map, the arrows and the mission list.
@@ -12,7 +15,7 @@
  * number that was too big visibly becomes the largest allowed.
  */
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { formatMetres } from "@/lib/format";
 
 /** A field that shows its value but takes no edit — an object that is not the
@@ -44,7 +47,26 @@ export function NumberField({
   // A drag on the canvas changes the value from outside: follow it.
   useEffect(() => setText(value.toFixed(2)), [value]);
 
+  /**
+   * TYPED IS KEPT (2026-12-05, the owner: "I've had to type and save a height
+   * multiple times before it took effect"). This box saves when it loses
+   * focus — and it used to save only if it was not read-only AT THAT MOMENT.
+   * But a point's fields lock when the point is no longer selected, and a
+   * press on another card, another point on the map or the empty floor
+   * changes the selection on POINTER-DOWN, before the box loses focus. So
+   * the box was already locked when it came to save: the number stayed in
+   * the box, the mission kept the old one, and Save saved the old one.
+   *
+   * Now what was typed is saved however the box is left: on blur whatever
+   * it has since become, and on unmount (a tab switched, the editor closed
+   * while the box still had focus). `typed` is set only by a keystroke, and
+   * a read-only box takes none.
+   */
+  const typed = useRef(false);
+  const latest = useRef<() => void>(() => {});
+
   const commit = () => {
+    typed.current = false;
     const parsed = Number.parseFloat(text);
     if (!Number.isFinite(parsed)) {
       setText(value.toFixed(2));
@@ -56,6 +78,9 @@ export function NumberField({
     setText(keptValue.toFixed(2));
     setKept(keptValue === parsed ? null : `Kept to ${limitWords(min, max, unit)}`);
   };
+  latest.current = commit;
+  // Gone with a number still typed in it: save it rather than lose it.
+  useEffect(() => () => { if (typed.current) latest.current(); }, []);
 
   return (
     <label htmlFor={id} className="grid content-start gap-1 text-xs">
@@ -70,8 +95,8 @@ export function NumberField({
           max={max}
           value={text}
           readOnly={readOnly}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => { if (!readOnly) commit(); }}
+          onChange={(e) => { setText(e.target.value); typed.current = true; }}
+          onBlur={() => { if (typed.current) commit(); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !readOnly) { e.preventDefault(); commit(); } }}
           className={`mono min-h-9 ${width} rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-sm ${LOCKED}`}
         />

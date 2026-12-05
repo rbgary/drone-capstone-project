@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Manual tests open their session in Manual (default: Auto).
+
 """The arrow keys' frame and the operator's spot: saved, and handed to a flight."""
 
 from __future__ import annotations
@@ -98,15 +101,14 @@ class TestSession:
     def test_a_manual_flight_gets_the_frame_and_the_spot(self, rig):  # noqa: F811
         rig.session.set_key_frame("room")
         rig.session.mark_operator(x=0.5, y=0.25)
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         controller = rig.link.manual_controller
         assert controller.key_frame == (KeyFrame.ROOM, (0.5, 0.25))
         assert controller.frame_listener is not None
 
     def test_what_the_arrows_mean_reaches_the_app(self, rig):  # noqa: F811
-        start_and_confirm(rig)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         listener = rig.link.manual_controller.frame_listener
         listener(FrameStatus(KeyFrame.OPERATOR, ActiveFrame.OPERATOR, None, 30.0,
@@ -119,13 +121,13 @@ class TestSession:
         assert rig.session.snapshot().controls["live"] is None
 
     def test_changing_the_frame_in_the_air_reaches_the_controller(self, rig):  # noqa: F811
-        start_and_confirm(rig)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.set_key_frame("room")
         assert rig.link.manual_controller.key_frame[0] is KeyFrame.ROOM
 
     def test_ending_the_session_clears_the_live_frame(self, rig):  # noqa: F811
-        start_and_confirm(rig)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.link.manual_controller.frame_listener(
             FrameStatus(KeyFrame.OPERATOR, ActiveFrame.ROOM, None, 0.0, None, None))

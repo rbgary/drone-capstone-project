@@ -1,3 +1,7 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). peak and sentence_template are uploaded, and dropped for
+# a database without migration 20261205000026.
+
 """A processed flight reaches the web (sync/results.py, migration
 20261009000016): its result and its findings — after the flight's own row,
 replacing on re-process, retracting what a re-process no longer finds, and
@@ -239,3 +243,61 @@ class TestASessionsOwnResult:
                                                        "folder": str(tmp / "s")})
         syncer._send_session_results(cloud)
         assert set(cloud.findings) == {"flight-f", "s1"}
+
+
+class TestTheNewFindingColumns:
+    """peak and sentence_template (migration 20261205000026): sent, and sent
+    again without them to a database that has not had the migration."""
+
+    class _Refusal(Exception):
+        code = "PGRST204"
+
+    class _Table:
+        def __init__(self, refuse: bool) -> None:
+            self.refuse, self.sent = refuse, []
+
+        def upsert(self, rows, on_conflict):
+            self.rows = rows
+            return self
+
+        def execute(self):
+            if self.refuse and any("peak" in r for r in self.rows):
+                raise TestTheNewFindingColumns._Refusal(
+                    "Could not find the 'peak' column of 'pipeline_findings' in the schema cache")
+            self.sent.append(self.rows)
+
+    def cloud(self, table):
+        from dronedeck.sync.cloud import SupabaseCloud
+        c = object.__new__(SupabaseCloud)
+        c._table = lambda name: table  # type: ignore[method-assign]
+        return c
+
+    ROWS = [{"id": "f1", "sentence": "s", "peak": 2.4, "sentence_template": "t {peak}"}]
+
+    def test_they_are_sent(self):
+        table = self._Table(refuse=False)
+        self.cloud(table).upsert_findings(self.ROWS)
+        assert table.sent == [self.ROWS]
+
+    def test_an_older_database_gets_the_findings_without_them(self):
+        table = self._Table(refuse=True)
+        self.cloud(table).upsert_findings(self.ROWS)
+        assert table.sent == [[{"id": "f1", "sentence": "s"}]]
+
+    def test_any_other_refusal_is_still_an_error(self):
+        class Other(Exception):
+            code = "42501"
+
+        class Refusing(self._Table):
+            def execute(self):
+                raise Other("permission denied")
+
+        with pytest.raises(CloudError):
+            self.cloud(Refusing(refuse=False)).upsert_findings(self.ROWS)
+
+    def test_a_finding_row_carries_them(self, tmp_path):
+        result = {"flight_id": "fl", "points": [], "findings": [
+            {"id": "f1", "signal": "temperature", "severity": "warning", "peak": -2.4,
+             "sentence_template": "read {peak} below", "point_ids": []}]}
+        row = results.finding_rows(result)[0]
+        assert row["peak"] == -2.4 and row["sentence_template"] == "read {peak} below"

@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Points to Set up & health by its own sidebar name.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
 // them: Fly, and Drone › Set up & health.
@@ -44,13 +47,13 @@ export function StationStages({ station }: { station: StationStatus & { connecte
       ["Positioning deck detected", deck.detected !== false,
        deck.detected === null ? "not known" : deck.detected ? "yes" : "no — switch the drone off and on"],
       ["Deck firmware running", deck.needs_fw !== true,
-       deck.needs_fw === null ? "not asked yet" : deck.needs_fw ? "no — reinstall it (Drone › Set up & health › Install drone software)" : "yes"],
+       deck.needs_fw === null ? "not asked yet" : deck.needs_fw ? "no — reinstall it (Set up & health › Install drone software)" : "yes"],
     ] as [string, boolean, string][] : []),
     ["Light on the deck's sensors", station.light_sensors > 0, `${station.light_sensors} of 4`],
     ["Base station's data read", station.calibrated.length > 0,
       station.calibrated.length ? `station ${station.calibrated.join(", ")}` : "none"],
     ["Sweeps decoded into angles", station.received.length > 0,
-      station.received.length ? `station ${station.received.join(", ")}` : "no — set the channels (Drone › Set up & health › Base stations)"],
+      station.received.length ? `station ${station.received.join(", ")}` : "no — set the channels (Set up & health › Base stations)"],
     ["Base station's place stored", station.measured.length > 0,
       station.measured.length ? "yes" : "no — measure it"],
     ["In use by the drone", station.active.length > 0,

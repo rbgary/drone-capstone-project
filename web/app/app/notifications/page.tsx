@@ -1,5 +1,10 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A notification's finding said in the reader's temperature unit.
+
 import Link from "next/link";
-import { getNotifications, isOperator } from "@/lib/queries";
+import { getFindingsByIds, getNotifications, isOperator } from "@/lib/queries";
+import { findingSentence } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, StatusBadge } from "@/components/ui/states";
 import { LocalTime } from "@/components/ui/local-time";
@@ -24,6 +29,15 @@ export default async function NotificationsPage(props: PageProps<"/app/notificat
   const rows = notes.rows.slice(0, PAGE);
   const older = notes.rows.length > PAGE ? rows[rows.length - 1]?.created_at : undefined;
   const unread = rows.filter((n) => !n.read_at).length;
+  // A notification copies its finding's sentence when it is made — in the
+  // flight's unit. Said again here in the reader's (lib/temperature.ts) from
+  // the finding itself; the copy is the fallback.
+  const [unit, found] = await Promise.all([getTempUnit(), getFindingsByIds(rows.map((n) => n.finding_id))]);
+  const findingOf = new Map(found.map((f) => [f.id, f]));
+  const bodyOf = (n: (typeof rows)[number]) => {
+    const f = findingOf.get(n.finding_id);
+    return f ? findingSentence(f, unit) : n.body;
+  };
 
   return (
     <div className="space-y-5">
@@ -55,7 +69,7 @@ export default async function NotificationsPage(props: PageProps<"/app/notificat
                   <StatusBadge status={n.severity === "critical" ? "critical" : "serious"}
                                label={n.severity === "critical" ? "Critical" : "Warning"} />
                 </div>
-                <p className="mt-2 text-sm">{n.body}</p>
+                <p className="mt-2 text-sm">{bodyOf(n)}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="text-[var(--muted)]"><LocalTime iso={n.created_at} /></span>
                   <OpenNotification notification={n} />

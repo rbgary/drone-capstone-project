@@ -1,3 +1,7 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the DPP switch removed from the app (every flight processed), no heat-source flights,
+and PIPELINE_VERSION 5 (a finding's peak and sentence_template).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc against redesign v3 and records the DPP switch's move to Settings.
 
@@ -43,18 +47,20 @@ being true today; the doc had not moved with the code on feat/dpp-clean.
 STATUS  (Last verified: 2026-11-15)
 --------------------------------------------------------------------------------
   skeleton  BUILT — contract v3 (three stages, sensors only), sources, sinks,
-            runner, compose, the command; PIPELINE_VERSION "4"
+            runner, compose, the command; PIPELINE_VERSION "5"
+            (2026-12-05: a finding carries peak and sentence_template)
   clean     BUILT — robust@1 (clean.txt)
   classify  BUILT — blocks@1 (flights), ground@1 (a session on the ground)
   interpret BUILT — findings@1 (interpret.txt)
-  trigger   BUILT — the DPP switch; each flight once it has landed, the session
+  trigger   BUILT — always on (the DPP switch left the app 2026-12-05);
+            each flight once it has landed, the session
             itself when it ends (session.txt); a closed app's unfinished work
             resumes when it starts again. NOTHING IS PROCESSED IN FLIGHT.
   results   BUILT — uploaded, on the session and flight pages, notified
             (results.txt). Migrations 0015–0017 live on the hosted database
             since 2026-10-09
   calibrate BUILT — `dronedeck calibrate` (calibrate.txt); the flights
-            themselves are OWED: every threshold stays PROVISIONAL until then
+            themselves will NOT be flown (no heat-source flights will be flown — the owner, 2026-12-05): every threshold stays PROVISIONAL
   NOT BUILT the photo classifier (story 4.4, Reagan's stage on
             origin/feat/image-model-stage): photos taken by hand, uploaded in
             the desktop app, each with its own verdict — outside this
@@ -129,14 +135,26 @@ backend/agent/tests/pipeline/                      fixture, conformance, tests
   its reason.
 • NO INVENTED THRESHOLD. Every number in a stage cites a measurement file:
   ml/sensor-faults/MEASUREMENTS.txt, ml/anomaly-eval/MEASUREMENTS.txt. Severities are tied to the measured wander
-  of normal flights and stay PROVISIONAL until a real heat source is measured.
+  of normal flights and stay PROVISIONAL: no real heat source will be
+  measured (the owner, 2026-12-05).
 • THE TELEMETRY IS THE SOURCE OF TRUTH (the owner). A photo's verdict never
   makes or changes a finding.
 • RUNTIME DEPENDENCIES: numpy (clean, classify). opencv-python-headless is no
   longer used by a stage; it stays for the photo classifier (story 4.4).
   scipy and ruptures are NOT shipped (ruptures is a test dependency, the
   reference PELT).
-• THE DPP SWITCH (2026-09-29; moved and defaulted 2026-10-09; on the Settings
+• A FINDING IN ANY UNIT (2026-12-05, PIPELINE_VERSION "5"): every finding also
+  carries `peak` and `sentence_template` (interpret.txt), so the desktop app
+  and the web say its temperatures in the reader's unit. Bumping the version
+  makes `dronedeck process --all` reprocess older flights, which gives them
+  the template too. Uploaded to pipeline_findings (results.txt; migration
+  20261205000026, which an agent works without).
+• EVERY FLIGHT IS PROCESSED (2026-12-05): the owner always wants results once a
+  flight lands, so the switch below was taken out of the desktop app (Settings
+  page, DataPipeline.tsx ProcessingSwitch, api.setProcessing). The agent is
+  unchanged: processing_on is True unless set, and nothing in the app sets it.
+  POST /session/processing still exists for the API and the tests.
+• THE DPP SWITCH, as it was (2026-09-29; moved and defaulted 2026-10-09; on the Settings
   page since redesign v3, 2026-12-02 — before that at the TOP of Control):
   one switch for Auto and Manual alike, ON BY DEFAULT IN BOTH (Manual was
   off until the owner asked). Settable before a session starts or during one;

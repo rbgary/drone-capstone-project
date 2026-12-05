@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records a finding's peak and sentence_template (pipeline v5).
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc against redesign v3.
 
@@ -28,7 +31,14 @@ STATUS  (Last verified: 2026-11-15)
 --------------------------------------------------------------------------------
 "What this means at a particular point" (the owner). Every event becomes a
 FINDING: a severity, a title, and one sentence with when, where, how much and
-for how long. Every inspection point gets a
+for how long. Since 2026-12-05 (pipeline v5) it also carries `peak` (the "at
+its peak" figure, signed, in its unit; `delta` is "on average") and
+`sentence_template`: the same sentence from the same code (findings.py
+_sentence, template=True) with those two temperatures left as {peak} and
+{delta}. An app fills them in its reader's unit — they are differences, so ×
+9/5 or × 5/9 — and filled in the finding's own unit the template IS the
+sentence (tests/pipeline/test_interpret.py holds that). A pressure finding's
+template is its sentence: hPa either way. Every inspection point gets a
 verdict: anomaly when a warning-or-worse finding overlaps its readings,
 normal when it was analysed and nothing did, insufficient data otherwise.
 

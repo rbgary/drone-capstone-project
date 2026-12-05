@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). --ambient needs its unit (F or C).
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It adds thermal-test's --no-warmup flag and re-dates the doc against `dronedeck --help`.
 
@@ -68,7 +71,9 @@ AGENT CLI — the `dronedeck` command (motors only where noted)
   dronedeck hover                 Take off, hold a steady height, land. MOTORS
                                     SPIN. --height (m), --secs, --ambient (e.g.
                                     74F or 22C — the unit every temperature in
-                                    the flight is stored in), --fence, --no-log.
+                                    the flight is stored in; F or C is required
+                                    since 2026-12-05, a bare number is refused),
+                                    --fence, --no-log.
   dronedeck mission --id ID       Check, then fly, a mission saved on this
                                     laptop (built in the app). MOTORS SPIN.
                                     --dry-run checks and describes it, no connect.

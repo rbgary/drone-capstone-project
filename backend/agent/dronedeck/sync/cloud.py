@@ -1,3 +1,7 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Findings are sent without peak/sentence_template to a
+# database that does not have them yet (PGRST204).
+
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). operator_words: why Supabase failed, in one of five plain
 # reasons for the screen; sign-in messages no longer append the error code (logged instead).
@@ -61,6 +65,18 @@ def without_empty_point_id(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if any(row.get("point_id") for row in rows):
         return rows
     return [{k: v for k, v in row.items() if k != "point_id"} for row in rows]
+
+
+#: Columns of public.pipeline_findings added by migration 20261205000026 (a
+#: finding's peak and sentence_template). An agent can run before that
+#: migration reaches the database; PostgREST then refuses the whole batch over
+#: one unknown column, so the findings are sent again without them — as before.
+NEW_FINDING_COLUMNS = ("peak", "sentence_template")
+
+
+def _unknown_column(e: BaseException, columns: tuple[str, ...]) -> bool:
+    """PostgREST's "column not in the schema cache" (PGRST204), for one of these."""
+    return getattr(e, "code", None) == "PGRST204" and any(f"'{c}'" in str(e) for c in columns)
 
 
 class CloudError(RuntimeError):
@@ -615,6 +631,17 @@ class SupabaseCloud:
             return
         try:
             self._table("pipeline_findings").upsert(rows, on_conflict="id").execute()
+            return
+        except Exception as e:
+            if not _unknown_column(e, NEW_FINDING_COLUMNS):
+                raise self._results_error("the findings", e) from e
+        # A database before migration 20261205000026: the findings without
+        # their peak and template — the web shows the sentence as written.
+        log.warning("pipeline_findings has no peak/sentence_template yet — apply migration "
+                    "20261205000026; findings sent without them")
+        older = [{k: v for k, v in row.items() if k not in NEW_FINDING_COLUMNS} for row in rows]
+        try:
+            self._table("pipeline_findings").upsert(older, on_conflict="id").execute()
         except Exception as e:
             raise self._results_error("the findings", e) from e
 

@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records every temperature in the reader's unit, and a finding's template (migration 26).
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #9; nothing in it changed.
 
@@ -198,3 +201,39 @@ depends-on        session.txt
                   the session's own result, uploaded beside its flights'
 shares-data-with  ../../design/components.txt
                   the readings table, the error table, the mark legend
+
+
+--------------------------------------------------------------------------------
+IN THE READER'S UNIT (2026-12-05)
+--------------------------------------------------------------------------------
+Every temperature on the web is shown in the unit the READER chose, °C or °F;
+what is stored is unchanged (flights.temp_unit, telemetry.temp_unit).
+
+  the choice     a cookie, dronedeck-temp-unit (web/lib/temperature.ts) — not
+                 localStorage like the theme, because the pages draw their
+                 numbers on the server. Read by getTempUnit()
+                 (lib/temperature-server.ts); set by <TempUnitToggle>
+                 (components/ui/temp-unit-toggle.tsx), which then asks for
+                 the page again (router.refresh). Absent, °C.
+  the toggle     in the header of the dashboard, Flights, a flight, a session,
+                 Processed data and a session's processed data, Compare and
+                 Live. Flipping one sets it for every page.
+  converted      readings (± 32) and differences (× 9/5, × 5/9 — a finding's
+                 change, the heat offset, the rate of change, a track's noise,
+                 the anomaly minimum on Processed data) kept apart: tempRowsIn
+                 for the tables and charts, figures() in the finding cards,
+                 the fitted curves in FlightProcessing.
+  findings       said from sentence_template (interpret.txt, pipeline v5) by
+                 findingSentence; a point's reasons and a mark's tooltip
+                 follow (reasonIn, marksOf). A finding from before v5 is shown
+                 as written, with "Figures in °C, as recorded." Notifications
+                 copy the sentence when made; /app/notifications says it again
+                 from the finding (getFindingsByIds), the copy as fallback.
+  the columns    pipeline_findings.peak and .sentence_template — migration
+                 20261205000026_findings_in_any_unit.sql. AN AGENT WORKS
+                 WITHOUT IT: PostgREST refuses the unknown columns (PGRST204)
+                 and the agent sends the findings again without them
+                 (sync/cloud.py NEW_FINDING_COLUMNS) — they reach the web
+                 with their sentence as written. Apply it, then run
+                 `dronedeck process --all` on each laptop for older flights.
+                 NOT YET APPLIED to the hosted project (owner: Kevin).

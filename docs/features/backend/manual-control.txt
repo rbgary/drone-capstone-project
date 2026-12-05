@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Room mode's keys are worded by the map's F, B, L and R arrows.
+
 This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Every graceful stop now ends stop, then notify, so the drone no longer
 locks after a landing; the emergency stop still latches.
@@ -326,8 +329,10 @@ THE NUMBERS
 
 KEYS (all shown on screen, always)
 
-  Up / Down arrow   away from you / back (Room: the room's forward / back)
-  Left / Right      round you (Room: the room's left / right)
+  Up / Down arrow   away from you / back (Room: the map's F / B arrows)
+  Left / Right      round you (Room: the map's L / R arrows)
+                    (worded by the map's arrows since 2026-12-05, not "the
+                    room's forward": that direction is arbitrary on screen)
   W / S             rise / descend, gently
   A / D             turn the nose — and nothing else
   L                 land gracefully

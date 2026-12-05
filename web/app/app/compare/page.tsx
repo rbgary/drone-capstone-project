@@ -1,4 +1,6 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Temperatures in the reader's unit, with a °C/°F toggle.
 
 import Link from "next/link";
 import { getFlightTelemetry, getRecentFlights } from "@/lib/queries";
@@ -19,6 +21,8 @@ import {
   type Metric,
 } from "@/lib/compare";
 import { LocalTime } from "@/components/ui/local-time";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Compare flights" };
 
@@ -50,9 +54,9 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
   );
 
   const meta = METRICS[metric];
-  // One axis means one unit. Temperatures stored in different units are
-  // converted to the first selected flight's unit, and the page says so.
-  const displayUnit = selected[0]?.flight.temp_unit ?? "C";
+  // One axis means one unit: the reader's (lib/temperature.ts). A flight
+  // stored in the other unit is converted, and the page says so.
+  const displayUnit = await getTempUnit();
   const converted =
     meta.kind === "temp" ? selected.filter((s) => s.flight.temp_unit !== displayUnit) : [];
   const unit = meta.kind === "temp" ? `°${displayUnit}` : meta.unit;
@@ -76,6 +80,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
       <PageHeader nav={<SectionSwitch section="flights" current={COMPARE} />}
         title="Compare flights"
         description={`Lay up to ${MAX_COMPARE} flights over each other, aligned by time since each one started.`}
+        action={<TempUnitToggle unit={displayUnit} />}
       />
 
       {/* The desktop app's Segmented switch (components/desk/ui.tsx), as links. */}
@@ -110,8 +115,8 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
             {converted.length > 0 && (
               <p role="status" className="text-sm text-[var(--muted)]">
                 {converted.length === 1 ? "One flight was" : `${converted.length} flights were`}{" "}
-                recorded in °{converted[0].flight.temp_unit} and converted to °{displayUnit} for
-                this chart.
+                recorded in °{converted[0].flight.temp_unit} and {converted.length === 1 ? "is" : "are"} shown
+                converted to °{displayUnit}.
               </p>
             )}
             <TimeSeries
@@ -142,7 +147,7 @@ export default async function ComparePage(props: PageProps<"/app/compare">) {
                 <th scope="col" className="px-4 py-3 font-medium">Started</th>
                 <th scope="col" className="px-4 py-3 font-medium">Status</th>
                 <th scope="col" className="px-4 py-3 font-medium">Duration</th>
-                <th scope="col" className="px-4 py-3 font-medium">Unit</th>
+                <th scope="col" className="px-4 py-3 font-medium">Recorded in</th>
               </tr>
             </thead>
             <tbody>

@@ -1,3 +1,6 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the default mode back to Auto, and the app without a DPP switch.
+
 This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). The Hover test refuses a locked drone, and a completed one records
 no abort reason.
@@ -39,6 +42,7 @@ whether the next flight will be processed (on by default in Auto and Manual
 alike since 2026-10-09 — the operator's choice wins, made before the session or
 during it, and lasts until the session ends), the
 recent jobs, and the last flight to land. See ../pipeline/data-pipeline.txt.
+The app has had no switch since 2026-12-05, so every flight is processed.
 
 THE ARROW KEYS' FRAME (2026-09-30) is in the snapshot too: Snapshot.controls
 carries the operator's choice (away from them, or the room's directions), their
@@ -78,6 +82,14 @@ measured every session comes back unassisted, so an Auto default opened the app
 in the one mode that could not fly, and filtered the history to the mode the
 operator was not using. Tests that exercise Auto now set the mode explicitly,
 which is what a test about Auto should do anyway.
+
+THE DEFAULT IS AUTO AGAIN since 2026-12-05 (redesign v3, at the owner's
+request): the app opens on the Auto tab, where missions and the hover test
+live. The trade-off above still holds — an unassisted session in Auto cannot
+run a program — so an operator flying without base stations switches to Manual
+before starting the session. The history views still count and offer what the
+toggle hides (../desktop/pages-and-windows.txt, WHEN A LOG LOOKS EMPTY). Tests
+now name the mode they are about, Manual included; none inherits the default.
 
   auto    Hover test (rise, hold a steady height, land where it started) —
           refused while the drone's motors are LOCKED, before anything arms

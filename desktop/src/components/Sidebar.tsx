@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A Web dashboard ↗ entry at the foot, beside Settings.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 2: the status card counts the failed checks.
 
@@ -46,6 +49,7 @@ import type { Page } from "@/App";
 import { NAV_GROUPS, SETTINGS_ITEM, type NavItem } from "@/components/nav-items";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { Wordmark } from "@/components/Wordmark";
+import { openDashboard } from "@/lib/web";
 
 type Locked = "expanded" | "collapsed";
 
@@ -241,6 +245,10 @@ export function Sidebar({
           {/* What the drone is doing, in one line — the same words wherever
               you are. "Open the dashboard" and dark mode moved to Settings. */}
           <DroneCard session={session} battery={battery} expanded={expanded} />
+          {/* The web dashboard (2026-12-05: moved here from Settings — it is a
+              place to go, not a preference). It opens the browser, so it is
+              marked ↗ and sits apart from the pages above. */}
+          <DashboardButton expanded={expanded} />
           <NavButton item={SETTINGS_ITEM} current={page === "settings"} expanded={expanded} onNavigate={onNavigate} />
           <ProfileMenu
             session={session}
@@ -347,5 +355,30 @@ function DroneCard({ session, battery, expanded }: { session: Session | null; ba
       <p className="truncate font-semibold"><StatusDot tone={s.tone}>{s.title}</StatusDot></p>
       <p className="truncate pl-5 text-xs text-[var(--muted)]">{s.detail}</p>
     </div>
+  );
+}
+
+/** A globe: the web, where every laptop's flights are. */
+const GLOBE = "M12 2a10 10 0 110 20 10 10 0 010-20zm-1.9 2.2A8 8 0 004.06 11h3.97c.13-2.5.83-4.85 2.07-6.8zm3.8 0c1.24 1.95 1.94 4.3 2.07 6.8h3.97a8 8 0 00-6.04-6.8zM14 11c-.15-2.33-.88-4.5-2-6.2-1.12 1.7-1.85 3.87-2 6.2h4zm-4 2c.15 2.33.88 4.5 2 6.2 1.12-1.7 1.85-3.87 2-6.2h-4zm-5.94 0a8 8 0 006.04 6.8c-1.24-1.95-1.94-4.3-2.07-6.8H4.06zm11.87 0c-.13 2.5-.83 4.85-2.07 6.8a8 8 0 006.04-6.8h-3.97z";
+
+/**
+ * The web dashboard, in the operator's browser: every laptop's flights, the
+ * results to compare and share, notifications, the live view away from here.
+ * Shaped like the other rows at the foot, with ↗ because it leaves the app.
+ */
+function DashboardButton({ expanded }: { expanded: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => void openDashboard("/app")}
+      title={expanded ? "Opens in your browser: every laptop's flights and results" : "Web dashboard — opens in your browser"}
+      aria-label="Web dashboard, opens in your browser"
+      className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+        <path d={GLOBE} fillRule="evenodd" clipRule="evenodd" />
+      </svg>
+      {expanded && <span className="min-w-0 flex-1 truncate">Web dashboard <span aria-hidden="true">↗</span></span>}
+    </button>
   );
 }

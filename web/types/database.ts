@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). pipeline_findings.peak and sentence_template (migration
+// 20261205000026), added by hand until the types are generated again.
+
 export type Json =
   | string
   | number
@@ -428,10 +432,12 @@ export type Database = {
           image_note: string
           image_support: string | null
           observed: number | null
+          peak: number | null
           pipeline_version: string
           point_ids: string[]
           scope: string
           sentence: string
+          sentence_template: string | null
           session_id: string | null
           severity: string
           signal: string
@@ -456,10 +462,12 @@ export type Database = {
           image_note?: string
           image_support?: string | null
           observed?: number | null
+          peak?: number | null
           pipeline_version: string
           point_ids?: string[]
           scope?: string
           sentence: string
+          sentence_template?: string | null
           session_id?: string | null
           severity: string
           signal: string
@@ -484,10 +492,12 @@ export type Database = {
           image_note?: string
           image_support?: string | null
           observed?: number | null
+          peak?: number | null
           pipeline_version?: string
           point_ids?: string[]
           scope?: string
           sentence?: string
+          sentence_template?: string | null
           session_id?: string | null
           severity?: string
           signal?: string

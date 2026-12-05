@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The room temperature is a number and a °C/°F toggle; Fly hover test waits for a valid one.
+
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
@@ -32,6 +35,8 @@ import type { Run } from "@/App";
 import { api, type MissionBlocker, type Session } from "@/lib/agent";
 import { Button, Message, Panel, Spinner, StatusDot } from "@/components/ui";
 import { Checklist, Field, HealthTestPanel, ResetDroneButton, RetryPanel } from "../ControlPage";
+import { ambientProblem } from "@/lib/tempUnit";
+import { RoomTempField } from "@/components/TempUnit";
 
 /** How often a ready panel asks the agent whether the motors are locked —
  *  the pace ⑤ Fly asks for a mission's blockers. */
@@ -56,6 +61,8 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
   const invalid = !(h > 0 && h <= 1) ? "Height must be above 0 and at most 1 m."
     : !(t > 0 && t <= 60) ? "Hold must be above 0 and at most 60 s."
     : null;
+  // Said under the field itself (RoomTempField); here it only holds the button.
+  const roomProblem = ambientProblem(ambient);
 
   // The drone's own motor lock, asked of the agent while the test could fly
   // (2026-11-20: a hover test right after a mission flew LOCKED, thrust 0).
@@ -105,12 +112,12 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
           </div>
         ) : ready ? (
           <div className="grid gap-3">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_minmax(11rem,1.3fr)]">
               <Field label="Height (m)" value={height} onChange={setHeight}
                      type="number" step="0.05" min="0.1" max="1" />
               <Field label="Hold (s)" value={hold} onChange={setHold}
                      type="number" step="1" min="1" max="60" />
-              <Field label="Room temp" value={ambient} onChange={setAmbient} hint="74F or 22C" />
+              <RoomTempField ambient={ambient} setAmbient={setAmbient} />
             </div>
             {invalid && <Message tone="warning" text={invalid} />}
             {held && (
@@ -122,7 +129,7 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
             <div>
               <Button
                 variant="primary"
-                disabled={invalid !== null || held !== null}
+                disabled={invalid !== null || held !== null || roomProblem !== null}
                 onClick={() => void run(
                   () => api.runProgram(h, t, ambient),
                   `Hover test — ${height} m for ${hold} s`,
