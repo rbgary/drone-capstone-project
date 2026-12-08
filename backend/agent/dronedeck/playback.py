@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """Mission playback: one recorded flight, read back from this laptop so it can
 be watched again — where the drone was at every moment, against the plan it
 flew.
@@ -45,6 +49,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -65,6 +70,8 @@ from dronedeck.pipeline.sources import FlightNotFound, LocalFlightSource
 
 #: An hour at 10 Hz, per file. Longer is cut, and says so: a page that has to
 #: hold a whole day of samples is a page that never opens.
+log = logging.getLogger(__name__)
+
 MAX_ROWS = 36_000
 
 #: The loop's states (flight/manual.py ControlState), as the events say them.
@@ -355,7 +362,9 @@ def _build(flight_id: str, source: str, flight_rows: Sequence[Cells], trace_rows
             playback.room = Room.from_dict(kept["room"]) if kept.get("room") else None
             playback.moves = list(kept.get("moves") or [])
         except (ValueError, KeyError, TypeError) as e:
-            playback.notes.append(f"The plan this flight flew could not be read: {e}")
+            log.info("flight %s: the plan flown could not be read: %r", playback.flight_id, e)
+            playback.notes.append("The plan this flight flew could not be read: its file is "
+                                  "damaged.")
     else:
         playback.notes.append(
             "This flight kept no plan (a Manual flight, one flown from the terminal, or a "
@@ -384,7 +393,8 @@ def load(root: Path, flight_id: str) -> Playback:
         try:
             kept = json.loads(files.plan.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
-            plan_error = str(e)
+            log.info("flight %s: the plan file could not be read: %r", flight_id, e)
+            plan_error = "its file is damaged"
     return _build(flight_id, THIS_COMPUTER, list(flight_rows), list(trace_rows),
                   cut_flight or cut_trace, kept, plan_error)
 

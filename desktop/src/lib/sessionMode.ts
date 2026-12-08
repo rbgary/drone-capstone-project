@@ -1,3 +1,6 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Before the agent answers, the page shown is Auto.
+
 /**
  * A session belongs to the mode it started in (2026-10-01; the agent's
  * Session.set_mode refuses a change while one is open — sessions-and-modes.txt).
@@ -19,7 +22,7 @@ export function sessionOpen(session: Session | null): boolean {
 
 /** The mode whose page is shown: the session's, unless the operator is looking at the other. */
 export function shownMode(session: Session | null, lookingAt: Mode | null): Mode {
-  const mode = session?.mode ?? "manual";
+  const mode = session?.mode ?? "auto";
   return sessionOpen(session) && lookingAt ? lookingAt : mode;
 }
 

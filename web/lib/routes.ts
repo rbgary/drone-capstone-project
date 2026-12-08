@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 /** Route constants, so a path is never spelled twice. */
 
 export const HOME = "/";
@@ -7,12 +9,7 @@ export const SETUP = "/setup";
 /** One product's guide. "hardware" is a real page under /setup, never a slug. */
 export const setupPath = (slug: string) => `${SETUP}/${encodeURIComponent(slug)}`;
 export const HARDWARE = "/setup/hardware";
-export const GALLERY = "/gallery";
-export const galleryPath = (slug: string) => `${GALLERY}/${encodeURIComponent(slug)}`;
 export const TEAM = "/team";
-export const memberPath = (slug: string) => `${TEAM}/${encodeURIComponent(slug)}`;
-export const APPS = "/apps";
-export const appPath = (slug: string) => `${APPS}/${encodeURIComponent(slug)}`;
 
 export const LOGIN = "/login";
 export const AUTH_CALLBACK = "/auth/callback";
@@ -33,10 +30,8 @@ export const processedPath = (sessionId: string) => `${PROCESSED}/${sessionId}`;
 export const ADMIN = "/admin";
 export const ADMIN_PROJECTS = "/admin/projects";
 export const ADMIN_TEAM = "/admin/team";
-export const ADMIN_GALLERY = "/admin/gallery";
 export const ADMIN_PAGES = "/admin/pages";
 export const adminPagePath = (key: string) => `${ADMIN_PAGES}/${key}`;
-export const adminAlbumPath = (id: string) => `${ADMIN_GALLERY}/${id}`;
 export const adminProjectPath = (id: string) => `${ADMIN_PROJECTS}/${id}`;
 
 /**
@@ -62,10 +57,7 @@ export function isProtectedPath(pathname: string): boolean {
 
 export const PUBLIC_NAV = [
   { href: HOME, label: "Overview" },
-  { href: PROJECTS, label: "Projects" },
   { href: SETUP, label: "Set Up" },
-  { href: APPS, label: "Apps" },
-  { href: GALLERY, label: "Gallery" },
   { href: TEAM, label: "Team" },
 ] as const;
 
@@ -86,5 +78,4 @@ export const ADMIN_NAV = [
   { href: ADMIN_PAGES, label: "Pages" },
   { href: ADMIN_PROJECTS, label: "Projects" },
   { href: ADMIN_TEAM, label: "Team" },
-  { href: ADMIN_GALLERY, label: "Gallery" },
 ] as const;

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """A mission — the plan the mission controller flies.
 
     room               which floor plan it is flown in (by id)
@@ -30,6 +34,7 @@ a new revision (store.py), and the flight keeps a copy of the plan it flew.
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 from dataclasses import dataclass, field, replace
@@ -44,6 +49,8 @@ from dronedeck.mission.plan.shapes import Point, is_finite
 #: readings are saved for every inspection point" — which the owner relaxed: at
 #: 2 s a point keeps ~20 readings (10 Hz) and ~7 frames (~3.7 a second). Any
 #: point may still ask for longer, up to MAX_HOLD_S.
+log = logging.getLogger(__name__)
+
 MIN_HOLD_S = 2.0
 MAX_HOLD_S = 300.0
 MAX_POINTS = 100
@@ -97,8 +104,9 @@ class InspectionPoint:
         except (KeyError, TypeError, ValueError) as e:
             if isinstance(e, PlanError):
                 raise
-            raise PlanError(f"an inspection point could not be read: missing or invalid "
-                            f"{e}") from e
+            log.info("an inspection point could not be read: %r", e)
+            raise PlanError("an inspection point could not be read: "
+                            "a value is missing or not valid") from e
 
 
 @dataclass(frozen=True)
@@ -266,4 +274,6 @@ class Mission:
         except (KeyError, TypeError, ValueError, IndexError) as e:
             if isinstance(e, PlanError):
                 raise
-            raise PlanError(f"the mission could not be read: missing or invalid {e}") from e
+            log.info("a mission could not be read: %r", e)
+            raise PlanError("the mission could not be read: "
+                            "a value is missing or not valid") from e

@@ -1,3 +1,9 @@
+/* This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The note on divergences from the website: the website now follows this file. */
+
+/* This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: .eyebrow is a sentence-case label. */
+
+/* This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app (Claude Opus 5.5, Anthropic, 2026). Rounded corners for the redesign, set in the one radius block. */
+
 @import "tailwindcss";
 
 /* Design tokens — copied from web/app/globals.css.
@@ -6,14 +12,13 @@
    is the validated one (re-checked 2026-09-16: light worst adjacent CVD ΔE 9.1,
    dark 8.4 — all pass).
 
-   DELIBERATE DIVERGENCES from the web file (2026-09-22), NOT to be propagated
-   back — a desktop instrument panel is not a marketing site:
+   SINCE 2026-12-05 THE WEBSITE FOLLOWS THIS FILE: it was restyled to look like
+   the desktop app (graded on it), and took this file's corners (--radius-*),
+   .eyebrow and Inter titles. The two divergences recorded on 2026-09-22 (square
+   corners here, Fraunces titles on the site) are gone.
 
-     --radius-*    0 here, so every rounded-* in the app is square
-     page titles   Inter here; the site keeps Fraunces (see ui.tsx PageHeader)
-
-   Everything else — the colours, the status tones, .eyebrow, .tabular — is
-   identical and should stay identical. The tokens added below (--console*,
+   The colours, the status tones, .eyebrow, the radius block and the title font
+   are identical and should stay identical: change them in both files. The tokens added below (--console*,
    --adi-*, --sidebar-w, --font-mono) are desktop-only and have no counterpart
    on the site. */
 
@@ -209,11 +214,11 @@
   --color-console-ink: var(--console-ink);
   --color-console-line: var(--console-line);
 
-  /* ── Sharp corners, in one place ──────────────────────────────────
-     This is Tailwind v4's radius namespace, so setting it to 0 makes every
-     `rounded-sm|md|lg|xl|2xl|3xl` already written in this app square. Thirty
-     class strings do not get edited, and there is no way for the next person
-     to reintroduce a stray radius by hand.
+  /* ── Corners, in one place ────────────────────────────────────────
+     This is Tailwind v4's radius namespace, so every `rounded-sm|md|lg|xl|
+     2xl|3xl` written in this app takes its corner from here. Square until the
+     redesign (v3, approved 2026-12-02), which softens panels and buttons; the
+     whole app changes in this one block, never class by class.
 
      `rounded-full` is a static utility in v4 and is NOT affected — which is
      what we want: the spinner and the account avatar are circles, not corners.
@@ -221,14 +226,14 @@
      This is a deliberate divergence from web/app/globals.css, which these
      tokens were otherwise copied from verbatim. A desktop instrument panel is
      square; the marketing site is not. */
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-4xl: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
 
   /* Fraunces for page titles, Inter for everything else — the pairing the
      project's portfolio site uses, so the desktop app and the website read as
@@ -269,10 +274,12 @@ body {
 
 /* Section eyebrows: small, spaced capitals above a title. */
 .eyebrow {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  /* Redesign v3 page 11: a small sentence-case label, not an all-caps
+     eyebrow — "Room temp", not "ROOM TEMP". One rule, every label. */
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -349,3 +356,9 @@ label:has(> input[type="radio"]) {
   outline-offset: 2px;
 }
 
+
+/* Redesign v3: a <details> summary draws only the arrow we give it. WebKit
+   (the app's web view) adds its own disclosure triangle and ignores
+   list-style: none, which put two arrows on Safety and pushed its title off. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }

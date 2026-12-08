@@ -1,7 +1,30 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records Set up & health as its own sidebar entry, with the two tests run on Fly.
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Step 2 folds once nothing is missing (v3 page 16); Control › Auto became Fly › Auto.
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Names the motor test's button as Fly shows it.
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3: Set up under Drone, with the health tools beside it.
+
 SET UP — a drone out of the box, ready to fly, in five steps
 ============================================================
 
 WHAT IT IS
+
+REDESIGN v3 (2026-12-02): Set up is Set up & health, its own entry in the
+sidebar since 2026-12-05 (pages/drone/),
+the steps unchanged. Beside them: the last battery & motor test result, and a
+pointer to the Hover test — both are RUN on Fly since 2026-12-05 (the motor
+test from Fly's action row, the Hover test in Auto at ① Plan), so this page
+has no button that flies or spins the drone. Each card has a button to
+Fly instead: "Test again on Fly" under a motor test result ("Go to Fly"
+before one), and "Go to the hover test". The live position
+uncertainty chart and the window's command log. The extra Terminal commands
+(reinstall one part, read only) are under "More commands".
 
 The Set up page (sidebar). One list, one step open at a time:
 
@@ -26,7 +49,7 @@ Step 2 puts on a new drone exactly what the first drone was given by hand.
 Any installed part can be written again with its own line.
 Step 3 puts every base station on its own channel, so the drone can decode
 their sweeps. Telling the drone where the station stands is part of flying,
-not set-up: Control › Auto › ② Position (auto-control.txt) — it was step 4
+not set-up: Fly › Auto › ② Position (auto-control.txt) — it was step 4
 here until 2026-10-05, where the operator could not find it.
 
 
@@ -103,6 +126,15 @@ DECISIONS
   battery unplug. Nothing reads them now; a drone may still store them, and
   they are harmless. A drone that still has an AI deck fitted is set up like
   any other: nothing is written to the deck.
+- STEP 2 IS OPEN WHILE ANYTHING IS MISSING (redesign v3 page 16, owner,
+  2026-12-02; it was always open, Samuel 2026-10-24). With the firmware and the
+  positioning deck installed it folds to "✓ Drone software" with two header
+  buttons that do exactly what they say: Check runs the read-only check
+  (POST /setup/check — never an install), Commands › opens the step. That keeps
+  Samuel's reasons: no button reads as "install", and the commands are in front
+  of the operator whenever something needs installing. Folded, the motor test
+  result and the hover test's pointer are on the first screen instead of under
+  the commands (both tests are run on Fly since 2026-12-05).
 - NO BUTTON WRITES TO THE DRONE (2026-10-24, Samuel: "i dont want people
   accidentally pressing a button to reinstall a firmware"). Step 2 is lines
   to copy: install what is missing; reinstall ONE part — drone firmware

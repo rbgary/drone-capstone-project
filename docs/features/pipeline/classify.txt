@@ -87,3 +87,5 @@ consumed-by       session.txt
                   ground@1 reuses the fits, PELT and the merging, with its own Tuning
 consumed-by       calibrate.txt
                   MIN_EVENT_C, measured against a real heat source
+consumed-by       health.txt
+                  the findings' severities and events are two of the five readings of the fault verdict

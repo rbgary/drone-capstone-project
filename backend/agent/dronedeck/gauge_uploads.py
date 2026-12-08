@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A batch not yet sent records plain words, not the cloud
+# error's text (v3 page 8).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Every mission or Manual flight that lands now OWES
 # its gauge photos until they are submitted or declined with a reason (owed/).
@@ -55,7 +59,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from dronedeck.sync.cloud import CloudError
+from dronedeck.sync.cloud import CloudError, operator_words
 
 log = logging.getLogger(__name__)
 
@@ -312,7 +316,8 @@ class GaugeUploads:
                 with self._lock:
                     batch = self._read(batch_id)
                     if batch is not None:
-                        batch["last_error"] = str(e)
+                        # Words for the operator (operator_words); the code is in the log.
+                        batch["last_error"] = operator_words(e)
                         self._write(batch)
                 log.info("gauge batch %s not sent yet: %s", batch_id, e)
                 break

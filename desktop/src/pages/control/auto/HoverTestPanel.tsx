@@ -1,3 +1,10 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The room temperature is a number and a °C/°F toggle; Fly hover test waits for a valid one.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was created on 11/20/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). It moves Auto's Hover test out of the Actions
 // column into step ① Plan, above the mission list, with its height, hold and
@@ -28,6 +35,8 @@ import type { Run } from "@/App";
 import { api, type MissionBlocker, type Session } from "@/lib/agent";
 import { Button, Message, Panel, Spinner, StatusDot } from "@/components/ui";
 import { Checklist, Field, HealthTestPanel, ResetDroneButton, RetryPanel } from "../ControlPage";
+import { ambientProblem } from "@/lib/tempUnit";
+import { RoomTempField } from "@/components/TempUnit";
 
 /** How often a ready panel asks the agent whether the motors are locked —
  *  the pace ⑤ Fly asks for a mission's blockers. */
@@ -52,6 +61,8 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
   const invalid = !(h > 0 && h <= 1) ? "Height must be above 0 and at most 1 m."
     : !(t > 0 && t <= 60) ? "Hold must be above 0 and at most 60 s."
     : null;
+  // Said under the field itself (RoomTempField); here it only holds the button.
+  const roomProblem = ambientProblem(ambient);
 
   // The drone's own motor lock, asked of the agent while the test could fly
   // (2026-11-20: a hover test right after a mission flew LOCKED, thrust 0).
@@ -76,14 +87,11 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
     <div className="grid content-start gap-3">
       <Panel
         title="Hover test"
-        note="No mission needed: rises straight up, holds a steady height, then lands where it started. The checks run again in the air — it lands by itself on low battery, lost positioning or drift."
+        note="Rises, holds, lands where it started. No mission needed."
         action={hovering ? <StatusDot tone="good">Flying</StatusDot> : undefined}
       >
         {s === "idle" ? (
           <div className="grid gap-2">
-            <p className="text-sm">
-              A hover test flies inside a session. Start one: it checks the drone, then you confirm the area.
-            </p>
             <div>
               <Button variant="primary" onClick={() => void run(api.start, "Start session")}>Start session</Button>
             </div>
@@ -91,9 +99,7 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
         ) : hovering ? (
           <div className="grid gap-2">
             <Spinner label={`${session.flight?.phase ?? "flying"} ${session.flight?.detail ?? ""}`} />
-            <p className="text-sm">
-              Use <strong>Land</strong> at the top (or <kbd>L</kbd>) to come down early.
-            </p>
+            <p className="text-sm"><kbd>L</kbd> lands.</p>
           </div>
         ) : s === "busy" ? (
           <Message tone="idle" text={`The drone is busy: ${session.activity ?? "working"}. The hover test waits until it is done.`} />
@@ -106,12 +112,12 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
           </div>
         ) : ready ? (
           <div className="grid gap-3">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_minmax(11rem,1.3fr)]">
               <Field label="Height (m)" value={height} onChange={setHeight}
                      type="number" step="0.05" min="0.1" max="1" />
               <Field label="Hold (s)" value={hold} onChange={setHold}
                      type="number" step="1" min="1" max="60" />
-              <Field label="Room temp" value={ambient} onChange={setAmbient} hint="74F or 22C" />
+              <RoomTempField ambient={ambient} setAmbient={setAmbient} />
             </div>
             {invalid && <Message tone="warning" text={invalid} />}
             {held && (
@@ -123,7 +129,7 @@ export function HoverTestPanel({ session, run, ambient, setAmbient }: {
             <div>
               <Button
                 variant="primary"
-                disabled={invalid !== null || held !== null}
+                disabled={invalid !== null || held !== null || roomProblem !== null}
                 onClick={() => void run(
                   () => api.runProgram(h, t, ambient),
                   `Hover test — ${height} m for ${hold} s`,

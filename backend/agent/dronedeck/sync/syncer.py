@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The sync status's last_error is plain words
+# (operator_words); the cloud error's own text stays in the log.
+
 """Getting local records to Supabase, eventually and exactly once.
 
 The laptop is the one that must push: no server can reach into it, the same
@@ -33,7 +37,7 @@ from typing import Any, ParamSpec, get_args, get_type_hints
 from dronedeck import playback
 from dronedeck.paths import data_dir
 from dronedeck.sync import flight_playback, results, samples
-from dronedeck.sync.cloud import Cloud, CloudError, CloudRefused, StorageError
+from dronedeck.sync.cloud import Cloud, CloudError, CloudRefused, StorageError, operator_words
 from dronedeck.sync.outbox import Kind, Outbox
 from dronedeck.telemetry.row import TelemetryRow
 
@@ -180,11 +184,15 @@ class Syncer:
         interval_s: float = SYNC_INTERVAL_S,
         sleep: Callable[[float], None] = time.sleep,
         data_root: Path | None = None,
+        on_result_sent: Callable[[Any, str], object] | None = None,
     ) -> None:
         """`cloud_for` returns the signed-in client, or None when signed out.
-        `data_root` is where a flight's files are found (paths.data_dir())."""
+        `data_root` is where a flight's files are found (paths.data_dir()).
+        `on_result_sent(cloud, flight_id)` is called after a flight's result is up: the
+        agent runs the fault model there (flight_health.py). It must never stop syncing."""
         self._outbox = outbox
         self._data_root = data_root
+        self._on_result_sent = on_result_sent
         self._cloud_for = cloud_for
         self._on_status = on_status
         self._interval = interval_s
@@ -256,7 +264,8 @@ class Syncer:
                 self.status.last_success_at = time.time()
             except CloudError as e:
                 # Expected when offline: everything stays on disk for next time.
-                self.status.last_error = str(e)
+                # The screen reads the reason in words; the log keeps the code.
+                self.status.last_error = operator_words(e)
                 log.info("sync incomplete: %s", e)
             finally:
                 self.status.uploading = None
@@ -455,6 +464,11 @@ class Syncer:
             cloud.upsert_findings(rows)
             cloud.delete_findings_except(flight_id, [r["id"] for r in rows])
             self._outbox.mark_sent(Kind.RESULTS, flight_id)
+            if self._on_result_sent is not None:
+                try:
+                    self._on_result_sent(cloud, flight_id)
+                except Exception:
+                    log.exception("after the result of flight %s: the follow-up failed", flight_id)
 
     def _send_playback(self, cloud: Cloud) -> None:
         """A flight's plan as flown and its control trace (sync/flight_playback.py),

@@ -1,3 +1,11 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Findings are sent without peak/sentence_template to a
+# database that does not have them yet (PGRST204).
+
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). operator_words: why Supabase failed, in one of five plain
+# reasons for the screen; sign-in messages no longer append the error code (logged instead).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Every call renews the sign-in first when it is about
 # to expire: the library's own timer gave up, and sync failed with 401 for five days.
@@ -33,6 +41,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+from dronedeck.pipeline.health import HealthInputs
+
 log = logging.getLogger(__name__)
 
 TELEMETRY_BUCKET = "flight-logs"
@@ -57,6 +67,18 @@ def without_empty_point_id(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{k: v for k, v in row.items() if k != "point_id"} for row in rows]
 
 
+#: Columns of public.pipeline_findings added by migration 20261205000026 (a
+#: finding's peak and sentence_template). An agent can run before that
+#: migration reaches the database; PostgREST then refuses the whole batch over
+#: one unknown column, so the findings are sent again without them — as before.
+NEW_FINDING_COLUMNS = ("peak", "sentence_template")
+
+
+def _unknown_column(e: BaseException, columns: tuple[str, ...]) -> bool:
+    """PostgREST's "column not in the schema cache" (PGRST204), for one of these."""
+    return getattr(e, "code", None) == "PGRST204" and any(f"'{c}'" in str(e) for c in columns)
+
+
 class CloudError(RuntimeError):
     """Talking to Supabase failed. Always recoverable: the record stays local."""
 
@@ -74,6 +96,48 @@ def _why(e: BaseException) -> str:
     if isinstance(code, str | int) and code:
         return f"{type(e).__name__} {code}"
     return type(e).__name__
+
+
+#: Network failures by class name, so this module need not import httpx to
+#: recognise them (supabase-py raises httpx's; the OS raises OSError).
+_NETWORK_NAMES = frozenset({
+    "ConnectError", "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout",
+    "TimeoutException", "NetworkError", "TransportError", "RemoteProtocolError",
+})
+_SIGNED_OUT_CODES = frozenset({"401", "PGRST301", "PGRST303"})
+_REFUSED_CODES = frozenset({"403", "42501"})
+
+
+def _chain(e: BaseException) -> list[BaseException]:
+    seen: list[BaseException] = []
+    current: BaseException | None = e
+    while current is not None and current not in seen:
+        seen.append(current)
+        current = current.__cause__ or current.__context__
+    return seen
+
+
+def operator_words(e: BaseException) -> str:
+    """Why talking to Supabase failed, for the operator to read and act on.
+
+    _why() above is for the LOG: "APIError 42501" is what found five days of
+    401s (2026-11-29), and every caller still logs it. The screen gets one of
+    five reasons instead (redesign v3) — never a class name or a code:
+    """
+    # The whole chain first, then the verdict: a sign-in renewal that failed
+    # because the Wi-Fi dropped is a network problem, not an expired sign-in.
+    chain = _chain(e)
+    codes = {str(getattr(x, "code", "") or getattr(x, "status", "") or "") for x in chain}
+    if any(isinstance(x, StorageError) and x.full for x in chain):
+        return "Supabase's storage is full — ask the project owner"
+    if any(isinstance(x, CloudRefused) for x in chain) or codes & _REFUSED_CODES:
+        return "Supabase refused this — ask the project owner"
+    if any({k.__name__ for k in type(x).__mro__} & _NETWORK_NAMES
+           or (isinstance(x, OSError) and not isinstance(x, CloudError)) for x in chain):
+        return "No connection to Supabase — check this computer's internet"
+    if codes & _SIGNED_OUT_CODES or any("renew the sign-in" in str(x) for x in chain):
+        return "Your sign-in has expired — sign out and in again"
+    return "Supabase could not be reached"
 
 
 class CloudRefused(CloudError):
@@ -304,11 +368,11 @@ class SupabaseCloud:
         """
         try:
             return self._connect()
-        except Exception as e:
+        except Exception:
             log.exception("the Supabase client could not be created")
             raise AuthError(
-                f"Sign-in could not start on this computer: the Supabase client failed to "
-                f"load ({_why(e)}). The agent's log has the details."
+                "Sign-in could not start on this computer: the Supabase client failed to "
+                "load. The agent's log has the details."
             ) from None
 
     def _sign_in(self, email: str, password: str) -> Operator:
@@ -318,9 +382,10 @@ class SupabaseCloud:
         except Exception as e:
             # Never echo the password or the provider's raw error, which can
             # contain the submitted credentials.
+            log.info("sign-in failed: %s", _why(e))
             raise AuthError(
                 f"Could not sign in as {email}. Check the email and password, and that "
-                f"this computer is online. ({_why(e)})"
+                f"this computer is online."
             ) from None
 
         user = getattr(response, "user", None)
@@ -342,9 +407,8 @@ class SupabaseCloud:
         try:
             response = client.auth.refresh_session(refresh_token)
         except Exception as e:
-            raise AuthError(
-                f"The saved sign-in has expired. Please sign in again. ({_why(e)})"
-            ) from None
+            log.info("the saved sign-in could not be renewed: %s", _why(e))
+            raise AuthError("The saved sign-in has expired. Please sign in again.") from None
         user = getattr(response, "user", None)
         if user is None:
             raise AuthError("The saved sign-in has expired. Please sign in again.")
@@ -366,9 +430,10 @@ class SupabaseCloud:
             # Signed in, but who they are is unknown: do not keep half a
             # session. Before, this escaped as a bare 500 — "That did not work".
             self._discard_session()
+            log.info("the profile could not be read: %s", _why(e))
             raise AuthError(
-                f"Signed in, but your profile could not be read. Check this computer's "
-                f"internet connection and try again. ({_why(e)})"
+                "Signed in, but your profile could not be read. Check this computer's "
+                "internet connection and try again."
             ) from None
         row = getattr(profile, "data", None) or {}
         operator = Operator(
@@ -417,8 +482,9 @@ class SupabaseCloud:
                 try:                        # spent twice is refused
                     client.auth.get_session()
                 except Exception as e:
+                    log.info("sign-in renewal failed: %s", _why(e))
                     raise CloudError(
-                        f"could not renew the sign-in ({_why(e)}); "
+                        "could not renew the sign-in; "
                         "if this persists, sign out and in again") from e
         return client
 
@@ -565,6 +631,17 @@ class SupabaseCloud:
             return
         try:
             self._table("pipeline_findings").upsert(rows, on_conflict="id").execute()
+            return
+        except Exception as e:
+            if not _unknown_column(e, NEW_FINDING_COLUMNS):
+                raise self._results_error("the findings", e) from e
+        # A database before migration 20261205000026: the findings without
+        # their peak and template — the web shows the sentence as written.
+        log.warning("pipeline_findings has no peak/sentence_template yet — apply migration "
+                    "20261205000026; findings sent without them")
+        older = [{k: v for k, v in row.items() if k not in NEW_FINDING_COLUMNS} for row in rows]
+        try:
+            self._table("pipeline_findings").upsert(older, on_conflict="id").execute()
         except Exception as e:
             raise self._results_error("the findings", e) from e
 
@@ -829,6 +906,58 @@ class SupabaseCloud:
             self._table("gauge_batches").update(values).eq("id", batch_id).execute()
         except Exception as e:
             raise self._gauge_error("update a gauge batch", e) from e
+
+    # ── the fault verdict (migration 20261201000024; flight_health.py) ───
+
+    _HEALTH_HINT = " — apply migration 20261201000024_flight_health.sql"
+
+    def _health_error(self, what: str, e: Exception) -> CloudError:
+        hint = self._HEALTH_HINT if "flight_health" in str(e) else ""
+        return CloudError(f"could not {what}: {_why(e)}{hint}")
+
+    def health_inputs(self, flight_id: str) -> HealthInputs:
+        """What the model reads about a flight: whether its result is up, its flight-scope
+        findings, its photo batches, and the photos read so far."""
+        try:
+            result = (self._table("pipeline_results").select("flight_id, session_id")
+                      .eq("flight_id", flight_id).limit(1).execute())
+            found = list(getattr(result, "data", None) or [])
+            findings = (self._table("pipeline_findings")
+                        .select("signal, severity, sentence, delta, unit")
+                        .eq("flight_id", flight_id).eq("scope", "flight").limit(1000).execute())
+            batches = (self._table("gauge_batches").select("id, status")
+                       .eq("flight_id", flight_id).execute())
+            batch_rows = list(getattr(batches, "data", None) or [])
+            photos: list[dict[str, Any]] = []
+            if batch_rows:
+                images = (self._table("gauge_images").select("*").eq("status", "done")
+                          .in_("batch_id", [b["id"] for b in batch_rows])
+                          .order("created_at").order("id").limit(1000).execute())
+                photos = list(getattr(images, "data", None) or [])
+        except Exception as e:
+            raise self._health_error("read a flight's data for its fault verdict", e) from e
+        return HealthInputs(
+            has_result=bool(found),
+            session_id=(str(found[0]["session_id"])
+                        if found and found[0].get("session_id") else None),
+            findings=list(getattr(findings, "data", None) or []),
+            batches=batch_rows, photos=photos)
+
+    def health_save(self, row: dict[str, Any]) -> None:
+        """A flight's verdict; computing it again replaces it."""
+        try:
+            self._table("flight_health").upsert(row, on_conflict="flight_id").execute()
+        except Exception as e:
+            raise self._health_error("save a flight's fault verdict", e) from e
+
+    def health_get(self, flight_id: str) -> dict[str, Any] | None:
+        try:
+            response = (self._table("flight_health").select("*")
+                        .eq("flight_id", flight_id).limit(1).execute())
+        except Exception as e:
+            raise self._health_error("read a flight's fault verdict", e) from e
+        rows = list(getattr(response, "data", None) or [])
+        return rows[0] if rows else None
 
     # ── photo batches uploaded from Control (gauge_uploads.py) ───────────
     # Sent again after a lost connection, so each write IGNORES a row that is

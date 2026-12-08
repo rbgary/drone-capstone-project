@@ -1,3 +1,9 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It notes the app no longer calls POST /session/processing.
+
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It lists the /health/flights routes (the fault verdict).
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It lists GET /gauge/owed and the decline route.
 
@@ -70,6 +76,10 @@ ENDPOINTS
     GET  /gauge/owed                landed flights still owing gauge photos
     POST /gauge/owed/{flight}/decline  {reason} — no photos, audited (409 signed out)
                                     — all in ../pipeline/gauge.txt, 4b
+    GET  /health/flights/{flight}   the flight's stored fault verdict: {health: row|null}
+    POST /health/flights/{flight}/run[?force=true]  run the model now: computed, or
+                                    waiting + what for (409 signed out, 503 offline)
+                                    — ../pipeline/health.txt
 
   REMOVED 2026-11-15 (the drone carries no camera): GET /camera, GET
   /camera/frame, /camera/recording[/frames|/frame/N], POST /camera/capture,
@@ -183,7 +193,8 @@ ROOMS, MISSIONS AND FLYING ONE (2026-09-28)
 
 THE DATA PIPELINE (2026-09-29)
 
-  POST /session/processing           {on}: the DPP switch for this session
+  POST /session/processing           {on}: the DPP switch for this session —
+                                     the app no longer calls it (2026-12-05)
   GET  /flights/{id}/result          results/<id>/result.json and its job; a
                                      404 in words while there is none yet
   POST /flights/{id}/process         process a recorded flight now
@@ -215,3 +226,5 @@ The incident itself read from ~/Library/Application Support/DroneDeck/logs/
 agent.log. Not yet: a real app quit with a hung link on the frozen build.
 LAST VERIFIED  2026-09-25, against rest.py (LocalCORS, /health) and
 tests/test_api.py — TestCors and TestCorsRefusalLog pass.
+consumed-by       ../pipeline/health.txt
+                  GET and POST /health/flights/{flight}: read or run the fault verdict

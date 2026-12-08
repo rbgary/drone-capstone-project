@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 import { SITE_CONTAINER } from "@/lib/layout";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +7,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { PageIntro } from "@/components/site/PageIntro";
 import { PRODUCTS } from "@/lib/products";
 import { getPageContent } from "@/lib/queries";
-import { APPS, HARDWARE, setupPath } from "@/lib/routes";
+import { HARDWARE, setupPath } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Set up the system",
@@ -39,7 +41,7 @@ export default async function SetupIndexPage() {
             footer={
               product.platforms.length > 0
                 ? `${product.platforms.map((p) => p.os).join(" · ")} download`
-                : "No download"
+                : undefined
             }
           />
         ))}
@@ -50,13 +52,6 @@ export default async function SetupIndexPage() {
           Not sure which part is which?{" "}
           <Link href={HARDWARE} className="underline underline-offset-4">
             Every component, photographed and labelled
-          </Link>
-          .
-        </p>
-        <p>
-          Just want the installer?{" "}
-          <Link href={APPS} className="underline underline-offset-4">
-            The downloads are on Apps
           </Link>
           .
         </p>

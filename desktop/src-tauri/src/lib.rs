@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). When the agent stops, the window gets a plain sentence;
+// the exit code and the agent's last error line go to the shell log (exit_detail).
+
 //! The desktop shell around the flight agent.
 //!
 //! The app's whole reason to exist is the constraint in CLAUDE.md: the
@@ -83,11 +87,26 @@ fn looks_like_error(line: &str) -> bool {
     }
 }
 
-/// The longest agent line quoted back to the operator.
+/// The longest agent line quoted into the shell log.
 const QUOTE_MAX_CHARS: usize = 300;
 
-/// One sentence saying why the agent stopped, for the window to show.
+/// The exit for the LOG: how it ended and the agent's last error line —
+/// "exit code 1 — ModuleNotFoundError: No module named 'usb'". The window
+/// shows describe_exit's plain sentence instead (redesign v3): an operator
+/// cannot act on a traceback's last line, and the log file is one click away.
+fn exit_detail(code: Option<i32>, last_error: Option<&str>) -> String {
+    let how = code.map_or_else(|| "on a signal".to_string(), |c| format!("with exit code {c}"));
+    let quoted = last_error.map(|line| {
+        let cut: String = line.trim().chars().take(QUOTE_MAX_CHARS).collect();
+        format!(" — {}", cut.trim_end_matches('.'))
+    });
+    format!("the flight agent stopped {how}{}", quoted.unwrap_or_default())
+}
+
+/// One sentence saying why the agent stopped, for the window to show: words
+/// an operator can act on, never an exit code or an error class (redesign v3).
 fn describe_exit(code: Option<i32>, last_error: Option<&str>) -> String {
+    let _ = code;
     if let Some(line) = last_error {
         let lower = line.to_lowercase();
         // uvicorn's bind failure: errno 48/98 on macOS/Linux, WSA 10048 on
@@ -102,16 +121,9 @@ fn describe_exit(code: Option<i32>, last_error: Option<&str>) -> String {
             );
         }
     }
-    let how = code.map_or_else(|| "on a signal".to_string(), |c| format!("with exit code {c}"));
-    let quoted = last_error.map(|line| {
-        let cut: String = line.trim().chars().take(QUOTE_MAX_CHARS).collect();
-        format!(" — {}", cut.trim_end_matches('.'))
-    });
-    format!(
-        "The flight agent stopped {how}{}. Quit and reopen DroneDeck; if it stops again, \
-         its log has the details.",
-        quoted.unwrap_or_default()
-    )
+    "The flight agent stopped unexpectedly. Quit and reopen DroneDeck; if it stops again, \
+     its log file has the details."
+        .to_string()
 }
 
 /// Where the agent writes its log. Mirrors `data_dir()` in the agent's
@@ -326,11 +338,12 @@ fn spawn_agent(app: &tauri::AppHandle) -> Result<(), String> {
                 CommandEvent::Stdout(bytes) => Some(("stdout", bytes)),
                 CommandEvent::Stderr(bytes) => Some(("stderr", bytes)),
                 CommandEvent::Terminated(status) => {
+                    // The detail to the log and the console; the plain
+                    // sentence to the window (redesign v3).
+                    let detail = exit_detail(status.code, last_error.as_deref());
+                    shell_log(&detail);
+                    let _ = handle.emit("agent-log", LogLine { stream: "stderr", line: detail });
                     let reason = describe_exit(status.code, last_error.as_deref());
-                    let _ = handle.emit(
-                        "agent-log",
-                        LogLine { stream: "stderr", line: reason.clone() },
-                    );
                     agent_stopped(&handle, reason);
                     None
                 }
@@ -452,33 +465,33 @@ mod tests {
     }
 
     #[test]
-    fn a_crash_quotes_its_last_error_and_code() {
+    fn a_crash_tells_the_operator_in_words_with_no_code_or_class() {
         let reason = describe_exit(Some(1), Some("ModuleNotFoundError: No module named 'usb'"));
         assert_eq!(
             reason,
-            "The flight agent stopped with exit code 1 — ModuleNotFoundError: No module \
-             named 'usb'. Quit and reopen DroneDeck; if it stops again, its log has the details."
+            "The flight agent stopped unexpectedly. Quit and reopen DroneDeck; if it stops \
+             again, its log file has the details."
         );
+        assert!(!reason.contains("exit code") && !reason.contains("Error"));
+        assert_eq!(describe_exit(None, None), reason);
     }
 
     #[test]
-    fn a_quoted_line_ending_in_a_full_stop_does_not_get_two() {
-        let reason = describe_exit(Some(1), Some("OSError: disk full."));
-        assert!(reason.contains("disk full. Quit"), "{reason}");
-    }
-
-    #[test]
-    fn an_exit_with_no_error_line_still_says_how() {
-        assert!(describe_exit(Some(0), None)
-            .starts_with("The flight agent stopped with exit code 0. Quit and reopen"));
-        assert!(describe_exit(None, None).starts_with("The flight agent stopped on a signal. "));
+    fn the_log_keeps_the_code_and_the_last_error_line() {
+        assert_eq!(
+            exit_detail(Some(1), Some("ModuleNotFoundError: No module named 'usb'")),
+            "the flight agent stopped with exit code 1 — ModuleNotFoundError: No module named 'usb'"
+        );
+        assert_eq!(exit_detail(Some(1), Some("OSError: disk full.")),
+                   "the flight agent stopped with exit code 1 — OSError: disk full");
+        assert_eq!(exit_detail(None, None), "the flight agent stopped on a signal");
     }
 
     #[test]
     fn a_long_line_is_cut_on_a_character_boundary() {
         let line = format!("ValueError: {}", "é".repeat(1000));
-        let reason = describe_exit(Some(1), Some(&line));
-        let quoted = reason.split(" — ").nth(1).unwrap().split(". Quit").next().unwrap();
+        let detail = exit_detail(Some(1), Some(&line));
+        let quoted = detail.split(" — ").nth(1).unwrap();
         assert_eq!(quoted.chars().count(), QUOTE_MAX_CHARS);
     }
 

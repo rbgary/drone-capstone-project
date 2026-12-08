@@ -1,3 +1,7 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Findings carry peak and sentence_template
+# (migration 20261205000026).
+
 """A flight's pipeline result, uploaded (supabase migration 20261009000016).
 
 `dronedeck process` writes results/<flight>/result.json — on the laptop first
@@ -76,7 +80,7 @@ def result_row(result: Mapping[str, Any]) -> dict[str, Any]:
 
 FINDING_COLUMNS = ("id", "signal", "severity", "title", "sentence", "start_index",
                    "end_index", "t_start_s", "t_end_s", "unit", "observed", "expected",
-                   "delta", "z", "point_ids", "x_m", "y_m", "z_m")
+                   "delta", "z", "point_ids", "x_m", "y_m", "z_m", "peak", "sentence_template")
 
 
 def is_session(result: Mapping[str, Any]) -> bool:

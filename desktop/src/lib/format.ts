@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 12: flightOutcomeLabel — how a flight ended, in plain words, for
+// the Flights lists and the flight page.
+
 /**
  * Formatting shared by the history views.
  *
@@ -88,3 +92,47 @@ export function formatMetres(metres: number | null | undefined, digits = 2): str
   return `${metres.toFixed(digits)} m (${(metres * FEET_PER_METRE).toFixed(1)} ft)`;
 }
 
+/** Why a flight was aborted, as the agent records it (safety/flight_guard.py
+ *  Reason, plus emergency_stop and an older lighthouse reason). */
+const ABORTED_BECAUSE: Record<string, string> = {
+  tumbled: "the drone tumbled",
+  thrust_ceiling: "the motors hit their limit",
+  position_lost: "the drone lost its position",
+  reception_lost: "base station signal was lost",
+  lighthouse_lost_in_flight: "base station signal was lost",
+  lighthouse_lost: "base station signal was lost",           // older records
+  battery_low: "the battery ran low",
+  drift: "it drifted too far",
+  height_error: "it could not hold its height",
+  outside_fence: "it left the flying area",
+  telemetry_stale: "the drone stopped reporting",
+  motors_not_spinning: "the motors were not turning",
+  emergency_stop: "emergency stop",
+};
+
+const ENDED_AS: Record<string, string> = {
+  completed: "Completed",
+  done: "Completed",
+  landed: "Landed",
+  ended_with_session: "Ended with the session",
+  aborted: "Aborted",
+  interrupted: "Taken over with the keys",
+  failed: "Failed",
+  // The hover test's own outcomes (flight/programs.py Outcome).
+  landed_by_operator: "Landed by the operator",
+  landed_by_guard: "Landed by the safety guard",
+  stopped: "Stopped",
+};
+
+/**
+ * How a flight ended, in words (redesign v3 page 12) — never the agent's raw
+ * "done" or "lighthouse_lost_in_flight". Unknown values still read as words,
+ * underscores gone, first letter capital.
+ */
+export function flightOutcomeLabel(outcome: string | null | undefined, abortReason: string | null | undefined): string {
+  const words = (s: string) => s.replace(/_/g, " ").trim();
+  if (abortReason) return `Aborted: ${ABORTED_BECAUSE[abortReason] ?? words(abortReason)}`;
+  const key = outcome ?? "completed";
+  const said = ENDED_AS[key] ?? words(key);
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}

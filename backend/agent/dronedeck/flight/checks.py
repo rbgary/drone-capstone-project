@@ -1,3 +1,8 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator text is plain words: the identity check no longer
+# shows an exception class (redesign v3).
+# The identity check's detail is words; the drone's hardware address stays in its data, never shown.
+
 """The checks an operator watches before any flight, one step at a time.
 
 This is preflight for a *session*: it runs on the session's single connection
@@ -277,11 +282,18 @@ def run_checks(
     try:
         hardware_id = read_hardware_id(cf)
     except Exception as e:
-        result = fail(CheckKey.IDENTITY, f"Could not read the drone's ID ({type(e).__name__}).")
+        # Words for the operator; the class and traceback for the log (v3).
+        log.warning("identity check: could not read the hardware id", exc_info=True)
+        result = fail(CheckKey.IDENTITY, "Could not read the drone's ID. Check that it is on "
+                                         "and near the radio, then try again.")
         yield result
         raise ChecksFailed(result) from e
     yield CheckResult(
-        CheckKey.IDENTITY, CheckStatus.PASSED, hardware_id, {"hardware_id": hardware_id}
+        # Words on screen, the address in the data (owner, 2026-12-02: one
+        # drone, so its hardware address is never shown). Registration and the
+        # session record still read it from `data`.
+        CheckKey.IDENTITY, CheckStatus.PASSED, "The drone answered over the radio",
+        {"hardware_id": hardware_id}
     )
 
     # 2. Telemetry actually flowing — every later check reads it.

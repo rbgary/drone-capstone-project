@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: tabs read in sentence case, with rounded tops.
+
 /**
  * A tab strip.
  *
@@ -76,7 +79,7 @@ export function Tabs<K extends string>({
               aria-controls={`${id}-panel-${tab.key}`}
               tabIndex={current ? 0 : -1}
               onClick={() => onSelect(tab.key)}
-              className={`flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-xs font-semibold uppercase tracking-[0.07em] transition-colors ${
+              className={`flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-t-lg px-4 text-sm font-medium transition-colors ${
                 current
                   ? "bg-[var(--surface-2)] text-[var(--heading)] shadow-[inset_0_-2px_0_var(--primary)]"
                   : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"

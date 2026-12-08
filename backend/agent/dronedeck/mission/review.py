@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """The mission report: what actually happened at each inspection point.
 
 For the operator after a mission flight, and for the lab: the numbers the
@@ -35,6 +39,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import math
 import statistics
 from collections.abc import Sequence
@@ -56,6 +61,8 @@ from dronedeck.telemetry.stream import PERIOD_MS
 #: The commanded point has "reached" a spot when it is within the loop's own
 #: goal tolerance of it on both motions (manual.py GOAL_REACHED_M, for the
 #: glide in x-y and for the height glide): at most √2 × GOAL_REACHED_M in 3-D.
+log = logging.getLogger(__name__)
+
 REACHED_M = math.sqrt(2.0) * GOAL_REACHED_M + 1e-4     # + the trace's 4-decimal rounding
 #: A pause in the 10 Hz trace longer than this is samples lost, not jitter.
 GAP_S = 3 * PERIOD_MS / 1000.0
@@ -463,7 +470,9 @@ def load(root: Path, flight_id: str) -> FlightReview:
     try:
         plan = Mission.from_dict(json.loads(plan_path.read_text(encoding="utf-8"))["mission"])
     except (OSError, ValueError, KeyError, TypeError) as e:
-        raise ReportError(f"The plan flown by {flight_id} could not be read: {e}") from e
+        log.info("flight %s: the plan flown could not be read: %r", flight_id, e)
+        raise ReportError("The plan this flight flew could not be read: its file is "
+                          "damaged.") from e
     trace_path = csv_path.parent / f"trace_{flight_id[:8]}.csv"
     trace = trace_rows(trace_path) if trace_path.exists() else None
     stamps = stamp_rows(csv_path)

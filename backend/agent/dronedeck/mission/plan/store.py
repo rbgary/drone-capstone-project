@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
+# parser's own message goes to the log (redesign v3).
+
 """Rooms and missions, saved on this laptop.
 
     <data folder>/rooms/<room id>.json
@@ -174,7 +178,9 @@ class PlanStore:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as e:
-            raise PlanError(f"{path.name} could not be read: {e}") from e
+            log.info("%s could not be read: %s", path, e)
+            raise PlanError(f"{path.name} could not be read: the file is damaged or is not "
+                            f"a DroneDeck file") from e
         if not isinstance(data, dict):
             raise PlanError(f"{path.name} is not a plan")
         return data

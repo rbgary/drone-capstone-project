@@ -1,3 +1,11 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The 2-D caption no longer says which edge is the front; one
+// legend line names only what is drawn; no "From above" caption.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The room map, in 2-D or 3-D — one switch, the same room, the same selection.
  *
@@ -16,11 +24,11 @@
  */
 
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { useStationMarkers } from "./stations";
+import { stationLabel, useStationMarkers } from "./stations";
 import type { Geofence, InspectionPoint, Obstacle, OuterBound, Problem, XY } from "@/lib/agent";
 import { Spinner } from "@/components/ui";
 import { SmallButton } from "./fields";
-import { PlanCanvas, type Editing, type Handle, type PointState } from "./PlanCanvas";
+import { outsideSpace, PlanCanvas, type Editing, type Handle, type PointState } from "./PlanCanvas";
 import type { CameraPreset, Edit3D } from "./Room3D";
 import { webglAvailable } from "./webgl";
 import type { PathSource } from "./path";
@@ -105,6 +113,8 @@ export function RoomMap({
   const heights = space?.slices?.map((sl) => sl.z_m) ?? [];
   const [sliceZ, setSliceZ] = useState<number | null>(null);
   const shownZ = heights.length ? (sliceZ ?? heights[Math.floor(heights.length / 2)]) : null;
+  // The points ringed red on the map, for the legend to name only when there are some.
+  const outside = outsideSpace(space, shownZ, path);
 
   return (
     // min-w-0 all the way down: a <canvas> is as wide as its pixels, and a
@@ -174,41 +184,48 @@ export function RoomMap({
           </Suspense>
         )}
       </div>
-      {space && (
-        <div className="flex flex-wrap items-center gap-3 border border-t-0 border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs">
+      {/* ONE legend line (2026-12-05), naming only what is drawn: the room
+          map's outline, the flyable space, a point outside it (red — the one
+          colour for "needs attention"), the stations by name. The title, the
+          origin and "red ring = 0, 0" are gone from the map. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border border-t-0 border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs">
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-block w-5 border-t-2 border-dashed border-[var(--muted)]" />
+          Room map
+        </span>
+        {space && (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="inline-block h-3 w-3 border-2" style={{ borderColor: "var(--status-good)", background: "color-mix(in srgb, var(--status-good) 20%, transparent)" }} />
             {SPACE_LABEL[space.kind]}
           </span>
+        )}
+        {outside.size > 0 && (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full border-2" style={{ borderColor: "var(--status-critical)" }} />
-            Outside it
+            Point outside the flyable space
           </span>
-          {shown === "2d" && shownZ !== null && heights.length > 1 && (
-            <label className="ml-auto inline-flex items-center gap-2">
-              Height {shownZ.toFixed(2)} m
-              <input type="range" min={0} max={heights.length - 1} step={1}
-                     value={heights.indexOf(shownZ)} aria-label="Height of the outline shown"
-                     onChange={(e) => setSliceZ(heights[Number(e.target.value)])} />
-            </label>
-          )}
-        </div>
-      )}
-      {stations.length > 0 && (
-        <p className="border border-t-0 border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs">
-          {stations.length === 1 ? "The base station stands" : `The ${stations.length} base stations stand`} where
-          the drone last measured {stations.length === 1 ? "it" : "them"} (② Position), named by channel; L and R
-          as seen standing behind each. The red ring is 0, 0 — where the drone sat to measure — and its arrow is forward.
-        </p>
-      )}
+        )}
+        {stations.length > 0 && (
+          <span>{stations.map(stationLabel).join(", ")}: base station{stations.length === 1 ? "" : "s"}</span>
+        )}
+        {space && shown === "2d" && shownZ !== null && heights.length > 1 && (
+          <label className="ml-auto inline-flex items-center gap-2">
+            Height {shownZ.toFixed(2)} m
+            <input type="range" min={0} max={heights.length - 1} step={1}
+                   value={heights.indexOf(shownZ)} aria-label="Height of the outline shown"
+                   onChange={(e) => setSliceZ(heights[Number(e.target.value)])} />
+          </label>
+        )}
+      </div>
       {below && <div className="border border-t-0 border-[var(--border)] bg-[var(--surface)]">{below}</div>}
 
-      <p className="pt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-        {shown === "3d"
-          ? "Drag to turn the room, scroll to zoom, right-drag to pan. Double-click anything to swing round it. Click the room's walls or an obstacle to select it."
-          : canDraw3d ? "From above, to scale. The bottom edge is the front. Heights are above the floor where the drone takes off."
-          : "From above, to scale. This computer cannot draw the 3-D view (WebGL is unavailable), so the map stays in 2-D."}
-      </p>
+      {/* How to use the 3-D view; the 2-D one needs no caption ("From above"
+          said what the 2D button already does). */}
+      {(shown === "3d" || !canDraw3d) && (
+        <p className="pt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+          {shown === "3d" ? "Drag to turn · scroll to zoom" : "3-D is unavailable on this computer"}
+        </p>
+      )}
     </div>
   );
 }

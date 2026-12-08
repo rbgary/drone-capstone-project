@@ -1,3 +1,5 @@
+/* This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The website now looks like the desktop app (redesign v3): its corners, sentence-case labels and Inter titles. */
+
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -191,14 +193,43 @@
   --color-critical: var(--status-critical);
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
+  /* Titles are Inter, as in the desktop app (2026-12-05: the website was made to
+     look like the desktop app; it used Fraunces until then). */
+  --font-display: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+
+  /* ── Corners, in one place — copied from desktop/src/styles.css (redesign v3).
+     Tailwind v4's radius namespace: every rounded-sm|md|lg|xl|2xl here takes its
+     corner from this block, so the website and the desktop app round alike.
+     rounded-full is not affected (avatars, dots stay circles). */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+/* The hand cursor on anything clickable, as in the desktop app: Tailwind v4 no
+   longer sets it on buttons. */
+button:not(:disabled),
+summary,
+[role="link"],
+[role="button"]:not([aria-disabled="true"]),
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  cursor: pointer;
 }
 
 /* Focus must always be visible — WCAG 2.2 AA. */
@@ -225,9 +256,9 @@ body {
 /* ── portfolio typography ────────────────────────────────────────────── */
 
 .font-display {
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-optical-sizing: auto;
-  letter-spacing: -0.015em;
+  /* Inter, like the desktop app's titles (was Fraunces until 2026-12-05). */
+  font-family: var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* The DroneDeck wordmark, and only the wordmark: Space Grotesk's squared
@@ -238,10 +269,12 @@ body {
 }
 
 .eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  /* The desktop app's label (redesign v3): small and sentence case — "Room
+     temp", not "ROOM TEMP". One rule, every label. */
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -255,10 +288,11 @@ body {
 .portfolio-prose h1,
 .portfolio-prose h2,
 .portfolio-prose h3 {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.25;
-  color: var(--heading);
+  color: var(--foreground);
   scroll-margin-top: 6rem;
 }
 .portfolio-prose h1 { font-size: 1.75rem; margin-top: 2em; }

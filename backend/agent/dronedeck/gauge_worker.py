@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Failure text the operator sees is plain words; class names
+# and exit codes go to the log (v3 page 8).
+
 # This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Each pass first sends the photo batches uploaded on
 # Control (before_pass), and a lost connection while recording a failed photo releases it.
@@ -107,7 +111,8 @@ def read_in_child(data: bytes, filename: str) -> Outcome:
         try:
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         except OSError as e:
-            raise PhotoFailed(f"the reader would not start ({type(e).__name__})") from e
+            log.warning("gauge reader would not start: %s: %s", type(e).__name__, e)
+            raise PhotoFailed("the photo reader could not start") from e
         _lower_priority(process)
         try:
             stdout, _ = process.communicate(timeout=READ_TIMEOUT_S)
@@ -118,10 +123,12 @@ def read_in_child(data: bytes, filename: str) -> Outcome:
         lines = stdout.decode("utf-8", "replace").splitlines()
         line = next((ln for ln in reversed(lines) if ln.startswith("{")), None)
         if line is None:
-            raise PhotoFailed(f"the reader stopped without an answer (exit {process.returncode})")
+            log.warning("gauge reader stopped without an answer (exit %s)", process.returncode)
+            raise PhotoFailed("the photo reader stopped without an answer")
         answer = json.loads(line)
-        if answer.get("failed"):
-            raise PhotoFailed(str(answer["failed"]))
+        if "failed" in answer:
+            # Never blank: an empty reason still fails, in words.
+            raise PhotoFailed(str(answer["failed"] or "").strip() or "the photo could not be read")
         picture = out / "photo_read.png"
         values = {k: v for k, v in answer.items() if k not in ("file", "annotated")}
         return Outcome(values, picture.read_bytes() if picture.is_file() else None)
@@ -135,12 +142,16 @@ class GaugeWorker:
         reader: Reader = read_in_child,
         interval_s: float = POLL_INTERVAL_S,
         before_pass: Callable[[], object] | None = None,
+        on_batch_done: Callable[[Any, str], object] | None = None,
     ) -> None:
         """`store_for` returns the signed-in cloud client, or None when signed out.
         `before_pass` runs at the start of every pass: the agent sends the
-        batches uploaded on Control (gauge_uploads.py) so this pass reads them."""
+        batches uploaded on Control (gauge_uploads.py) so this pass reads them.
+        `on_batch_done(store, batch_id)` is called once a batch has been read in full:
+        the agent runs the fault model there (flight_health.py)."""
         self._store_for = store_for
         self._before_pass = before_pass
+        self._on_batch_done = on_batch_done
         self._reader = reader
         self._interval = interval_s
         self._wake = threading.Event()
@@ -203,7 +214,8 @@ class GaugeWorker:
                 try:
                     if self._read_one(store, row):
                         read += 1
-                    self._refresh_batch(store, row["batch_id"])
+                    if self._refresh_batch(store, row["batch_id"]) and self._on_batch_done:
+                        self._batch_done(store, row["batch_id"])
                 except CloudError as e:
                     log.info("gauge pass stopped: %s", e)    # offline: try again next pass
                     break
@@ -224,9 +236,9 @@ class GaugeWorker:
             log.info("gauge photo %s failed: %s", image_id, e)
             self._save_failed(store, image_id, str(e))
             return False
-        except Exception as e:                              # a reader bug must not stop the batch
+        except Exception:                                   # a reader bug must not stop the batch
             log.exception("gauge photo %s: the reader broke", image_id)
-            self._save_failed(store, image_id, f"the reader failed ({type(e).__name__})")
+            self._save_failed(store, image_id, "the photo reader failed")
             return False
         values = dict(outcome.values)
         try:
@@ -258,9 +270,17 @@ class GaugeWorker:
         with contextlib.suppress(CloudError):
             store.gauge_save_image(image_id, {"status": "pending", "claimed_at": None})
 
+    def _batch_done(self, store: GaugeStore, batch_id: str) -> None:
+        """Tell the agent a batch is read. Whatever it does with that must never stop reading."""
+        try:
+            if self._on_batch_done is not None:
+                self._on_batch_done(store, str(batch_id))
+        except Exception:
+            log.exception("after batch %s: the follow-up failed", batch_id)
+
     @staticmethod
-    def _refresh_batch(store: GaugeStore, batch_id: str) -> None:
-        """The batch's counters, and 'done' once nothing in it is waiting."""
+    def _refresh_batch(store: GaugeStore, batch_id: str) -> bool:
+        """The batch's counters, and 'done' once nothing in it is waiting. True when it is done."""
         statuses = store.gauge_image_statuses(batch_id)
         waiting = sum(1 for s in statuses if s in ("pending", "processing"))
         values: dict[str, Any] = {
@@ -271,4 +291,5 @@ class GaugeWorker:
         if not waiting:
             values["finished_at"] = _now()
         store.gauge_update_batch(batch_id, values)
+        return not waiting
 

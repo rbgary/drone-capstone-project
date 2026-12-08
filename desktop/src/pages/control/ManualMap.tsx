@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * Manual's room — drawn on the spot from the two base stations, with the drone
  * in it and the arrow keys round it (2026-10-24, Samuel: "we first detect the
@@ -261,8 +265,7 @@ function KeysLegend({ forward, placed }: { forward: KeyForward; placed: boolean 
   return (
     <p className="text-xs leading-relaxed">
       <strong>{FRAME_WORDS[forward.frame]}.</strong>{" "}
-      F, B, L and R round the drone are where ↑, ↓, ← and → move it now — they do not turn with the nose.
-      The red tick is the nose. The green is where both stations' light reaches; the line behind the drone is where it has been.
+      Red tick = nose. Green = position can be trusted.
     </p>
   );
 }

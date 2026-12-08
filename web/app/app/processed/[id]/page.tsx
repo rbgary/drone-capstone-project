@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Every temperature in the reader's unit, with a °C/°F toggle; the DPP switch is gone.
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -18,6 +22,9 @@ import { Stat, StatusBadge } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
 import { LocalTime } from "@/components/ui/local-time";
 import { OwnerStat } from "@/components/ui/owner";
+import { tempRowsIn } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 import { FLIGHTS, PROCESSED, SESSIONS } from "@/lib/routes";
 import {
   SEVERITY,
@@ -58,6 +65,9 @@ function Note({ children }: { children: React.ReactNode }) {
 export default async function ProcessedSessionPage(props: PageProps<"/app/processed/[id]">) {
   const { id } = await props.params;
   if (!UUID.test(id)) notFound();
+  // Shown in the reader's unit (lib/temperature.ts): the session's samples are
+  // the sensor's °C, a flight's readings are in that flight's unit.
+  const unit = await getTempUnit();
 
   const [session, flights, own, ownFindings, samples] = await Promise.all([
     getSession(id),
@@ -90,12 +100,12 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
   const excerpts = excerptsFor(all, (key) => key === id
     ? readTracks(own.row?.tracks ?? []) : readTracks(resultOf.get(key)?.tracks ?? []), readings);
   const sessionMarks = marksOf(ownFindings.rows, own.row ? readFlags(own.row.flags) : [],
-                               samples.rows, "seq");
+                               samples.rows, "seq", unit);
   const bySeverity = (s: string) => all.filter((f) => severityOf(f.severity) === s).length;
   const nothingProcessed = processed.length === 0 && !own.row;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <div className="space-y-4">
         <p className="flex flex-wrap gap-x-6 text-sm">
           <Link href={PROCESSED} className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -108,6 +118,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
         <PageHeader
           title={<>Processed data · <LocalTime iso={session.started_at} /></>}
           description="What the data pipeline made of this session — its flights, and the readings around them."
+          action={<TempUnitToggle unit={unit} />}
         />
       </div>
 
@@ -134,7 +145,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
       ) : (
         <>
           <section aria-labelledby="anomalies-heading" className="space-y-3">
-            <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Anomalies in this session
             </h2>
             {all.length === 0 ? (
@@ -146,6 +157,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
             ) : (
               <FindingsList
                 findings={all}
+                shown={unit}
                 excerpts={excerpts}
                 flightOf={(flightId) => flightNumber.has(flightId)
                   ? { label: `Flight ${flightNumber.get(flightId)}`, href: `#flight-${flightId}` }
@@ -158,13 +170,13 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
             const mine = findings.rows.filter((x) => x.flight_id === f.id);
             const r = resultOf.get(f.id)!;
             const rows = telemetry[f.id] ?? [];
-            const flightMarks = marksOf(mine, readFlags(r.flags), rows);
+            const flightMarks = marksOf(mine, readFlags(r.flags), rows, "index", unit);
             const sev = r.worst_severity ? SEVERITY[severityOf(r.worst_severity)] : null;
             return (
               <section key={f.id} id={`flight-${f.id}`} aria-labelledby={`flight-${f.id}-heading`}
                        className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h2 id={`flight-${f.id}-heading`} className="text-lg font-semibold text-[var(--heading)]">
+                  <h2 id={`flight-${f.id}-heading`} className="text-lg font-semibold text-[var(--foreground)]">
                     Flight {flightNumber.get(f.id)}{" "}
                     <span className="text-base font-normal text-[var(--muted)]">
                       · <LocalTime iso={f.started_at} /> · {f.program ?? f.mode ?? "flight"}
@@ -178,15 +190,15 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
                     </Link>
                   </span>
                 </div>
-                <FlightProcessing result={r} telemetry={rows} findings={mine} />
+                <FlightProcessing result={r} telemetry={rows} findings={mine} unit={f.temp_unit} shown={unit} />
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">What went wrong</h3>
-                  <ErrorTable marks={flightMarks} rows={rows} table={`flight-${f.id}-readings`}
-                              unit={f.temp_unit} />
+                  <ErrorTable marks={flightMarks} rows={tempRowsIn(rows, f.temp_unit, unit)}
+                              table={`flight-${f.id}-readings`} unit={unit} />
                 </div>
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">Every reading</h3>
-                  <RawReadings rows={rows} unit={f.temp_unit} marks={flightMarks}
+                  <RawReadings rows={tempRowsIn(rows, f.temp_unit, unit)} unit={unit} marks={flightMarks}
                                id={`flight-${f.id}-readings`} />
                 </div>
               </section>
@@ -195,15 +207,15 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
 
           {notProcessed.length > 0 && (
             <Note>
-              Not processed: {notProcessed.map((f) => `Flight ${flightNumber.get(f.id)}`).join(", ")} — flown
-              with Process flights (DPP) off, or still waiting. Press Process this flight in the desktop
-              app to add {notProcessed.length === 1 ? "it" : "them"}.
+              Not processed: {notProcessed.map((f) => `Flight ${flightNumber.get(f.id)}`).join(", ")} — still
+              waiting, or recorded while processing was switched off. Press Process this flight in the
+              desktop app to add {notProcessed.length === 1 ? "it" : "them"}.
             </Note>
           )}
 
           <section id="session-own" aria-labelledby="own-heading"
                    className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
-            <h2 id="own-heading" className="text-lg font-semibold text-[var(--heading)]">
+            <h2 id="own-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Around the flights — the session, one reading a second
             </h2>
             {!own.migrated ? (
@@ -213,21 +225,21 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
               </Note>
             ) : !own.row ? (
               <Note>
-                The session itself has not been processed yet: it is processed when it ends, with
-                Process flights (DPP) on, and uploads here.
+                The session itself has not been processed yet: it is processed when it ends, and
+                uploads here.
               </Note>
             ) : (
               <>
                 <FlightProcessing result={own.row} telemetry={sampleRows} findings={ownFindings.rows}
-                                  over="session" />
+                                  over="session" unit="C" shown={unit} />
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">What went wrong</h3>
-                  <ErrorTable marks={sessionMarks} rows={samples.rows} indexKey="seq"
-                              table="session-readings" unit="C" what="session" />
+                  <ErrorTable marks={sessionMarks} rows={tempRowsIn(samples.rows, "C", unit)} indexKey="seq"
+                              table="session-readings" unit={unit} what="session" />
                 </div>
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">Every reading</h3>
-                  <RawReadings rows={samples.rows} unit="C" columns={SESSION_COLUMNS} indexKey="seq"
+                  <RawReadings rows={tempRowsIn(samples.rows, "C", unit)} unit={unit} columns={SESSION_COLUMNS} indexKey="seq"
                                what="session" marks={sessionMarks} id="session-readings" />
                 </div>
               </>

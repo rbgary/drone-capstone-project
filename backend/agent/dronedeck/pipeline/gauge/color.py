@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The pressure reader skips status-shaped
+# dials, and stops at the first scale when a big status dial is alone in the photo.
+
 """Read the gauge in full-resolution COLOUR photos — phone shots, any distance
 (was pressureReaderColor.py).
 
@@ -18,6 +22,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
+from dronedeck.pipeline.gauge import status
 from dronedeck.pipeline.gauge.dial import (
     DIAL_PX,
     Circle,
@@ -32,6 +37,11 @@ Bgr = NDArray[Any]
 Gray = NDArray[Any]
 
 SEARCH_SCALES = (1000, 1400, 1800)      # long-side px to search the dial at, small first
+#: A dial at least this big (radius over the frame height) shows the OTHER dial at the same
+#: scale if it is in the photo, so when only one is found the larger copies are not searched.
+#: They exist for distant dials (4-14% of the height), and each costs 12-32 s of Hough search:
+#: a photo of one gauge alone took 2-3 minutes and failed the worker's 120 s (2026-12-02).
+BIG_DIAL = 0.15
 #: Grey levels; the greyscale reader's 10 sat right on IMG_1766.
 MIN_BEZEL_CONTRAST_COLOR = 5
 HUB_PRIOR = (130.0, 162.0)              # where the needle's rivet usually sits in the DIAL_PX dial
@@ -69,14 +79,26 @@ def find_dial_multiscale(gray: Gray) -> Circle | None:
       * if the wide search finds nothing at any scale, a narrow radius band is tried."""
     long_side = max(gray.shape)
 
+    shown_status: list[Circle] = []
+
     def at(target: int, wide: bool) -> list[Circle]:
         k = min(1.0, target / long_side)
         small = cv2.resize(gray, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else gray
-        return [(cx / k, cy / k, r / k) for cx, cy, r in valid_circles(small, wide)]
+        # A status-shaped dial (bottom cut off) is never the pressure gauge: in a photo of the
+        # status gauge alone it was read as pressure (status 37 -> "223 kPa", 2026-12-02).
+        found = []
+        for cx, cy, r in valid_circles(small, wide):
+            if status.is_status_dial(small, (cx, cy, r)):
+                shown_status.append((cx / k, cy / k, r / k))
+            else:
+                found.append((cx / k, cy / k, r / k))
+        return found
 
     for i, target in enumerate(SEARCH_SCALES):
         circles = at(target, True)
         if not circles:
+            if any(r >= BIG_DIAL * gray.shape[0] for _, _, r in shown_status):
+                return None                 # a big status dial alone: no pressure gauge here
             continue
         best = max(circles, key=lambda c: c[2])
         if i + 1 < len(SEARCH_SCALES):

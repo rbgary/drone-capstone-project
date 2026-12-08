@@ -1,6 +1,18 @@
 PORTFOLIO — projects, the team, and the website admin
 =====================================================
 
+TEAM IS NAME, ROLE AND PICTURE ONLY (2026-12-05, the owner)
+
+The team was cut to the minimum: /team shows each person's picture, name and
+role; the list beside each project shows the same; /admin/team edits only those
+three. Removed: the per-person pages (/team/<slug> now redirects to /team), the
+bio, headline, about, working-on-now, location, website, email, hobbies, links
+and photos — on screen and in the editor — with MemberSidebar, MemberLinks,
+HobbyGrid, PhotoWall and the admin ListEditor. The columns are still in
+team_members and the editor carries them through a save unchanged, so nothing
+stored was lost. The sections below describe the profile pages as they were.
+
+
 WHAT IT IS
 
 The public side of the website: /projects lists the projects, /projects/<slug>
@@ -158,8 +170,9 @@ DECISIONS
 - The team is replaced as a set when a project is saved, in the order ticked.
 - published_at is stamped on first publish only, so re-publishing an edit does
   not move a project.
-- Fonts: Inter (body) and Fraunces (titles), via next/font — the portfolio's
-  pairing, shared with the desktop app.
+- Fonts: Inter for body AND titles, via next/font, as in the desktop app
+  (Fraunces dropped 2026-12-05, when the site was restyled to look like the
+  desktop app — see operator-dashboard.txt, LOOKS LIKE THE DESKTOP APP).
 - The seed uses the SECRET key and runs on a developer machine only. The
   projects are starter text drawn from this repo's own docs, to be rewritten in
   /admin. Re-running the seed overwrites the fields it sets.

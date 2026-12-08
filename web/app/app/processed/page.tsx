@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Findings and the anomaly minimum in the reader's temperature unit, with a °C/°F toggle.
+
 import Link from "next/link";
 import {
   getPipelineResults,
@@ -12,6 +16,9 @@ import { LocalTime } from "@/components/ui/local-time";
 import { Owner } from "@/components/ui/owner";
 import { FLIGHTS, processedPath } from "@/lib/routes";
 import { SEVERITY, excerptsFor, readTracks, severityOf } from "@/lib/pipeline";
+import { convertDiff, tempSymbol, type TempUnit } from "@/lib/temperature";
+import { getTempUnit } from "@/lib/temperature-server";
+import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 
 export const metadata = { title: "Processed data" };
 
@@ -40,7 +47,8 @@ function Note({ children }: { children: React.ReactNode }) {
 
 /** What counts as an anomaly — the classifier's own thresholds
  *  (backend/agent/dronedeck/pipeline/stages/classify/blocks.py). */
-function WhatCounts() {
+/** The minimum is a temperature DIFFERENCE: 0.8 °C is 1.4 °F, not 33.4 °F. */
+function WhatCounts({ unit }: { unit: TempUnit }) {
   return (
     <details className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
       <summary className="min-h-11 cursor-pointer content-center font-semibold">
@@ -52,7 +60,7 @@ function WhatCounts() {
           the temperature against the sensor&apos;s own cooling curve for that flight, and the pressure
           against a straight line once height is allowed for. A stretch becomes an anomaly when it
           stays away from that expectation for at least 20 readings (two seconds), by at least four
-          times the flight&apos;s own noise <em>and</em> at least 0.8 °C or 0.2 hPa. The first three
+          times the flight&apos;s own noise <em>and</em> at least {convertDiff(0.8, "C", unit).toFixed(1)} {tempSymbol(unit)} or 0.2 hPa. The first three
           seconds after take-off are left out while the sensor settles.
         </p>
         <p>
@@ -67,10 +75,11 @@ function WhatCounts() {
 
 export default async function ProcessedPage() {
   const overview = await getProcessedOverview(SHOWN);
+  const unit = await getTempUnit();
 
   if (!overview.migrated) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" />
         <Note>
           Pipeline results are not on the web yet: the database has no pipeline tables. Apply
@@ -84,13 +93,13 @@ export default async function ProcessedPage() {
   const { flights, sessions, findings, findingsTotal } = overview;
   if (flights.length === 0) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PageHeader title="Processed data" description="What the data pipeline made of each flight." />
         <EmptyState
           title="No flight has been processed yet"
           hint="Leave Process flights (DPP) on at the top of the desktop app's Control page: each flight is processed after it lands and the result uploads here."
         />
-        <WhatCounts />
+        <WhatCounts unit={unit} />
       </div>
     );
   }
@@ -116,10 +125,11 @@ export default async function ProcessedPage() {
   const sessionOf = new Map(sessions.map((s) => [s.id, s]));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <PageHeader
         title="Processed data"
         description="What the data pipeline made of every flight: cleaned readings and each stretch that departed from what was expected — with what it means."
+        action={<TempUnitToggle unit={unit} />}
       />
 
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -131,7 +141,7 @@ export default async function ProcessedPage() {
       </section>
 
       <section aria-labelledby="anomalies-heading" className="space-y-3">
-        <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="anomalies-heading" className="text-lg font-semibold text-[var(--foreground)]">
           All anomalies
         </h2>
         {findings.length === 0 ? (
@@ -148,6 +158,7 @@ export default async function ProcessedPage() {
             </p>
             <FindingsList
               findings={findings}
+              shown={unit}
               excerpts={excerpts}
               flightOf={(id) => ({ label: "Open the flight", href: `${FLIGHTS}/${id}` })}
               moreOf={(f) => f.session_id
@@ -156,17 +167,17 @@ export default async function ProcessedPage() {
             />
           </>
         )}
-        <WhatCounts />
+        <WhatCounts unit={unit} />
       </section>
 
       <section aria-labelledby="sessions-heading" className="space-y-3">
-        <h2 id="sessions-heading" className="text-lg font-semibold text-[var(--heading)]">
+        <h2 id="sessions-heading" className="text-lg font-semibold text-[var(--foreground)]">
           Sessions with processed flights
         </h2>
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">Sessions with processed flights, newest first</caption>
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Started</th>
                 <th scope="col" className="px-4 py-3 font-medium">Run by</th>

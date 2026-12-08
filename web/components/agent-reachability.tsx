@@ -1,5 +1,7 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: no address or URI shown to the operator.
+
 import { useCallback, useEffect, useState } from "react";
 
 const AGENT_URL = process.env.NEXT_PUBLIC_AGENT_URL ?? "http://127.0.0.1:8765";
@@ -51,37 +53,38 @@ export function AgentReachability() {
     void check();
   }, [check]);
 
-  const rows: { label: string; value: string; tone?: "good" | "warning" | "critical" }[] =
+  const rows: { label: string; value: string; tone?: "good" | "warning" | "critical" | "idle" }[] =
+    // Not running here is normal on any computer but the drone's laptop: grey, not red.
     state.kind === "checking"
       ? []
       : state.kind === "absent"
-        ? [{ label: "Agent", value: "Not reachable from this browser", tone: "critical" }]
+        ? [{ label: "DroneDeck app", value: "Not running on this computer", tone: "idle" }]
         : [
-            { label: "Agent", value: `Running at ${AGENT_URL}`, tone: "good" },
+            { label: "DroneDeck app", value: "Running on this computer", tone: "good" },
             ...(state.status
               ? [
                   {
-                    label: "Radio and drone",
+                    label: "Drone",
                     value: state.status.drone_connected
-                      ? `Found at ${state.status.uri ?? "unknown URI"}`
-                      : "No drone found — radio plugged in, battery connected, powered on?",
+                      ? "Connected"
+                      : "Not connected. Check the radio is plugged in and the drone is on.",
                     tone: state.status.drone_connected ? ("good" as const) : ("warning" as const),
                   },
                   {
                     label: "Activity",
-                    value: state.status.busy ? `Busy: ${state.status.current ?? "flying"}` : "Idle",
+                    value: state.status.busy ? "Busy" : "Idle",
                   },
                 ]
-              : [{ label: "Radio and drone", value: "The agent did not report its status", tone: "warning" as const }]),
+              : [{ label: "Drone", value: "The app did not say how the drone is", tone: "warning" as const }]),
           ];
 
-  const icon = { good: "●", warning: "▲", critical: "■" } as const;
+  const icon = { good: "●", warning: "▲", critical: "■", idle: "○" } as const;
 
   return (
-    <div className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+    <div className="space-y-4">
       {state.kind === "checking" ? (
         <p role="status" aria-live="polite" className="text-sm text-[var(--muted)]">
-          Checking the agent on this computer…
+          Looking for the DroneDeck app on this computer…
         </p>
       ) : (
         <dl className="space-y-3" role="status" aria-live="polite">
@@ -90,7 +93,7 @@ export function AgentReachability() {
               <dt className="text-sm text-[var(--muted)]">{row.label}</dt>
               <dd className="flex items-start gap-2 text-sm font-medium">
                 {row.tone && (
-                  <span aria-hidden="true" style={{ color: `var(--status-${row.tone})` }}>
+                  <span aria-hidden="true" style={{ color: row.tone === "idle" ? "var(--muted)" : `var(--status-${row.tone})` }}>
                     {icon[row.tone]}
                   </span>
                 )}
@@ -103,9 +106,8 @@ export function AgentReachability() {
 
       {state.kind === "absent" && (
         <p className="text-sm text-[var(--muted)]">
-          Start the DroneDeck app on the computer with the radio. If it is running and this
-          still fails, the browser may be blocking a web page from reaching this computer — the
-          desktop app is not affected.
+          That is normal unless this is the laptop with the radio. On that laptop, open the
+          DroneDeck app and check again.
         </p>
       )}
 
@@ -114,7 +116,7 @@ export function AgentReachability() {
           type="button"
           onClick={() => void check()}
           disabled={state.kind === "checking"}
-          className="inline-flex min-h-11 items-center rounded-md border border-[var(--border)] px-4 text-sm disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium disabled:opacity-50"
         >
           {state.kind === "checking" ? "Checking…" : "Check again"}
         </button>

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). weakest_sector measures every wedge
+# in one pass (same numbers, much faster).
+
 """The dial's geometry and the greyscale needle reader (was pressureReader.py).
 
 Geometric baseline, no training: remove the reticle, find the dial (the largest
@@ -116,16 +120,22 @@ def weakest_sector(gray: Gray, cx: float, cy: float, r: float, sectors: int = 12
     dist = np.hypot(dx, dy)
     wedge = ((np.arctan2(dy, dx) + np.pi) / (2 * np.pi) * sectors).astype(int) % sectors
     patch = gray[y0:y1, x0:x1].astype(np.float32)
+    # Every wedge's face and bezel means in one pass (bincount), not one set of masks per
+    # wedge: this runs for dozens of candidate circles per photo, at several scales, and
+    # the per-wedge masks made a photo with no status dial take ~3 minutes (2026-12-02).
+    face = (dist > 0.3 * r) & (dist < 0.8 * r)
+    bezel = (dist > 1.1 * r) & (dist < 1.35 * r)
+    face_n = np.bincount(wedge[face], minlength=sectors)
+    bezel_n = np.bincount(wedge[bezel], minlength=sectors)
+    face_sum = np.bincount(wedge[face], weights=patch[face], minlength=sectors)
+    bezel_sum = np.bincount(wedge[bezel], weights=patch[bezel], minlength=sectors)
     worst = np.inf
     for k in range(sectors):
         if shown is not None and k not in shown:
             continue
-        here = wedge == k
-        face = here & (dist > 0.3 * r) & (dist < 0.8 * r)
-        bezel = here & (dist > 1.1 * r) & (dist < 1.35 * r)
-        if not face.any() or not bezel.any():
+        if not face_n[k] or not bezel_n[k]:
             return -np.inf                          # the circle runs off the image
-        worst = min(worst, float(patch[face].mean() - patch[bezel].mean()))
+        worst = min(worst, float(face_sum[k] / face_n[k] - bezel_sum[k] / bezel_n[k]))
     return float(worst)
 
 

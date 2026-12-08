@@ -1,5 +1,8 @@
 "use client";
 
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
+
 import { forwardRef } from "react";
 
 /** Form primitives for the admin. Copied from ../doctor-portfolio, this site's tokens. */
@@ -57,7 +60,7 @@ export function StatusChip({ status }: { status: string }) {
   const published = status === "published";
   return (
     <span
-      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
         published ? "border-[var(--status-good)]" : "border-[var(--border)] text-[var(--muted)]"
       }`}
     >

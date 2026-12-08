@@ -1,3 +1,10 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Manual tests open their session in Manual (default: Auto).
+
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A failed flight's record is asserted in words, its
+# exception in the log.
+
 # This file was modified on 12/1/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The saved sign-in's owner-only permission is checked
 # on Mac and Linux only; Windows has no such mode bits.
@@ -174,8 +181,8 @@ def start_and_confirm(rig, mode: Mode | None = None):
 
     `mode` is set BEFORE start because the session records the mode it opened
     in: setting it afterwards leaves a manual entry in the history and the
-    session lists under both. Sessions now open in MANUAL (Snapshot.mode), so a
-    test that wants an Auto session has to say so here.
+    session lists under both. Sessions open in AUTO (Snapshot.mode), but every
+    test names the mode it is about here rather than inheriting the default.
     """
     sign_in(rig)
     if mode is not None:
@@ -186,9 +193,8 @@ def start_and_confirm(rig, mode: Mode | None = None):
 
 
 def run_program(rig, **kwargs):
-    # A program needs AUTO, and the session now starts in MANUAL (Snapshot.mode
-    # — Auto cannot fly without a position). Every test that runs a program is
-    # a test ABOUT Auto, so it says so here rather than inheriting a default.
+    # A program needs AUTO. Every test that runs a program is a test ABOUT
+    # Auto, so it says so here rather than inheriting the default.
     rig.session.set_mode(Mode.AUTO)
     rig.session.run_program(**kwargs)
     rig.session.wait_idle()
@@ -431,12 +437,11 @@ class TestProgram:
             rig.session.run_program(hold_s=30)
 
     def test_programs_are_auto_mode_only(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         with pytest.raises(SessionError, match="Switch to Auto"):
             rig.session.run_program()
 
-    def test_an_unexpected_failure_still_closes_the_flight_record(self, rig, monkeypatch):
+    def test_an_unexpected_failure_still_closes_the_flight_record(self, rig, monkeypatch, caplog):
         def explode(flight, program):
             raise RuntimeError("radio died")
 
@@ -444,7 +449,10 @@ class TestProgram:
         start_and_confirm(rig, Mode.AUTO)
         run_program(rig)
         flight = next(rig.outbox.pending(Kind.FLIGHT)).payload
-        assert flight["status"] == "failed" and "radio died" in flight["error"]
+        # The record says it in words; the exception is in the log (redesign v3).
+        assert flight["status"] == "failed"
+        assert flight["error"] == "an unexpected error ended the flight"
+        assert "radio died" in caplog.text
 
 
 class TestManual:
@@ -455,16 +463,14 @@ class TestManual:
             rig.session.arm_manual()
 
     def test_arming_starts_the_controller_and_records_a_flight(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         assert rig.link.manual_controller.events[:2] == ["arm", "start"]
         assert rig.session.snapshot().activity == "manual"
         assert next(rig.outbox.pending(Kind.FLIGHT)).payload["mode"] == "manual"
 
     def test_the_guard_lands_a_manual_flight_on_low_battery(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.link.guard_verdict = Verdict(GuardAction.LAND, Reason.BATTERY_LOW, "Battery low.")
         rig.session.arm_manual()
         deadline = time.monotonic() + 3
@@ -477,8 +483,7 @@ class TestManual:
         assert reasons == ["battery_low"]
 
     def test_mode_cannot_change_mid_flight(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         with pytest.raises(SessionError, match="Finish the current flight"):
             rig.session.set_mode(Mode.AUTO)
@@ -509,7 +514,7 @@ class TestOneMode:
         rig.session.wait_idle()
         assert rig.session.snapshot().state is State.AWAITING_CONFIRMATION
         with pytest.raises(SessionError, match="session is open"):
-            rig.session.set_mode(Mode.AUTO)
+            rig.session.set_mode(Mode.MANUAL)
 
     def test_asking_for_the_mode_it_is_already_in_is_harmless(self, rig):
         start_and_confirm(rig, Mode.MANUAL)
@@ -541,15 +546,13 @@ class TestOneMode:
 
 class TestLandAndStop:
     def test_land_reaches_the_manual_controller(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.land()
         assert "land" in rig.link.manual_controller.events
 
     def test_emergency_stop_is_audited_as_aborted(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.emergency_stop()
         assert "emergency_stop" in rig.link.manual_controller.events
@@ -560,8 +563,7 @@ class TestLandAndStop:
 
 class TestEnd:
     def test_end_lands_closes_and_records(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.end()
 
@@ -574,8 +576,7 @@ class TestEnd:
 
     def test_an_ended_flight_is_queued_for_playback_on_other_computers(self, rig):
         # Its plan as flown and control trace (sync/flight_playback.py), once.
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.end()
         flight_id = next(rig.outbox.pending(Kind.FLIGHT)).id
@@ -661,9 +662,8 @@ class TestUnassisted:
         assert (meta.assisted, meta.unassisted_reason) == (True, None)
 
     def test_manual_flight_is_allowed(self, rig):
-        self.unassisted(rig)
+        self.unassisted(rig, Mode.MANUAL)
         rig.session.confirm_area(accept_unassisted=True)
-        rig.session.set_mode(Mode.MANUAL)
         rig.session.arm_manual()
         assert "arm" in rig.link.manual_controller.events
         assert rig.session.snapshot().activity == "manual"
@@ -708,8 +708,7 @@ class TestManualFinishes:
     """
 
     def fly(self, rig, verdict=None):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.link.guard_verdict = verdict
         rig.session.arm_manual()
         assert rig.session.snapshot().state is State.BUSY
@@ -766,8 +765,7 @@ class TestRetry:
     """
 
     def crash(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.link.guard_verdict = Verdict(GuardAction.STOP, Reason.TUMBLED, "Tumbled.")
         rig.session.arm_manual()
         assert wait_for(lambda: "emergency_stop" in rig.link.manual_controller.events)
@@ -790,8 +788,7 @@ class TestRetry:
             rig.session.health_test()
 
     def test_an_emergency_stop_requires_a_retry(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.session.emergency_stop()
         rig.link.manual_controller.state = "stopped"
@@ -799,8 +796,7 @@ class TestRetry:
         assert rig.session.snapshot().retry_required
 
     def test_a_normal_landing_does_not(self, rig):
-        start_and_confirm(rig)
-        rig.session.set_mode(Mode.MANUAL)
+        start_and_confirm(rig, Mode.MANUAL)
         rig.session.arm_manual()
         rig.link.manual_controller.state = "landed"
         assert wait_for(lambda: rig.session.snapshot().state is State.READY)
@@ -1295,7 +1291,7 @@ class TestResetDrone:
     def flying(rig):
         """Mid-flight, with a controller that stops the way the real one does:
         at once, on the spot (ManualController.emergency_stop)."""
-        start_and_confirm(rig)
+        start_and_confirm(rig, Mode.MANUAL)
         manual = rig.link.manual_controller
         manual.state = "flying"
 

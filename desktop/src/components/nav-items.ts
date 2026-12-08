@@ -1,5 +1,11 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Set up & health and Live sensors are two sidebar entries, listed with Fly.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Fly, Missions, Flights, Drone, and Settings at the foot.
+
 /**
- * The window's navigation, in two groups.
+ * The window's navigation.
  *
  * Copy-adapted from `web/components/operator/nav-items.ts` — same shape (24×24
  * path data, groups with a label, the most-specific-match helper), the desktop
@@ -14,31 +20,31 @@ import type { Page } from "@/App";
 export type NavItem = { key: Page; label: string; icon: string };
 export type NavGroup = { label: string; items: NavItem[] };
 
+/**
+ * Redesign v3 (2026-12-02): places named for what the operator wants to do.
+ * The pages under them are the same ones as before — Fly is Home and Control,
+ * Missions is Auto's mission list and editor, Flights is Sessions and
+ * Playback. Settings sits at the foot of the rail (Sidebar.tsx), not in this list.
+ *
+ * The drone's two pages are two entries of their own, in the same list
+ * (2026-12-05): as one "Drone" entry with a toggle inside, Live sensors was
+ * easy to miss.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Operate",
+    label: "",
     items: [
-      { key: "home", label: "Home", icon: "M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z" },
-      // A checklist: the steps from a drone out of the box to a session.
-      { key: "setup", label: "Set up", icon: "M4 5h2v2H4V5zm4 0h12v2H8V5zM4 11h2v2H4v-2zm4 0h12v2H8v-2zm-4 6h2v2H4v-2zm4 0h12v2H8v-2z" },
-      // The gamepad, taken verbatim from the web sidebar's "Manual" item: the
-      // Control page IS the gamepad page, so the shared icon is the right one.
-      { key: "control", label: "Control", icon: "M7 9h10a4 4 0 014 4v2a4 4 0 01-4 4H7a4 4 0 01-4-4v-2a4 4 0 014-4zm1 3v2H6v1.5h2V17h1.5v-1.5h2V14h-2v-2H8zm8 1a1 1 0 100 2 1 1 0 000-2z" },
-      { key: "sessions", label: "Sessions", icon: "M4 5h16v2H4V5zm0 5h16v2H4v-2zm0 5h10v2H4v-2z" },
-      // A play triangle: watch a recorded flight again (pages/playback/).
-      { key: "playback", label: "Playback", icon: "M8 5v14l11-7L8 5z" },
-    ],
-  },
-  {
-    label: "Live sensors",
-    items: [
-      // "Flights" from the web sidebar — the same rising trace.
-      { key: "flight", label: "Flight", icon: "M3 17l6-6 4 4 8-8v4h2V4h-7v2h4l-7 7-4-4-7 7z" },
-      { key: "power", label: "Power", icon: "M7 4h4V2h2v2h4a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V5a1 1 0 011-1zm5 4l-3.2 6.4h2.4l-.7 4.1 3.7-6.5h-2.3L12 8z" },
-      { key: "environment", label: "Environment", icon: "M12 2a3 3 0 00-3 3v8.6a5 5 0 106 0V5a3 3 0 00-3-3zm0 2a1 1 0 011 1v9.7l.6.4a3 3 0 11-3.2 0l.6-.4V5a1 1 0 011-1z" },
-      { key: "motion", label: "Motion", icon: "M12 10a2 2 0 100 4 2 2 0 000-4zm0-4a6 6 0 016 6h-2a4 4 0 00-4-4V6zm0-4a10 10 0 0110 10h-2a8 8 0 00-8-8V2z" },
-      // "Plan" from the web sidebar — a pin, which is what positioning is.
-      { key: "positioning", label: "Positioning", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" },
+      { key: "fly", label: "Fly", icon: "M5 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 1.7999999999999998a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M5 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M19 15.8a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4zm0 1.2a2 2 0 100 4 2 2 0 000-4z M10 10h4v4h-4z M7.2 6.4l3.4 3.4-.8.8-3.4-3.4z M16.8 6.4l.8.8-3.4 3.4-.8-.8z M7.2 17.6l3.4-3.4.8.8-3.4 3.4z M16.8 17.6l-3.4-3.4.8-.8 3.4 3.4z" },
+      { key: "missions", label: "Missions", icon: "M6 15a3 3 0 110 6 3 3 0 010-6zm12-12a3 3 0 110 6 3 3 0 010-6zM11 5h4v2h-4a2 2 0 000 4h2a4 4 0 010 8H9v-2h4a2 2 0 000-4h-2a4 4 0 010-8z" },
+      { key: "flights", label: "Flights", icon: "M4 5h16v2H4V5zm0 5h16v2H4v-2zm0 5h10v2H4v-2z" },
+      { key: "setup", label: "Set up & health", icon: "M8 6h8a2 2 0 012 2v8a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2zm1 3v6h6V9H9zM9 2h2v3H9V2zm4 0h2v3h-2V2zM9 19h2v3H9v-3zm4 0h2v3h-2v-3zM2 9h3v2H2V9zm0 4h3v2H2v-2zm17-4h3v2h-3V9zm0 4h3v2h-3v-2z" },
+      { key: "sensors", label: "Live sensors", icon: "M2 11h4.4l2.2-5.8 4.2 12.4 3-8.2 1.7 1.6H22v2h-5.3l-.7-.7-3.2 8.9-4.2-12.4L7.8 13H2v-2z" },
     ],
   },
 ];
+
+/** Settings, at the foot of the rail. */
+export const SETTINGS_ITEM: NavItem = {
+  key: "settings", label: "Settings",
+  icon: "M10.6 2h2.8l.5 2.7 1.9.8 2.3-1.6 2 2-1.6 2.3.8 1.9 2.7.5v2.8l-2.7.5-.8 1.9 1.6 2.3-2 2-2.3-1.6-1.9.8-.5 2.7h-2.8l-.5-2.7-1.9-.8-2.3 1.6-2-2 1.6-2.3-.8-1.9L2 13.4v-2.8l2.7-.5.8-1.9-1.6-2.3 2-2 2.3 1.6 1.9-.8.5-2.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z",
+};

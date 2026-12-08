@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Projects list page was removed; its six parts are on the home page.
+
 import { WIDE_CONTAINER } from "@/lib/layout";
 import { Collapsible } from "@/components/site/Collapsible";
 import type { Metadata } from "next";
@@ -8,7 +10,7 @@ import { TableOfContents } from "@/components/portfolio/TableOfContents";
 import { TeamSidebar } from "@/components/portfolio/TeamSidebar";
 import { renderProjectContent } from "@/lib/blocknote/render";
 import { getPublishedProjectBySlug, getPublishedProjects } from "@/lib/queries";
-import { PROJECTS } from "@/lib/routes";
+import { HOME } from "@/lib/routes";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -34,13 +36,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   return (
     <main className={`${WIDE_CONTAINER} py-10 md:py-14`}>
       <Link
-        href={PROJECTS}
+        href={HOME}
         className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5M11 18l-6-6 6-6" />
         </svg>
-        All projects
+        Overview
       </Link>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

@@ -1,3 +1,11 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 16: rounded steps with round badges; no
+// heading of its own inside Drone; step 2 folds to a done row with Check and Commands once
+// nothing is missing.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: Set up lives under Drone; its last step goes to Fly.
+
 /**
  * Set up — from a drone out of the box to a session.
  *
@@ -38,7 +46,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { Page, Run } from "@/App";
+import type { Destination, Run } from "@/App";
 import {
   AgentError, api, type BaseStation, type Session, type SetupCommand,
   type SetupState, type StationStatus,
@@ -48,11 +56,14 @@ import { Button, Message, PageHeader, Spinner, StatusDot, type Tone } from "@/co
 
 type Step = "connect" | "install" | "channels" | "session";
 
-export function SetupPage({ session, setup, run, onGo }: {
+export function SetupPage({ session, setup, run, onGo, embedded = false }: {
+  /** Inside Drone › Set up & health (redesign v3 page 16): the tab is the
+   *  title, so no heading of its own. */
+  embedded?: boolean;
   session: Session | null;
   setup: SetupState | null;
   run: Run;
-  onGo: (page: Page) => void;
+  onGo: (to: Destination) => void;
 }) {
   const radio = session?.radio?.state;
   const installed = setup?.phase === "done";
@@ -62,13 +73,15 @@ export function SetupPage({ session, setup, run, onGo }: {
   const station = useStation(radio === "connected");
   // A step the operator opened by its button, over the one the list chose.
   const [opened, setOpened] = useState<Step | null>(null);
+  // Step 2's commands, opened on a drone that needs nothing (v3 page 16).
+  const [showCommands, setShowCommands] = useState(false);
   // Decoding: the drone turns sweeps into angles — what the channels are for.
   // bsReceive is the firmware's own word for it (lighthouse_core.c sets it
   // only when a sweep yields angles); validAngles is not (2026-10-05).
   const decoding = station?.connected === true && station.received.length > 0
     && opened !== "channels";
-  // Step 2 is always open (its commands are always on the page), so it never
-  // takes the list's place: the list moves on from connecting to the
+  // Step 2 is open whenever something is missing (its commands on the page),
+  // and never takes the list's place: the list moves on from connecting to the
   // channels, whatever the drone has installed.
   const listed: Step = !connected ? "connect"
     : !decoding ? "channels" : "session";
@@ -79,19 +92,34 @@ export function SetupPage({ session, setup, run, onGo }: {
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <PageHeader eyebrow="Operate" title="Set up" />
+      {!embedded && <PageHeader title="Set up" />}
       <ol className="grid gap-2">
         <Item n={1} title="Connect the drone" done={done("connect")} open={current === "connect"}
               summary="Crazyradio plugged in, drone on">
           <Connect session={session} />
         </Item>
 
-        {/* ALWAYS OPEN, NO BUTTON IN ITS HEADER (2026-10-24, Samuel): the
-            header's "Install or reinstall" only opened the step, but it read as
-            an install button, and the commands hid behind it. The commands are
-            on the page whatever step is current. */}
-        <Item n={2} title="Install drone software — from Terminal" done={done("install")} open
-              summary="Drone firmware and positioning deck installed">
+        {/* OPEN WHILE ANYTHING IS MISSING (2026-10-24, Samuel; narrowed in
+            redesign v3 page 16, owner). It used to be always open: a header
+            "Install or reinstall" only opened the step yet read as an install
+            button, and the commands hid behind it. Now, with nothing to
+            install, it is a done row whose header buttons do exactly what they
+            say — Check runs the read-only check (it never installs), Commands
+            opens the step — so neither problem returns; with anything missing
+            or unknown it stays open, commands in front of the operator. */}
+        <Item n={2} title={installed ? "Drone software" : "Install drone software — from Terminal"}
+              done={done("install")} open={!installed || showCommands}
+              summary="Drone firmware and positioning deck installed"
+              actions={
+                <>
+                  <Button disabled={inSession || setup?.phase === "checking"}
+                          title={inSession ? "Not during a session." : "Read what is installed on the drone — changes nothing"}
+                          onClick={() => void run(api.setupCheck, "Check what is on the drone")}>
+                    Check
+                  </Button>
+                  <Button onClick={() => setShowCommands(true)} title="The install and reinstall commands">Commands ›</Button>
+                </>
+              }>
           <Install setup={setup} run={run} busy={inSession} />
         </Item>
 
@@ -103,8 +131,8 @@ export function SetupPage({ session, setup, run, onGo }: {
 
         <Item n={4} title="Fly" done={done("session")} open={current === "session"}
               summary="Session running">
-          <p className="text-sm">The drone is set up. In Control › Auto, ② Position measures where the base station stands from where the drone sits, then the flyable space, the plan, and Fly.</p>
-          <div><Button variant="primary" onClick={() => onGo("control")}>Go to Control</Button></div>
+          <p className="text-sm">The drone is set up.</p>
+          <div><Button variant="primary" onClick={() => onGo("fly")}>Go to Fly</Button></div>
         </Item>
       </ol>
     </div>
@@ -210,10 +238,9 @@ export function Install({ setup, run, busy, command }: {
   return (
     <div className="grid gap-4">
       <ol className="grid gap-1 text-sm">
-        <li><strong>1.</strong> Quit DroneDeck (⌘Q) — while it is open it holds the radio.</li>
-        <li><strong>2.</strong> Open Terminal (on Windows, PowerShell), paste a line below and press Return.</li>
-        <li><strong>3.</strong> Keep the drone on and the dongle plugged in until it says it is done.</li>
-        <li><strong>4.</strong> Open DroneDeck again and press Check what&apos;s on the drone.</li>
+        <li><strong>1.</strong> Quit DroneDeck (⌘Q).</li>
+        <li><strong>2.</strong> Paste the line below into Terminal (PowerShell on Windows).</li>
+        <li><strong>3.</strong> When it&apos;s done, reopen DroneDeck and press Check.</li>
       </ol>
 
       {cmd === null ? (
@@ -226,8 +253,10 @@ export function Install({ setup, run, busy, command }: {
       ) : (
         <div className="grid gap-4">
           <CommandRow title="Install what is missing" line={cmd.command} main
-                      note="Writes only what the drone lacks — about 5 minutes. Nothing it already has is touched." />
-          <div className="grid gap-3">
+                      note="About 5 minutes." />
+          <details className="group">
+          <summary className="cursor-pointer list-none text-sm font-medium text-[var(--muted)]">More commands ›</summary>
+          <div className="grid gap-3 pt-3">
             <p className="eyebrow">Reinstall one part</p>
             {REINSTALL.map((r) => (
               <CommandRow key={r.parts} title={r.label} note={r.note}
@@ -236,6 +265,7 @@ export function Install({ setup, run, busy, command }: {
           </div>
           <CommandRow title="Only read what is installed" line={cmd.check}
                       note="Changes nothing on the drone." />
+          </details>
         </div>
       )}
 
@@ -243,10 +273,9 @@ export function Install({ setup, run, busy, command }: {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">On this drone</p>
           <Button disabled={busy || checking} onClick={() => void run(api.setupCheck, "Check what is on the drone")}>
-            Check what&apos;s on the drone
+            Check
           </Button>
         </div>
-        <p className="text-xs">Only reads — it never writes to the drone.</p>
         {busy && <Message tone="warning" text="End the session first — reading the drone needs the radio." />}
         {checking && <Spinner label={setup?.message ?? "Reading the drone…"} />}
         {read && !checking && (
@@ -367,22 +396,25 @@ function PartStatus({ status }: { status: string | undefined }) {
   return <span className="text-xs"><StatusDot tone={tone}>{label}</StatusDot></span>;
 }
 
-function Item({ n, title, done, open, summary, children, onReopen, reopenLabel }: {
+function Item({ n, title, done, open, summary, children, onReopen, reopenLabel, actions }: {
   n: number; title: string; done: boolean; open: boolean; summary: string; children: ReactNode;
   onReopen?: () => void; reopenLabel?: string;
+  /** Buttons in the row's header while it is closed (v3 page 16). */
+  actions?: ReactNode;
 }) {
   return (
     <li
       aria-current={open ? "step" : undefined}
-      className={`border bg-[var(--surface)] ${open ? "border-[var(--primary)]" : "border-[var(--border)]"}`}
+      // Rounded rows and round badges, as Fly's Auto steps (redesign v3 page 16).
+      className={`rounded-xl border bg-[var(--surface)] ${open ? "border-[var(--primary)]" : "border-[var(--border)]"}`}
     >
       <div className="flex items-center gap-3 px-4 py-3">
         <span
           aria-hidden="true"
-          className={`mono flex h-6 w-6 shrink-0 items-center justify-center border text-xs font-bold ${
-            done ? "border-[var(--status-good)] text-[var(--status-good)]"
-              : open ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
-              : "border-[var(--border)] text-[var(--muted)]"
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+            done ? "bg-[var(--status-good)] text-[var(--on-primary)]"
+              : open ? "bg-[var(--primary)] text-[var(--on-primary)]"
+              : "border border-[var(--border)] text-[var(--muted)]"
           }`}
         >
           {done ? "✓" : n}
@@ -392,6 +424,7 @@ function Item({ n, title, done, open, summary, children, onReopen, reopenLabel }
           {done && !open && <span className="block text-xs text-[var(--muted)]">{summary}</span>}
         </span>
         {done && <span className="sr-only">done</span>}
+        {!open && actions && <span className="flex flex-wrap items-center gap-2">{actions}</span>}
         {!open && onReopen && <Button onClick={onReopen}>{reopenLabel ?? "Open"}</Button>}
       </div>
       {open && <div className="grid gap-3 border-t border-[var(--border)] px-4 py-3">{children}</div>}

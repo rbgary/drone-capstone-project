@@ -1,3 +1,7 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The Control page of the mode the open session does NOT belong to.
  *
@@ -10,7 +14,7 @@
 
 import type { Mode, Session } from "@/lib/agent";
 import { modeName } from "@/lib/sessionMode";
-import { Button, Message, PageHeader, Panel } from "@/components/ui";
+import { Button, PageHeader, Panel } from "@/components/ui";
 
 export function ModeLock({ session, looking, onBack }: {
   session: Session;
@@ -22,15 +26,9 @@ export function ModeLock({ session, looking, onBack }: {
   const other = modeName(looking);
   return (
     <div className="grid gap-5">
-      <PageHeader eyebrow={other} title="Control" />
+      <PageHeader eyebrow={other} title="Fly" />
       <Panel title={`${other} is closed while a ${open} session is open`} bodyClassName="grid gap-3 px-4 py-4">
-        <Message
-          tone="warning"
-          text={`A session stays in the mode it started in. This one is ${open}, so nothing here can act on it.`}
-        />
-        <p className="text-sm">
-          To fly {other}: go back to {open}, end the session there, then start a new session in {other}.
-        </p>
+        <p className="text-sm">End the {open} session first, then start one in {other}.</p>
         <div>
           <Button variant="primary" onClick={onBack}>Go to {open}</Button>
         </div>

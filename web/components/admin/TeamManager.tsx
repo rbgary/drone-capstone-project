@@ -1,3 +1,5 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). A team member is only a name, a role and a picture.
+
 "use client";
 
 import Image from "next/image";
@@ -6,15 +8,14 @@ import { useState, useTransition } from "react";
 import { createMember, deleteMember, reorderMembers, updateMember } from "@/lib/mutations";
 import { attempt } from "@/lib/save";
 import type { TeamMemberRow } from "@/lib/queries";
-import {
-  EMPTY_MEMBER, hobbies, LIMITS, links, photos, slugify, type MemberInput,
-} from "@/lib/team-profile";
+import { EMPTY_MEMBER, hobbies, links, photos, type MemberInput } from "@/lib/team-profile";
 import { DraftNotice, EditorBar, type EditorState } from "./EditorBar";
 import { ImagePicker } from "./ImagePicker";
-import { ListEditor } from "./ListEditor";
 import { useDraft } from "./useDraft";
-import { Button, Card, Input, Label, Textarea } from "./ui";
+import { Button, Card, Input, Label } from "./ui";
 
+/** Only the picture, name and role are edited (2026-12-05). The rest of the
+ *  row is carried through untouched, so saving never clears a stored field. */
 function toInput(m: TeamMemberRow): MemberInput {
   return {
     full_name: m.full_name,
@@ -96,7 +97,7 @@ export function TeamManager({ initial }: { initial: TeamMemberRow[] }) {
     <div className="grid grid-cols-1 gap-6">
       <EditorBar
         title="Team"
-        description="The people on /team and beside each project. The order here is the order shown."
+        description="The people on /team and beside each project: a picture, a name and a role. The order here is the order shown."
         state={
           error ? { kind: "error", text: error }
             : pending ? { kind: "saving" }
@@ -132,85 +133,10 @@ export function TeamManager({ initial }: { initial: TeamMemberRow[] }) {
             <div className="grid grid-cols-1 gap-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div><Label htmlFor="m-name">Name</Label><Input id="m-name" value={draft.full_name} onChange={(e) => set("full_name", e.target.value)} /></div>
-                <div><Label htmlFor="m-role">Role</Label><Input id="m-role" value={draft.role} onChange={(e) => set("role", e.target.value)} placeholder="Flight software" /></div>
-                <div>
-                  <Label htmlFor="m-slug">Page address</Label>
-                  <Input id="m-slug" value={draft.slug} onChange={(e) => set("slug", e.target.value)}
-                         placeholder={slugify(draft.full_name) || "first-last"} />
-                  <p className="mt-1 text-xs text-[var(--muted)]">
-                    /team/{draft.slug || slugify(draft.full_name) || "…"} — leave it alone once the page is shared.
-                  </p>
-                </div>
-                <div><Label htmlFor="m-place">Where they are</Label><Input id="m-place" value={draft.location} onChange={(e) => set("location", e.target.value)} placeholder="Accra, Ghana" /></div>
-                <div><Label htmlFor="m-web">Website</Label><Input id="m-web" value={draft.website_url ?? ""} onChange={(e) => set("website_url", e.target.value)} placeholder="https://" /></div>
-                <div><Label htmlFor="m-email">Email</Label><Input id="m-email" type="email" value={draft.email ?? ""} onChange={(e) => set("email", e.target.value)} /></div>
-              </div>
-              <div>
-                <Label htmlFor="m-headline">One line about them</Label>
-                <Input id="m-headline" value={draft.headline} onChange={(e) => set("headline", e.target.value)}
-                       placeholder="Keeps the drone in the air and the logs honest." />
-              </div>
-              <div>
-                <Label htmlFor="m-bio">Short bio</Label>
-                <Textarea id="m-bio" rows={2} value={draft.bio} onChange={(e) => set("bio", e.target.value)} />
-                <p className="mt-1 text-xs text-[var(--muted)]">Shown beside each project they worked on, and under their name on their own page. The long version goes below.</p>
-              </div>
-              <div>
-                <Label htmlFor="m-now">Working on now</Label>
-                <Textarea id="m-now" rows={2} value={draft.current_work} onChange={(e) => set("current_work", e.target.value)}
-                          placeholder="What they are in the middle of." />
-              </div>
-              <div>
-                <Label htmlFor="m-about">About</Label>
-                <Textarea id="m-about" rows={6} value={draft.about} onChange={(e) => set("about", e.target.value)} />
-                <p className="mt-1 text-xs text-[var(--muted)]">A blank line starts a new paragraph.</p>
+                <div><Label htmlFor="m-role">Role</Label><Input id="m-role" value={draft.role} onChange={(e) => set("role", e.target.value)} placeholder="Autonomous flight" /></div>
               </div>
             </div>
           </div>
-
-          <ListEditor
-            label="Hobbies" addLabel="+ Add a hobby" limit={LIMITS.hobbies}
-            items={draft.hobbies} onChange={(next) => set("hobbies", next)}
-            blank={() => ({ title: "", body: "", image_url: null })}
-          >
-            {(hobby, setHobby) => (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-[12rem_minmax(0,1fr)]">
-                <ImagePicker label="Photo" value={hobby.image_url} prefix="team" aspectClass="aspect-[4/3]"
-                             onChange={(url) => setHobby({ ...hobby, image_url: url })} />
-                <div className="grid grid-cols-1 gap-3">
-                  <div><Label>Title</Label><Input value={hobby.title} onChange={(e) => setHobby({ ...hobby, title: e.target.value })} placeholder="Photography" /></div>
-                  <div><Label>What about it</Label><Textarea rows={3} value={hobby.body} onChange={(e) => setHobby({ ...hobby, body: e.target.value })} /></div>
-                </div>
-              </div>
-            )}
-          </ListEditor>
-
-          <ListEditor
-            label="Links" addLabel="+ Add a link" limit={LIMITS.links}
-            items={draft.links} onChange={(next) => set("links", next)}
-            blank={() => ({ label: "", url: "" })}
-          >
-            {(link, setLink) => (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                <div><Label>Label</Label><Input value={link.label} onChange={(e) => setLink({ ...link, label: e.target.value })} placeholder="GitHub" /></div>
-                <div><Label>Address</Label><Input value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} placeholder="https://github.com/…" /></div>
-              </div>
-            )}
-          </ListEditor>
-
-          <ListEditor
-            label="Photos" addLabel="+ Add a photo" limit={LIMITS.photos}
-            items={draft.photos} onChange={(next) => set("photos", next)}
-            blank={() => ({ url: "", caption: "" })}
-          >
-            {(photo, setPhoto) => (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-[12rem_minmax(0,1fr)]">
-                <ImagePicker label="Photo" value={photo.url || null} prefix="team"
-                             onChange={(url) => setPhoto({ ...photo, url: url ?? "" })} />
-                <div><Label>Caption</Label><Input value={photo.caption} onChange={(e) => setPhoto({ ...photo, caption: e.target.value })} placeholder="Optional" /></div>
-              </div>
-            )}
-          </ListEditor>
 
           <div className="flex gap-2">
             <Button onClick={save} disabled={pending || !draft.full_name.trim()}>{pending ? "Saving…" : "Save"}</Button>
@@ -238,7 +164,7 @@ export function TeamManager({ initial }: { initial: TeamMemberRow[] }) {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{m.full_name}</p>
                   <p className="wrap-anywhere text-xs text-[var(--muted)]">
-                    {[m.role, m.website_url, m.email].filter(Boolean).join(" · ") || "No details yet"}
+                    {m.role || "No role yet"}
                   </p>
                 </div>
                 <div className="flex gap-1">

@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A batch's last_error and cloud_error are asserted as plain
+# words.
+
 # This file was created on 11/24/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). It tests the gauge photos uploaded on Control:
 # saved on this laptop first, sent to Supabase in order and resumed, read, and the API.
@@ -164,7 +168,9 @@ def test_a_lost_connection_keeps_the_batch_and_the_next_pass_resumes_it(uploads)
     store.fail_after = 3                          # batch, upload a, image a — then offline
     assert uploads.push(store) == 0
     kept = uploads.get(batch["id"])
-    assert kept is not None and kept["state"] == "saved" and kept["last_error"] == "offline"
+    # Plain words for the operator; the cloud error's own text goes to the log.
+    assert kept is not None and kept["state"] == "saved"
+    assert kept["last_error"] == "Supabase could not be reached"
     assert [p["sent"] for p in kept["photos"]] == [True, False]
     assert store.batches[batch["id"]]["status"] == "uploading"    # not released half-sent
 
@@ -300,7 +306,7 @@ def test_a_sent_batch_says_when_supabase_cannot_be_reached(api, monkeypatch):
     monkeypatch.setattr(rest, "_signed_in_cloud", lambda: store)
     view = api.get(f"/gauge/batches/{bid}", headers=auth(api)).json()
     assert view["state"] == "sent" and view["cloud"] == "error"
-    assert view["cloud_error"] == "offline"
+    assert view["cloud_error"] == "Supabase could not be reached"
 
 
 def test_an_unknown_or_malformed_batch_is_refused(api):

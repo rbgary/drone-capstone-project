@@ -1,3 +1,20 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Temperature in the chosen unit, with a °C/°F toggle on its chart.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 17: sensor buttons share the Live row; channel
+// names; "Measured in this room"; the drone's own positioned verdict.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
+// them: Fly, and Drone › Set up & health. The Positioning page no longer points to cfclient, which
+// DroneDeck does not install.
+// Page 11: no all-caps labels — sentence case at 12 px.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * The live sensor windows.
  *
@@ -14,15 +31,22 @@
  */
 
 import type { ReactNode } from "react";
-import { HISTORY_S, type History } from "@/App";
+import { type History } from "@/App";
 import { LiveChart, type Sample } from "@/pages/windows/LiveChart";
 import type { Session, Telemetry } from "@/lib/agent";
 import { Button, PageHeader, Panel, Stat, StatusDot } from "@/components/ui";
+import { channelOf } from "@/lib/stationsHeard";
+import { convertTemp, tempSymbol, useTempUnit } from "@/lib/tempUnit";
+import { TempUnitToggle } from "@/components/TempUnit";
 
 export type WindowKey = "flight" | "power" | "environment" | "motion" | "positioning";
 
 /** A variable a window's log lists. `name` is the column in the session record. */
-export type Variable = { name: string; label: string; unit?: string; digits?: number };
+export type Variable = {
+  name: string; label: string; unit?: string; digits?: number;
+  /** A temperature in °C from the drone: shown in the chosen unit (lib/tempUnit.ts). */
+  temp?: true;
+};
 
 /**
  * What each window's detail log shows, per reading. The live window and its log
@@ -46,7 +70,7 @@ export const WINDOW_VARIABLES: Record<WindowKey, Variable[]> = {
     { name: "motor.m4", label: "M4", digits: 0 },
   ],
   environment: [
-    { name: "baro.temp", label: "Temperature", unit: "°C", digits: 1 },
+    { name: "baro.temp", label: "Temperature", unit: "°C", digits: 1, temp: true },
     { name: "baro.pressure", label: "Pressure", unit: "hPa", digits: 1 },
   ],
   motion: [
@@ -112,8 +136,11 @@ function stations(mask: number | null): number[] {
 }
 
 export function SensorWindow({
-  windowKey, telemetry, history, session, onOpenLog,
+  windowKey, telemetry, history, session, onOpenLog, controls,
 }: {
+  /** The sensor buttons, on the same row as Live and the log (v3 page 17);
+   *  when given, the sensor's own heading is not shown — the button says it. */
+  controls?: ReactNode;
   windowKey: WindowKey;
   telemetry: Telemetry | null;
   history: History;
@@ -126,11 +153,11 @@ export function SensorWindow({
   // appeared.
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <PageHeader eyebrow="Live sensors" title={page.label}>{page.note}</PageHeader>
+      {controls ?? <PageHeader title={page.label} />}
       <div className="flex flex-wrap items-center gap-4">
-        <p className="mono text-xs uppercase tracking-[0.06em]">
+        <p className="text-xs">
           <StatusDot tone={telemetry ? "good" : "idle"}>
-            {telemetry ? `Live · last ${HISTORY_S}s · 10 Hz` : "Waiting for the drone"}
+            {telemetry ? "Live" : "Waiting for the drone"}
           </StatusDot>
         </p>
         <Button onClick={onOpenLog}>Past sessions log →</Button>
@@ -211,7 +238,6 @@ function PowerWindow({ telemetry, history, onOpenLog }: WindowProps) {
         />
         <Stat
           label="Will it arm?" value={canfly == null ? null : canfly ? "Yes" : "No"}
-          hint="The drone's own verdict (sys.canfly)"
         />
         <Stat label="Power state" value={POWER_STATES[value(telemetry, "pm.state") ?? -1] ?? null} />
       </section>
@@ -236,19 +262,21 @@ const POWER_STATES: Record<number, string> = {
 };
 
 function EnvironmentWindow({ telemetry, history, onOpenLog }: WindowProps) {
+  // The sensor reports °C; shown in the chosen unit, flipped from the chart.
+  const [unit] = useTempUnit();
   return (
     <div className="grid gap-4">
       <section className="grid gap-3 sm:grid-cols-2">
-        <Stat label="Temperature, raw sensor" value={value(telemetry, "baro.temp")} unit="°C"
-              digits={1} hint="Reads warm: the drone heats its own sensor" />
+        <Stat label="Temperature, raw sensor" value={convertTemp(value(telemetry, "baro.temp"), "C", unit)} unit={tempSymbol(unit)}
+              digits={1} />
         <Stat label="Pressure" value={value(telemetry, "baro.pressure")} unit="hPa" digits={1} />
       </section>
       <Panel
-        title="Temperature (°C, raw)"
-        note="The corrected value is computed for the flight record; this is what the sensor reports."
+        title={`Temperature (${tempSymbol(unit)}, raw)`}
+        action={<TempUnitToggle />}
       >
         <ChartLink onOpen={onOpenLog}>
-          <LiveChart samples={series(history, (f) => f.values["baro.temp"] ?? null)} unit="°C" />
+          <LiveChart samples={series(history, (f) => convertTemp(f.values["baro.temp"], "C", unit))} unit={tempSymbol(unit)} />
         </ChartLink>
       </Panel>
       <Panel title="Pressure (hPa)">
@@ -277,7 +305,7 @@ function MotionWindow({ telemetry, history, onOpenLog }: WindowProps) {
         </ChartLink>
       </Panel>
       <p className="text-sm text-[var(--muted)]">
-        The same gyroscope readings drive the attitude indicator on Control, in the
+        The same gyroscope readings drive the attitude indicator on Fly, in the
         console's Vitals tab — this page is the raw stream, that one is the picture.
       </p>
     </div>
@@ -290,6 +318,10 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
   const calibrated = stations(value(telemetry, "lighthouse.bsCalVal"));
   const stored = stations(value(telemetry, "lighthouse.bsAvailable"));
   const usable = received.filter((s) => geometry.includes(s) && calibrated.includes(s));
+  // Channel names, as Fly and Set up say them (v3 page 17), not the drone's 0-based ids.
+  const ch = (ids: number[]) => (ids.length ? ids.map(channelOf).join(", ") : "none");
+  // The drone's own verdict, as Fly's Live card (flight rule 5) — not a count of our own.
+  const positioned = telemetry?.positioned === true;
   const varXY = Math.max(
     value(telemetry, "kalman.varPX") ?? 0, value(telemetry, "kalman.varPY") ?? 0,
   );
@@ -298,12 +330,12 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
     <div className="grid gap-4">
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat
-          label="Base stations received" value={received.length ? received.join(", ") : "none"}
-          tone={usable.length >= 2 ? "good" : "critical"}
-          hint={usable.length >= 2 ? "Position is being measured" : "The drone cannot see where it is"}
+          label="Base stations received" value={ch(received)}
+          tone={positioned ? "good" : "critical"}
+          hint={positioned ? "Position trusted" : "The drone cannot see where it is"}
         />
-        <Stat label="With valid geometry" value={geometry.length ? geometry.join(", ") : "none"}
-              hint={`Stored: ${stored.length ? stored.join(", ") : "none"}`} />
+        <Stat label="Measured in this room" value={ch(geometry)}
+              hint={`Saved on the drone: ${ch(stored)}`} />
         <Stat
           label="Position uncertainty" value={varXY ? Math.sqrt(varXY) * 100 : null} unit="cm"
           digits={1}
@@ -315,16 +347,15 @@ function PositioningWindow({ telemetry, history, onOpenLog }: WindowProps) {
       {received.length > 0 && usable.length < received.length && (
         <p role="status" className="rounded-lg border border-[var(--status-warning)] p-4 text-sm">
           <StatusDot tone="warning">
-            Station(s) {received.filter((s) => !usable.includes(s)).join(", ")} are received but
-            have no valid calibration or geometry for this room. Re-run geometry estimation in
-            cfclient — flying on them is what sent a drone into the wall.
+            {/* Not cfclient: DroneDeck replaced it and does not install it — the
+                agent says the same (safety/flight_guard.py). */}
+            Station(s) {ch(received.filter((s) => !usable.includes(s)))} are received, but the drone does not know where they stand in this room. Measure them once in Fly › Auto › ② Position before flying.
           </StatusDot>
         </p>
       )}
 
       <Panel
         title="Position uncertainty (cm)"
-        note="How sure the drone is of where it is. It must stay small: 8.9 m of wander at rest is what a drone with no base station signal reports."
       >
         <ChartLink onOpen={onOpenLog}>
           <LiveChart

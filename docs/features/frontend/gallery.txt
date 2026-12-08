@@ -1,6 +1,20 @@
 GALLERY — albums of photos and videos
 =====================================
 
+REMOVED FROM THE WEBSITE (2026-12-05)
+
+The team asked to remove it: most of its photos were Unsplash placeholders, and
+the website may be graded. Gone: /gallery, /gallery/<slug>, /admin/gallery, the
+home page's photo strip, the menu links, components/gallery, the admin album
+editor, the album queries and mutations, components/media/PhotoViewer and
+lib/video.ts. Old links redirect (web/next.config.ts): the public ones to the
+home page, the admin ones to /admin.
+
+KEPT: the gallery_albums and gallery_items tables, their rows and the uploaded
+files in storage. Nothing was deleted from the database. To bring it back,
+restore the files from git history (the commit that removed them) and drop the
+redirects. Everything below describes it as it was.
+
 WHAT IT IS
 
 /gallery shows albums as cards — a mosaic of each album's first photos, its

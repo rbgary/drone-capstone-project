@@ -1,3 +1,10 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: attitude={false} — the room over the log, the dial
+// having moved to Fly's Live card.
+
 /**
  * The left half of the Control page: what the drone is telling us.
  *
@@ -36,8 +43,12 @@ const TABS: readonly TabDef<ConsoleTab>[] = [
 ];
 
 export function ConsolePane({
-  telemetry, history, logLines, onClearLog, fill = false, map,
+  telemetry, history, logLines, onClearLog, fill = false, map, attitude = true,
 }: {
+  /** False on Fly (redesign v3): the dial is in the "Live from the drone" card,
+   *  so the console is the room over the log (or the log alone). The room/log
+   *  divider still folds the log right over the map. */
+  attitude?: boolean;
   /** Manual: the room map, between the attitude indicator and the command
    *  log, in place of the vitals tail (ManualMap.tsx — 2026-10-24, Samuel:
    *  "remove that vitals, and the bottom should just be the command log …
@@ -54,6 +65,26 @@ export function ConsolePane({
 }) {
   const [tab, setTab] = useState<ConsoleTab>("vitals");
   const [full, setFull] = useState(false);
+
+  if (!attitude) {
+    const log = (
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <PaneTitle>Log</PaneTitle>
+        <CommandLog lines={logLines} onClear={onClearLog} />
+      </div>
+    );
+    return (
+      <section aria-label="Room and log"
+               className={`flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] ${fill ? "min-h-0 flex-1" : "min-h-[40rem]"}`}>
+        {map ? (
+          <SplitPane orientation="horizontal" storageKey="dronedeck.split.fly.maplog" defaultFraction={0.74}
+                     min={0.15} max={0.94} label="Room map and log" className="min-h-0 flex-1"
+                     first={<div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">{map}</div>}
+                     second={log} />
+        ) : log}
+      </section>
+    );
+  }
 
   /** `fullScreen` suppresses the controls that would be meaningless inside the
    *  overlay — a second "full screen" button, and the log's own. */
@@ -151,7 +182,7 @@ export function ConsolePane({
       onSelect={setTab}
       action={
         <>
-          <span className="mono text-[10px] uppercase tracking-[0.08em]">
+          <span className="mono text-xs">
             <StatusDot tone={telemetry ? "good" : "idle"}>
               {telemetry ? "10 Hz" : "no stream"}
             </StatusDot>
@@ -162,7 +193,7 @@ export function ConsolePane({
               onClick={() => setFull(true)}
               title="Show this view full screen"
               aria-label="Show this view full screen"
-              className="mono min-h-8 min-w-8 whitespace-nowrap px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)] hover:text-[var(--foreground)]"
+              className="mono min-h-8 min-w-8 whitespace-nowrap px-2 text-xs font-semibold text-[var(--muted)] hover:text-[var(--foreground)]"
             >
               Full screen ⤢
             </button>
@@ -202,7 +233,7 @@ export function ConsolePane({
 
 function PaneTitle({ children }: { children: string }) {
   return (
-    <h3 className="mono shrink-0 border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
+    <h3 className="mono shrink-0 border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]">
       {children}
     </h3>
   );

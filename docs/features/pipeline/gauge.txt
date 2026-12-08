@@ -1,3 +1,17 @@
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records ONE GAUGE ALONE IN THE PHOTO (section 5): the
+status dial is never read as pressure, and a big dial alone stops the other search early.
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records that every gauge text an operator sees is plain words, from the agent
+to the photo rows (v3 page 8), and the photos-read notice's colour and timing (page 9).
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3: View results, and the notice when photos finish reading.
+
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records the indicator-light reader (section 1b).
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog after every mission or Manual landing,
 what is owed and declining it, and that the migrations are applied; photos of any part of
@@ -10,7 +24,11 @@ sent through the agent, read, and shown with each photo's labels.
 ================================================================================
 THE GAUGE PIPELINE — a batch of uploaded photos in; a pressure reading AND a
 system status reading per photo out, on ONE picture, stored and shown on the web
-Last verified: 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
+Last verified: 2026-12-02 on redesign-desktop-app, for ONE GAUGE ALONE IN THE PHOTO
+(section 5): the 4 photos of the 2026-12-02 mission (IMG_1725, 1735, 1743, 1748) read
+by hand before and after; tests/pipeline/test_gauge.py 51 green, its 4 new tests
+failing on the old code. Before that, 2026-12-02 on redesign/desktop-v3 — View results, the watched batch and the notice re-read against GaugePhotosRequired.tsx; pnpm build; the harness's reading window and notice measured at 720, PASS; NOT run against a real upload. Before that, 2026-12-01 on light-reader-integration — the lights split out to lights.txt and
+the dial.py and status.py bands re-read for health.txt; ruff, mypy and pytest green. Before that, 2026-11-29 on photo-upload-integration, for the REQUIRED-PHOTOS
 dialog (section 4b): agent ruff, mypy and pytest green (1542, of which
 tests/test_gauge_owed.py 16 — owed per landing, a Hover test owes none,
 declining needs a reason and is audited, a broken listener never stops a
@@ -60,6 +78,13 @@ systemStatusReaderColor); they are now the modules below, and the scripts are
 gone. The two gauges used to be read by separate scripts that each drew their
 own picture; one photo now makes one picture.
 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+1b. THE TWO LIGHTS  (moved to lights.txt, 2026-12-01)
+--------------------------------------------------------------------------------
+Every photo is also searched for the two indicator domes: ON, off, unknown, or
+not visible. How, what is guarded, and what is still wrong: lights.txt. They are
+stored in gauge_images.detail.lights (jsonb), with no migration.
+
 --------------------------------------------------------------------------------
 2. WHERE IT LIVES
 --------------------------------------------------------------------------------
@@ -71,6 +96,7 @@ backend/agent/dronedeck/pipeline/gauge/
     status.py    the system status gauge, greyscale; found below the
                  pressure gauge                                  (systemStatusReader)
     status_color.py  the same, multiscale, for colour photos     (systemStatusReaderColor)
+    lights.py    the two indicator lights (lights.txt)
     annotate.py  THE picture: both dials marked, both results top right
     photo.py     read_photo(bytes) -> PhotoResult: THE entry point
 backend/agent/dronedeck/gauge_worker.py   claims photos from Supabase, reads
@@ -158,6 +184,46 @@ reader crashed or timed out. Both end the photo; the batch carries on.
 --------------------------------------------------------------------------------
 4b. FROM THE DESKTOP APP — REQUIRED AFTER EVERY LANDING
 --------------------------------------------------------------------------------
+REDESIGN v3 (2026-12-02): the "Reading the photos" window has View results,
+which opens the flight's page (Flights › its session › the flight › Results,
+where its batches are listed by GET /gauge/batches?flight_id=). Closing the
+window while a batch is still being read no longer leaves it unwatched: the
+app keeps asking for it as the window did (useBatch, every 2 s) and, when it is
+read, shows a corner notice on any page — photos, warnings, danger, failed —
+with View results and Dismiss, plus one OS notification (lib/os-notify.ts
+announcePhotosRead). Page 9 (2026-12-02): the notice's dot is the WORST result
+(worstTone: red for any danger, amber for a warning or an unread photo, green
+only when all is well — it was green over "1 danger"); the notice and the OS
+notification WAIT while the drone is in the air (the corner is where the
+in-flight layout keeps the keys and Hover); and the OS notification is sent
+only when DroneDeck is not the window in front. Saving, sending, reading and the REQUIRED rule are
+unchanged: the dialog still cannot be closed until the photos are saved or a
+reason is given.
+
+OPERATOR TEXT IS PLAIN WORDS (page 8, 2026-12-02). Everything the photo rows
+show — a failed photo, an unreadable dial, a batch not yet sent — is words an
+operator can act on: no Python class names, errnos, temporary paths, raw
+numbers, exit codes or blanks. The detail an engineer needs goes to the
+agent's log (and raw_kpa / system_raw_value keep the needle's number).
+  - Failures, at the source: photo.py "the file is not a photo DroneDeck can
+    open"; gauge_worker.py "the photo reader could not start / stopped without
+    an answer / failed"; cli.py _photo_failure, a disk error as its
+    description only ("the photo could not be opened: no space left on
+    device"). An empty reason still fails, in words.
+  - Unreadable dials: the readers keep their terse reasons (the annotated
+    picture's label and their tests use them); photo.py operator_reason turns
+    them into the gauge_images row's words — "no dial was found in the photo",
+    "no needle was found on the dial", "the needle points outside the dial's
+    scale".
+  - Batch errors: last_error and cloud_error are "Supabase could not be
+    reached"; the desktop shows fixed sentences, never the cloud error's text.
+  - The desktop (GaugePhotos.tsx plainError) still strips a trailing
+    "(…Error)" and falls back to its own words on blank — for rows written
+    before this change. No hover with the raw text: an operator cannot act on
+    it, and a tooltip is out of reach of the keyboard, screen readers and touch.
+  Tests: backend/agent/tests/test_gauge_operator_text.py. The rule itself, for
+  every page: design/operator-text.txt (STANDING).
+
 GAUGE PHOTOS ARE AN OPERATOR REQUIREMENT (owner, 2026-11-29). Every mission
 and Manual flight that lands OWES its photos; a Hover test owes none (it
 inspects nothing). As the flight lands, Session.on_flight_landed tells the
@@ -272,6 +338,36 @@ prior are the scripts' own, measured by their author on their photos
 circle search can lock onto a bezel's OUTER edge instead of the face (the
 colour reader's docstring says so); that reads wrong, not "unreadable".
 
+ONE GAUGE ALONE IN THE PHOTO (2026-12-02, Yordi). An inspector photographs each
+gauge up close, one per photo. The first mission's 4 photos showed two faults:
+  • A photo of the STATUS gauge alone was read as PRESSURE too: the colour
+    pressure finder's all-round bezel cutoff (5 grey levels) let the status
+    dial through, its bottom being grey panel, not bezel. Status 37 read
+    "223 kPa", status 96 "577 kPa". Now color.find_dial_multiscale skips any
+    circle status.is_status_dial calls status-shaped (the status reader's own
+    test: top bezel contrast > 35, bottom < 25). Measured: the real pressure
+    dial's bottom contrast 85-87, the status dial's 11-16.
+  • A photo of the PRESSURE gauge alone took ~3 minutes in the status reader
+    and failed the worker's 120 s (section 6), shown as "Failed: the reader took
+    longer than 120 s". The time was HoughCircles over the 1400 and 1800 px
+    copies (12 s and 32 s per search, three searches per scale) hunting for a
+    status dial that was not there. Those copies exist for DISTANT dials (4-14%
+    of the height). Now, when one dial is found at the first scale and it is BIG
+    (radius >= color.BIG_DIAL, 15% of the height) with no other dial beside
+    it, the other reader stops: a dial that big would show the other at the
+    same scale. Both readers do this. Distant dials still get the full search.
+    The status search also makes each scale's copy and status circles once
+    (it made them twice), and dial.weakest_sector measures all its wedges in
+    one pass (same numbers to 0.00001 grey levels; checked on 900 circles).
+  Before -> after, same 4 photos, pressure | status | seconds:
+    IMG_1725 pressure alone   80.6 | none        176 -> 20
+    IMG_1735 pressure alone  528.6 | none        160 -> 19
+    IMG_1743 status alone    "223" -> none | 37.2   38 -> 8
+    IMG_1748 status alone    "577" -> none | 96.2   33 -> 9
+  The real readings did not change. NOT checked: the owner's 13 sample photos
+  (not in the repo), nor a photo with BOTH gauges in view; run them through
+  `dronedeck gauge` before trusting BIG_DIAL further.
+
 --------------------------------------------------------------------------------
 6. THE WORKER  (gauge_worker.py)
 --------------------------------------------------------------------------------
@@ -317,6 +413,13 @@ The old contact sheets (--sheet) were dropped: the web shows each photo itself.
 --------------------------------------------------------------------------------
 9. RELATED
 --------------------------------------------------------------------------------
+consumed-by       lights.txt
+                  lights.py reads the same photo; its result rides in detail.lights
+consumed-by       health.txt
+                  the gauge states, per photo, are two of the five readings of the fault verdict;
+                  the worker's on_batch_done runs the model when a flight's last batch is read
+shares-data-with  ../../design/operator-text.txt
+                  the standing rule this doc's operator text follows
 consumed-by       ../desktop/auto-control.txt
                   the Gauge photos panel under a landed mission's outcome
 consumed-by       ../desktop/pages-and-windows.txt

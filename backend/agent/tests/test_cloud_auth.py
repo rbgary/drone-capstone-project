@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Sign-in errors are asserted without a class name; the
+# class is asserted in the log.
+
 """Sign-in always answers the window in time, and never leaves half a session.
 
 The window's fetch gives up after about 60 s of silence and can then only say
@@ -137,11 +141,12 @@ class TestDeadline:
 
 
 class TestProfileRead:
-    def test_an_unreadable_profile_is_a_plain_error_and_no_half_session(self):
+    def test_an_unreadable_profile_is_a_plain_error_and_no_half_session(self, caplog):
         cloud, auth = make(profile_fail=TimeoutError("read timed out"))
         with pytest.raises(AuthError, match="profile could not be read") as error:
             cloud.sign_in("ada@example.com", "pw")
-        assert "TimeoutError" in str(error.value)
+        # The class is in the log, not the sentence (redesign v3).
+        assert "TimeoutError" not in str(error.value) and "TimeoutError" in caplog.text
         assert auth.signed_out == [{"scope": "local"}] and cloud.operator is None
 
 
@@ -156,7 +161,7 @@ class TestClientCreation:
         monkeypatch.setattr(cloud, "_connect", boom)
         with pytest.raises(AuthError, match="could not start on this computer") as error:
             cloud.sign_in("ada@example.com", "pw")
-        assert "ImportError" in str(error.value) and not isinstance(error.value, CloudTimeout)
+        assert "ImportError" not in str(error.value) and not isinstance(error.value, CloudTimeout)
         assert any("could not be created" in r.getMessage() and r.exc_info
                    for r in caplog.records)
 

@@ -1,3 +1,6 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). parse_ambient requires F or C and refuses in plain words.
+
 """The telemetry row.
 
 One schema, shared by the CSV file and the Postgres table, so the two can never
@@ -12,6 +15,7 @@ from a launch prompt and never wrote it down.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -175,29 +179,49 @@ def _sensor_columns(sensors: Mapping[str, float]) -> dict[str, Any]:
     return out
 
 
+#: A room temperature: a number, then F or C, a degree sign and spaces allowed
+#: ("72F", "72 °F", "-5.5c"). Nothing else: "72 deg F" and "1e1C" are refused.
+_AMBIENT = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*°?\s*([CF])", re.IGNORECASE)
+_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
+
+#: The range a room can be in, as the operator sees it. Wider than any room the
+#: drone flies in; it catches a wrong unit (22F meant as 22C) or a typo.
+AMBIENT_MIN_C, AMBIENT_MAX_C = -50.0, 60.0
+
+
 def parse_ambient(text: str) -> tuple[float, TempUnit]:
-    """Parse an operator-entered ambient temperature such as ``74F`` or ``22C``.
+    """Parse an operator-entered room temperature such as ``74F`` or ``22C``.
 
     Returns Celsius plus the unit the operator used, which then governs how
     every temperature column in that flight is stored.
+
+    THE UNIT IS REQUIRED (2026-12-05). A bare number used to mean Celsius, so
+    "55" meant as °F was stored as 55 °C without a word. Every refusal is in
+    plain words, because the app shows it to the operator as it is.
     """
-    cleaned = text.strip().upper().replace("°", "")
+    cleaned = text.strip()
     if not cleaned:
-        raise ValueError("ambient temperature is required")
+        raise ValueError("Enter the room temperature, for example 72°F or 22°C.")
 
-    if cleaned.endswith("F"):
+    match = _AMBIENT.fullmatch(cleaned)
+    if match is None:
+        if _NUMBER.fullmatch(cleaned):
+            raise ValueError(f"Say whether {cleaned} is °F or °C, "
+                             f"for example {cleaned}°F or {cleaned}°C.")
+        raise ValueError(f"\"{cleaned}\" is not a room temperature. "
+                         "Enter a number and °F or °C, for example 72°F or 22°C.")
+
+    value = float(match.group(1))
+    if match.group(2).upper() == "F":
         unit = TempUnit.FAHRENHEIT
-        value = float(cleaned[:-1])
         celsius = (value - 32.0) * 5.0 / 9.0
-    elif cleaned.endswith("C"):
-        unit = TempUnit.CELSIUS
-        celsius = float(cleaned[:-1])
     else:
-        # No suffix: assume Celsius, the engine's native unit.
         unit = TempUnit.CELSIUS
-        celsius = float(cleaned)
+        celsius = value
 
-    if not -50.0 <= celsius <= 60.0:
-        raise ValueError(f"ambient {celsius:.1f}C is outside any plausible greenhouse")
+    if not AMBIENT_MIN_C <= celsius <= AMBIENT_MAX_C:
+        shown = f"{value:g}°{match.group(2).upper()}"
+        raise ValueError(f"{shown} is outside the range DroneDeck accepts for a room: "
+                         "-58 to 140 °F (-50 to 60 °C). Check the number and the unit.")
 
     return celsius, unit

@@ -1,3 +1,13 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). --ambient and --reference are checked as read, in plain words.
+
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The reader's failure answer is plain words: a disk error
+# without its errno or path (v3 page 8).
+
+# This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+# (Claude Sonnet 5.5, Anthropic, 2026). `dronedeck gauge` shows the lights; new `dronedeck health`.
+
 """Command line entry point.
 
 For the lab and for diagnostics. The desktop app is what an operator uses; this
@@ -10,6 +20,7 @@ click in.
     dronedeck mission --id <mission id> --dry-run
     dronedeck process --flight <flight id>   # the data pipeline
     dronedeck gauge photo.jpg --out readings # read the pressure gauge in photos
+    dronedeck health --photos photos/ --flight <id>   # is the machine faulty?
     dronedeck mission-report --flight <flight id> [--json]
     dronedeck serve                       # the local API for the desktop app
     dronedeck thermal-test --minutes 10 --ambient 74F   # sensors only, no motors
@@ -52,14 +63,36 @@ from dronedeck.telemetry.sinks import CsvSink
 log = logging.getLogger("dronedeck")
 
 
+def _photo_failure(e: BaseException) -> str:
+    """Why a photo could not be read, in words for the operator (`gauge --json`,
+    shown in the apps). A disk error is its description alone — "no space left
+    on device" — never its errno or the temporary path it names."""
+    if isinstance(e, OSError):
+        why = (e.strerror or "").strip().rstrip(".")
+        if not why:
+            return "the photo could not be opened"
+        return f"the photo could not be opened: {why[:1].lower()}{why[1:]}"
+    return str(e).strip() or "the photo could not be read"
+
+
 def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--uri", default=core.DEFAULT_URI, help="Crazyflie radio URI")
+
+
+def _temperature(text: str) -> str:
+    """An --ambient or --reference value, checked as it is read: a refusal is
+    argparse's usage line and the plain words, never a traceback."""
+    try:
+        parse_ambient(text)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+    return text
 
 
 def _add_flight_common(p: argparse.ArgumentParser) -> None:
     _add_common(p)
     p.add_argument(
-        "--ambient", default="22C",
+        "--ambient", default="22C", type=_temperature,
         help="room temperature, e.g. 74F or 22C. The unit you use here is the "
              "unit every temperature in this flight is stored in.",
     )
@@ -147,6 +180,21 @@ def build_parser() -> argparse.ArgumentParser:
     gauge.add_argument("--json", action="store_true",
                        help="print one JSON object per photo (what the gauge worker reads)")
 
+    health = sub.add_parser(
+        "health", help="is the machine faulty? temperature, pressure, the two gauges and the "
+                       "lights in one verdict; never connects")
+    health.add_argument("--photos", type=Path,
+                        help="a photo or a folder of them: read now for the gauges and the lights")
+    where = health.add_mutually_exclusive_group()
+    where.add_argument("--flight", help="a processed flight's id (dronedeck process --flight): "
+                                        "its temperature and pressure findings")
+    where.add_argument("--result", type=Path, help="a flight's result.json, by path")
+    health.add_argument("--temperature", choices=("ok", "warning", "critical"),
+                        help="test without a flight: the temperature's worst finding")
+    health.add_argument("--pressure", choices=("ok", "warning", "critical"),
+                        help="test without a flight: the pressure's worst finding")
+    health.add_argument("--json", action="store_true", help="print the verdict as JSON")
+
     calibrate = sub.add_parser(
         "calibrate",
         help="measure what a KNOWN heat source did to the sensor (the hand-warmer flights) "
@@ -172,9 +220,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="the temperature correction on the bench: sensors only, motors never armed")
     _add_common(thermal)
     thermal.add_argument("--minutes", type=float, default=10.0, help="how long to record")
-    thermal.add_argument("--ambient", default="22C",
+    thermal.add_argument("--ambient", default="22C", type=_temperature,
                          help="room temperature to seed the correction, e.g. 74F or 22C")
-    thermal.add_argument("--reference", default=None,
+    thermal.add_argument("--reference", default=None, type=_temperature,
                          help="a reference thermometer's reading, e.g. 74.2F — "
                               "the summary's error is measured against it")
     thermal.add_argument("--out", type=Path, default=None, help="CSV path (default: "
@@ -619,6 +667,88 @@ def cmd_process(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_health(args: argparse.Namespace) -> int:
+    """The fault verdict (pipeline/health.py) for one flight's readings. Reads files and
+    photos; touches no radio. Without --flight, --result, --temperature or --pressure the
+    temperature and pressure are missing, and the verdict says so."""
+    from dronedeck.pipeline import faultml
+    from dronedeck.pipeline.gauge import EXTENSIONS, UnreadableImage, read_photo
+    from dronedeck.pipeline.health import FindingSummary, assess
+
+    findings: list[FindingSummary] = []
+    analysed = False
+    source = "no flight: temperature and pressure not supplied"
+    if args.flight or args.result:
+        target = args.result or paths.results_dir() / args.flight / "result.json"
+        try:
+            findings = FindingSummary.from_result(json.loads(target.read_text(encoding="utf-8")))
+        except (OSError, ValueError, KeyError) as e:
+            print(f"  cannot read the flight's result {target}: {e}")
+            return 2
+        analysed, source = True, f"flight result {target}"
+    for signal in ("temperature", "pressure"):
+        level = getattr(args, signal)
+        if level:
+            findings = [f for f in findings if f.signal != signal]
+            if level != "ok":
+                note = f"a {level} {signal} event (simulated)"
+                # a departure of the size the severity stands for (interpret.txt's bands)
+                delta = {("temperature", "warning"): 2.0, ("temperature", "critical"): 5.0,
+                         ("pressure", "warning"): 0.5, ("pressure", "critical"): 1.2}[
+                    (signal, level)]
+                findings.append(FindingSummary(signal, level, note, delta, "C"))
+            analysed = True
+            if not (args.flight or args.result):
+                source = "simulated findings"
+
+    rows: list[dict] = []
+    lines: list[str] = []
+    if args.photos:
+        files = (sorted(p for p in args.photos.iterdir() if p.suffix.lower() in EXTENSIONS)
+                 if args.photos.is_dir() else [args.photos])
+        for file in files:
+            try:
+                result = read_photo(file.read_bytes(), file.stem)
+            except (UnreadableImage, OSError) as e:
+                lines.append(f"  cannot read {file.name}: {e}")
+                continue
+            rows.append(result.to_row())
+            lines.append(f"  {file.name:16} pressure {result.pressure.summary}  |  system "
+                         f"{result.system.summary}  |  lights {result.lights.label}")
+
+    verdict = assess(findings, rows, analysed=analysed)
+    learned = faultml.predict(findings, rows, analysed)
+    if args.json:
+        print(json.dumps({"state": verdict.state, "faulty": verdict.faulty,
+                          "learned": None if learned is None else {
+                              "state": learned.state, "probability": round(learned.probability, 4),
+                              "model": learned.model, "trained_on": learned.trained_on,
+                              "features": learned.features},
+                          "reasons": verdict.reasons,
+                          "evidence": [{"source": e.source, "level": e.level, "reason": e.reason}
+                                       for e in verdict.evidence]}))
+    else:
+        print()
+        print(f"  {source}")
+        print(f"  {len(rows)} photo(s) read")
+        for line in lines:
+            print(line)
+        print()
+        print(f"  VERDICT  {verdict.state.upper().replace('_', ' ')}")
+        print()
+        for item in verdict.evidence:
+            print(f"    {item.source:15} {item.level:9} {item.reason}")
+        print()
+        if learned is None:
+            print("  LEARNED MODEL  not available")
+        else:
+            print(f"  LEARNED MODEL  {learned.state.upper()}  "
+                  f"(probability of a fault {learned.probability:.2f}; {learned.model}, "
+                  f"trained on {learned.trained_on.upper()} data)")
+            print("                 beside the rules, never instead of them")
+    return 1 if verdict.state == "fault" else 0
+
+
 def cmd_gauge(args: argparse.Namespace) -> int:
     """The pressure-gauge pipeline over photos on disk (pipeline/gauge). The web's
     batches are read by the agent's gauge worker, which runs this per photo."""
@@ -642,7 +772,7 @@ def cmd_gauge(args: argparse.Namespace) -> int:
         except (UnreadableImage, OSError) as e:
             unreadable += 1
             if args.json:
-                print(json.dumps({"file": file.name, "failed": str(e)}), flush=True)
+                print(json.dumps({"file": file.name, "failed": _photo_failure(e)}), flush=True)
             else:
                 print(f"{i:3d}     -- kPa  cannot read {file.name}: {e}")
             continue
@@ -655,16 +785,17 @@ def cmd_gauge(args: argparse.Namespace) -> int:
             kpa = "  -- " if result.kpa is None else f"{result.kpa:5.0f}"
             value = " -- " if result.system.value is None else f"{result.system.value:4.0f}"
             print(f"{i:3d}  pressure {kpa} kPa {result.pressure.label:8}  "
-                  f"system {value} {result.system.label:8}  {file.name}", flush=True)
+                  f"system {value} {result.system.label:8}  lights {result.lights.label:24}  "
+                  f"{file.name}", flush=True)
         rows.append([file.name, "" if result.kpa is None else f"{result.kpa:.0f}",
                      result.pressure.label,
                      "" if result.system.value is None else f"{result.system.value:.0f}",
-                     result.system.label])
+                     result.system.label, result.lights.label])
     if args.out:
         with open(args.out / "results.csv", "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["filename", "pressure_kpa", "pressure_state", "system_value",
-                             "system_state"])
+                             "system_state", "lights"])
             writer.writerows(rows)
     return 1 if unreadable == len(files) else 0
 
@@ -890,10 +1021,16 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         if not has_crypto:
             failed.append("jwt crypto")
             print("  FAILED  PyJWT loaded without cryptography")
+    # The learned fault model is a data file inside the bundle (the spec's datas): a build
+    # that left it out would quietly lose it, since the rules go on without it.
+    from dronedeck.pipeline import faultml
+    if faultml.load_model() is None:
+        failed.append("learned fault model")
+        print("  FAILED  the learned fault model's file is missing from the bundle")
     if failed:
-        print(f"\n  {len(failed)} of {len(SELFTEST_MODULES) + 1} did not load")
+        print(f"\n  {len(failed)} of {len(SELFTEST_MODULES) + 2} did not load")
         return 1
-    print(f"  imports ok ({len(SELFTEST_MODULES) + 1} checked)")
+    print(f"  imports ok ({len(SELFTEST_MODULES) + 2} checked)")
     return 0
 
 
@@ -1033,6 +1170,7 @@ def main(argv: list[str] | None = None) -> int:
         "mission": cmd_mission,
         "process": cmd_process,
         "gauge": cmd_gauge,
+        "health": cmd_health,
         "mission-report": cmd_mission_report,
         "calibrate": cmd_calibrate,
         "serve": cmd_serve,

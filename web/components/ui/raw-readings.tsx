@@ -1,4 +1,10 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The Temperature group says the unit the rows are shown in.
+
 "use client";
+
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatLocal, useIsClient } from "@/components/ui/local-time";
@@ -92,7 +98,7 @@ export const SESSION_COLUMNS: ReadingColumn[] = [
   { key: "height_m", label: "Height (m)", digits: 3, group: "Position", extra: true },
   { key: "battery_v", label: "Battery (V)", digits: 2, group: "Power" },
   { key: "thrust", label: "Thrust", digits: 0, group: "Power", extra: true },
-  { key: "raw_temp", label: "Sensor (°C)", digits: 2, group: "Temperature" },
+  { key: "raw_temp", label: "Sensor", digits: 2, group: "Temperature" },
   { key: "station_pressure_hpa", label: "Station (hPa)", digits: 2, group: "Pressure" },
   { key: "roll_deg", label: "Roll (°)", digits: 1, group: "Attitude", extra: true },
   { key: "pitch_deg", label: "Pitch (°)", digits: 1, group: "Attitude", extra: true },
@@ -257,13 +263,14 @@ export function RawReadings({
             Readings {first} to {last} of {rows.length}. Temperatures in °{unit}.
             {marks.length > 0 && ` ${marked} readings are marked; the first cell of a marked row says how.`}
           </caption>
-          <thead className="bg-[var(--surface-2)]">
+          <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
             <tr>
               {headerGroups.map((g, i) => (
                 <th key={`${g.group}-${i}`} scope="colgroup" colSpan={g.span}
-                    className={`border-b border-[var(--border)] px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide ${
+                    className={`border-b border-[var(--border)] px-3 pt-2 pb-1 text-xs font-semibold ${
                       i > 0 ? "border-l" : ""} ${i === 0 ? "sticky left-0 z-[1] bg-[var(--surface-2)]" : ""}`}>
-                  {g.group}
+                  {/* The unit the rows were given in (lib/temperature.ts tempRowsIn). */}
+                  {g.group === "Temperature" ? `Temperature (°${unit})` : g.group}
                 </th>
               ))}
             </tr>

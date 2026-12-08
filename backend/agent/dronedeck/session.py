@@ -1,3 +1,10 @@
+# This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The app opens in Auto: Snapshot.mode defaults to AUTO.
+
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A failed hover test's flight record says so in words; the
+# exception goes to the log (redesign v3).
+
 # This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). on_flight_landed tells the agent each flight that
 # lands, so it can ask for that flight's gauge photos (gauge_uploads.py).
@@ -209,17 +216,15 @@ class Snapshot:
     """What the app renders. Serialised straight to JSON."""
 
     state: State = State.SIGNED_OUT
-    # MANUAL, not AUTO. Auto needs `assisted` — a position the drone can hold —
-    # and a preset program is refused without it (see run_program below, and
-    # flight-safety.txt). Until this room's Lighthouse geometry is measured,
-    # every session comes back unassisted, so an Auto default opens the app in
-    # the one mode that cannot fly. It also filtered the history: an operator
-    # whose flights were all manual saw "no sessions" on every log page with 45
-    # readings on disk (2026-09-17).
+    # AUTO again since 2026-12-05 (redesign v3): the app opens on the Auto tab.
+    # It was MANUAL from 2026-09-23, because Auto needs `assisted` — a position
+    # the drone can hold — and a preset program is refused without it (see
+    # run_program below, and flight-safety.txt). An unassisted session in Auto
+    # still cannot fly a program; the operator switches to Manual before
+    # starting a session. See sessions-and-modes.txt.
     #
-    # Tests that exercise Auto set the mode explicitly rather than inheriting
-    # it, which is what a test about Auto should do anyway.
-    mode: Mode = Mode.MANUAL
+    # Tests set the mode they are about explicitly rather than inheriting it.
+    mode: Mode = Mode.AUTO
     operator: dict[str, Any] | None = None
     drone: dict[str, Any] | None = None
     session_id: str | None = None
@@ -1157,8 +1162,11 @@ class Session:
         self.flight = flight
         try:
             result = run_hover_test(flight, program)
-        except Exception as e:
-            self._finish_flight(status="failed", error=f"{type(e).__name__}: {e}")
+        except Exception:
+            # The flight record's error is read in the apps: words, with the
+            # class and traceback in the log (redesign v3).
+            log.exception("hover test %s failed", flight_id)
+            self._finish_flight(status="failed", error="an unexpected error ended the flight")
             audit.record(Action.PROGRAM_RUN, Result.FAILED, session_id=self._snapshot.session_id,
                          flight_id=flight_id, detail={"program": program.key})
             self._set(state=State.READY, activity=None, retry_required=True,

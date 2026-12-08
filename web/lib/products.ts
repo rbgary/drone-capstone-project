@@ -1,10 +1,12 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
+
 /**
  * What this capstone ships, as things you can set up and download.
  *
  * Two pieces, because the radio is a USB dongle (see the repo's CLAUDE.md): the
  * desktop app on the laptop that holds it, and the website that reads what it
  * records. Each has its own setup guide at /setup/<slug>. Neither has a download
- * today (see desktop-app below); /apps/<slug> is kept for when one does.
+ * today (see desktop-app below); the Apps download page was removed 2026-12-05.
  *
  * The flight agent is not listed. It ships inside the desktop app, so nobody who
  * flies the drone ever sets it up; running it from source is developer work,
@@ -96,6 +98,3 @@ export const PRODUCTS: Product[] = [
 export function productBySlug(slug: string): Product | null {
   return PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
-
-/** The ones with something to download, for /apps. */
-export const DOWNLOADABLE = PRODUCTS.filter((p) => p.platforms.length > 0);

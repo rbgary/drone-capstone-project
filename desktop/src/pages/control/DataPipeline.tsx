@@ -1,19 +1,25 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The DPP switch is removed: every flight is processed once it lands.
+// A finding and a point's reasons are said in the window's temperature unit.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 14: the not-yet-available verdicts in plain words; the Processed time in the normal font.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
- * The data pipeline on the Control page: the DPP switch, and the result of
- * the last flight.
+ * The data pipeline on the Control page: the result of the last flight.
  *
- * THE SWITCH sits at the top of the page, in Auto and in Manual alike (the
- * owner, 2026-10-09), and is ON by default in both. It can be turned off
- * before a session starts or during one; the choice lasts until the session
- * ends (backend/agent/dronedeck/processing.py). It is read as a flight
- * BEGINS, so flipping it mid-flight is for the next one, and the switch says
- * so. The agent keeps the choice; this page only shows it
- * (Session.processing) and asks to change it.
+ * EVERY FLIGHT IS PROCESSED once it lands. The DPP switch that could turn this
+ * off (Settings, before that the top of Control) was removed on 2026-12-05 at
+ * the owner's request; the agent processes by default (Session.processing_on).
  *
  * THE RESULT has the four states of every async surface here, plus the two
  * the pipeline adds: being processed (queued, running), failed with the
- * pipeline's own words and a way to run it again, not processed (DPP was off)
- * with a way to process it now, and the verdicts — one per inspection point,
+ * pipeline's own words and a way to run it again, not processed (a flight
+ * recorded while the old DPP switch was off) with a way to process it now, and the verdicts — one per inspection point,
  * or one for a Manual flight ("flight") — then the FINDINGS: each stretch of
  * the flight whose temperature or pressure departed from what was expected,
  * worst first, in the pipeline's own words (features/pipeline/
@@ -22,39 +28,13 @@
  * says so.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { announceFindings } from "@/lib/os-notify";
 import type { Run } from "@/App";
 import { api, AgentError, type FlightResult, type PipelineFinding, type ProcessingJob, type Session } from "@/lib/agent";
 import { formatTime } from "@/lib/format";
-import { Button, Message, Panel, Spinner, StatusDot, Switch, type Tone } from "@/components/ui";
-
-export function ProcessingSwitch({ session, run }: { session: Session; run: Run }) {
-  const on = session.processing?.on ?? true;
-  const chosen = session.processing?.chosen ?? false;
-  const signedOut = session.state === "signed_out";
-  const flying = session.activity === "mission" || session.activity === "manual" || session.activity === "program";
-  const inSession = session.session_id !== null;
-  const note = signedOut
-    ? "Sign in to change it."
-    : flying
-      ? "Changes apply to the next flight."
-      : chosen
-        ? inSession ? "Your choice until this session ends." : "Your choice for the session you start next."
-        : "On by default.";
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Switch
-        on={on}
-        label="Process flights (DPP)"
-        disabled={signedOut}
-        title={signedOut ? "Sign in first." : undefined}
-        onClick={() => void run(() => api.setProcessing(!on), on ? "Turn data processing off" : "Turn data processing on")}
-      />
-      <span className="text-xs text-[var(--muted)]">{note}</span>
-    </div>
-  );
-}
+import { findingNote, findingSentence, reasonIn, useTempUnit } from "@/lib/tempUnit";
+import { Button, Message, Panel, Spinner, StatusDot, type Tone } from "@/components/ui";
 
 /** Which flight to show: the session's most recent flight to land, with its
  *  job if it has one; else the most recent job (a flight processed by hand). */
@@ -78,7 +58,14 @@ const VERDICT: Record<string, { tone: Tone; text: string }> = {
   insufficient_data: { tone: "idle", text: "Insufficient data" },
 };
 
-export function FlightResults({ session, run, flightId }: { session: Session; run: Run; flightId?: string }) {
+export function FlightResults({ session, run, flightId, pointDetail }: {
+  session: Session; run: Run; flightId?: string;
+  /** Redesign v3, the flight page: a point's own readings, opened from its count. */
+  pointDetail?: (pointId: string) => ReactNode;
+}) {
+  const [openPoint, setOpenPoint] = useState<string | null>(null);
+  // A finding's temperatures in the window's unit (lib/tempUnit.ts).
+  const [unit] = useTempUnit();
   const found = flightId ? { id: flightId, job: session.processing?.jobs?.find((j) => j.flight_id === flightId && (j.kind ?? "flight") === "flight") ?? null } : lastFlight(session);
   const [result, setResult] = useState<FlightResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,7 +109,7 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
   if (!found) {
     return (
       <p className="text-xs text-[var(--muted)]">
-        No flight yet this session. With processing on, each flight is processed when it lands and its verdicts appear here.
+        No flight yet this session. Each flight is processed when it lands and its verdicts appear here.
       </p>
     );
   }
@@ -162,11 +149,13 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
     && p.reasons.some((why) => why.includes("no classifier yet")));
   return (
     <div className="grid gap-2">
-      <p className="mono text-xs text-[var(--muted)]">
-        Flight {r.flight_id.slice(0, 8)} · processed {formatTime(r.created_at)} · pipeline {r.pipeline_version}
+      <p className="text-xs text-[var(--muted)]">
+        Processed {formatTime(r.created_at)}
       </p>
       {placeholder && (
-        <Message tone="idle" text="The pipeline ran, but its classify stage is not built yet (the team's work), so every point reads “insufficient data”. The readings below are real." />
+        // Not the team's word "classifier" (redesign v3 page 14): what it means
+        // for the operator, and that the readings are not lost.
+        <Message tone="idle" text="Automatic verdicts aren’t available yet, so every point shows “insufficient data”. The readings themselves are recorded." />
       )}
       <ul className="grid gap-1.5">
         {r.points.map((p) => {
@@ -179,8 +168,17 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
                 <StatusDot tone={v.tone}>{v.text}</StatusDot>
               </span>
               <span className="text-[var(--muted)]">
-                {counts?.readings ?? 0} readings{p.reasons.length ? ` — ${p.reasons.join("; ")}` : ""}
+                {pointDetail ? (
+                  <button type="button" aria-expanded={openPoint === p.point_id}
+                          onClick={() => setOpenPoint(openPoint === p.point_id ? null : p.point_id)}
+                          className="font-medium text-[var(--primary)]">
+                    {counts?.readings ?? 0} readings {openPoint === p.point_id ? "⌄" : "›"}
+                  </button>
+                ) : `${counts?.readings ?? 0} readings`}
+                {p.reasons.length && !placeholder
+                  ? ` — ${p.reasons.map((why) => reasonIn(why, r.findings ?? [], unit)).join("; ")}` : ""}
               </span>
+              {pointDetail && openPoint === p.point_id && <div className="pt-1.5">{pointDetail(p.point_id)}</div>}
             </li>
           );
         })}
@@ -198,7 +196,8 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
                     <span className="font-semibold">{f.title}</span>
                     <StatusDot tone={SEVERITY[f.severity].tone}>{SEVERITY[f.severity].text}</StatusDot>
                   </span>
-                  <span>{f.sentence}</span>
+                  <span>{findingSentence(f, unit)}</span>
+                  {findingNote(f, unit) && <span className="text-[var(--muted)]">{findingNote(f, unit)}</span>}
                 </li>
               ))}
             </ul>
@@ -217,10 +216,10 @@ export function FlightResults({ session, run, flightId }: { session: Session; ru
   );
 }
 
-/** The switch and the last flight's result, as one panel. */
+/** The last flight's result, as one panel. */
 export function DataPipelinePanel({ session, run }: { session: Session; run: Run }) {
   return (
-    <Panel title="Data processing" note="Turns a flight's readings into a verdict per inspection point, once the flight has landed. The switch is at the top of the page." bodyClassName="grid gap-3 px-4 py-3">
+    <Panel title="Data processing · last flight" bodyClassName="grid gap-3 px-4 py-3">
       <FlightResults session={session} run={run} />
     </Panel>
   );

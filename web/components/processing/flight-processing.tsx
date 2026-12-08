@@ -1,3 +1,7 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Temperatures, the fitted curve and the verdict reasons in the reader's unit.
+
 import type { FindingRow, PipelineResultRow } from "@/lib/queries";
 
 /** The result fields this reads — a flight's, or a session's own (same shape). */
@@ -12,6 +16,7 @@ import { StatusBadge } from "@/components/ui/states";
 import { LocalTime } from "@/components/ui/local-time";
 import { SignalPanel } from "@/components/processing/signal-panel";
 import { elapsedSeconds } from "@/lib/flight-format";
+import { convertDiff, convertTemp, reasonIn, storedUnit, type TempUnit } from "@/lib/temperature";
 import {
   SEVERITY,
   SHADE,
@@ -47,14 +52,28 @@ export function FlightProcessing({
   telemetry,
   findings,
   over = "flight",
+  unit,
+  shown,
 }: {
+  /** The unit the temperatures were RECORDED in (flights.temp_unit). */
+  unit?: string | null;
+  /** The reader's unit (lib/temperature.ts); absent, as recorded. */
+  shown?: TempUnit;
   /** "session" for a session's own result: its charts count session time. */
   over?: string;
   result: Processed;
   telemetry: Reading[];
   findings: FindingRow[];
 }) {
-  const tracks = readTracks(result.tracks);
+  // Temperatures in the reader's unit: a reading or a fitted value converts as
+  // a temperature, the noise (a spread) as a difference. Pressure is unchanged.
+  const to = shown ?? storedUnit(unit);
+  const tracks = readTracks(result.tracks).map((tr) => tr.signal !== "temperature" ? tr : {
+    ...tr, unit: to,
+    observed: tr.observed.map((v) => convertTemp(v, tr.unit, to)),
+    expected: tr.expected.map((v) => convertTemp(v, tr.unit, to)),
+    noise: tr.noise === null ? null : convertDiff(tr.noise, tr.unit, to),
+  });
   const flags = readFlags(result.flags);
   const points = readPoints(result.points);
   const stages = Object.entries((result.stages ?? {}) as Record<string, string>);
@@ -72,7 +91,8 @@ export function FlightProcessing({
   const flagsOn = (column: string): Flag[] =>
     flags.filter((f) => f.column === column || f.column === null);
   const raw = (column: "raw_temp" | "station_pressure_hpa") =>
-    telemetry.map((r) => ({ index: r.index, t: t(r.recorded_at), value: r[column] }));
+    telemetry.map((r) => ({ index: r.index, t: t(r.recorded_at),
+      value: column === "raw_temp" && r[column] != null ? convertTemp(r[column], unit, to) : r[column] }));
 
   // Position and battery are judged too, but a position "not measured" is a
   // fact about the base station, not a faulty sensor — said apart.
@@ -87,15 +107,16 @@ export function FlightProcessing({
   return (
     <div className="space-y-6">
       <p className="text-sm text-[var(--muted)]">
-        Processed <LocalTime iso={result.created_at} /> · pipeline {result.pipeline_version}
-        {stages.length > 0 && <> · {stages.map(([stage, name]) => `${stage} ${name}`).join(" · ")}</>}
+        {/* The pipeline's version and stage names are for the log, not the operator
+            (design/operator-text.txt); they stay in the stored result. */}
+        Checked <LocalTime iso={result.created_at} format="short" />{void stages}
       </p>
 
       {points.length > 0 && (
-        <div className="overflow-x-auto [contain:paint] rounded-lg border border-[var(--border)]">
+        <div className="overflow-x-auto [contain:paint] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">A verdict for each inspection point</caption>
-            <thead className="bg-[var(--surface-2)]">
+            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Point</th>
                 <th scope="col" className="px-4 py-3 font-medium">Verdict</th>
@@ -111,7 +132,7 @@ export function FlightProcessing({
                       {p.point_id === "flight" ? "The whole flight" : p.point_id}
                     </th>
                     <td className="px-4 py-3"><StatusBadge status={v.status} label={v.label} /></td>
-                    <td className="px-4 py-3">{p.reasons.join(" ")}</td>
+                    <td className="px-4 py-3">{p.reasons.map((why) => reasonIn(why, findings, to)).join(" ")}</td>
                   </tr>
                 );
               })}

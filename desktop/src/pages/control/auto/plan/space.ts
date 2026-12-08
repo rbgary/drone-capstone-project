@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: outsideSpace, for the editor's point list.
+
 /**
  * The flyable space, as the room maps draw it (2026-10-01, Samuel: "show what
  * is possible", a see-through blob the plan sits inside).
@@ -46,4 +49,19 @@ export function spaceOf(cov: RoomCoverage | null): SpaceLayer | null {
   if (ever) return { kind: "predicted", vertices: ever.vertices, z_min: ever.z_min, z_max: ever.z_max, slices: cov?.predicted?.slices };
   if (cov?.measured) return { kind: "measured", vertices: cov.measured.vertices, z_min: cov.measured.z_min, z_max: cov.measured.z_max };
   return null;
+}
+
+/**
+ * Whether a point lies outside the flyable space — tested against the
+ * predicted outline nearest ITS OWN height (the map tests every point at the
+ * one height its slider shows), else the whole space. No outline, no verdict:
+ * an unmeasured room has no green to be outside of.
+ */
+export function outsideSpace(p: { x_m: number; y_m: number; z_m: number }, space: SpaceLayer | null | undefined): boolean {
+  if (!space) return false;
+  const slice = space.slices?.length
+    ? space.slices.reduce((a, b) => (Math.abs(b.z_m - p.z_m) < Math.abs(a.z_m - p.z_m) ? b : a))
+    : null;
+  const outline = slice && slice.outline.length >= 3 ? slice.outline : space.vertices;
+  return outline.length >= 3 && !insideOutline([p.x_m, p.y_m], outline);
 }

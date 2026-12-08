@@ -1,3 +1,6 @@
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: a compact form for Fly's Live card.
+
 /**
  * How the drone is sitting in the air — the instrument cfclient calls an ADI.
  *
@@ -35,7 +38,12 @@ const PITCH_MINOR = [-25, -15, -5, 5, 15, 25];
 const read = (telemetry: Telemetry | null, name: string): number | null =>
   telemetry?.values[name] ?? null;
 
-export function AttitudeIndicator({ telemetry }: { telemetry: Telemetry | null }) {
+export function AttitudeIndicator({ telemetry, compact = false }: {
+  telemetry: Telemetry | null;
+  /** Fly's Live card (redesign v3): a smaller dial, roll, pitch and yaw beside
+   *  it, the compass below. The gyro rates are on Live sensors › Motion. */
+  compact?: boolean;
+}) {
   const roll = read(telemetry, "stabilizer.roll");
   const pitch = read(telemetry, "stabilizer.pitch");
   const yaw = read(telemetry, "stabilizer.yaw");
@@ -47,11 +55,11 @@ export function AttitudeIndicator({ telemetry }: { telemetry: Telemetry | null }
   const drawPitch = Math.max(-40, Math.min(40, pitch ?? 0));
 
   return (
-    <div className="grid gap-3 p-4">
+    <div className={compact ? "grid gap-2" : "grid gap-3 p-4"}>
       <div className="flex flex-wrap items-start gap-4">
         <svg
           viewBox="0 0 200 200"
-          className="h-[180px] w-[180px] shrink-0"
+          className={compact ? "h-[128px] w-[128px] shrink-0" : "h-[180px] w-[180px] shrink-0"}
           role="img"
           aria-label={
             known
@@ -166,9 +174,9 @@ export function AttitudeIndicator({ telemetry }: { telemetry: Telemetry | null }
           <Readout label="Roll" value={roll} unit="°" digits={1} />
           <Readout label="Pitch" value={pitch} unit="°" digits={1} />
           <Readout label="Yaw" value={yaw} unit="°" digits={1} />
-          <Readout label="Gyro x" value={read(telemetry, "gyro.x")} unit="°/s" digits={1} />
-          <Readout label="Gyro y" value={read(telemetry, "gyro.y")} unit="°/s" digits={1} />
-          <Readout label="Gyro z" value={read(telemetry, "gyro.z")} unit="°/s" digits={1} />
+          {!compact && <Readout label="Gyro x" value={read(telemetry, "gyro.x")} unit="°/s" digits={1} />}
+          {!compact && <Readout label="Gyro y" value={read(telemetry, "gyro.y")} unit="°/s" digits={1} />}
+          {!compact && <Readout label="Gyro z" value={read(telemetry, "gyro.z")} unit="°/s" digits={1} />}
         </dl>
       </div>
 

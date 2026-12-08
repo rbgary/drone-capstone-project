@@ -1,3 +1,14 @@
+# This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A dial with no green-to-red scale band is not a gauge
+# (band.py): lights are no longer read as dials.
+
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Operator-facing gauge text in plain words: no class names,
+# raw numbers or blanks (v3 page 8).
+
+# This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+# (Claude Sonnet 5.5, Anthropic, 2026). Reads the two lights too (lights.py).
+
 """One uploaded photo in, both gauge readings and ONE annotated picture out.
 
 The photo shows two gauges, the pressure gauge with the system status gauge
@@ -20,6 +31,7 @@ Images are decoded with their EXIF rotation applied, at full resolution.
 from __future__ import annotations
 
 import io
+import logging
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,9 +40,10 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image, ImageOps
 
-from dronedeck.pipeline.gauge import color, dial, status, status_color
+from dronedeck.pipeline.gauge import band, color, dial, lights, status, status_color
 from dronedeck.pipeline.gauge.annotate import annotate
 from dronedeck.pipeline.gauge.dial import Reading
+from dronedeck.pipeline.gauge.lights import LightsReading
 from dronedeck.pipeline.gauge.reticle import remove_reticle
 from dronedeck.pipeline.gauge.status import StatusReading
 
@@ -45,8 +58,34 @@ SENSOR_FRAME_MAX_SIDE = 1600
 GREY_TOLERANCE = 2.0
 
 
+log = logging.getLogger(__name__)
+
+
 class UnreadableImage(ValueError):
     """The bytes are not an image this pipeline can open."""
+
+
+#: The readers' short reasons (dial.py, status.py, color.py, status_color.py),
+#: as the operator reads them. The readers keep their terse forms — the
+#: annotated picture's label and the tests use them — and raw_kpa /
+#: system_raw_value keep the number "out of range (612)" carried.
+_OPERATOR_REASON = {
+    "dial not found": "no dial was found in the photo",
+    "needle not found": "no needle was found on the dial",
+}
+
+
+def operator_reason(error: str | None) -> str | None:
+    """A reader's reason in plain words for the gauge_images row the apps show
+    (redesign v3 page 8): never a raw number, never blank."""
+    if error is None:
+        return None
+    words = error.strip()
+    if not words:
+        return "the dial could not be read"
+    if words.startswith("needle out of range"):
+        return "the needle points outside the dial's scale"
+    return _OPERATOR_REASON.get(words, words)
 
 
 def _round(value: float | None) -> float | None:
@@ -66,6 +105,8 @@ class PhotoResult:
     width: int
     height: int
     annotated_png: bytes = field(repr=False, default=b"")
+    # the two indicator lights, if in the photo
+    lights: LightsReading = field(default_factory=LightsReading)
 
     @property
     def kpa(self) -> float | None:
@@ -82,18 +123,19 @@ class PhotoResult:
             "kpa": _round(p.kpa),
             "raw_kpa": _round(p.raw_kpa),
             "state": p.state,
-            "error": p.error,
+            "error": operator_reason(p.error),
             "reader": self.reader,
             "dial_diameter_px": None if p.circle is None else round(p.circle[2] * 2),
             "system_value": _round(s.value),
             "system_raw_value": _round(s.raw),
             "system_state": s.state,
-            "system_error": s.error,
+            "system_error": operator_reason(s.error),
             "system_reader": self.system_reader,
             "system_dial_diameter_px": None if s.circle is None else round(s.circle[2] * 2),
             "width_px": self.width,
             "height_px": self.height,
-            "detail": {"pressure": _geometry(p), "system": _geometry(s)},
+            "detail": {"pressure": _geometry(p), "system": _geometry(s),
+                       "lights": self.lights.to_detail()},
         }
 
 
@@ -105,7 +147,9 @@ def load_bgr(data: bytes) -> Bgr:
         with Image.open(io.BytesIO(data)) as opened:
             img = ImageOps.exif_transpose(opened).convert("RGB")
     except Exception as e:
-        raise UnreadableImage(f"not an image ({type(e).__name__})") from e
+        # The operator reads the words; the class is for the log.
+        log.info("not an image: %s: %s", type(e).__name__, e)
+        raise UnreadableImage("the file is not a photo DroneDeck can open") from e
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 
@@ -143,8 +187,21 @@ def read_photo(data: bytes, label: str = "") -> PhotoResult:
     else:
         pressure, reader = color.read_gauge_color(bgr), "color"
         system, system_reader = status_color.read_gauge_color(bgr), "color"
-    picture = annotate(bgr, pressure, system, label)
+        # A dial in a colour photo must show the gauges' green-to-red scale band: a light
+        # dome is round too, and was read as one ("needle not found", or a made-up
+        # pressure). A sensor frame is grey, so it cannot be checked (band.py).
+        if pressure.circle and not band.has_scale_band(bgr, pressure.circle):
+            pressure = Reading(None, "dial not found")
+        if system.circle and not band.has_scale_band(bgr, system.circle):
+            system = StatusReading(None, "dial not found")
+    # The lights are read in colour (green or red domes). They may simply
+    # not be in the photo, and sit above the gauges: no dome at or below the top of the
+    # highest dial counts. (A sensor frame is already grey and has its crosshair removed.)
+    tops = [c[1] - 1.3 * c[2] for c in (pressure.circle, system.circle) if c]
+    light_reading = lights.read_lights(bgr, above=min(tops) if tops else None)
+    picture = annotate(bgr, pressure, system, label, light_reading)
     ok, encoded = cv2.imencode(".png", picture)
     if not ok:                                   # pragma: no cover — PNG always encodes
         raise UnreadableImage("could not encode the annotated picture")
-    return PhotoResult(pressure, system, reader, system_reader, w, h, encoded.tobytes())
+    return PhotoResult(pressure, system, reader, system_reader, w, h, encoded.tobytes(),
+                       lights=light_reading)

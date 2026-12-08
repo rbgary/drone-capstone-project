@@ -1,3 +1,8 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Point labels go where they cover nothing (labels.ts) and are
+// drawn last, on a halo. No "Forward" or "front" words, no origin, no title or station L/R on
+// the map; the corner guides only while editing. Labels keep off the room map and geofence outlines.
+
 /**
  * The floor plan, drawn to scale: an SVG whose units ARE metres.
  *
@@ -7,7 +12,8 @@
  * frame has y pointing up, SVG has it pointing down — and that is the only
  * transform. The bottom of the plan is the FRONT (geometry.ts, the words).
  *
- *   dashed outline   the room's map: nothing can be drawn outside it
+ *   dashed outline   the room's map: nothing can be drawn outside it (named in
+ *                    the legend under the map, not on it)
  *   blue outline     the geofence — the room; click its edge to select it
  *   amber shapes     obstacles
  *   dashed line      the path, an arrow on every leg in the flying direction
@@ -19,6 +25,11 @@
  *   green D          the drone, where it is now — the real start of a flight
  *   solid green line the path a recorded flight flew (playback, trail.ts);
  *                    dashed amber where it flew with no base station
+ *
+ * POINT LABELS GO WHERE THEY COVER NOTHING (2026-12-05, labels.ts): each is
+ * placed on the side of its point that crosses the fewest other labels,
+ * markers and lines, and all of them are drawn LAST, on a --surface halo —
+ * the trail, the drone and the stations used to be painted over them.
  *
  * SELECTING ONE THING FADES THE REST, here and in the 3-D view alike: the
  * geofence (the room) or one obstacle, whether it was clicked on the plan or
@@ -40,6 +51,7 @@ import { KEY_DIRECTIONS, unit, type KeyArrows } from "./keyArrows";
 import { legsOf, landsAt, unflownIds, type PathSource } from "./path";
 import { SPACE_LABEL, insideOutline, type SpaceLayer } from "./space";
 import type { Trail } from "./trail";
+import { placeLabels, type Disc, type LabelItem, type Rect, type Segment } from "./labels";
 
 export type Handle =
   | { kind: "home" }
@@ -67,6 +79,12 @@ export type PointState = "done" | "current" | "pending";
 
 const MARGIN_M = 0.3;
 const POINT_R = 0.07;
+/** The red ring round a point outside the flyable space. */
+const OUTSIDE_R = 0.11;
+/** A point label's size, and the room its halo needs either side, in metres. */
+const LABEL_SIZE = 0.12;
+const STATION_SIZE = 0.13;
+const LABEL_PAD = 0.02;
 /** The invisible hit area around a handle — about 24 px at a typical scale. */
 const HIT_R = 0.16;
 /** How much of its colour a thing that is not selected keeps. */
@@ -131,12 +149,12 @@ export function PlanCanvas({
   // The view takes in the stations too: they stand at the room's edges, often
   // outside the flying area, and a tripod off the drawing tells nobody where
   // anything is. The room's own box (`box`) is unchanged — only the view.
-  // The origin and its Forward label stay in view as well.
+  // (The origin is not drawn since 2026-12-05, so it no longer widens the view.)
   const seen = {
-    xMin: Math.min(box.xMin, -0.15, ...stations.map((st) => st.origin[0] - 0.4)),
-    xMax: Math.max(box.xMax, 1.1, ...stations.map((st) => st.origin[0] + 0.4)),
-    yMin: Math.min(box.yMin, -0.15, ...stations.map((st) => st.origin[1] - 0.4)),
-    yMax: Math.max(box.yMax, 0.15, ...stations.map((st) => st.origin[1] + 0.4)),
+    xMin: Math.min(box.xMin, ...stations.map((st) => st.origin[0] - 0.4)),
+    xMax: Math.max(box.xMax, ...stations.map((st) => st.origin[0] + 0.4)),
+    yMin: Math.min(box.yMin, ...stations.map((st) => st.origin[1] - 0.4)),
+    yMax: Math.max(box.yMax, ...stations.map((st) => st.origin[1] + 0.4)),
   };
   const vx = seen.xMin - MARGIN_M;
   const vy = -(seen.yMax + MARGIN_M);
@@ -251,6 +269,37 @@ export function PlanCanvas({
   const polygon = (vertices: XY[]) => vertices.map(([x, y]) => `${x},${-y}`).join(" ");
   const thin = { vectorEffect: "non-scaling-stroke" as const };
 
+  // ── where each point's label goes (labels.ts) ──────────────────────────
+  const labelText = (p: InspectionPoint) =>
+    `${p.id} · ${p.z_m.toFixed(2)} m${bad.has(p.id) ? " !" : ""}${p.id === lastStop ? " · END" : ""}`;
+  const ringed = outsideSpace(space, sliceZ, path);
+  const labelItems: LabelItem[] = [
+    ...[...points]
+      // Most important first: the end, the selected, a problem, then in order.
+      .sort((a, b) => rank(b) - rank(a))
+      .map((p) => ({
+        id: p.id, at: [p.x_m, p.y_m] as const,
+        w: textWidth(labelText(p), LABEL_SIZE, 700) + 2 * LABEL_PAD,
+        h: LABEL_SIZE * 1.25,
+        // Clear of whatever is drawn round the point: the END ring, the red
+        // outside-the-space ring, or the dot itself.
+        gap: Math.max(p.id === lastStop ? POINT_R * 1.9 : POINT_R, ringed.has(p.id) ? OUTSIDE_R : 0) + 0.03,
+      })),
+    // Then each station's name, off its tripod and its own L and R.
+    ...stations.map((st) => ({
+      id: `station:${stationLabel(st)}`, at: [st.origin[0], st.origin[1]] as const,
+      w: textWidth(stationLabel(st), STATION_SIZE, 800) + 2 * LABEL_PAD, h: STATION_SIZE * 1.25, gap: 0.12,
+    })),
+  ];
+  function rank(p: InspectionPoint) {
+    return (p.id === lastStop ? 4 : 0) + (selected({ kind: "point", id: p.id }) ? 2 : 0) + (bad.has(p.id) ? 1 : 0);
+  }
+  const labels = placeLabels(labelItems, mapClutter({
+    box, view: { x0: vx, x1: vx + vw, y0: -(vy + vh), y1: -vy }, points, lastStop, home, ringed, editing: !!editing, legs, trail,
+    outlines: [outer.vertices, ...(fence ? [fence.vertices] : [])],
+    obstacles, stations, drone, droneScale, droneYaw, keyArrows,
+  }));
+
   return (
     <svg
       ref={svg}
@@ -274,19 +323,19 @@ export function PlanCanvas({
       {/* the room's map: nothing may be drawn outside it */}
       <polygon points={polygon(outer.vertices)} fill="none" {...thin}
                style={{ stroke: "var(--muted)", strokeWidth: 1.2, strokeDasharray: "5 4" }} />
-      <text x={box.xMin + 0.05} y={-box.yMax + 0.16} style={{ fill: "var(--muted)", fontSize: 0.12 }}>
-        Room map (the agent&apos;s flying area)
-      </text>
+      {/* Named in the legend under the map (RoomMap), not on the drawing. */}
 
-      {/* where "from left" and "from front" are measured from, and which way
-          length and width run */}
-      <g aria-hidden="true">
-        <line x1={box.xMin} y1={-box.yMin} x2={box.xMin + 0.35} y2={-box.yMin} {...thin} style={{ stroke: "var(--axis)", strokeWidth: 2 }} />
-        <line x1={box.xMin} y1={-box.yMin} x2={box.xMin} y2={-box.yMin - 0.35} {...thin} style={{ stroke: "var(--axis)", strokeWidth: 2 }} />
-        <text x={box.xMin + 0.38} y={-box.yMin + 0.04} style={{ fill: "var(--muted)", fontSize: 0.1 }}>length</text>
-        <text x={box.xMin + 0.03} y={-box.yMin - 0.38} style={{ fill: "var(--muted)", fontSize: 0.1 }}>width</text>
-        <text x={box.xMin + 0.03} y={-box.yMin + 0.16} style={{ fill: "var(--muted)", fontSize: 0.1 }}>front</text>
-      </g>
+      {/* Where the editor's "from left" and "from front" are measured from, and
+          which way length and width run — only while editing, where those
+          fields are (2026-12-05: noise on Fly and in a replay). */}
+      {editing && (
+        <g aria-hidden="true">
+          <line x1={box.xMin} y1={-box.yMin} x2={box.xMin + 0.35} y2={-box.yMin} {...thin} style={{ stroke: "var(--axis)", strokeWidth: 2 }} />
+          <line x1={box.xMin} y1={-box.yMin} x2={box.xMin} y2={-box.yMin - 0.35} {...thin} style={{ stroke: "var(--axis)", strokeWidth: 2 }} />
+          <text x={box.xMin + 0.38} y={-box.yMin + 0.04} style={{ fill: "var(--muted)", fontSize: 0.1 }}>length</text>
+          <text x={box.xMin + 0.03} y={-box.yMin - 0.38} style={{ fill: "var(--muted)", fontSize: 0.1 }}>width</text>
+        </g>
+      )}
 
       {space && <SpaceArea space={space} sliceZ={sliceZ} path={path} />}
 
@@ -389,10 +438,6 @@ export function PlanCanvas({
                       style={{ fill: skipped ? "var(--surface)" : fill, stroke: skipped ? "var(--primary)" : "var(--surface)",
                                strokeWidth: selected({ kind: "point", id: p.id }) ? 3 : 1.2,
                                strokeDasharray: skipped ? "2 2" : undefined }} />
-              <text x={p.x_m + 0.1} y={-p.y_m + 0.04}
-                    style={{ fill: wrong ? "var(--status-critical)" : "var(--foreground)", fontSize: 0.12, fontWeight: 700 }}>
-                {p.id} · {p.z_m.toFixed(2)} m{wrong ? " !" : ""}{isEnd ? " · END" : ""}
-              </text>
             </g>
           );
         })}
@@ -421,7 +466,6 @@ export function PlanCanvas({
         </g>
       )}
 
-      <OriginMark />
       {stations.map((st) => <StationMark key={st.id ?? stationLabel(st)} station={st} />)}
 
       {drone && keyArrows && <KeyArrowMarks at={drone} arrows={keyArrows} scale={droneScale} />}
@@ -442,6 +486,36 @@ export function PlanCanvas({
                 style={{ fill: "var(--foreground)", fontSize: 0.13 * droneScale, fontWeight: 800 }}>D</text>
         </g>
       )}
+
+      {/* The point labels, last, so nothing is painted over them; each on the
+          side labels.ts chose, on a --surface halo. The point itself (above)
+          is the control — a label takes no clicks. */}
+      <g aria-hidden="true" style={{ pointerEvents: "none" }}>
+        {points.map((p) => {
+          const at = labels.get(p.id);
+          if (!at) return null;
+          const wrong = bad.has(p.id);
+          return (
+            <text key={p.id} x={at.rect.x0 + LABEL_PAD} y={-(at.rect.y0 + at.rect.y1) / 2} dominantBaseline="central"
+                  opacity={(unflown.has(p.id) ? 0.4 : 1) * (focus ? FADED : 1)}
+                  style={{ fill: wrong ? "var(--status-critical)" : "var(--foreground)", fontSize: LABEL_SIZE, fontWeight: 700,
+                           paintOrder: "stroke", stroke: "var(--surface)", strokeWidth: 0.035, strokeLinejoin: "round" }}>
+              {labelText(p)}
+            </text>
+          );
+        })}
+        {stations.map((st) => {
+          const at = labels.get(`station:${stationLabel(st)}`);
+          return at && (
+            <text key={st.id ?? stationLabel(st)} x={at.rect.x0 + LABEL_PAD} y={-(at.rect.y0 + at.rect.y1) / 2}
+                  dominantBaseline="central"
+                  style={{ fill: "var(--foreground)", fontSize: STATION_SIZE, fontWeight: 800,
+                           paintOrder: "stroke", stroke: "var(--surface)", strokeWidth: 0.035, strokeLinejoin: "round" }}>
+              {stationLabel(st)}
+            </text>
+          );
+        })}
+      </g>
     </svg>
   );
 }
@@ -459,7 +533,6 @@ function StationMark({ station: st }: { station: StationMarker }) {
     return [v[0] / n, v[1] / n] as const;
   };
   const [fx, fy] = flat(st.forward);
-  const [lx, ly] = flat(st.left);
   const spread = Math.PI / 6;
   const ray = (a: number, m: number) => {
     const c = Math.cos(a), s = Math.sin(a);
@@ -471,19 +544,10 @@ function StationMark({ station: st }: { station: StationMarker }) {
     <g role="img" aria-label={`Base station ${stationLabel(st)}, at x ${x.toFixed(2)} and y ${y.toFixed(2)} m, ${st.origin[2].toFixed(2)} m up`}>
       <polygon points={`${x},${-y} ${ax},${-ay} ${bx},${-by}`} {...thin}
                style={{ fill: "var(--primary)", fillOpacity: 0.12, stroke: "var(--primary)", strokeWidth: 1.2 }} />
-      <line x1={x} y1={-y} x2={x + lx * 0.28} y2={-(y + ly * 0.28)} {...thin}
-            style={{ stroke: "var(--muted)", strokeWidth: 1.6 }} />
-      <line x1={x} y1={-y} x2={x - lx * 0.28} y2={-(y - ly * 0.28)} {...thin}
-            style={{ stroke: "var(--muted)", strokeWidth: 1.6 }} />
-      <text x={x + lx * 0.36} y={-(y + ly * 0.36) + 0.04} textAnchor="middle"
-            style={{ fill: "var(--foreground)", fontSize: 0.11, fontWeight: 700 }}>L</text>
-      <text x={x - lx * 0.36} y={-(y - ly * 0.36) + 0.04} textAnchor="middle"
-            style={{ fill: "var(--foreground)", fontSize: 0.11, fontWeight: 700 }}>R</text>
       {/* A tripod's three feet, seen from above. */}
       <circle cx={x} cy={-y} r={0.09} {...thin}
               style={{ fill: "var(--surface)", stroke: "var(--foreground)", strokeWidth: 2.4 }} />
-      <text x={x} y={-y - 0.15} textAnchor="middle"
-            style={{ fill: "var(--foreground)", fontSize: 0.13, fontWeight: 800 }}>{stationLabel(st)}</text>
+      {/* Its name is placed with the point labels (labels.ts), off whatever is round it. */}
     </g>
   );
 }
@@ -522,20 +586,6 @@ function KeyArrowMarks({ at, arrows, scale }: { at: XY; arrows: KeyArrows; scale
   );
 }
 
-/** (0, 0): where the drone sat when the stations were measured, and the
- *  room's forward (+x) — the way the drone flies when told forward. */
-function OriginMark() {
-  const thin = { vectorEffect: "non-scaling-stroke" as const };
-  return (
-    <g role="img" aria-label="The origin, 0, 0, where the stations were measured; the arrow is forward">
-      <circle cx={0} cy={0} r={0.05} {...thin} style={{ fill: "none", stroke: "var(--status-critical)", strokeWidth: 2 }} />
-      <line x1={0} y1={0} x2={0.45} y2={0} {...thin} style={{ stroke: "var(--status-critical)", strokeWidth: 2 }} />
-      <polygon points="0.52,0 0.44,0.035 0.44,-0.035" style={{ fill: "var(--status-critical)" }} />
-      <text x={0.58} y={0.035} style={{ fill: "var(--foreground)", fontSize: 0.1, fontWeight: 700 }}>Forward</text>
-    </g>
-  );
-}
-
 /** A chevron at the middle of a leg, pointing the way the drone flies it. */
 function Arrow({ a, b, colour }: { a: XY; b: XY; colour: string }) {
   const dx = b[0] - a[0];
@@ -554,13 +604,27 @@ function Arrow({ a, b, colour }: { a: XY; b: XY; colour: string }) {
 /** The flyable space from above: shaded where the drone's position can be
  *  trusted, a dashed edge, the predicted outline at the chosen height, and a
  *  red ring round any point of the plan outside it. */
+/** The outline drawn: the predicted slice nearest the chosen height, else the space's own. */
+function spaceOutline(space: SpaceLayer, sliceZ: number | null): XY[] {
+  const slice = sliceZ === null || !space.slices?.length ? null
+    : space.slices.reduce((a, b) => (Math.abs(b.z_m - sliceZ) < Math.abs(a.z_m - sliceZ) ? b : a));
+  return slice && slice.outline.length >= 3 ? slice.outline : space.vertices;
+}
+
+/** The points ringed red as outside the flyable space (SpaceArea), by id. */
+export function outsideSpace(space: SpaceLayer | null, sliceZ: number | null, path: PathSource | null): Set<string> {
+  if (!space) return new Set();
+  const outline = spaceOutline(space, sliceZ);
+  return new Set((path?.points ?? []).filter((p) => outline.length >= 3 && !insideOutline([p.x_m, p.y_m], outline))
+    .map((p) => p.id));
+}
+
 function SpaceArea({ space, sliceZ, path }: { space: SpaceLayer; sliceZ: number | null; path: PathSource | null }) {
   const thin = { vectorEffect: "non-scaling-stroke" as const };
   const polygon = (vertices: XY[]) => vertices.map(([x, y]) => `${x},${-y}`).join(" ");
-  const slice = sliceZ === null || !space.slices?.length ? null
-    : space.slices.reduce((a, b) => (Math.abs(b.z_m - sliceZ) < Math.abs(a.z_m - sliceZ) ? b : a));
-  const outline = slice && slice.outline.length >= 3 ? slice.outline : space.vertices;
-  const outside = (path?.points ?? []).filter((p) => outline.length >= 3 && !insideOutline([p.x_m, p.y_m], outline));
+  const outline = spaceOutline(space, sliceZ);
+  const ringed = outsideSpace(space, sliceZ, path);
+  const outside = (path?.points ?? []).filter((p) => ringed.has(p.id));
   return (
     <g aria-label={SPACE_LABEL[space.kind]}>
       {outline.length >= 3 && (
@@ -570,7 +634,7 @@ function SpaceArea({ space, sliceZ, path }: { space: SpaceLayer; sliceZ: number 
                           pointerEvents: "none" }} />
       )}
       {outside.map((p) => (
-        <circle key={p.id} cx={p.x_m} cy={-p.y_m} r={0.11} {...thin}
+        <circle key={p.id} cx={p.x_m} cy={-p.y_m} r={OUTSIDE_R} {...thin}
                 style={{ fill: "none", stroke: "var(--status-critical)", strokeWidth: 2.2, pointerEvents: "none" }}>
           <title>{`${p.id} is outside the flyable space`}</title>
         </circle>
@@ -579,3 +643,89 @@ function SpaceArea({ space, sliceZ, path }: { space: SpaceLayer; sliceZ: number 
   );
 }
 
+
+// ── what a point label must not cover (labels.ts) ─────────────────────────
+
+let probe: CanvasRenderingContext2D | null | undefined;
+
+/** How wide this text draws, in metres, in the page's own font. */
+function textWidth(text: string, size: number, weight: number): number {
+  if (probe === undefined) probe = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  if (!probe) return text.length * size * 0.62;
+  probe.font = `${weight} 100px ${getComputedStyle(document.body).fontFamily || "system-ui, sans-serif"}`;
+  return (probe.measureText(text).width / 100) * size;
+}
+
+/** A line of text's box in room metres, from where it is drawn (SVG y is down). */
+function textBox(x: number, svgBaseline: number, text: string, size: number, weight: number,
+                 anchor: "start" | "middle" = "start"): Rect {
+  const w = textWidth(text, size, weight);
+  const x0 = anchor === "middle" ? x - w / 2 : x;
+  return { x0, x1: x0 + w, y0: -svgBaseline - size * 0.25, y1: -svgBaseline + size * 0.8 };
+}
+
+/** Everything drawn on the plan that a label could hide: the same shapes PlanCanvas draws. */
+function mapClutter(m: {
+  box: { xMin: number; xMax: number; yMin: number; yMax: number }; view: Rect;
+  points: InspectionPoint[]; lastStop: string | null; home: XY | null; ringed: Set<string>; editing: boolean;
+  /** The room map's dashed outline and the geofence's: lines a label should not sit on. */
+  outlines: XY[][];
+  legs: { a: XY; b: XY }[]; trail: Trail | null; obstacles: Obstacle[]; stations: StationMarker[];
+  drone: XY | null; droneScale: number; droneYaw: number | null; keyArrows: KeyArrows | null;
+}) {
+  const rects: Rect[] = m.editing ? [
+    textBox(m.box.xMin + 0.38, -m.box.yMin + 0.04, "length", 0.1, 400),
+    textBox(m.box.xMin + 0.03, -m.box.yMin - 0.38, "width", 0.1, 400),
+  ] : [];
+  const discs: Disc[] = [];
+  const segments: Segment[] = [];
+
+  for (const p of m.points) {
+    discs.push({ x: p.x_m, y: p.y_m, r: Math.max(p.id === m.lastStop ? POINT_R * 1.9 : POINT_R, m.ringed.has(p.id) ? OUTSIDE_R : 0) });
+  }
+  if (m.home) discs.push({ x: m.home[0], y: m.home[1], r: 0.1 });
+  for (const leg of m.legs) segments.push([leg.a, leg.b]);
+  for (const ring of m.outlines) {
+    ring.forEach((a, i) => segments.push([a, ring[(i + 1) % ring.length]]));
+  }
+  // The trail can hold thousands of samples: a few hundred segments are enough to steer by.
+  for (const run of m.trail ?? []) {
+    const step = Math.max(1, Math.floor(run.points.length / 200));
+    for (let i = step; i < run.points.length; i += step) {
+      const [a, b] = [run.points[i - step], run.points[i]];
+      segments.push([[a[0], a[1]], [b[0], b[1]]]);
+    }
+  }
+  for (const o of m.obstacles) {
+    if (o.kind === "circle") discs.push({ x: o.points[0][0], y: o.points[0][1], r: o.radius ?? 0 });
+    else if (o.kind === "rectangle") {
+      const [[x1, y1], [x2, y2]] = o.points;
+      segments.push([[x1, y1], [x2, y1]], [[x2, y1], [x2, y2]], [[x2, y2], [x1, y2]], [[x1, y2], [x1, y1]]);
+    } else segments.push([o.points[0], o.points[1]]);
+  }
+  for (const st of m.stations) {
+    const [x, y] = st.origin;
+    discs.push({ x, y, r: 0.1 });
+    // The wedge it faces (StationMark): its two edges.
+    const fn = Math.hypot(st.forward[0], st.forward[1]) || 1;
+    const [fx, fy] = [st.forward[0] / fn, st.forward[1] / fn];
+    for (const a of [Math.PI / 6, -Math.PI / 6]) {
+      const c = Math.cos(a), s = Math.sin(a);
+      segments.push([[x, y], [x + (fx * c - fy * s) * 0.6, y + (fx * s + fy * c) * 0.6]]);
+    }
+  }
+  if (m.drone) {
+    const [x, y] = m.drone;
+    discs.push({ x, y, r: (m.droneYaw !== null ? 0.17 : 0.1) * m.droneScale });
+    if (m.keyArrows) {
+      for (const d of KEY_DIRECTIONS) {
+        const [ux, uy] = unit(m.keyArrows.forwardDeg + d.offsetDeg);
+        const to = 0.42 * m.droneScale, label = to + 0.11 * m.droneScale;
+        segments.push([[x + ux * 0.15 * m.droneScale, y + uy * 0.15 * m.droneScale], [x + ux * to, y + uy * to]]);
+        discs.push({ x: x + ux * label, y: y + uy * label, r: 0.09 * m.droneScale });
+      }
+    }
+  }
+  // 3 cm either side of a line: a label resting on the outline reads as part of it.
+  return { rects, discs, segments, bounds: m.view, lineClearance: 0.03 };
+}

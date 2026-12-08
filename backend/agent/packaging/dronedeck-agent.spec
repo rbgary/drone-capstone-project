@@ -47,7 +47,10 @@ a = Analysis(
     binaries=[],
     # The drone firmware Set up installs on a drone (drone_setup.py).
     datas=[(os.path.join(SPECPATH, "..", "dronedeck", "firmware_bundle"),
-            "dronedeck/firmware_bundle")],
+            "dronedeck/firmware_bundle"),
+           # The learned fault model and its MODELS.json (pipeline/faultml.py).
+           (os.path.join(SPECPATH, "..", "dronedeck", "pipeline", "models"),
+            "dronedeck/pipeline/models")],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},

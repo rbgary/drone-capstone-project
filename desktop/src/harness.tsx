@@ -1,3 +1,20 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A fault verdict for the mission report (?verdict=waiting|ok).
+// (Claude Opus 5.5, Anthropic, 2026). DronePage takes its view from the sidebar; a Shell frame can highlight its page;
+// a frame for Auto's ① with a ready session, where the Hover test can fly; ?unit=F, the Environment
+// window, and the room temperature accepted and refused; ?findings=1 adds findings to the result;
+// a signed-out frame (Sign in's password eye).
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 1: the startup screen's three states,
+// each framed alone (?only=startup). The plan-that-will-fly answers carry every FlyingPlan field.
+// Gauge photo reasons, the agent's exit and cloud errors use the agent's own plain words (v3);
+// the positioning failure is the agent's real wording, not the retired cfclient instruction.
+// Page 10: a frame for the Missions page itself. Page 11: a room's coverage, for the editor's green.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: the shell's sidebar shows Fly.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The required gauge photos dialog, its decline step
 // and its results, each alone (?only=required), with /gauge/owed answered; an indicator-
@@ -20,22 +37,28 @@
  */
 
 import { createRoot } from "react-dom/client";
-import { HomePage } from "@/pages/home/HomePage";
+import { GettingStarted, HomePage } from "@/pages/home/HomePage";
 import { ControlPage } from "@/pages/control/ControlPage";
 import { ModeLock } from "@/pages/control/ModeLock";
 import type { FlowStart } from "@/pages/control/auto/MissionFlow";
-import type { Run } from "@/App";
+import type { Page, Run } from "@/App";
 import { SensorWindow, WINDOWS } from "@/pages/windows/SensorWindow";
 import { WindowLog } from "@/pages/sessions/WindowLog";
 import { SessionsPage } from "@/pages/sessions/SessionsPage";
 import { FlightPlaybackView } from "@/pages/sessions/Playback";
 import { PlaybackPage } from "@/pages/playback/PlaybackPage";
 import { StartupPage } from "@/pages/startup/StartupPage";
+import { SettingsPage } from "@/pages/settings/SettingsPage";
+import { DronePage } from "@/pages/drone/DronePage";
+import { RoomTempField } from "@/components/TempUnit";
+import { setTempUnit } from "@/lib/tempUnit";
+import { FlightsPage } from "@/pages/flights/FlightsPage";
+import { FlightPage } from "@/pages/flights/FlightPage";
 import { Install, SetupPage } from "@/pages/setup/SetupPage";
 import {
   EMPTY_INTENT, connectToShell,
   type FlightList, type FlightPlayback, type GaugeBatch, type GaugeOwed, type MissionView, type PlanLimits, type RoomView, type Session,
-  type SetupState,
+  type SessionRecord, type SetupState,
   type Telemetry,
 } from "@/lib/agent";
 import type { LogLine } from "@/lib/commandLog";
@@ -44,8 +67,9 @@ import { Sidebar } from "@/components/Sidebar";
 import type { History } from "@/App";
 import { reportInto } from "@/measure";
 import { MissionStep } from "@/pages/control/auto/plan/MissionStep";
+import { PageHeader } from "@/components/ui";
 import { GaugePhotosPanel } from "@/pages/control/GaugePhotos";
-import { GaugePhotosRequired, Received, Required } from "@/components/GaugePhotosRequired";
+import { GaugePhotosRequired, PhotosRead, Received, Required } from "@/components/GaugePhotosRequired";
 import "./styles.css";
 
 const session: Session = {
@@ -56,12 +80,12 @@ const session: Session = {
   session_id: "3f1c",
   activity: null,
   checks: [
-    { key: "radio", label: "Radio", status: "passed", detail: "cf-4a3b2c1d0e9f8a7b answered", data: {} },
+    { key: "radio", label: "Radio", status: "passed", detail: "The drone answered over the radio", data: {} },
     { key: "battery", label: "Battery", status: "passed", detail: "3.82 V — the drone reports it can fly", data: {} },
     {
       key: "positioning", label: "Positioning", status: "failed",
       data: {},
-      detail: "Only 0 of 4 base stations are being received. Stored geometry is not signal — re-run geometry estimation in cfclient before flying.",
+      detail: "No base station signal is reaching the drone where it is now. Check the station is on (front LED solid green) and can see the top of the drone from where it sits.",
     },
   ],
   health_test: {
@@ -270,7 +294,7 @@ const samplePlayback = samplePlaybackOf(sampleMission);
  *  modes, an abort, and Supabase's error words beside it. */
 const sampleFlights: FlightList = {
   cloud: query.get("cloud") === "error" ? "error" : query.get("cloud") === "out" ? "signed_out" : "ok",
-  cloud_error: "could not list the flights: ConnectError — the network is unreachable from this laptop right now",
+  cloud_error: "No connection to Supabase — check this computer's internet",
   flights: [
     { id: "f1", session_id: "s1", started_at: "2026-10-11T14:31:24+00:00", ended_at: "2026-10-11T14:32:06+00:00",
       mode: "auto", program: "mission:m-long@r12 — Weekly thermal sweep of pumps, valves and the compressor manifold",
@@ -306,9 +330,9 @@ const sampleGaugeBatch: GaugeBatch = {
       kpa: 488.0, state: "danger", system_value: 81, system_state: "danger", annotated: true },
     { ...gaugeRead, id: "p3", filename: "IMG_4823 (edited) - Pump 3 north wall gauge close-up.HEIC",
       sent: true, status: "done", kpa: null, state: "unreadable",
-      error: "no needle was found on the pressure dial", system_value: 45, system_state: "warning", annotated: true },
+      error: "no needle was found on the dial", system_value: 45, system_state: "warning", annotated: true },
     { ...gaugeRead, id: "p4", filename: "Screenshot 2026-11-24 at 14.02.11.png", sent: true, status: "failed",
-      kpa: null, state: "unreadable", error: "not an image (UnidentifiedImageError)",
+      kpa: null, state: "unreadable", error: "the file is not a photo DroneDeck can open",
       system_value: null, system_state: null, annotated: false },
     { ...gaugeRead, id: "p5", filename: "IMG_4825.HEIC", sent: true, status: "processing",
       kpa: null, state: null, system_value: null, system_state: null, annotated: false },
@@ -316,8 +340,8 @@ const sampleGaugeBatch: GaugeBatch = {
       kpa: null, state: null, system_value: null, system_state: null, annotated: false },
     // An indicator light, not a gauge: the reader finds neither dial.
     { ...gaugeRead, id: "p7", filename: "IMG_4827 compressor fault light.HEIC", sent: true, status: "done",
-      kpa: null, state: "unreadable", error: "no gauge was found in the photo",
-      system_value: null, system_state: "unreadable", system_error: "no gauge was found in the photo", annotated: true },
+      kpa: null, state: "unreadable", error: "no dial was found in the photo",
+      system_value: null, system_state: "unreadable", system_error: "no dial was found in the photo", annotated: true },
   ],
 };
 
@@ -326,6 +350,28 @@ const sampleOwed: GaugeOwed[] = [
     session_id: null, landed_at: "2026-11-29T21:01:08+00:00" },
   { flight_id: "0b8e1f3c-5a7d-4c2e-9b61-2f4d8a6e1c33", label: "Manual flight",
     session_id: null, landed_at: "2026-11-29T21:20:41+00:00" },
+];
+
+
+/** Redesign v3: three sessions on this computer, so Flights › Sessions, one
+ *  session and one flight are measured without an agent. Worst-case names. */
+const sampleSessions: SessionRecord[] = [
+  { id: "s-2214d12f", operator_id: "u1", operator_email: "zebachsmoak@gmail.com", operator_name: "Zebach Smoak",
+    drone_hardware_id: "cf-4a3b2c1d0e9f8a7b", mode: "auto", modes: ["auto"], assisted: true,
+    started_at: "2026-11-29T20:52:00+00:00", ended_at: "2026-11-29T21:08:40+00:00", end_reason: "operator", duration_s: 1000,
+    flights: [
+      { id: "d72f2d6a", mode: "auto", program: "mission:m-long@r2", started_at: "2026-11-29T20:59:30+00:00",
+        ended_at: "2026-11-29T21:01:08+00:00", outcome: "completed", abort_reason: null, processing: "done" },
+      { id: "e81a3c0b", mode: "auto", program: "mission:gone@r1", started_at: "2026-11-29T21:03:00+00:00",
+        ended_at: "2026-11-29T21:04:52+00:00", outcome: null, abort_reason: "lighthouse_lost", processing: "done" },
+    ],
+    summary: { samples: 980, battery_start_v: 4.12, battery_end_v: 3.79, battery_min_v: 3.71, max_height_m: 0.62, temp_min_c: 22.1, temp_max_c: 24.3 } },
+  { id: "s-0fca5fb4", operator_id: "u2", operator_email: "hannah@example.edu", operator_name: "Hannah Alexander",
+    drone_hardware_id: "cf-4a3b2c1d0e9f8a7b", mode: "manual", modes: ["manual"], assisted: true,
+    started_at: "2026-11-20T14:02:00+00:00", ended_at: "2026-11-20T14:20:10+00:00", end_reason: "battery_low", duration_s: 1090,
+    flights: [{ id: "0b8e1f3c", mode: "manual", program: null, started_at: "2026-11-20T14:05:00+00:00",
+      ended_at: "2026-11-20T14:07:41+00:00", outcome: "completed", abort_reason: null, processing: null }],
+    summary: { samples: 1610, battery_start_v: 4.15, battery_end_v: 3.68, battery_min_v: 3.64, max_height_m: 0.81, temp_min_c: 21.4, temp_max_c: 23.0 } },
 ];
 
 if (!agentToken) {
@@ -347,6 +393,17 @@ if (!agentToken) {
     if (path === "/plan/limits") return json(sampleLimits);
     if (path === "/rooms" && body) return json(upsert(rooms, { ...sampleRoom, ...body }));
     if (path === "/rooms") return json(rooms);
+    // A room's predicted coverage, for the editor's green (v3 page 11): short
+    // of the front wall, so P4 (0, -1) is outside it and the point list says so.
+    if (path.endsWith("/coverage")) {
+      const reach: [number, number][] = [[-1.7, -0.6], [1.8, -0.6], [1.95, 1.2], [0.2, 1.75], [-1.9, 1.1]];
+      return json({
+        measured: null, survey: null,
+        predicted: { z_min_m: 0.1, z_max_m: 1.0,
+                     slices: [0.1, 0.55, 1.0].map((z) => ({ z_m: z, outline: reach })),
+                     everywhere: { shape: "polygon", vertices: reach, z_min: 0.1, z_max: 1.0 } },
+      });
+    }
     if (path.startsWith("/rooms/")) return json(rooms.find((r) => path.endsWith(r.id)) ?? sampleRoom);
     if (path === "/missions" && body) {
       const before = missions.find((m) => m.id === body.id);
@@ -356,9 +413,12 @@ if (!agentToken) {
     }
     if (path === "/missions") return json(missions);
     if (path === "/missions/validate") return json(sampleMission);
-    if (path.endsWith("/from-drone")) {
-      return json({ position: [values["stateEstimate.x"], values["stateEstimate.y"]],
-                    mission: { ...sampleMission, home: [values["stateEstimate.x"], values["stateEstimate.y"]] } });
+    // The plan that will fly (FlyingPlan, agent.ts): every field, or ④ reads
+    // `unfitted.length` off undefined and the whole harness renders blank.
+    if (path.endsWith("/from-drone") || path === "/missions/fit") {
+      const at: [number, number] = [values["stateEstimate.x"], values["stateEstimate.y"]];
+      return json({ position: at, mission: { ...sampleMission, home: at },
+                    space: sampleRoom.geofence, moves: [], unfitted: [] });
     }
     if (path.startsWith("/flights/") && path.endsWith("/result")) {
       return json({
@@ -369,8 +429,40 @@ if (!agentToken) {
           points: ["P1", "P2", "P3"].map((id) => ({ point_id: id, verdict: "insufficient_data",
             reasons: ["No model gave a verdict: no classifier yet."], alerts: [] })),
           summary: { P1: { readings: 60 }, P2: { readings: 52 }, P3: { readings: 81 } },
+          // ?findings=1 (2026-12-05): a v5 finding (its template is said in the
+          // window's unit), an older one (as written, with its unit noted), and
+          // a pressure one (hPa either way).
+          ...(query.get("findings") ? { findings: [
+            { id: "fd1", signal: "temperature", severity: "warning", title: "Warmer than expected near P2",
+              unit: "C", peak: 3.1, delta: 1.86, t_start_s: 42, t_end_s: 55,
+              sentence: "From 0:42 to 0:55, near P2, the temperature sensor read 3.1 °C above the drone's normal cooling curve at its peak (1.9 °C on average, 9× its noise), for 13 s.",
+              sentence_template: "From 0:42 to 0:55, near P2, the temperature sensor read {peak} above the drone's normal cooling curve at its peak ({delta} on average, 9× its noise), for 13 s." },
+            { id: "fd2", signal: "temperature", severity: "info", title: "Cooler than expected near P1",
+              unit: "C", delta: -0.9, t_start_s: 12, t_end_s: 20,
+              sentence: "From 0:12 to 0:20, near P1, the temperature sensor read 1.2 °C below the drone's normal cooling curve at its peak (0.9 °C on average, 5× its noise), for 8 s." },
+            { id: "fd3", signal: "pressure", severity: "info", title: "Pressure higher than expected near P3",
+              unit: "hPa", peak: 0.31, delta: 0.22, t_start_s: 70, t_end_s: 78,
+              sentence: "From 1:10 to 1:18, near P3, the station pressure, corrected for height, was 0.31 hPa above its trend at its peak (0.22 hPa on average, 6× its noise), for 8 s.",
+              sentence_template: "From 1:10 to 1:18, near P3, the station pressure, corrected for height, was 0.31 hPa above its trend at its peak (0.22 hPa on average, 6× its noise), for 8 s." },
+          ] } : {}),
         },
       });
+    }
+    // The mission report's verdict: a fault from the photos, which Supabase
+    // could not keep (flight_health not migrated) — the report still shows it.
+    if (path.startsWith("/health/flights/") && path.endsWith("/run")) {
+      const want = query.get("verdict");
+      if (want === "waiting") return json({ status: "waiting", waiting_for: ["1 photo batch(es) to finish being read"], health: null });
+      return json({ status: "computed", waiting_for: [], stored: false, store_error: "flight_health missing",
+        health: { flight_id: "f1c2d3e4-flight", state: want === "ok" ? "ok" : "fault", photo_count: 5, computed_at: "2026-11-24T14:06:00+00:00",
+          reasons: want === "ok" ? [] : ["the pressure gauge reads danger", "the status gauge reads danger"],
+          evidence: [
+            { source: "temperature", level: "warning", reason: "the temperature rose 2.4 °C above the room's at P2" },
+            { source: "pressure", level: "ok", reason: "no event beyond the normal wander" },
+            { source: "pressure_gauge", level: want === "ok" ? "ok" : "critical", reason: "pressure gauge is danger" },
+            { source: "system_gauge", level: want === "ok" ? "ok" : "critical", reason: "system gauge is danger" },
+            { source: "lights", level: "missing", reason: "no lights in the photos" },
+          ] } });
     }
     // Two base stations at the room's corners, as /station/poses gives them:
     // the tripods on the map (stations.ts), facing back into the room.
@@ -420,6 +512,9 @@ if (!agentToken) {
     if (path.startsWith("/gauge/batches/")) return json(sampleGaugeBatch);
     if (path.startsWith("/history/flights/") && path.endsWith("/playback")) return json(samplePlayback);
     if (path === "/history/flights") return json(sampleFlights);
+    if (path === "/history/sessions") return json(sampleSessions);
+    if (path.startsWith("/history/sessions/") && path.includes("/samples")) return json([]);
+    if (path.startsWith("/history/sessions/")) return json(sampleSessions[0]);
     if (path.startsWith("/missions/")) return json(missions.find((m) => path.endsWith(m.id)) ?? sampleMission);
     return realFetch(input, init);
   };
@@ -433,11 +528,11 @@ const logLines: LogLine[] = [
   { id: 1, at: Date.now() - 42000, kind: "link", text: "Flight agent connected" },
   { id: 2, at: Date.now() - 38000, kind: "command", text: "Start session" },
   { id: 3, at: Date.now() - 37000, kind: "state", text: "idle → starting" },
-  { id: 4, at: Date.now() - 36000, kind: "ok", text: "Radio: passed", detail: "cf-4a3b2c1d0e9f8a7b answered" },
+  { id: 4, at: Date.now() - 36000, kind: "ok", text: "Radio: passed", detail: "The drone answered over the radio" },
   { id: 5, at: Date.now() - 35000, kind: "ok", text: "Battery: passed", detail: "3.82 V — the drone reports it can fly" },
   {
     id: 6, at: Date.now() - 34000, kind: "refused", text: "Positioning: failed",
-    detail: "Only 0 of 4 base stations are being received. Stored geometry is not signal — re-run geometry estimation in cfclient before flying.",
+    detail: "No base station signal is reaching the drone where it is now. Check the station is on (front LED solid green) and can see the top of the drone from where it sits.",
   },
   { id: 7, at: Date.now() - 33000, kind: "state", text: "starting → checks_failed" },
   { id: 8, at: Date.now() - 20000, kind: "command", text: "Battery & motor test" },
@@ -459,15 +554,28 @@ const logLines: LogLine[] = [
  * the DOM measurement cannot see into — gets looked at at all.
  */
 const only = query.get("only")?.toLowerCase();
+// ?unit=F shows every temperature in °F (lib/tempUnit.ts), as Settings would.
+if (query.get("unit") === "F" || query.get("unit") === "C") setTempUnit(query.get("unit") as "C" | "F");
 
-function Shell({ label, children }: { label: string; children: React.ReactNode }) {
+/** A whole-window screen, framed on its own — no sidebar, no strip. */
+function Frame({ label, children }: { label: string; children: React.ReactNode }) {
+  if (only && !label.toLowerCase().includes(only)) return null;
+  return (
+    <section className="border-b-4 border-[var(--primary)]">
+      <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">{label}</p>
+      <div className="h-[600px] overflow-hidden [&>div]:!h-full">{children}</div>
+    </section>
+  );
+}
+
+function Shell({ label, page = "fly", children }: { label: string; page?: Page; children: React.ReactNode }) {
   if (only && !label.toLowerCase().includes(only)) return null;
   return (
     <section className="border-b-4 border-[var(--primary)]">
       <p className="bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[var(--on-primary)]">{label}</p>
       <div className="flex h-[900px] bg-[var(--background)] text-[var(--foreground)]">
         <Sidebar
-          page="control"
+          page={page}
           onNavigate={() => {}}
           session={session}
           starting={false}
@@ -526,6 +634,10 @@ const control = (label: string, override: Partial<Session>, autoStart?: FlowStar
       logLines={logLines}
       onClearLog={() => {}}
       onOpenSessions={() => {}}
+      intro={override.state === "idle" || override.state === "signed_out" ? (
+        <GettingStarted session={{ ...session, ...override }} telemetry={live.telemetry} sync={null}
+                        connected run={runHere} onGo={() => {}} />
+      ) : undefined}
     />
   </Shell>
 );
@@ -554,7 +666,79 @@ const setupSession: Session = { ...session, session_id: null, radio: { state: "s
 
 createRoot(document.getElementById("root")!).render(
   <div className="bg-[var(--background)] text-[var(--foreground)]">
-    <Shell label="Startup"><StartupPage connected={false} /></Shell>
+    {/* Redesign v3 page 1: the startup screen is the whole window, so it is
+        framed alone rather than inside the shell. */}
+    <Frame label="Startup · starting the agent"><StartupPage connected={false} /></Frame>
+    <Frame label="Startup · signing back in"><StartupPage connected={true} /></Frame>
+    <Frame label="Startup · agent stopped">
+      <StartupPage connected={false}
+                   agentExit="The flight agent stopped unexpectedly. Quit and reopen DroneDeck; if it stops again, its log file has the details."
+                   logPath="/Users/operator/Library/Logs/DroneDeck/agent.log" />
+    </Frame>
+    {/* Redesign v3's new pages (2026-12-02). */}
+    {/* Page 10: the Missions page as App.tsx renders it. */}
+    <Shell label="Missions page">
+      <div className="grid gap-5">
+        <PageHeader title="Missions" />
+        <MissionStep run={runHere} telemetry={telemetry} selectedId={null} onUse={() => {}}
+                     listNote="Open a mission to fly it, or choose it in Fly › Auto › ① Plan." />
+      </div>
+    </Shell>
+    <Shell label="Settings"><SettingsPage session={session} run={runHere} /></Shell>
+    <Shell label="Drone · set up & health" page="setup">
+      <DronePage view="setup" sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={setupSession} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {/* Page 16: nothing missing — step ② folds to a done row with Check and Commands. */}
+    <Shell label="Drone · set up & health, all installed" page="setup">
+      <DronePage view="setup" sensor="flight" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={setupSession} setup={setupDone} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    <Shell label="Drone · live sensors, environment" page="sensors">
+      <DronePage view="sensors" sensor="environment" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={session} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {/* 2026-12-05: the room temperature as a number and a °C/°F toggle, accepted and refused. */}
+    <Shell label="Room temp · accepted and refused">
+      <div className="grid max-w-md gap-6">
+        <RoomTempField ambient="72F" setAmbient={() => {}} />
+        <RoomTempField ambient="150F" setAmbient={() => {}} />
+        <RoomTempField ambient="72 degF" setAmbient={() => {}} />
+        <RoomTempField ambient="F" setAmbient={() => {}} />
+      </div>
+    </Shell>
+    <Shell label="Drone · live sensors" page="sensors">
+      <DronePage view="sensors" sensor="positioning" onSensor={() => {}} logOpen={false} onLog={() => {}}
+                 session={session} setup={setupNew} telemetry={telemetry} history={history}
+                 run={runHere} onGo={() => {}} refreshKey="h" mode="manual" />
+    </Shell>
+    {!agentToken && (
+      <>
+        <Shell label="Flights · sessions">
+          <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="manual" sessionId={null} onSelectSession={() => {}} />
+        </Shell>
+        <Shell label="Flights · one session">
+          <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="auto" sessionId="s-2214d12f" onSelectSession={() => {}} />
+        </Shell>
+        <Shell label="Flights · one flight">
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak"
+                      session={sessionShown} run={runHere} onBack={() => {}} />
+        </Shell>
+        {/* Page 15: the same flight on its Replay tab. */}
+        <Shell label="Flights · one flight, replay">
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak" startView="replay" startAt={33}
+                      session={sessionShown} run={runHere} onBack={() => {}} />
+        </Shell>
+      </>
+    )}
+    {!agentToken && (
+      <Shell label="Flights · all flights">
+        <FlightsPage view="all" onView={() => {}} refreshKey="h" mode="auto" sessionId={null} onSelectSession={() => {}} />
+      </Shell>
+    )}
     <Shell label="Control · Auto page while a Manual session is open">
       <ModeLock session={{ ...session, mode: "manual", state: "ready" }} looking="auto" onBack={() => {}} />
     </Shell>
@@ -570,6 +754,15 @@ createRoot(document.getElementById("root")!).render(
     <Shell label="Home">
       <HomePage session={session} telemetry={telemetry} sync={null} connected run={noop} onGo={() => {}} />
     </Shell>
+    {/* Redesign v3: Fly before a session (the drone not found, as in the lab
+        with no dongle), and with the checks failed. */}
+    {control("Fly · idle, no radio", { state: "idle", session_id: null, message: null, checks: [], health_test: null,
+      radio: { state: "searching", message: "No Crazyradio found. Plug the dongle in, directly rather than through a hub.", hardware_id: null } },
+      undefined, { telemetry: { values: {}, height_m: null, positioned: false, at: 0 }, history: [] })}
+    {/* 2026-12-05: Sign in, its password with the eye button. */}
+    {control("Fly · signed out", { state: "signed_out", operator: null, session_id: null, message: null,
+                                   checks: [], health_test: null })}
+    {control("Fly · checks failed", { state: "checks_failed" })}
     {control("Control · awaiting confirmation", { state: "awaiting_confirmation" })}
     {control("Control · retry required", {
       state: "ready", retry_required: true,
@@ -577,6 +770,8 @@ createRoot(document.getElementById("root")!).render(
     })}
     {control("Control · Auto, ready", { state: "ready", mode: "manual", assisted: true, message: null })}
     {control("Auto · ① Mission list", { state: "idle", mode: "auto", assisted: true, message: null, checks: [], health_test: null })}
+    {/* 2026-12-05: the Hover test is back in ① Plan; a ready session shows its height and hold. */}
+    {control("Auto · ① Mission list, session ready", { state: "ready", mode: "auto", assisted: true, message: null, retry_required: false })}
     {control("Auto · ① Mission editor", { state: "idle", mode: "auto", assisted: true, message: null, checks: [], health_test: null },
              { step: 1, missionId: "m-long", view: "edit" })}
     {control("Auto · ② Check", { state: "awaiting_confirmation", mode: "auto", assisted: true, message: null },
@@ -598,7 +793,8 @@ createRoot(document.getElementById("root")!).render(
     {only === "required-decline" && (
       <Required flight={sampleOwed[0]} waiting={2} startDeclining onUploaded={() => {}} onDeclined={() => {}} />
     )}
-    {only === "required-received" && <Received batch={sampleGaugeBatch} onDone={() => {}} />}
+    {only === "required-received" && <Received batch={sampleGaugeBatch} onDone={() => {}} onViewResults={() => {}} />}
+    {only === "photos-read" && <PhotosRead batch={sampleGaugeBatch} onView={() => {}} onDismiss={() => {}} />}
     {/* The Gauge photos panel on its own, full height: inside the Control
         sections it sits below the 900 px frame, where a screenshot cannot see it. */}
     {(!only || "gauge photos".includes(only)) && (

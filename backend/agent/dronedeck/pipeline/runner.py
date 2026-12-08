@@ -1,3 +1,7 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A stage's failure reason is plain words; an unexpected
+# error's class and text go to the log (redesign v3).
+
 """Runs the stages over one flight.
 
     clean → classify → interpret      once, over the whole flight
@@ -65,7 +69,12 @@ class ContractBroken(StageError):
 
 
 def _why(e: Exception) -> str:
-    return str(e) if isinstance(e, StageError) else f"{type(e).__name__}: {e}"
+    """A stage's failure as the apps show it. A StageError is written for the
+    operator; anything else is a bug, logged with its traceback by the caller —
+    so the reason shown is words, never "KeyError: 'temp'" (redesign v3)."""
+    if isinstance(e, StageError):
+        return str(e).strip() or "this step could not finish"
+    return "an unexpected error stopped this step — the agent's log has the details"
 
 
 def _views(data: PointData, plan: tuple[InspectionPoint, ...]) -> tuple[InspectionPoint, ...]:

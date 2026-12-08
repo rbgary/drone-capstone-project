@@ -1,3 +1,16 @@
+// This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). A Lights chip (green OK, red Danger, grey Can't tell) on each photo; a lights photo
+// leaves out the gauges it does not show; "No gauge read" became "Nothing read".
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 8: failures read without the Python class
+// name (kept in the agent's log, not on hover); an unreadable dial's reason shows under its pills; pills wrap;
+// the batch's cloud messages are fixed sentences, never the cloud error's text; nothing blank.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: compact photo rows (BatchView compact); shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The upload, the steps and the batch view are shared
 // with the required-photos dialog; the panel lists the recent batches; the steps fit any computer;
@@ -35,7 +48,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  api, AgentError, type GaugeBatch, type GaugePhoto, type GaugeState, type Session,
+  api, AgentError, type GaugeBatch, type GaugePhoto, type GaugeState, type LightsState, type Session,
 } from "@/lib/agent";
 import { formatTime } from "@/lib/format";
 import { Button, Message, Panel, Spinner, StatusDot, TONE_COLOR, TONE_ICON, type Tone } from "@/components/ui";
@@ -52,9 +65,17 @@ const BAND: Record<GaugeState, { tone: Tone; text: string }> = {
   unreadable: { tone: "idle", text: "Unreadable" },
 };
 
+/** The lights glow green (ok) or red (danger); one of each cannot be told. */
+const LIGHTS_BAND: Record<LightsState, { tone: Tone; text: string }> = {
+  ok: { tone: "good", text: "OK" },
+  danger: { tone: "critical", text: "Danger" },
+  unknown: { tone: "idle", text: "Can't tell" },
+};
+const LIGHTS_RETAKE = "Retake it closer, facing the lights.";
+
 /** Not finished: keep asking the agent — through a lost connection or a
  *  sign-out too, so the readings appear once either comes back. */
-function inProgress(b: GaugeBatch): boolean {
+export function inProgress(b: GaugeBatch): boolean {
   return b.state !== "sent" || b.status !== "done";
 }
 
@@ -67,9 +88,9 @@ export function errorText(e: unknown, fallback: string): string {
 export function GaugeSteps() {
   return (
     <ol className="grid gap-2 text-sm">
-      <li><strong>1.</strong> With your phone, take a photo of <strong>each thing you inspected on the route</strong> — a gauge, an indicator light, or any other part of the machine. For a gauge, hold the phone square to the dial, with the pressure gauge <em>and</em> the system status gauge below it in the frame.</li>
-      <li><strong>2.</strong> Move the photos onto this computer, however you usually do — a cable, a photo-sync app, or a wireless transfer.</li>
-      <li><strong>3.</strong> Press <strong>Upload photos</strong> and pick them. HEIC, JPG or PNG, up to 25 MB each.</li>
+      <li><strong>1.</strong> Photograph each thing you inspected. Hold the phone square to gauges.</li>
+      <li><strong>2.</strong> Move the photos to this computer.</li>
+      <li><strong>3.</strong> Press <strong>Upload photos</strong> (HEIC, JPG or PNG, up to 25 MB).</li>
     </ol>
   );
 }
@@ -218,12 +239,11 @@ export function GaugePhotosPanel({ session, label }: {
   return (
     <Panel
       title="Inspection photos"
-      note="Every mission and Manual flight needs photos of what was inspected — gauges, lights or any other part. DroneDeck asks for them as soon as the drone lands. Gauges are read for their pressure and system status; every photo is kept."
       bodyClassName="grid gap-4 px-4 py-3"
     >
       {flightId && (
         <div className="flex flex-wrap items-center gap-3">
-          {more.button("Upload more photos for the last flight", "secondary")}
+          {more.button("Upload more photos", "secondary")}
         </div>
       )}
       {more.status}
@@ -240,16 +260,27 @@ export function GaugePhotosPanel({ session, label }: {
   );
 }
 
-export function BatchView({ batch }: { batch: GaugeBatch }) {
+export function BatchView({ batch, compact = false }: {
+  batch: GaugeBatch;
+  /** One row per photo — a thumbnail, its name, its readings (redesign v3: the
+   *  flight page and the reading window). The full cards stay on Fly. */
+  compact?: boolean;
+}) {
   return (
     <section aria-label={batch.name ?? "Inspection photos"} className="grid gap-3 border-t border-[var(--border)] pt-3">
       <p className="text-sm font-semibold">{batch.name ?? "Inspection photos"}</p>
       <BatchProgress batch={batch} />
-      <div className="@container">
-        <ul className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
-          {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} />)}
+      {compact ? (
+        <ul className="grid divide-y divide-[var(--border)]">
+          {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} compact />)}
         </ul>
-      </div>
+      ) : (
+        <div className="@container">
+          <ul className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
+            {batch.photos.map((p) => <PhotoCard key={p.id} batchId={batch.id} photo={p} />)}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
@@ -259,14 +290,16 @@ function BatchProgress({ batch }: { batch: GaugeBatch }) {
   const total = batch.image_count;
   if (batch.state !== "sent") {
     return batch.last_error ? (
-      <Message tone="warning" text={`Saved on this laptop. Supabase could not be reached (${batch.last_error}); it will keep trying on its own.`} />
+      // last_error is the agent's plain reason (cloud.operator_words) — never a
+      // cloud error's own text.
+      <Message tone="warning" text={`Saved on this laptop, not sent yet: ${batch.last_error.trim() || "Supabase could not be reached"}. It will keep trying on its own.`} />
     ) : (
       <Spinner label={`Saved on this laptop. Sending ${total} photo${total === 1 ? "" : "s"} to be read…`} />
     );
   }
   if (batch.cloud === "signed_out") return <Message tone="warning" text="Sign in to see these photos' readings." />;
   if (batch.cloud === "error") {
-    return <Message tone="warning" text={`The readings could not be fetched (${batch.cloud_error ?? "no reason given"}). Trying again…`} />;
+    return <Message tone="warning" text={`The readings could not be fetched: ${batch.cloud_error?.trim() || "Supabase could not be reached"}. Trying again…`} />;
   }
   const read = batch.done_count;
   const failed = batch.failed_count;
@@ -303,60 +336,152 @@ function Band({ tone, children }: { tone: Tone; children: ReactNode }) {
   );
 }
 
-function Reading({ name, value, state, error }: {
+/**
+ * The agent's failure words without the Python class it appends
+ * ("not an image (UnidentifiedImageError)" → "not an image"): the operator
+ * reads the words. The full text is kept where it is useful — the agent's log
+ * and the photo store — and is NOT offered on hover: an operator cannot act on
+ * a class name, and a tooltip is out of reach of the keyboard, screen readers
+ * and touch (redesign v3 page 8). Every failure the agent writes starts with
+ * words (gauge_worker.py, photo.py, cli.py — plain since page 8), and a blank
+ * result falls back to the caller's own words, so nothing technical or empty shows.
+ */
+export function plainError(text: string): string {
+  // Blank in, blank out: every caller has words to fall back on.
+  return text.replace(/\s*\((?:[A-Z][A-Za-z0-9_]*\.)*[A-Z][A-Za-z0-9_]*(?:Error|Exception)\)\s*$/, "").trim();
+}
+
+function Reading({ name, value, state, error, chip = false }: {
   name: string; value: string | null; state: GaugeState | null; error: string | null;
+  /** A small chip, for the compact photo rows (redesign v3). */
+  chip?: boolean;
 }) {
   if (!state) return null;
   const band = BAND[state];
+  if (chip) {
+    return (
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+            style={{ borderColor: TONE_COLOR[band.tone], color: "var(--foreground)" }}>
+        <span aria-hidden="true" style={{ color: TONE_COLOR[band.tone] }}>{TONE_ICON[band.tone]}</span>
+        {/* Wraps, never clipped: the pill is the reading. */}
+        <span className="min-w-0 wrap-anywhere">{name} {state === "unreadable" ? "unreadable" : `${value} · ${band.text}`}</span>
+      </span>
+    );
+  }
   return (
     <Band tone={band.tone}>
       <span className="font-semibold">{name}:</span>{" "}
-      {state === "unreadable" ? `Unreadable${error ? ` — ${error}` : ""}` : `${value} · ${band.text}`}
+      {state === "unreadable" ? `Unreadable${plainError(error ?? "") ? ` — ${plainError(error ?? "")}` : ""}` : `${value} · ${band.text}`}
     </Band>
   );
 }
 
-function PhotoCard({ batchId, photo }: { batchId: string; photo: GaugePhoto }) {
+function LightsReading({ state, chip = false }: { state: LightsState; chip?: boolean }) {
+  const band = LIGHTS_BAND[state];
+  if (chip) {
+    return (
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+            style={{ borderColor: TONE_COLOR[band.tone], color: "var(--foreground)" }}>
+        <span aria-hidden="true" style={{ color: TONE_COLOR[band.tone] }}>{TONE_ICON[band.tone]}</span>
+        <span className="min-w-0 wrap-anywhere">Lights · {band.text}</span>
+      </span>
+    );
+  }
+  return (
+    <Band tone={band.tone}>
+      <span className="font-semibold">Lights:</span> {band.text}{state === "unknown" ? `. ${LIGHTS_RETAKE}` : ""}
+    </Band>
+  );
+}
+
+function PhotoCard({ batchId, photo, compact = false }: { batchId: string; photo: GaugePhoto; compact?: boolean }) {
   const pressure = photo.kpa === null ? null : `${photo.kpa.toFixed(1)} kPa`;
   const system = photo.system_value === null ? null : `${photo.system_value.toFixed(0)} / 100`;
   const waiting = !photo.sent ? "Saved on this laptop"
     : photo.status === "processing" ? "Reading…"
       : photo.status === "pending" || photo.status === null ? "Waiting to be read" : null;
+  const lights = photo.lights ?? null;
+  // A photo shows what is in it: on a photo of the lights, the gauges it does not show
+  // are left out rather than listed as unreadable.
+  const showPressure = !(lights && photo.state === "unreadable");
+  const showSystem = !(lights && photo.system_state === "unreadable");
   const noGauge = photo.state === "unreadable" && photo.system_state === "unreadable";
+  const nothing = noGauge && !lights;
+  const lightsWords = lights ? `lights ${LIGHTS_BAND[lights].text}` : null;
   const summary = photo.status === "done"
-    ? noGauge ? "no gauge read; kept with the flight's record"
-      : `pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`
+    ? nothing ? "nothing read; kept with the flight's record"
+      : noGauge ? lightsWords ?? ""
+        : [`pressure ${pressure ?? "unreadable"}, system status ${system ?? "unreadable"}`, lightsWords]
+          .filter(Boolean).join(", ")
     : photo.status === "failed" ? "could not be read" : (waiting ?? "");
-  return (
-    <li className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-3">
-      <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} />
-      <p className="mono min-w-0 wrap-anywhere text-xs">{photo.filename}</p>
+  const body = (
+    <>
       {photo.status === "failed" && (
-        <Band tone="critical"><span className="font-semibold">Failed:</span> {photo.error ?? "the photo could not be read"}</Band>
+        <Band tone="critical">
+          <span className="font-semibold">Failed:</span> {plainError(photo.error ?? "") || "the photo could not be read"}
+        </Band>
       )}
-      {photo.status === "done" && (noGauge ? (
-        // A light, or another part of the machine: the reader found neither
-        // gauge. Not a failure — the photo is kept — but a gauge photo that
-        // reads this way needs retaking, so it says so.
+      {photo.status === "done" && (nothing ? (
+        // Another part of the machine: no gauge and no lights found. Not a
+        // failure — the photo is kept — but a gauge or lights photo that reads
+        // this way needs retaking, so it says so.
         <Band tone="idle">
-          <span className="font-semibold">No gauge read</span> (pressure and system status: unreadable).
-          Kept with this flight's record. If it shows a gauge, retake it square to the dial.
+          <span className="font-semibold">Nothing read</span> (no gauge or lights found).
+          Kept with this flight's record. If it shows a gauge or the lights, retake it straight on.
         </Band>
       ) : (
-        <>
-          <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />
-          <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />
-        </>
+        compact ? (
+          <span className="grid gap-1">
+            <span className="flex flex-wrap gap-1.5">
+              {showPressure && <Reading chip name="Pressure" value={pressure} state={photo.state} error={photo.error} />}
+              {showSystem && <Reading chip name="Status" value={system} state={photo.system_state} error={photo.system_error} />}
+              {lights && <LightsReading chip state={lights} />}
+            </span>
+            {/* Why a dial could not be read — the agent's reason, which the
+                pill alone dropped (redesign v3 page 8). */}
+            {showPressure && photo.state === "unreadable" && plainError(photo.error ?? "") && (
+              <span className="text-xs text-[var(--muted)]">Pressure: {plainError(photo.error ?? "")}</span>
+            )}
+            {showSystem && photo.system_state === "unreadable" && plainError(photo.system_error ?? "") && (
+              <span className="text-xs text-[var(--muted)]">Status: {plainError(photo.system_error ?? "")}</span>
+            )}
+            {lights === "unknown" && <span className="text-xs text-[var(--muted)]">{LIGHTS_RETAKE}</span>}
+          </span>
+        ) : (
+          <>
+            {showPressure && <Reading name="Pressure" value={pressure} state={photo.state} error={photo.error} />}
+            {showSystem && <Reading name="System status" value={system} state={photo.system_state} error={photo.system_error} />}
+            {lights && <LightsReading state={lights} />}
+          </>
+        )
       ))}
       {waiting && (photo.status === "processing"
         ? <Spinner label={waiting} />
         : <p className="text-sm"><StatusDot tone="idle">{waiting}</StatusDot></p>)}
+    </>
+  );
+  if (compact) {
+    return (
+      <li className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-3 py-2.5">
+        <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} small />
+        <div className="grid min-w-0 gap-1">
+          <p className="min-w-0 wrap-anywhere text-sm font-medium">{photo.filename}</p>
+          {body}
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-3">
+      <Picture batchId={batchId} photo={photo} alt={`${photo.filename}: ${summary}`} />
+      <p className="mono min-w-0 wrap-anywhere text-xs">{photo.filename}</p>
+      {body}
     </li>
   );
 }
 
 /** The worker's annotated picture once there is one; a placeholder until then. */
-function Picture({ batchId, photo, alt }: { batchId: string; photo: GaugePhoto; alt: string }) {
+function Picture({ batchId, photo, alt, small = false }: { batchId: string; photo: GaugePhoto; alt: string; small?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -372,6 +497,10 @@ function Picture({ batchId, photo, alt }: { batchId: string; photo: GaugePhoto; 
   }, [batchId, photo.id, photo.annotated, attempt]);
 
   if (url) return <img src={url} alt={alt} className="aspect-[4/3] w-full rounded-md bg-[var(--surface-2)] object-contain" />;
+  if (small) {
+    // A thumbnail has no room for words: a plain tile, the row says the state.
+    return <div aria-hidden="true" className="aspect-[4/3] w-full rounded-md border border-dashed border-[var(--border)] bg-[var(--surface-2)]" />;
+  }
   return (
     <div className="grid aspect-[4/3] w-full place-items-center rounded-md border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-3 text-center text-xs">
       {error ? (

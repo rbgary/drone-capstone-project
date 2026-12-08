@@ -1,3 +1,16 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records Set up & health and Live sensors as two sidebar entries,
+the default mode back to Auto, Settings without the DPP switch, the temperature unit, and the
+dashboard link in the sidebar and on a flight's page.
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records the startup screen filling the window (redesign v3 page 1)
+and where Fly differs from the mockup on purpose (pages 2–3, 6).
+
+This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+(Claude Opus 5.5, Anthropic, 2026). It records redesign v3's places: Fly, Missions, Flights, Drone,
+Settings — and where each old page went.
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the required-photos dialog over every page, and End session no
 longer red.
@@ -15,12 +28,70 @@ PAGES AND WINDOWS — what the desktop app shows
 WHAT IT IS
 
 A left sidebar, a slim strip across the top, and one page at a time. The
-sidebar carries the pages, the Auto/Manual toggle and the account. The strip
-carries the sync state and — whenever a session is live — Land and Emergency
-stop.
+sidebar carries the places, the Auto/Manual toggle, a one-line drone status,
+Settings and the account. The strip carries the session state, sync and —
+whenever a session is live — Land and Emergency stop.
 
-  Home         where you are and what to do next; the sign-in form when signed
-               out. Opens first.
+THE PLACES (redesign v3, 2026-12-02 — look and layout only; every control works
+as before, and each old page lives on inside a place):
+
+  Fly          Home and Control. Before a session, Home's body sits under the
+               title (pages/home/HomePage.tsx GettingStarted: the drone's
+               Connect / Disconnect, the steps, Safety). Opens first.
+  Missions     Auto's mission list and editor (MissionStep), on its own page.
+               Picking one to fly switches the view to Auto and opens Fly's
+               flow on it — the same as choosing it in Auto's step 1.
+  Flights      Sessions and Playback as two views (pages/flights/), the same
+               two lists, never merged: they read different stores.
+  Set up & health  Set up, the hover and motor tests, position (pages/drone/).
+  Live sensors     the five live sensor windows as five choices on one page.
+               These two were one "Drone" entry with a toggle inside until
+               2026-12-05, and Live sensors went unnoticed; now each is an
+               entry in the same list as Fly, Missions and Flights.
+  Settings     the account, dark mode, the temperature unit. The DPP switch
+               was here until 2026-12-05 and is gone: every flight is
+               processed once it lands (../pipeline/data-pipeline.txt).
+
+FLY'S LAYOUT (the approved v3 design, 2026-12-02): the title, a status line
+and the four actions (ActionRail layout="row") in the header; LEFT — Get
+started before a session, the Checks card (and the motor test) while it
+checks, the room over the log once ready (ConsolePane attitude={false});
+RIGHT — "Live from the drone" (vitals tiles with 10 s traces, the compact
+attitude dial and compass), the Keys card with Manual's own controls, the
+motor test, the last flight. The attitude dial moved from the console into the
+Live card; the room/log divider still folds the log over the map.
+
+WHERE FLY DIFFERS FROM THE v3 MOCKUP ON PURPOSE (decided 2026-12-02, page 2):
+  - Start motors stays disabled while the checks fail, with the reason under
+    it. The mockup drew it active; a pressable-looking start on a failed check
+    is wrong for a drone.
+  - The Checks card keeps Retry, Reset drone and the confirm-the-area block
+    (Look again / Fly on the barometer). The mockup omitted them; the agent
+    refuses confirm_area without accept_unassisted, so the barometer button is
+    the consent.
+  - The battery & motor test stays its own panel, not a row in Checks: it is
+    the operator's test, not one of the agent's checks.
+  - Once run, its button reads "Test motors again" — not "Test again", which
+    read as the Checks card's Retry (every check).
+  - The sidebar card says "N checks failed", counted from session.checks.
+  - Page 6: while anything flies (activity manual, program or mission) the
+    header's action row is hidden — every button in it is disabled then, and
+    Land and Emergency stop are in the strip. Manual's Hover moved beside its
+    height field in the Keys card. NO End session in the air, though the
+    mockup drew one: the app disables it until the drone has landed. The Keys
+    card no longer repeats Height (the Live card's; the no-base-station
+    warning says when it is the barometer's).
+  - Page 3: the Last flight row reads "none yet this session" until the agent
+    reports a landed flight (processing.last_flight_id); it still opens.
+  - Page 3: Fly's compact attitude dial shows roll, pitch and yaw only. The
+    gyro rates (x, y, z) moved to Drone › Live sensors › Motion on purpose —
+    not a missing reading; the right column's room goes to the keys.
+
+The old page names still mean where they did (App.tsx Destination): "setup",
+"sessions", "playback", a sensor window's key, "home" and "control".
+
+What each old page shows, now inside the places above:
+
   Control      the keys across the top, then two columns: the console on the
                left (vitals), the controls on the right (the
                action rail and the step's own controls). IN AUTO the page is
@@ -40,6 +111,40 @@ stop.
   Positioning  base stations received vs. calibrated vs. geometry
 
 
+Every message on every page follows design/operator-text.txt (STANDING): plain
+words, never technical or blank.
+
+ONE SESSION (page 13, 2026-12-02): under the title, the operator's name ONLY —
+not the drone's hardware address the mockup showed ("cf-4a3b"). The project has
+one drone, DroneDeck gives drones no human name (the agent registers the
+address as the name), and nothing on the airframe shows it; decided by the
+owner, who then ruled the address out EVERYWHERE (design/operator-text.txt). If
+a second drone arrives, add a drone name the operator chooses, shown here and
+on Drone. Each flight's badge is an icon of its kind (Missions icon
+for a mission, Fly for Manual and the hover test), not the number its label
+already says; a hover test is labelled "Hover test", not "Mission".
+
+ONE FLIGHT (page 14, 2026-12-02): the subtitle is when, who flew it (the
+session's operator) and how long — NOT the mockup's per-flight battery and
+highest point: those exist for the session only (its tiles), and working them
+out per flight would mean downloading the replay recording to fill a subtitle.
+The pipeline's stand-in classifier reads "Automatic verdicts aren't available
+yet, so every point shows 'insufficient data'. The readings themselves are
+recorded." (DataPipeline.tsx — also Fly's Last flight and the landed results).
+
+LIVE SENSORS (page 17, 2026-12-02): the five sensor buttons share a row with
+"● Live" and Past sessions log (SensorWindow `controls`), no repeated heading.
+Positioning names stations by channel ("Ch 1", stationsHeard channelOf) like
+Fly and Set up, says "Measured in this room" (not "valid geometry"), and takes
+"Position trusted" from the drone's own verdict (telemetry.positioned) — not
+a count of "2 usable stations", which could disagree with Fly (flight rule 5).
+
+NO ALL-CAPS LABELS (redesign v3 page 11, 2026-12-02): .eyebrow (styles.css) is a
+small sentence-case label, Tabs and the console's own labels (log, vitals tail,
+full-screen bars) are sentence case at 12 px, and fields.tsx's inputs and
+SmallButton are rounded. One rule at the source, so every page follows it;
+do not add `uppercase` back to a label.
+
 WHERE IT LIVES
 
   desktop/src/App.tsx                    the shell, the keyboard, `run`
@@ -54,7 +159,10 @@ WHERE IT LIVES
   desktop/src/components/ProfileMenu.tsx the account menu
   desktop/src/lib/commandLog.ts          the console's log, and the narrator
   desktop/src/measure.ts                 the layout measurement (see below)
-  desktop/src/pages/home/                status and the next step
+  desktop/src/pages/home/                Fly's getting-started block
+  desktop/src/pages/flights/             Flights: Sessions | All flights
+  desktop/src/pages/drone/               Set up & health, and Live sensors
+  desktop/src/pages/settings/            Settings
   desktop/src/pages/control/             the session flow, both modes, and:
                                            ConsolePane      the console (Vitals)
                                            AttitudeIndicator the ADI + compass
@@ -63,7 +171,10 @@ WHERE IT LIVES
   desktop/src/pages/windows/             the five live sensor windows, LiveChart
   desktop/src/pages/sessions/            RecentSessions, SessionsPage, WindowLog,
                                          and the parts they share
-  desktop/src/pages/startup/             the loading state
+  desktop/src/pages/startup/             the loading state — the whole window (v3), not a
+                                         page in the shell: the wordmark, which wait it is
+                                         in (agent / sign-in), the 12 s warning, and the
+                                         agent's exit reason and log path if it stopped
   desktop/src/lib/                       agent.ts, format.ts, web.ts
   desktop/src/harness.tsx                the layout harness (see below)
 
@@ -177,8 +288,9 @@ test, the mode slot, Start session, End session), in Auto three (no mode slot).
 THE MODE SLOT IS MANUAL'S. Until 2026-11-20 Auto's was the preset "Hover demo";
 it moved to step ① Plan as the Hover test, beside its own settings
 (auto-control.txt, DECISIONS), and Auto's rail has no second slot. In Manual it
-is Start motors until the props are turning, and then
-"Hover at N m" — which is NOT the Auto Hover test. That one needs a position
+is Start motors. Once the props are turning the whole header row steps aside
+(redesign v3 page 6) and Manual's "Hover" button sits in the Keys card beside
+its "Hover to (m)" field — which is NOT the Auto Hover test. That one needs a position
 estimate and is refused without base stations; this one asks the manual
 controller to rise and hold (../backend/manual-control.txt), so it works on the
 barometer, which is the state this drone is usually in. The height field beside
@@ -314,13 +426,59 @@ session, cleared however the attempt ends. Before that, the window rendered the
 signed-out page and swapped it for the operator's account a second later.
 
 
+THE WEB DASHBOARD LINK (2026-12-05). Out of Settings — it is a place to go,
+not a preference, and nobody looks under Settings to go somewhere. Why one goes:
+every laptop's flights (this one holds its own), results to compare and
+share with someone who has no desktop app, notifications, and the live view
+and mission queue away from the laptop. So it is where those needs arise:
+  - the sidebar's foot, "Web dashboard ↗" beside Settings (components/
+    Sidebar.tsx DashboardButton): always one click; ↗ because it leaves the app
+  - a flight's page, "Open on the web ↗" beside Results and Replay
+    (pages/flights/FlightPage.tsx): that flight's page on the web — the one to
+    share. No per-flight upload state exists here, so the button's title says a
+    flight still uploading appears there once it is sent
+  - "View all in the dashboard" on Flights and a sensor window's log, as before
+Not on Fly: nothing should send the operator to a browser mid-flight.
+
+
+THE TEMPERATURE UNIT (2026-12-05)
+
+One setting, °C or °F (lib/tempUnit.ts), remembered on this machine and set
+from Settings or from any °C/°F toggle — they all move together. It decides:
+
+  - THE ROOM TEMPERATURE you enter before a flight (components/TempUnit.tsx
+    RoomTempField, on Manual's keys card, Auto's ⑤ Fly and the Hover test): a
+    number and the toggle, sent to the agent as "<number>F" or "<number>C".
+    That unit is the unit the flight is STORED in (../supabase/data-model.txt).
+    It was free text ("74F or 22C") until this date, and a missing letter
+    silently meant °C, so "55" meant as °F was stored as 55 °C. A value the
+    agent would refuse is said under the field, in the agent's own words, and
+    holds Start motors, Start mission and Fly hover test until it is fixed.
+  - EVERY TEMPERATURE ON SCREEN, converted for display only: Fly's Live card,
+    the Environment window (its chart has a toggle), its past-sessions log, a
+    session's temperature range, the replay's chart (toggle) and "At this
+    moment", and a flight's readings per point (toggle). The drone's sensor is
+    always °C; a recorded flight is in its own temp_unit; both convert here.
+
+FINDINGS TOO (pipeline version 5): a finding's sentence is written by the
+agent in the flight's own unit, and since 2026-12-05 also as
+sentence_template, its two temperatures left as {peak} and {delta}
+(../pipeline/interpret.txt). lib/tempUnit.ts findingSentence fills them in the
+window's unit — as DIFFERENCES, × 9/5 or × 5/9, never ± 32 — and a point's
+reasons, which quote the sentence, follow it. An older finding has no
+template: it is shown as written, with "Figures in °C, as recorded." beside
+it. Titles carry no numbers. The numbers are never found inside the words:
+rewriting text is how a wrong figure would appear.
+
+
 WHEN A LOG LOOKS EMPTY
 
 Every history view follows the Auto/Manual toggle. The toggle started on Auto
 until 2026-09-23, and an operator whose flights were all manual therefore saw
 "no sessions" on every log page with 45 readings sitting on disk (2026-09-17).
-THE DEFAULT IS NOW MANUAL (../backend/sessions-and-modes.txt), which removes the
-usual cause rather than only its symptom. The views still
+The default was Manual from 2026-09-23 to remove that cause; it is AUTO again
+since 2026-12-05 (../backend/sessions-and-modes.txt), so the hidden-count
+link below is what keeps a Manual-only history findable. The views still
 count what the filter hid and offer it — "2 manual sessions are hidden by the
 Auto toggle · Show every session" — and each page's heading carries the link
 that opens the web dashboard in the operator's browser, which holds every flight
@@ -527,26 +685,26 @@ gauge photos are uploaded or declined with a reason (../pipeline/gauge.txt,
 4b). It is the only modal with no way to dismiss it.
 
 END SESSION IS NOT RED (2026-11-29), in the strip or the Actions rail: ending
-is how a good day finishes, not an emergency. Red is the Emergency stop's. The DPP SWITCH itself is
-in the page header, beside Recent sessions, in Auto and Manual alike — on by
-default (2026-10-09).
+is how a good day finishes, not an emergency. Red is the Emergency stop's. (The DPP switch that once
+sat in the page header was removed from the app on 2026-12-05.)
 
 
 DELIBERATE DIVERGENCES FROM web/
 
 styles.css and components/ui.tsx were copied from web/app/globals.css and
-web/components/ui/states.tsx and say so in their own headers. Two changes here
-were NOT propagated back, on purpose (2026-09-22):
-
-  radius 0        the desktop app is an instrument panel; the site is not
-  Inter titles    the site keeps Fraunces for page titles
-
-Colour tokens, the status tones, .eyebrow and .tabular remain identical, and
-should stay that way.
+web/components/ui/states.tsx and say so in their own headers. Since 2026-12-05
+the copy runs the OTHER way: the website was restyled to look like this app
+and took its corners (radius block), sentence-case .eyebrow and Inter titles.
+The two divergences recorded on 2026-09-22 (square corners here, Fraunces on
+the site) no longer exist. Colour tokens, status tones, .eyebrow, the radius
+block and the title font are identical in both files — change both together
+(frontend/operator-dashboard.txt, LOOKS LIKE THE DESKTOP APP).
 
 
 RELATED
 
+depends-on        ../../design/operator-text.txt
+                  every message on every page is plain words (STANDING)
 shares-data-with  manual-room-map.txt
                   Manual's Vitals tab hosts the room (ConsolePane `map`); the
                   strip's VitalsNow gains Base stations
@@ -567,7 +725,10 @@ consumed-by       auto-control.txt
                   Field, Tabs and the ConsolePane
 
 
-LAST VERIFIED  2026-11-15 on feat/no-camera — the Camera tab, Capture and
+LAST VERIFIED  2026-12-02 on redesign/desktop-v3 (phase 1) — `pnpm build` passes; the
+harness built and measured headless at 720/900/1024/1280/1600 in both themes, all
+PASS, the self-test failing as it must; Fly, Settings, Drone and Flights looked at
+in screenshots (light 1440, dark 900). Before that, 2026-11-15 on feat/no-camera — the Camera tab, Capture and
 Drone Wi-Fi pages removed; `pnpm build` passes. The harness was NOT re-run in a
 browser this pass. 2026-09-29, against desktop/src and a headless measurement pass
 of the harness's Auto sections at 720/900/1024/1280/1600 in both themes and

@@ -1,3 +1,10 @@
+This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It records that the room temperature's unit is required, and
+pipeline_findings.peak and sentence_template (migration 26).
+
+This file was modified on 12/01/2026 with the assistance of Claude Code in VS Code
+(Claude Sonnet 5.5, Anthropic, 2026). It records flight_health (the fault verdict).
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records that migration 20261120000021 (a
 flight's abort_reason is never 'none') is applied to the hosted project.
@@ -210,6 +217,10 @@ THE TABLES
                    taken after, NO foreign keys (20261124000023: the flight's
                    row may arrive later). See ../pipeline/gauge.txt.
   gauge_images     one row per photo: its status and both gauges' readings.
+  flight_health    ONE row per flight: the fault verdict (migration 20261201000024) —
+                   state, evidence, reasons; derived, replaced when computed again.
+                   Its ml_* columns (20261202000025) hold a learned model's answer
+                   beside it, trained on SYNTHETIC data. See ../pipeline/health.txt.
 
 
 DECISIONS
@@ -221,6 +232,12 @@ DECISIONS
   index the server holds.
 - The ambient temperature unit is stored in the row, not converted at write
   time — the operator chose it at launch and the record should say which.
+  Since 2026-12-05 the unit must be given (telemetry/row.py parse_ambient): a
+  bare number used to mean °C without a word. The desktop app and the web
+  show any temperature in the reader's chosen unit; the stored rows are
+  unchanged. pipeline_findings.peak and .sentence_template (migration
+  20261205000026) let a finding's sentence be said in that unit too
+  (../pipeline/results.txt, IN THE READER'S UNIT).
 - claim_mission(uuid, text) is a function, not an UPDATE from the client, so
   claiming is atomic and a second agent cannot claim the same mission.
 
@@ -281,3 +298,5 @@ shares-data-with  ../pipeline/session.txt
 consumed-by       ../desktop/mission-playback.txt
                   flights, telemetry, flight_plans and flight_traces, read back
                   to play anyone's flight
+shares-data-with  ../pipeline/health.txt
+                  flight_health, written by the agent from pipeline_findings and gauge_images

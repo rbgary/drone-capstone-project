@@ -1,7 +1,10 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Laid out like the desktop app's window: the sidebar, the top strip, and the page in a 20 px gutter.
+
 import { getCurrentProfile, getNotifications, getUnreadCount } from "@/lib/queries";
 import { NotificationsProvider } from "./notifications";
 import { OperatorMobileNav } from "./OperatorMobileNav";
 import { OperatorSidebar } from "./OperatorSidebar";
+import { OperatorTopStrip } from "./OperatorTopStrip";
 
 /**
  * The frame every operator page sits in — /app and /admin alike, so the two
@@ -22,12 +25,15 @@ export async function OperatorShell({ children, wide = false }: { children: Reac
     <div className="min-h-screen bg-[var(--background)]">
       {/* z-40: the notifications panel opens out of the sidebar over the page;
           the page's own stacking contexts (overflow tables) must not cover it. */}
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
+      <div className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
         <OperatorSidebar account={account} isOperator={isOperator} />
       </div>
-      <div className="lg:pl-64">
+      <div className="lg:pl-60">
         <OperatorMobileNav account={account} isOperator={isOperator} />
-        <main id="main" className={`mx-auto w-full px-5 py-8 sm:px-8 sm:py-10 ${wide ? "max-w-[96rem]" : "max-w-6xl"}`}>
+        {/* The desktop app's top strip (components/FlightStrip.tsx). */}
+        <div className="hidden lg:block"><OperatorTopStrip isOperator={isOperator} /></div>
+        {/* The desktop's page area: a 16/20 px gutter, the page's parts 20 px apart. */}
+        <main id="main" className={`w-full px-4 py-5 ${wide ? "max-w-[96rem]" : "max-w-[80rem]"}`}>
           {children}
         </main>
       </div>

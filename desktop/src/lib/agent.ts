@@ -1,3 +1,16 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The fault verdict (FlightHealth) for the mission report.
+// (Claude Opus 5.5, Anthropic, 2026). setProcessing removed with the DPP switch; a finding's unit,
+// delta, peak and sentence_template (pipeline v5). The key help says the map's arrows, not the
+// room's forward.
+
+// This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). GaugePhoto carries the lights reading (green ok, red danger).
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Operator text is never technical or blank: no API route in the no-answer message, and a blank
+// refusal falls back to the caller's sentence (redesign v3).
+
 // This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Adds the gauge photos owed by landed flights,
 // and declining them with a reason; the batch list without a flight.
@@ -141,6 +154,14 @@ export type PipelineFinding = {
   severity: "info" | "warning" | "critical";
   title: string;
   sentence: string;
+  /** The flight's unit, "C" or "F" (or "hPa" for pressure). */
+  unit?: string;
+  /** "on average" and "at its peak", signed, in `unit` (peak: pipeline v5). */
+  delta?: number;
+  peak?: number;
+  /** `sentence` with its temperatures as {peak} and {delta} — pipeline v5,
+   *  said in the window's unit by lib/tempUnit.ts findingSentence. */
+  sentence_template?: string;
   t_start_s: number;
   t_end_s: number;
   point_ids: string[];
@@ -513,10 +534,19 @@ async function agentAnswers(): Promise<boolean> {
   }
 }
 
+/** The agent's refusal when it is words; null for blank or not a sentence (a
+ *  validation array), so the caller's own sentence shows instead (v3). */
+function words(detail: unknown): string | null {
+  return typeof detail === "string" && detail.trim() ? detail : null;
+}
+
 /** What to tell the operator when a command's request never got an answer. */
 async function unreachable(path: string): Promise<string> {
   if (await agentAnswers()) {
-    return `The flight agent is running but did not answer ${path.split("?")[0]}. ` +
+    // No route in the sentence (redesign v3): "/history/flights" means
+    // nothing to an operator. The command log already says which action.
+    void path;
+    return "The flight agent is running but did not answer. " +
       "Try again — if it keeps failing, the agent's log says why.";
   }
   // When the shell knows why, the "Not connected" banner shows it; repeating
@@ -542,7 +572,7 @@ async function command<T>(path: string, body?: unknown, method: "GET" | "POST" =
     // The agent's refusals are written for the operator; show them verbatim.
     const detail = payload?.detail;
     throw new AgentError(
-      typeof detail === "string" ? detail : "That did not work. See the agent log.",
+      words(detail) ?? "That did not work. See the agent log.",
     );
   }
   return payload as T;
@@ -564,7 +594,7 @@ async function sendBytes<T>(path: string, body: Blob): Promise<T> {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = payload?.detail;
-    throw new AgentError(typeof detail === "string" ? detail : "That photo could not be saved.");
+    throw new AgentError(words(detail) ?? "That photo could not be saved.");
   }
   return payload as T;
 }
@@ -582,7 +612,7 @@ async function pictureUrl(path: string): Promise<string> {
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const detail = payload?.detail;
-    throw new AgentError(typeof detail === "string" ? detail : "The picture could not be loaded.");
+    throw new AgentError(words(detail) ?? "The picture could not be loaded.");
   }
   return URL.createObjectURL(await response.blob());
 }
@@ -676,8 +706,6 @@ export const api = {
     command<{ blockers: MissionBlocker[] }>("/session/program/blockers", undefined, "GET"),
   missionBlockers: (missionId: string) =>
     command<{ blockers: MissionBlocker[] }>(`/missions/${encodeURIComponent(missionId)}/blockers`, undefined, "GET"),
-  /** The DPP switch for this session. */
-  setProcessing: (on: boolean) => command<Session>("/session/processing", { on }),
   /** Which way the arrow keys move the drone. Works in the air. */
   setKeyFrame: (frame: KeyFrameChoice) => command<Session>("/controls/frame", { frame }),
   /** "I'm here": the drone's position now becomes the operator's spot. */
@@ -719,8 +747,39 @@ export const api = {
   /** "No photos for this flight" — with why; recorded on the audit trail. */
   declineGaugePhotos: (flightId: string, reason: string) =>
     command<{ owed: GaugeOwed[] }>(`/gauge/owed/${encodeURIComponent(flightId)}/decline`, { reason }),
+  /** Work out the flight's fault verdict now (flight_health.py). Waits for the
+   *  flight's data and every photo batch unless `force`. */
+  runFlightHealth: (flightId: string, force = false) =>
+    command<FlightHealthOutcome>(
+      `/health/flights/${encodeURIComponent(flightId)}/run${force ? "?force=true" : ""}`),
   gaugePicture: (batchId: string, photoId: string) =>
     pictureUrl(`/gauge/batches/${encodeURIComponent(batchId)}/photos/${encodeURIComponent(photoId)}/annotated`),
+};
+
+/** One of the five checks behind the verdict (pipeline/health.py Evidence). */
+export type HealthSource = "temperature" | "pressure" | "pressure_gauge" | "system_gauge" | "lights";
+export type HealthEvidence = {
+  source: HealthSource;
+  level: "missing" | "ok" | "warning" | "critical";
+  reason: string;
+};
+/** A flight_health row: the whole flight's verdict. */
+export type FlightHealth = {
+  flight_id: string;
+  state: "fault" | "suspect" | "insufficient_data" | "ok";
+  evidence: HealthEvidence[];
+  reasons: string[];
+  photo_count: number;
+  computed_at: string;
+};
+/** POST /health/flights/{id}/run. `stored` false: worked out, but Supabase could
+ *  not keep it (a migration not applied yet) — still shown. */
+export type FlightHealthOutcome = {
+  status: "computed" | "waiting";
+  waiting_for: string[];
+  health: FlightHealth | null;
+  stored?: boolean;
+  store_error?: string | null;
 };
 
 /** A landed mission or Manual flight whose gauge photos are owed (GET /gauge/owed). */
@@ -734,6 +793,7 @@ export type GaugeOwed = {
 
 /** A gauge's band (pipeline/gauge: dial.py, status.py), or no reading. */
 export type GaugeState = "ok" | "warning" | "danger" | "unreadable";
+export type LightsState = "ok" | "danger" | "unknown";
 
 /** One photo of a batch and, once read, both its gauges (gauge_images). */
 export type GaugePhoto = {
@@ -752,6 +812,9 @@ export type GaugePhoto = {
   system_raw_value: number | null;
   system_state: GaugeState | null;
   system_error: string | null;
+  /** The two lights, when the photo shows them: both green (ok), both red (danger),
+   *  or one of each (unknown: retake). null when no lights are in the photo. */
+  lights?: LightsState | null;
   /** The annotated picture exists (api.gaugePicture). */
   annotated: boolean;
 };
@@ -1054,8 +1117,8 @@ export class LiveConnection {
  * hold-to-activate with no keyboard shortcut at all.
  */
 export const KEY_LABELS: { keys: { label: string; field?: keyof Intent }[]; action: string }[] = [
-  { keys: [{ label: "↑", field: "forward" }, { label: "↓", field: "back" }], action: "Away from you / back (Room: the room's forward / back)" },
-  { keys: [{ label: "←", field: "left" }, { label: "→", field: "right" }], action: "Round to your left / right (Room: the room's left / right)" },
+  { keys: [{ label: "↑", field: "forward" }, { label: "↓", field: "back" }], action: "Away from you / back (Room: the map's F / B arrows)" },
+  { keys: [{ label: "←", field: "left" }, { label: "→", field: "right" }], action: "Round to your left / right (Room: the map's L / R arrows)" },
   { keys: [{ label: "W", field: "up" }, { label: "S", field: "down" }], action: "Rise / descend, gently" },
   { keys: [{ label: "A", field: "yaw_left" }, { label: "D", field: "yaw_right" }], action: "Rotate left / right" },
   { keys: [{ label: "L" }], action: "Land gracefully" },

@@ -1,3 +1,16 @@
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The replay's temperature is shown in the chosen unit.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 15: embedded in the flight page's Replay tab it
+// shows no back link or title of its own — one slim source line with Full screen.
+
+// This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
+// (Claude Opus 5.5, Anthropic, 2026). Redesign v3: a temperature and pressure chart under the map;
+// shorter text — intros and notes that repeated
+// a label or button removed, explanations cut to a line.
+
 /**
  * MISSION PLAYBACK — one recorded flight, watched again (Sessions › a session
  * › a flight › Play back).
@@ -26,11 +39,13 @@
  * ignores keys typed into an input or a select).
  */
 
+import { TempPressureChart } from "./TempPressure";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   AgentError, api, type FlightPlayback, type PlaybackControl, type PlaybackEvent, type PlaybackSample,
 } from "@/lib/agent";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { convertTemp, recordedUnit, tempSymbol, useTempUnit } from "@/lib/tempUnit";
 import { Button, Message, Panel, Spinner, Stat, StatusDot, type Tone } from "@/components/ui";
 import { FullScreenOverlay } from "@/components/FullScreenOverlay";
 import { RoomMap, type PointState } from "@/pages/control/auto/plan/RoomMap";
@@ -85,8 +100,12 @@ function seconds(t: number): string {
 }
 
 export function FlightPlaybackView({
-  flightId, title, onBack, backLabel = "← Back to the session", startAt = 0, startFullScreen = false,
+  flightId, title, onBack, backLabel = "← Back to the session", startAt = 0, startFullScreen = false, embedded = false,
 }: {
+  /** Inside the flight page's Replay tab (redesign v3 page 15): the page owns
+   *  the back link and the title, so this shows neither — one header for
+   *  both tabs. Standalone (All flights › Play back) it shows both. */
+  embedded?: boolean;
   flightId: string;
   /** What the flight is called on the page it was opened from. */
   title: string;
@@ -110,11 +129,13 @@ export function FlightPlaybackView({
 
   return (
     <div className="grid gap-4">
-      <div>
-        <button type="button" onClick={onBack} className="min-h-11 text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]">
-          {backLabel}
-        </button>
-      </div>
+      {!embedded && (
+        <div>
+          <button type="button" onClick={onBack} className="min-h-11 text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]">
+            {backLabel}
+          </button>
+        </div>
+      )}
       {state.kind === "loading" && <Spinner label="Loading the flight's recording…" />}
       {state.kind === "error" && (
         <div className="grid gap-3">
@@ -122,12 +143,13 @@ export function FlightPlaybackView({
           <div><Button onClick={() => void load()}>Try again</Button></div>
         </div>
       )}
-      {state.kind === "ready" && <Player data={state.data} title={title} startAt={startAt} startFullScreen={startFullScreen} />}
+      {state.kind === "ready" && <Player data={state.data} title={title} startAt={startAt} startFullScreen={startFullScreen} embedded={embedded} />}
     </div>
   );
 }
 
-function Player({ data, title, startAt, startFullScreen }: {
+function Player({ data, title, startAt, startFullScreen, embedded = false }: {
+  embedded?: boolean;
   data: FlightPlayback;
   title: string;
   startAt: number;
@@ -210,13 +232,20 @@ function Player({ data, title, startAt, startFullScreen }: {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="eyebrow">
-            Playback · recorded, not simulated · {data.source === "supabase" ? "from Supabase" : "from this computer"}
-          </p>
-          <h2 className="wrap-anywhere text-lg font-bold text-[var(--heading)]">{label}</h2>
-          <p className="text-xs">
-            {data.mission ? `The plan as flown, ${data.mission.points.length} point${data.mission.points.length === 1 ? "" : "s"}` : "No plan kept"}
-            {" · "}{seconds(end)} recorded · {data.samples.length} samples
+          {/* Embedded, the flight page's header is the title: one slim line
+              here, the source first (redesign v3 page 15). */}
+          {!embedded && (
+            <>
+              <p className="eyebrow">
+                {data.source === "supabase" ? "From Supabase" : "From this computer"}
+              </p>
+              <h2 className="wrap-anywhere text-lg font-bold text-[var(--heading)]">{label}</h2>
+            </>
+          )}
+          <p className={embedded ? "text-sm text-[var(--muted)]" : "text-xs"}>
+            {embedded ? `${data.source === "supabase" ? "From Supabase" : "From this computer"} · ` : ""}
+            {data.mission ? `The plan as flown, ${data.mission.points.length} point${data.mission.points.length === 1 ? "" : "s"}` : "No plan saved"}
+            {" · "}{seconds(end)} recorded · {data.samples.length} readings
           </p>
         </div>
         <Button onClick={() => setFull(true)}>Full screen</Button>
@@ -236,6 +265,8 @@ function Player({ data, title, startAt, startFullScreen }: {
               ? <div className="grid h-40 place-items-center border border-[var(--border)] text-sm">Showing full screen</div>
               : map("h-[clamp(18rem,52vh,34rem)]")}
             {!full && controls}
+            {/* Redesign v3: the flight's temperature and pressure, from these samples. */}
+            {!full && <TempPressureChart samples={data.samples} t={t} unit={data.temp_unit} />}
           </div>
           <div className="grid min-w-0 content-start gap-3">
             {!full && readings}
@@ -349,7 +380,8 @@ function Readings({ sample, control, gap, unit }: {
   gap: boolean;
   unit: string | null;
 }) {
-  const tempUnit = unit === "F" ? "°F" : "°C";
+  // Recorded in the flight's own unit; shown in the chosen one (lib/tempUnit.ts).
+  const [shown] = useTempUnit();
   const status: ReactNode = gap
     ? <StatusDot tone="critical">No data — samples lost on the link</StatusDot>
     : !sample ? <StatusDot tone="idle">Before the first sample</StatusDot>
@@ -366,7 +398,7 @@ function Readings({ sample, control, gap, unit }: {
         <Stat label="Drift" value={control?.drift_m} unit="m" hint="From where it was sent" digits={3} />
         <Stat label="Height error" value={control?.height_error_m} unit="m" digits={3} hint="Off the height it held" />
         <Stat label="Battery" value={sample?.battery_v} unit="V" />
-        <Stat label="Temperature" value={sample?.temp} unit={tempUnit} digits={1} />
+        <Stat label="Temperature" value={convertTemp(sample?.temp, recordedUnit(unit), shown)} unit={tempSymbol(shown)} digits={1} />
         <Stat label="Pressure" value={sample?.pressure_hpa} unit="hPa" digits={1} />
         <Stat label="Heading" value={sample?.yaw_deg} unit="°" digits={0}
               hint={sample?.roll_deg != null && sample?.pitch_deg != null ? `Roll ${formatNumber(sample.roll_deg, 1)}°, pitch ${formatNumber(sample.pitch_deg, 1)}°` : undefined} />

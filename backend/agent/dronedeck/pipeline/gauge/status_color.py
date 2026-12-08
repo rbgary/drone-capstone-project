@@ -1,3 +1,8 @@
+# This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The status search stops at the first
+# scale when a big pressure dial is alone in the photo, and makes each scale's copy and
+# status circles once.
+
 """The SYSTEM STATUS gauge in full-resolution COLOUR photos — phone shots, any
 distance (was systemStatusReaderColor.py).
 
@@ -20,7 +25,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from dronedeck.pipeline.gauge import status
-from dronedeck.pipeline.gauge.color import SEARCH_SCALES, read_needle_hub, valid_circles
+from dronedeck.pipeline.gauge.color import BIG_DIAL, SEARCH_SCALES, read_needle_hub, valid_circles
 from dronedeck.pipeline.gauge.dial import Circle, Point, weakest_sector
 from dronedeck.pipeline.gauge.status import StatusReading, status_reading
 
@@ -47,11 +52,14 @@ def _top_contrast(gray: Gray, circle: Circle) -> float:
     return weakest_sector(gray, float(cx), float(cy), float(r), shown=status.TOP_SECTORS)
 
 
-def _pressure_dial(gray: Gray, narrow: bool = False) -> Circle | None:
+def _pressure_dial(gray: Gray, narrow: bool = False,
+                   valid: list[Circle] | None = None) -> Circle | None:
     """The pressure gauge above the status gauge, if the picture has both. Found with the
     colour pressure finder (looser contrast cutoff than the greyscale one, which missed
-    IMG_1766). `narrow` searches only small radii, for a distant dial (radius ~8% of the frame)."""
-    valid = valid_circles(gray, not narrow)
+    IMG_1766). `narrow` searches only small radii, for a distant dial (radius ~8% of the frame).
+    `valid` is valid_circles(gray, not narrow) when the caller already has it."""
+    if valid is None:
+        valid = valid_circles(gray, not narrow)
     if not valid:
         return None
     circle = max(valid, key=lambda c: c[2])
@@ -81,11 +89,15 @@ def _refine(gray: Gray, guess: Circle) -> Circle:
     return best
 
 
-def find_dial_small(gray: Gray, narrow: bool = False) -> Circle | None:
+def find_dial_small(gray: Gray, narrow: bool = False,
+                    circles: list[Circle] | None = None,
+                    valid: list[Circle] | None = None) -> Circle | None:
     """status.find_dial with the colour pressure finder, a looser match to the guess
-    and a local search instead of the bare guess."""
-    circles = status.status_circles(gray)
-    pressure = _pressure_dial(gray, narrow)
+    and a local search instead of the bare guess. `circles` is status.status_circles(gray)
+    and `valid` valid_circles(gray, not narrow), when the caller already has them."""
+    if circles is None:
+        circles = status.status_circles(gray)
+    pressure = _pressure_dial(gray, narrow, valid)
     if pressure is None:
         return circles[0] if circles else None
     guess = status.below(pressure)
@@ -101,16 +113,29 @@ def find_dial_multiscale(gray: Gray) -> Circle | None:
 
     The narrow-radius pressure search (distant dials) only runs when the normal search has found
     nothing at any scale: it measures the dial's radius a little differently, and the reading
-    depends on the radius, so photos that already worked must not change."""
+    depends on the radius, so photos that already worked must not change.
+
+    Each scale's copy and its status-shaped circles are made once: they do not depend on
+    `narrow`, and recomputing them for the second pass cost ~50 s on a photo with no status
+    dial in it (2026-12-02)."""
     long_side = max(gray.shape)
+    smalls: dict[int, tuple[Gray, list[Circle]]] = {}
     for narrow in (False, True):
         for target in SEARCH_SCALES:
             k = min(1.0, target / long_side)
-            small = (cv2.resize(gray, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-                     if k < 1 else gray)
-            circle = find_dial_small(small, narrow)
+            if target not in smalls:
+                small = (cv2.resize(gray, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+                         if k < 1 else gray)
+                smalls[target] = small, status.status_circles(small)
+            small, circles = smalls[target]
+            valid = valid_circles(small, not narrow)
+            circle = find_dial_small(small, narrow, circles, valid)
             if circle:
                 return circle[0] / k, circle[1] / k, circle[2] / k
+            if not narrow and any(r >= BIG_DIAL * small.shape[0]
+                                  and not status.is_status_dial(small, (cx, cy, r))
+                                  for cx, cy, r in valid):
+                return None                 # a big pressure dial alone: no status gauge here
             if k >= 1:
                 break
     return None
