@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Stopped refreshing the removed Team page's cache after admin edits (revalidateMember no longer takes a slug); nothing else changed.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 "use server";
@@ -5,7 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ADMIN_PROJECTS, ADMIN_TEAM, FLIGHTS, HOME, NOTIFICATIONS, PLAN, PROJECTS, TEAM } from "@/lib/routes";
+import { ADMIN_PROJECTS, ADMIN_TEAM, FLIGHTS, HOME, NOTIFICATIONS, PLAN, PROJECTS } from "@/lib/routes";
 import { PAGE_SPECS, isPageKey, normalizeContent } from "@/lib/site-content";
 import * as profile from "@/lib/team-profile";
 import type { Json } from "@/types/database";
@@ -230,15 +231,12 @@ function changedNothing(action: string): string {
 function revalidatePortfolio(slug?: string) {
   revalidatePath(PROJECTS);
   if (slug) revalidatePath(`${PROJECTS}/${slug}`);
-  revalidatePath(TEAM);
   revalidatePath(ADMIN_PROJECTS);
   revalidatePath(ADMIN_TEAM);
 }
 
-/** A person's own page, plus the list that links to it. */
-function revalidateMember(slug: string | null) {
-  revalidatePath(TEAM);
-  if (slug) revalidatePath(`${TEAM}/${slug}`);
+/** The admin team list (members have no public page since 2026-12-09). */
+function revalidateMember() {
   revalidatePath(ADMIN_TEAM);
 }
 
@@ -425,7 +423,7 @@ export async function createMember(input: MemberInput): Promise<PortfolioResult<
         : "Could not add the team member.",
     };
   }
-  revalidateMember(cleaned.slug);
+  revalidateMember();
   return { ok: true, data: { id: data.id } };
 }
 
@@ -447,7 +445,7 @@ export async function updateMember(id: string, input: MemberInput): Promise<Port
         : "Could not save the team member.",
     };
   }
-  revalidateMember(cleaned.slug);
+  revalidateMember();
   return { ok: true, data: undefined };
 }
 

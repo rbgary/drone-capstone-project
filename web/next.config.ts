@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /team and /team/<slug> now redirect to the home page, since the Team page was removed.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 import type { NextConfig } from "next";
@@ -32,8 +33,10 @@ const nextConfig: NextConfig = {
     return [
       // The Projects list repeated the home page's six parts (2026-12-05).
       { source: "/projects", destination: "/", permanent: false },
-      // Team members have no page of their own since 2026-12-05.
-      { source: "/team/:slug", destination: "/team", permanent: false },
+      // The Team page was removed on 2026-12-09 (members have had no page of their
+      // own since 2026-12-05); its old links land on the home page.
+      { source: "/team", destination: "/", permanent: false },
+      { source: "/team/:slug", destination: "/", permanent: false },
       { source: "/apps", destination: "/setup", permanent: false },
       { source: "/apps/:slug", destination: "/setup/:slug", permanent: false },
       { source: "/gallery", destination: "/", permanent: false },
