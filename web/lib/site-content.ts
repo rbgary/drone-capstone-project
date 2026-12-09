@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Comment only: notes which home-page fields are no longer shown.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Team page's editable text and the home page's team-link label were removed with the page.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The 12/05 citation below no longer names a departed team member (comment only).
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, a former team member removed from the site's text.
@@ -113,6 +114,10 @@ export const PAGE_SPECS = {
     description: "The landing page every visitor sees first.",
     path: "/",
     defaultsRevised: "2026-12-05T00:00:00Z",
+    // Since 2026-12-09 the home page shows only eyebrow, title, intro, secondaryCta,
+    // the hero image and teamLine. primaryCta, stats, capabilities, roadmap and the
+    // plan* fields are no longer shown; with more time to test, remove them here and
+    // in DEFAULTS.home below (the admin form still lists them, harmlessly).
     fields: [
       { type: "text", key: "eyebrow", label: "Small label above the name" },
       { type: "text", key: "title", label: "Tagline", hint: "The line under the DroneDeck name." },

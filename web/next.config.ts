@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /projects/<slug> now redirects to the home page; the project write-ups are retired.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /team and /team/<slug> now redirect to the home page, since the Team page was removed.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
@@ -33,6 +34,12 @@ const nextConfig: NextConfig = {
     return [
       // The Projects list repeated the home page's six parts (2026-12-05).
       { source: "/projects", destination: "/", permanent: false },
+      // The project write-ups (user stories, owners, sprint status) were class
+      // planning, not the product, and out of date; retired 2026-12-09. Their code
+      // (app/(public)/projects/[slug]) and /admin/projects remain; with more time to
+      // test, delete them together with this redirect's target pages.
+      // Page names only (no dot), so the cover photos in public/projects/ still load.
+      { source: "/projects/:slug([a-z0-9-]+)", destination: "/", permanent: false },
       // The Team page was removed on 2026-12-09 (members have had no page of their
       // own since 2026-12-05); its old links land on the home page.
       { source: "/team", destination: "/", permanent: false },

@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Comment only: notes that Website → Projects edits retired pages.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The tabs grouped as the desktop app's: Fly, Missions, Flights, with Settings at the foot.
 
 import {
@@ -45,6 +46,9 @@ export const OPERATOR_GROUPS: OperatorNavGroup[] = [
     operatorOnly: true,
     items: [
       { href: ADMIN_PAGES, label: "Pages", icon: "M6 2h9l5 5v15H6a2 2 0 01-2-2V4a2 2 0 012-2zm8 1.5V8h4.5L14 3.5zM8 12v2h8v-2H8zm0 4v2h6v-2H8z" },
+      // Edits the project write-ups, which are no longer public since 2026-12-09
+      // (/projects/<slug> redirects home in next.config.ts). With more time to test,
+      // remove this item together with app/admin/projects and the public pages.
       { href: ADMIN_PROJECTS, label: "Projects", icon: "M4 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" },
       { href: ADMIN_TEAM, label: "Team", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zm8 0a3 3 0 100-6 3 3 0 000 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1zm17 1v-1c0-1.9-.8-3.6-2.1-4.9 3.5.3 6.1 2.3 6.1 4.9v1h-4z" },
     ],
