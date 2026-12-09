@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the password fields' show/hide eye on web and desktop.
 
@@ -109,7 +113,7 @@ INVARIANTS
   https://drone-capstone-project.vercel.app/auth/callback. Nothing in this repo can do
   it. Email and password work without it, so the gap shows up only when someone
   tries the Google button.
-- GOOGLE HAS NEVER BEEN SWITCHED ON (Samuel, 2026-11-16: never enabled on the
+- GOOGLE HAS NEVER BEEN SWITCHED ON (checked 2026-11-16: never enabled on the
   old project; the new project, tmswmgwomoabvftdreeb, reports google: false
   in /auth/v1/settings). Not a loss from the database move. Until it is on,
   "Continue with Google" (web/components/ui/login-form.tsx) sends the

@@ -1,6 +1,9 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * The arrow keys, drawn round the drone on the room map — Manual's map
- * (2026-10-24, Samuel: "so that as the drone turns in the air, I know where
+ * (2026-10-24, design review: "so that as the drone turns in the air, I know where
  * forward is … and where left and right are").
  *
  * THEY SHOW WHERE EACH KEY MOVES IT, NOT WHERE THE NOSE POINTS. The arrows are

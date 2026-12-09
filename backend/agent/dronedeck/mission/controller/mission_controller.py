@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """The mission controller: takes a saved mission and flies it.
 
 WHAT IT RECEIVES
@@ -26,7 +29,7 @@ WHAT IT DOES
     fly back over home (the real start) if the mission says so  RETURNING
     land                                       LANDING → DONE
 
-THIS BODY IS SAMUEL'S (2026-09-30, landed on main 2026-10-10), built to THE
+THIS BODY (2026-09-30, landed on main 2026-10-10) is built to THE
 SPEC in docs/handoffs/sprint-1/done/mission-controller.txt — every rule is
 cited by its number below (S1, T8, E5 ...). Hannah's #102 for the same ticket
 was merged alongside it; the team kept one controller.

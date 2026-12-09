@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * A team member's page content: the three jsonb lists, read safely.
  *
@@ -104,7 +107,7 @@ export function photos(value: Json | null | undefined): Photo[] {
     .slice(0, LIMITS.photos);
 }
 
-/** "github.com/samsmoak" — what a link says when nobody gave it a label. */
+/** "github.com/example" — what a link says when nobody gave it a label. */
 export function hostOf(url: string): string {
   try {
     const { host, pathname } = new URL(url);

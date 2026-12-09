@@ -1,8 +1,11 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: outsideSpace, for the editor's point list.
 
 /**
- * The flyable space, as the room maps draw it (2026-10-01, Samuel: "show what
+ * The flyable space, as the room maps draw it (2026-10-01, design review: "show what
  * is possible", a see-through blob the plan sits inside).
  *
  * It is where the drone's position can be trusted — Lighthouse coverage

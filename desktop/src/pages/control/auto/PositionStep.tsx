@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * ② Position — the drone learns where it is, from where it sits.
  *
@@ -6,7 +9,7 @@
  * measures that from where the drone sits (agent Session.measure_station →
  * geometry.estimate_quick, the mirror settled by the station standing
  * upright) and stores it on the drone; that spot becomes (0, 0, 0). No
- * walking the drone about (2026-10-05, Samuel).
+ * walking the drone about (2026-10-05, design review).
  *
  * Done when the drone says its position has settled — read, never assumed.
  */

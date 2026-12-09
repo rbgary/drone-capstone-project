@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). --ambient needs its unit (F or C).
 
@@ -6,7 +10,7 @@ This file was modified on 11/26/2026 with the assistance of Claude Code in VS Co
 
 ================================================================================
 COMMANDS — every command in the project, where to run it, and what it does
-Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against `dronedeck --help` after PR #9: THIRTEEN commands now (thermal-test added). DRIFT FIXED: thermal-test's --no-warmup was missing. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against `dronedeck --help`: the same twelve commands, setup --reinstall main|lighthouse, process --flight|--fixture|--session|--all. Before that, 2026-10-24 against experiment/samuel (lab) — backend/agent/dronedeck/cli.py,
+Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against `dronedeck --help` after PR #9: THIRTEEN commands now (thermal-test added). DRIFT FIXED: thermal-test's --no-warmup was missing. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against `dronedeck --help`: the same twelve commands, setup --reinstall main|lighthouse, process --flight|--fixture|--session|--all. Before that, 2026-10-24 against the experiment branch (lab) — backend/agent/dronedeck/cli.py,
 web/package.json, desktop/package.json, scripts/, backend/supabase/ (migrations
 + checks/), firmware/drone-wifi/build.sh, and the gates in CLAUDE.md "Commands".
 SOURCE: backend/agent/dronedeck/cli.py

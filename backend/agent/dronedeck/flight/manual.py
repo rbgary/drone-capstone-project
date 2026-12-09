@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Every graceful stop (landed, disarmed on the
 # ground, shut down) now hands the setpoint priority back to the high-level commander
@@ -552,7 +555,7 @@ class ManualController:
         Assisted and airborne only: without a position there is nowhere to fly
         to, and on the ground there is no commanded point yet.
 
-        `speed_m_s` (2026-10-01, Samuel: missions choose a slower, steadier
+        `speed_m_s` (2026-10-01, design review: missions choose a slower, steadier
         speed): the goal is approached at it instead of MOVE_SPEED_M_S — never
         faster. None keeps MOVE_SPEED_M_S. It changes nothing the keys do.
         """

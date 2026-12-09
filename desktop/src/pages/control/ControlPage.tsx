@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). A comment no longer points to the removed DPP switch;
 // HealthTestPanel takes an optional footer under the result; the room temperature is a number
@@ -584,7 +587,7 @@ export function Checklist({ session, run }: { session: Session; run: Run }) {
           <div className="flex flex-wrap gap-2 pt-1">
             {unassisted && (
               // Looking again is the first choice: barometer flight is the
-              // deliberate one (Samuel, 2026-10-24).
+              // deliberate one (design review, 2026-10-24).
               <Button variant="primary" onClick={() => void run(api.retry, "Look for the base stations again")}>
                 Look again for the base stations
               </Button>

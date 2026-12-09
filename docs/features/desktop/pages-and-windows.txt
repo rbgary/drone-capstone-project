@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records Set up & health and Live sensors as two sidebar entries,
 the default mode back to Auto, Settings without the DPP switch, the temperature unit, and the
@@ -312,7 +316,7 @@ the stream's status and Full screen):
   (Camera) DELETED 2026-11-15 with the AI deck: the drone carries no camera
            (../architecture.txt, DECISIONS). The Capture and Drone Wi-Fi
            pages went with it, and so did the auto-capture switch on Control
-  (Scene)  DELETED 2026-10-24 (Samuel: "it's of no use"): the drone in a
+  (Scene)  DELETED 2026-10-24 (design review: "it's of no use"): the drone in a
            declared 4 m box. Auto never showed it; Manual's room, drawn
            from the base stations, answers the same question
 

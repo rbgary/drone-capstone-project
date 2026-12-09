@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """Every check a mission passes before it can fly.
 
 The layers nest, and each is checked against the one outside it:
@@ -67,7 +70,7 @@ def outer_bound(room: Room | None, *, default_half_extent_m: float) -> Geofence:
 
     The room and the mission are the operator's plan, and the measured
     flyable space (Room.coverage, the green) never limits or edits them
-    (2026-10-05, Samuel: "the flyable space is not my architecture"). Until
+    (2026-10-05, design review: "the flyable space is not my architecture"). Until
     then this returned the coverage, so a survey saved from a drifting
     estimate (-100 m to +100 m) became a 102 m "room map" in the editor and
     refused the room's own fence. Only the plan that will fly is fitted into

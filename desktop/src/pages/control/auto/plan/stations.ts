@@ -1,6 +1,9 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * The base stations on the room map — where each stands, which way it faces
- * (2026-10-24, Samuel: "put it accurately in the software, so that we know
+ * (2026-10-24, design review: "put it accurately in the software, so that we know
  * where the base station is, both in the real world and in the software").
  *
  * The places are the drone's own stored geometry (agent /station/poses):

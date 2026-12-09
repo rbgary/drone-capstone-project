@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
 # parser's own message goes to the log (redesign v3).
@@ -43,7 +46,7 @@ from typing import Any
 from dronedeck.mission.plan.floorplan import FORMAT, PlanError, check_id, now_iso
 from dronedeck.mission.plan.shapes import Point, is_finite
 
-#: The shortest hold a point may ask for. 2 s since 2026-10-25 (Samuel: "the
+#: The shortest hold a point may ask for. 2 s since 2026-10-25 (design review: "the
 #: drone is spending too much time at each point … if we can make it like 2
 #: seconds"). It was 5 s for story 3.4 — "at least 10 frames and 5 seconds of
 #: readings are saved for every inspection point" — which the owner relaxed: at
@@ -55,7 +58,7 @@ MIN_HOLD_S = 2.0
 MAX_HOLD_S = 300.0
 MAX_POINTS = 100
 
-#: The travel speeds a mission may choose (2026-10-01, Samuel: "an autonomous
+#: The travel speeds a mission may choose (2026-10-01, design review: "an autonomous
 #: flight must be extra steady"). Steady, Normal, Brisk. One speed per
 #: mission, never a range: every change of speed is a lean, and leaning is
 #: what makes a hold unsteady. Brisk is the manual flight system's own
@@ -169,7 +172,7 @@ class Mission:
         """The mission as it will actually be flown from `start` — the drone's
         own position when it is started.
 
-        THE WHOLE PATH MOVES WITH THE START (2026-10-05, Samuel). The plan is
+        THE WHOLE PATH MOVES WITH THE START (2026-10-05, design review). The plan is
         drawn relative to its start: every inspection point is shifted by
         (start − home), so the drawn shape, spacing and heights are flown
         exactly, beginning wherever the drone was set down — a 1 m square

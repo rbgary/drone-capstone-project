@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records Set up & health as its own sidebar entry, with the two tests run on Fly.
 
@@ -93,7 +97,7 @@ WHY MAIN IS STILL drone_wifi, AND THE CLEANUP THAT IS OWED: drone-wifi.txt.
 
 DECISIONS
 
-- THE INSTALL IS A TERMINAL COMMAND, NOT A BUTTON (2026-10-24, Samuel: "put
+- THE INSTALL IS A TERMINAL COMMAND, NOT A BUTTON (2026-10-24, design review: "put
   it in a command — which the user can run and get the firmware on the
   drone"). Step 2 checks and lists the parts, then shows the command with a
   Copy button; the ticks add `--reinstall <parts>`:
@@ -127,15 +131,15 @@ DECISIONS
   they are harmless. A drone that still has an AI deck fitted is set up like
   any other: nothing is written to the deck.
 - STEP 2 IS OPEN WHILE ANYTHING IS MISSING (redesign v3 page 16, owner,
-  2026-12-02; it was always open, Samuel 2026-10-24). With the firmware and the
+  2026-12-02; it was always open, design review 2026-10-24). With the firmware and the
   positioning deck installed it folds to "✓ Drone software" with two header
   buttons that do exactly what they say: Check runs the read-only check
   (POST /setup/check — never an install), Commands › opens the step. That keeps
-  Samuel's reasons: no button reads as "install", and the commands are in front
+  the design review's reasons: no button reads as "install", and the commands are in front
   of the operator whenever something needs installing. Folded, the motor test
   result and the hover test's pointer are on the first screen instead of under
   the commands (both tests are run on Fly since 2026-12-05).
-- NO BUTTON WRITES TO THE DRONE (2026-10-24, Samuel: "i dont want people
+- NO BUTTON WRITES TO THE DRONE (2026-10-24, design review: "i dont want people
   accidentally pressing a button to reinstall a firmware"). Step 2 is lines
   to copy: install what is missing; reinstall ONE part — drone firmware
   (--reinstall main) or positioning deck (lighthouse); and read only
@@ -149,7 +153,7 @@ DECISIONS
   process with the app quit (above). POST /setup/install was removed
   (2026-10-24) so nothing in the app — or anything holding its token — can
   flash the drone; test_api.py TestSetupWritesNothing pins it.
-- STEP 2 IS ALWAYS OPEN, WITH NOTHING IN ITS HEADER (2026-10-24, Samuel, again:
+- STEP 2 IS ALWAYS OPEN, WITH NOTHING IN ITS HEADER (2026-10-24, design review, again:
   "remove that install button"). The header's "Install or reinstall" only
   opened the step, but it read as an install button and the commands hid
   behind it. The step is open on every visit, never takes the list's place

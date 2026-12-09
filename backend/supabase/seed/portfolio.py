@@ -1,9 +1,12 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A departed team member was removed from TEAM, along with
+# the required headshot-photo option and the photo-upload code only it used.
 """Fill the public portfolio: the team, their photos, and starter projects.
 
 Run once against a project that has migration 0007:
 
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_SERVICE=<secret key> \\
-    python backend/supabase/seed/portfolio.py --samuel-photo "<path to headshot.png>"
+    python backend/supabase/seed/portfolio.py
 
 Uses the SECRET key, so it runs on a developer's machine only — never commit
 the key, never ship this. Idempotent: team members are matched by name and
@@ -19,24 +22,21 @@ from __future__ import annotations
 
 import argparse
 import json
-import mimetypes
 import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 from typing import Any
 
 BUCKET = "portfolio-images"
 
-# Display order is the order here — Samuel last, as asked.
+# Display order is the order here.
 TEAM: list[dict[str, Any]] = [
     {"full_name": "Yordanos"},
     {"full_name": "Hannah"},
     {"full_name": "Kevin"},
     {"full_name": "Reagan"},
-    {"full_name": "Samuel Enam Zih", "website_url": "https://samuelzih.savorar.com/"},
 ]
 
 
@@ -208,14 +208,6 @@ class Api:
             sys.exit(f"{method} {path} failed: {e.code} {e.read().decode()[:300]}")
 
 
-def upload_photo(api: Api, path: Path, name: str) -> str:
-    content_type = mimetypes.guess_type(path.name)[0] or "image/png"
-    object_path = f"team/{name}{path.suffix.lower()}"
-    api.request("POST", f"/storage/v1/object/{BUCKET}/{object_path}", raw=path.read_bytes(),
-                headers={"Content-Type": content_type, "x-upsert": "true"})
-    return f"{api.base}/storage/v1/object/public/{BUCKET}/{object_path}"
-
-
 def upsert_member(api: Api, member: dict[str, Any], order: int) -> str:
     name = urllib.parse.quote(member["full_name"])
     found = api.request("GET", f"/rest/v1/team_members?full_name=eq.{name}&select=id")
@@ -231,19 +223,14 @@ def upsert_member(api: Api, member: dict[str, Any], order: int) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--samuel-photo", type=Path, required=True)
-    args = parser.parse_args()
+    parser.parse_args()
 
     base, key = os.environ.get("SUPABASE_API"), os.environ.get("SUPABASE_SERVICE")
     if not base or not key:
         sys.exit("Set SUPABASE_API and SUPABASE_SERVICE (the secret key) in the environment.")
-    if not args.samuel_photo.is_file():
-        sys.exit(f"No such photo: {args.samuel_photo}")
     api = Api(base, key)
 
     team = [dict(m) for m in TEAM]
-    team[-1]["avatar_url"] = upload_photo(api, args.samuel_photo, "samuel-enam-zih")
-    print(f"  photo    {team[-1]['avatar_url']}")
 
     member_ids = [upsert_member(api, m, i + 1) for i, m in enumerate(team)]
     print(f"  team     {len(member_ids)} members")

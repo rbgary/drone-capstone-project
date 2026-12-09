@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Records that the website was restyled to look like the desktop app.
 (Claude Opus 5.5, Anthropic, 2026). It records the °C/°F toggle.
@@ -87,7 +91,7 @@ DECISIONS
   for base-station lock), every web-only feature (sign-in, roles, planning,
   compare, notifications, admin). Admin pages keep their wording (team only).
 
-- THE DATA PIPELINE ON BOTH PAGES (2026-10-09, Samuel: "the dirty data
+- THE DATA PIPELINE ON BOTH PAGES (2026-10-09, design review: "the dirty data
   versus the clean data, the grayscale image versus the enhanced image, and
   what we can interpret from it"). From pipeline_results and
   pipeline_findings (migration 20261009000016), in this order:
@@ -114,7 +118,7 @@ DECISIONS
   pages; the table stays in the database. Not processed, and not migrated,
   are said in words. Checked in a browser against the local stack at 390 and
   1440 px, both themes: no sideways overflow (2026-10-09).
-- NOTIFICATIONS ARE KEPT UNTIL READ (2026-10-09, Samuel: "persistent, at
+- NOTIFICATIONS ARE KEPT UNTIL READ (2026-10-09, design review: "persistent, at
   least in the web app"). Rows in public.notifications, made by the database
   for every operator when a warning-or-worse finding is first inserted
   (migration 20261009000017) — so an operator who was away sees them at the
@@ -134,7 +138,7 @@ DECISIONS
   stamped by the database — supabase/data-model.txt), shown as name + email,
   "Not recorded" for records from before.
 - SESSIONS: EVERYTHING IN A SESSION, NOT JUST ITS FLIGHTS (2026-10-06,
-  Samuel). /app/sessions lists every session (who, drone, mode, duration,
+  design review). /app/sessions lists every session (who, drone, mode, duration,
   flight count); one session reads like the flight page — summary, sensor
   temperature, height, battery, pressure, where the drone was, zone
   health, raw readings — over the session's OWN vitals (session_samples, one

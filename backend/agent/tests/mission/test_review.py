@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The over-estimate test checks the note's new neutral
+# wording instead of a departed team member's name.
 """The mission report (dronedeck/mission/review.py): every figure exact on a
 hand-built flight, the imperfect flights reported in words, the command line,
 and a simulated mission written through the REAL FlightTrace whose report
@@ -312,7 +315,7 @@ def test_a_flight_longer_than_its_estimate_is_flagged_in_words():
     r = review(plan(), hand_trace(), hand_stamps(), flight_id="f")
     assert r.flown_s > r.estimate_s                          # 31.5 against ~28.3
     assert r.longer_than_estimate
-    assert any("battery" in n and "Samuel" in n for n in r.notes)
+    assert any("battery" in n and "re-checking the planner's estimate" in n for n in r.notes)
     slow_plan = plan(cruise_height_m=H, points=tuple(
         InspectionPoint(p.id, p.x_m, p.y_m, p.z_m, 10.0, p.label) for p in plan().points))
     r = review(slow_plan, hand_trace(), hand_stamps(), flight_id="f")

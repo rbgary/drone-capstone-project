@@ -1,10 +1,13 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
 
 /**
  * Manual's room — drawn on the spot from the two base stations, with the drone
- * in it and the arrow keys round it (2026-10-24, Samuel: "we first detect the
+ * in it and the arrow keys round it (2026-10-24, design review: "we first detect the
  * two base stations, then we draw that room on the spot, and we show the
  * drone's position in that particular room … and forward, backwards, left and
  * right on the drone, so the user can see that before they press Start, and
@@ -170,7 +173,7 @@ function ManualMapBody({ session, telemetry, history, run, fill = false, toolbar
   const heard = useStationsHeard(telemetry);
   const { station, outcome, working, canMeasure, measure } = useMeasure(session, run);
   const live = dronePosition(telemetry);
-  // NEVER DROP THE DRONE (2026-10-24, Samuel: "once the drone begins to fly it
+  // NEVER DROP THE DRONE (2026-10-24, design review: "once the drone begins to fly it
   // goes out of the editor"). Losing the stations in the air took it off the
   // map. Now it stays where it was last placed, in the warning colour, and
   // the page says the position is lost. Forgotten when the radio drops.
@@ -211,7 +214,7 @@ function ManualMapBody({ session, telemetry, history, run, fill = false, toolbar
 
   const layer = layerOf(space);
   const placed = live !== null;
-  // NOT PLACED: SAID UNDER THE MAP, NEVER ON IT (2026-10-24, Samuel, twice:
+  // NOT PLACED: SAID UNDER THE MAP, NEVER ON IT (2026-10-24, design review, twice:
   // a drone-sized compass "outside of the map", then a notice over its corner
   // — "remove this text from the editor, you are just blocking the view").
   // The map stays clear; one line below it names the first stage that fails

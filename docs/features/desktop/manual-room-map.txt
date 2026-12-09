@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc against redesign v3.
 
@@ -25,7 +29,7 @@ STATUS  (Last verified: 2026-10-24)
   desktop    BUILT — the map in Manual's console, Full screen, the notice under it with
              no position, the Base stations vital, station lines in the log,
              "Look again" before barometer flight
-  NOT BUILT  enforcing the green as a fence — shown only (Samuel was asked;
+  NOT BUILT  enforcing the green as a fence — shown only (raised in design review;
              the recommendation was shown only until it has been flown)
   NOT BUILT  flight tuning: no manual flight with both stations heard has been
              read yet (manual-control.txt was locked until 2026-11-04)
@@ -33,7 +37,7 @@ STATUS  (Last verified: 2026-10-24)
 --------------------------------------------------------------------------------
 1. WHAT IT IS
 --------------------------------------------------------------------------------
-Samuel, 2026-10-24: "we first detect the two base stations, then we draw that
+Design review, 2026-10-24: "we first detect the two base stations, then we draw that
 room on the spot, and we show the drone's position in that particular room …
 forward, backwards, left and right on the drone, so that the user can easily
 see that before they press start a flight and as they are flying it."
@@ -41,7 +45,7 @@ see that before they press start a flight and as they are flying it."
 Manual's console, Vitals tab, top to bottom: the attitude indicator, the ROOM,
 the command log. The vitals tail is gone from Manual (the strip on the right
 carries the vitals) and so is the Scene tab — deleted outright, SceneView
-with it (Samuel: "it's of no use"). The map FILLS its pane: drag the dividers
+with it (design review: "it's of no use"). The map FILLS its pane: drag the dividers
 up and down between the attitude indicator, the room and the log, or sideways
 between the console and the controls, and the map grows with them
 (RoomMap `fill`). The room is Auto's own map (auto/plan/RoomMap.tsx) — 2-D or 3-D,
@@ -95,8 +99,8 @@ harness   "Control · Manual, the room from the stations, flying / on the
   same 0.50/0.60 m hysteresis.
 • SHOWN, NOT ENFORCED. The green is where the position can be trusted, not a
   fence; the guard still holds the agent's square (session._fence). Making the
-  manual guard stop at the green changes the safety rules — left for Samuel.
-• NO ROOM PICKER. An earlier plan had one; Samuel: "we are not drawing any
+  manual guard stop at the green changes the safety rules — left for the team.
+• NO ROOM PICKER. An earlier plan had one; design review: "we are not drawing any
   room … just using the auto detection". The room is the stations' reach.
 • STATIONS NOT MEASURED → MEASURE HERE. Manual has no ② Position step, so the
   map offers the same stages and Measure button (StationStages) itself.
@@ -108,7 +112,7 @@ harness   "Control · Manual, the room from the stations, flying / on the
   agent's reason is shown first, "Look again for the base stations" (retry) is
   primary and "Fly on the barometer — I am flying it by eye" secondary.
 
-• THE DRONE IS NEVER DROPPED FROM THE MAP (2026-10-24, Samuel: "once the drone
+• THE DRONE IS NEVER DROPPED FROM THE MAP (2026-10-24, design review: "once the drone
   begins to fly it goes out of the editor"). The 06:38 flight heard both
   stations on the floor and neither from ~0.3 m up (bsReceive 3 → 0, Kalman
   variance 0.0002 → 0.16 in 6 s); the map had no trusted position and took
@@ -117,7 +121,7 @@ harness   "Control · Manual, the room from the stations, flying / on the
   and the small dial shows ↑ against the nose (takeoff frame). WHY the stations
   drop in the air is not known yet — carry the drone up by hand and watch the
   Base stations vital to tell line of sight from the motors.
-• NOT PLACED IS SAID UNDER THE MAP, NEVER ON IT (2026-10-24, Samuel, twice).
+• NOT PLACED IS SAID UNDER THE MAP, NEVER ON IT (2026-10-24, design review, twice).
   A drone-sized compass under the room read as the drone outside it ("it is
   so big and you have put it outside of the map"); the notice that replaced
   it sat over the map's corner and hid it ("remove this text from the

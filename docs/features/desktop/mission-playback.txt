@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Results is now Report, the mission report on top.
 
@@ -122,7 +126,7 @@ In Supabase: telemetry, flight_traces, flight_plans, flights (who, when).
 --------------------------------------------------------------------------------
 3. DECISIONS
 --------------------------------------------------------------------------------
-• PER FLIGHT, THIS LAPTOP FIRST, SUPABASE FOR THE REST (2026-10-11, Samuel).
+• PER FLIGHT, THIS LAPTOP FIRST, SUPABASE FOR THE REST (2026-10-11, design review).
   A flight with files here plays from them — instant, complete, offline, and
   the moment it lands; any other plays from Supabase: a teammate's, and yours
   from another computer or after the files here were deleted. Never "wait
@@ -135,9 +139,9 @@ In Supabase: telemetry, flight_traces, flight_plans, flights (who, when).
   session vitals do (copied from sync/samples.py): written first, sent after,
   a cursor, last in the pass. Past flights are queued once when the updated
   agent starts, so a teammate's old flights appear without a command.
-• ITS OWN PAGE, IN THE SIDEBAR (2026-10-11, Samuel). Playback first shipped
+• ITS OWN PAGE, IN THE SIDEBAR (2026-10-11, design review). Playback first shipped
   inside Sessions (#108, #109: a Play back button, then an "All flights"
-  switch) on my recommendation; Samuel had asked for a page of its own with
+  switch) on my recommendation; design review had asked for a page of its own with
   a sidebar link, and it is that now. The list lives on the Playback page
   only; a session's flights keep a Play back button into the same player.
 • THE MISSION REPORT'S CLOCK. Every time is seconds from the earlier of the
@@ -149,7 +153,7 @@ In Supabase: telemetry, flight_traces, flight_plans, flights (who, when).
 • ONE EVENT PER STRETCH WITHOUT BASE STATIONS, with its length: reception
   flickers on the lab's flights; d985c7a6 held P1 for 4.7 s with none.
 • Capped at an hour (playback.MAX_ROWS); the list at the newest 300.
-• THE FILTERS LAST AS LONG AS THE WINDOW (2026-10-24, Samuel: "what i select
+• THE FILTERS LAST AS LONG AS THE WINDOW (2026-10-24, design review: "what i select
   there should be persistent, unless maybe i close and reopen the app"). Who
   flew it and Both modes live in lib/windowState.ts, not in the list's own
   state — every page is unmounted when the sidebar moves, which reset them on

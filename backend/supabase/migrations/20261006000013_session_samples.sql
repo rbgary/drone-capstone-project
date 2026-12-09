@@ -1,3 +1,7 @@
+-- This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+-- (Claude Opus 5.5, Anthropic, 2026). Comment only: a departed team member's name was removed
+-- from a design note; the SQL is unchanged.
+--
 -- ── session_samples: the whole session's vitals, flying or not ───────────
 --
 -- A flight's telemetry (10 Hz) is recorded only between its motors starting
@@ -5,7 +9,7 @@
 -- session to End session (agent history.py, sessions/<id>/samples.csv) —
 -- battery, temperature, pressure, positioning — and until now that never left
 -- the laptop, so a session with no flight showed nothing on the web. The web
--- app's Sessions tab reads this (2026-10-06, Samuel).
+-- app's Sessions tab reads this (2026-10-06, design review).
 --
 -- Column names mirror public.telemetry wherever they mean the same, so the
 -- flight page's charts, path and raw-readings table read both. `values` keeps

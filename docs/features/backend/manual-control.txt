@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Room mode's keys are worded by the map's F, B, L and R arrows.
 
@@ -13,9 +17,9 @@ MANUAL CONTROL — assisted flying from held keys
 ===============================================
 
 NO LONGER LOCKED (2026-11-04, the team). From 2026-09-30 these files were
-locked to Samuel, after a day of well-meant changes that each lost the drone
+locked to a former member, after a day of well-meant changes that each lost the drone
 in the lab; the lock was a fingerprint test, a CI workflow, CODEOWNERS and a
-CLAUDE.md rule. Samuel left the team and the team removed all four: anyone on
+CLAUDE.md rule. That member left the team and the team removed all four: anyone on
 it may change manual flight. What decides how the keys fly: flight/manual.py,
 flight/keyframe.py, flight/tuning.py, desktop/src/lib/keys.ts and arrows.ts,
 pages/control/ArrowFrame.tsx and App.tsx's keyboard handler. A change to them
@@ -430,7 +434,7 @@ stopped from — so it arrives instead of coasting past. The goal's velocity is
 computed in the room's frame — the frame the arrows move the point in too —
 and added as it is; the heading never bends it.
 
-fly_to(…, speed_m_s) (2026-10-01, Samuel's ask): a mission's own travel speed, refused unless
+fly_to(…, speed_m_s) (2026-10-01, design-review ask): a mission's own travel speed, refused unless
 0 < speed ≤ MOVE_SPEED_M_S; None keeps MOVE_SPEED_M_S. It is the only thing
 that changed in manual.py — nothing the keys do.
 

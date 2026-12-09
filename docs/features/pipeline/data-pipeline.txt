@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the DPP switch removed from the app (every flight processed), no heat-source flights,
 and PIPELINE_VERSION 5 (a finding's peak and sentence_template).
@@ -16,7 +20,7 @@ enhance, no live run) against agent pytest (1 618 passing; the one failure is
 test_recording's chmod check run as root, removed with the camera in Phase 2),
 ruff, mypy, `dronedeck process --fixture`, and the desktop build. 2026-10-11 —
 re-read after rest.py changed for mission playback. Before that:
-2026-10-09 against docs/pipeline-v2 (= experiment/samuel without
+2026-10-09 against docs/pipeline-v2 (= the experiment branch without
 the mission-controller work) — agent pytest 1369, `dronedeck process` on the
 fixture and on real lab flights, the local Supabase stack (owner 10/10,
 results 11/11, notifications 16/16, rls 15/15), the web pages in a browser.

@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """Measuring the base station from the Set up page: two records, motors off.
 
 The solve is estimate_single()'s (tests/test_geometry.py); what is tested here
@@ -157,7 +160,7 @@ class TestTheGreenIsTheStationsReach:
 
 class TestManualSpace:
     """Manual's room: the stations' reach with no room at all (2026-10-24,
-    Samuel: "detect the two base stations, then draw that room on the spot")."""
+    design review: "detect the two base stations, then draw that room on the spot")."""
 
     def test_it_is_the_stations_reach_over_the_flying_area(self, rig):
         from tests.mission.test_coverage import CORNERS

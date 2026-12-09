@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). A session that ends answers its landed run, so "What next?"
 // never comes back in the next session.
@@ -23,7 +26,7 @@
 // above the mission list.
 
 /**
- * The Auto flow, in the order the operator works (2026-10-05, Samuel):
+ * The Auto flow, in the order the operator works (2026-10-05, design review):
  * ① Plan → ② Position → ③ Flyable space → ④ Auto-correct → ⑤ Fly.
  *
  * ① also offers the Hover test above the mission list (HoverTestPanel.tsx,

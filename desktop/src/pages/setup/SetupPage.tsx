@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 16: rounded steps with round badges; no
 // heading of its own inside Drone; step 2 folds to a done row with Check and Commands once
@@ -15,7 +18,7 @@
  * on the screen.
  *
  * Step 2 is the agent's drone_setup.py, RUN IN A TERMINAL — there is no
- * install button (2026-10-24, Samuel: "i dont want people accidentally
+ * install button (2026-10-24, design review: "i dont want people accidentally
  * pressing a button to reinstall a firmware"). It shows lines to copy:
  * install what is missing, reinstall one part (--reinstall), and read only
  * (--check) — this machine's exact command from GET /setup/command. DroneDeck
@@ -99,7 +102,7 @@ export function SetupPage({ session, setup, run, onGo, embedded = false }: {
           <Connect session={session} />
         </Item>
 
-        {/* OPEN WHILE ANYTHING IS MISSING (2026-10-24, Samuel; narrowed in
+        {/* OPEN WHILE ANYTHING IS MISSING (2026-10-24, design review; narrowed in
             redesign v3 page 16, owner). It used to be always open: a header
             "Install or reinstall" only opened the step yet read as an install
             button, and the commands hid behind it. Now, with nothing to
@@ -220,7 +223,7 @@ const REINSTALL: { label: string; parts: string; note: string }[] = [
  * Step 2's body; exported for the layout harness (harness.tsx), which passes
  * `command` because it has no agent to ask.
  *
- * COMMANDS ONLY (2026-10-24, Samuel: "i dont want people accidentally pressing
+ * COMMANDS ONLY (2026-10-24, design review: "i dont want people accidentally pressing
  * a button to reinstall a firmware — they should copy the command and run it
  * in the terminal"). Nothing here writes to the drone: every install and
  * reinstall is a line to copy, run with DroneDeck quit (the radio has one

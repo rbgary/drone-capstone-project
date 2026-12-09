@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). The app opens in Auto: Snapshot.mode defaults to AUTO.
 
@@ -1243,7 +1246,7 @@ class Session:
 
     def manual_space(self) -> Prediction | None:
         """Where the measured base stations reach, with NO room: Manual's map
-        (2026-10-24, Samuel: "detect the two base stations, then draw that room
+        (2026-10-24, design review: "detect the two base stations, then draw that room
         on the spot"). The same prediction as Auto's green (predict), over the
         agent's flying area, from just off the floor to the flight ceiling.
         None with no drone connected or no station measured (② Position)."""
@@ -1330,7 +1333,7 @@ class Session:
     #
     # The drone turns a station's beams into a position only once it knows
     # where the station stands (its geometry, stored on the drone). ONE record,
-    # the drone wherever it sits in the station's view (2026-10-05, Samuel: no
+    # the drone wherever it sits in the station's view (2026-10-05, design review: no
     # walking the drone back and forth): flight/geometry.py estimate_quick,
     # which settles IPPE's mirror by the station standing upright. That spot
     # becomes (0, 0, 0). Motors off, over whichever link is open.
@@ -1549,7 +1552,7 @@ class Session:
     def mission_blockers(self, mission_id: str) -> list[dict[str, str]]:
         """EVERY reason Start would refuse this mission now, in the order Start
         checks them, each with what to do — ⑤ Fly lists them all (2026-10-05,
-        Samuel: say why, never "started" and then nothing). Start refuses on
+        design review: say why, never "started" and then nothing). Start refuses on
         the first, so the two can never disagree."""
         return [b.to_dict() for b in self._mission_blockers(mission_id)]
 

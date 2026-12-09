@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). The over-estimate note no longer names a departed team
+# member; it now says to re-check the planner's estimate (wording only, no logic change).
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
 # parser's own message goes to the log (redesign v3).
@@ -267,7 +270,7 @@ def review(plan: Mission, trace: Sequence[TraceRow] | None, stamps: Sequence[Sta
             result.notes.append(
                 f"The flight took {result.flown_s:.1f} s, longer than the planner's estimate of "
                 f"{estimate:.1f} s. That estimate is the battery budget the session refuses "
-                f"missions by — tell Samuel.")
+                f"missions by — worth re-checking the planner's estimate.")
     return result
 
 

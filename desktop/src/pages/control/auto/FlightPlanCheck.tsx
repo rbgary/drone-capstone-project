@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * Steps ③ FLYABLE SPACE and ④ AUTO-CORRECT of the Auto flow (2026-10-05:
  * ① Plan → ② Position → ③ Flyable space → ④ Auto-correct → ⑤ Fly, in the
@@ -6,7 +9,7 @@
  *   ③ THE GREEN: where the measured base station reaches, over the whole map
  *     (agent session._prediction) — computed, never walked, never a button.
  *     Your room, path and obstacles are drawn over it.
- *   ④ YOUR PLAN, AND THE AUTO-CORRECTED PLAN (2026-10-01, Samuel): the plan
+ *   ④ YOUR PLAN, AND THE AUTO-CORRECTED PLAN (2026-10-01, design review): the plan
  *     as drawn — editable here, the green on its map, points outside it
  *     ringed red — and below it the plan that will fly, corrected by the
  *     agent on its own: moved to start at the drone, points outside the green

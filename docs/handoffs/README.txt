@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member is no longer named as a contact or merger; his finished tickets
+are credited to "former member".
+
 HANDOFFS — work orders for the team
 ===================================
 
@@ -5,7 +9,7 @@ STATUS: READY. The skeleton every ticket builds against is on main (#72,
 2026-09-28; plan: ../plans/2026-09-28-missions-and-pipeline.txt) — start your
 branch from main. UPDATED 2026-09-29 for what landed after it (below, and a
 dated note at the top of each ticket it changes). Where a ticket and the code
-disagree, the code wins — tell Samuel so the ticket is fixed.
+disagree, the code wins — tell the team so the ticket is fixed.
 
 A handoff is one piece of work given to one person, written so they can build
 it on their own and have it fit when it is plugged into the whole.
@@ -45,31 +49,31 @@ THE TICKETS — SPRINT 1
 
   Ticket                          Owner    Stories (planning PDF)     State
   ──────────────────────────────────────────────────────────────────────────────
-  done/mission-controller.txt     Samuel,  3.4, 3.5 (flying half),    built —
-                                  Hannah   autonomous flight — the    Samuel's
-                                           controller                 with #102
+  done/mission-controller.txt     Hannah,  3.4, 3.5 (flying half),    built —
+                                  former   autonomous flight — the    the body
+                                  member   controller                 with #102
                                                                       alongside
-  done/mission-verification.txt   Samuel,  autonomous flight — the    built in
-                                  Yordi    proof: simulated drone,    simulation;
-                                           mission report, lab        lab rungs
+  done/mission-verification.txt   Yordi,   autonomous flight — the    built in
+                                  former   proof: simulated drone,    simulation;
+                                  member   mission report, lab        lab rungs
                                            flights, constants         open
   done/dpp-clean.txt              Kevin,   4.2 — robust@1 replaced    built —
-                                  Samuel   hampel@1 (2026-10-09)      follow-ups
+                                  former   hampel@1 (2026-10-09)      follow-ups
+                                  member                              open
+  done/dpp-classify.txt           Reagan,  4.6 sensors — blocks@1;    sensors
+                                  former   4.4 image model is Reagan's built; 4.4
+                                  member                              open
+  done/mission-planner.txt        former   mission planning; 3.4      built —
+                                  member   (holds ≥ 5 s)              follow-ups
                                                                       open
-  done/dpp-classify.txt           Samuel,  4.6 sensors — blocks@1;    sensors
-                                  Reagan   4.4 image model is Reagan's built; 4.4
+  done/mission-start.txt          former   autonomous flight (the     built —
+                                  member   session's half)            follow-ups
                                                                       open
-  done/mission-planner.txt        Samuel   mission planning; 3.4      built —
-                                           (holds ≥ 5 s)              follow-ups
+  done/dpp-switch.txt             former   4.5 (the trigger, the      built —
+                                  member   results on screen)         follow-ups
                                                                       open
-  done/mission-start.txt          Samuel   autonomous flight (the     built —
-                                           session's half)            follow-ups
-                                                                      open
-  done/dpp-switch.txt             Samuel   4.5 (the trigger, the      built —
-                                           results on screen)         follow-ups
-                                                                      open
-  done/control-layout.txt         Samuel   — (the standing layout     built —
-                                           rule)                      follow-ups
+  done/control-layout.txt         former   — (the standing layout     built —
+                                  member   rule)                      follow-ups
                                                                       open
   done/dpp-contract.txt           every    4.5                        built —
                                   pipeline                            the shared
@@ -143,7 +147,7 @@ RULES THAT APPLY TO EVERY TICKET
   Report pass or fail honestly in the PR, including failing output.
 
 - GIT: work on the branch named in your ticket, and open a pull request to
-  main. Only Samuel can merge into main (a repository rule), so a refused
+  main. Only the repo owner can merge into main (a repository rule), so a refused
   push to main is expected. Commit under your own name. No AI co-author or
   footer lines (CLAUDE.md, "Git").
 
@@ -155,5 +159,5 @@ RULES THAT APPLY TO EVERY TICKET
   measurement next to the constant (CLAUDE.md, flight invariant 1 and "The
   running system is the authority").
 
-- STUCK, OR THE CONTRACT SEEMS WRONG? Tell Samuel before working around it. A
+- STUCK, OR THE CONTRACT SEEMS WRONG? Tell the team before working around it. A
   private workaround breaks when your part is plugged into the whole.

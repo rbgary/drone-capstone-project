@@ -1,6 +1,9 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * Which base stations the drone hears now — for the Stations vital and the
- * command log (2026-10-24, Samuel: "we are able to detect the two base
+ * command log (2026-10-24, design review: "we are able to detect the two base
  * stations" — on screen, before and during a manual flight).
  *
  * FROM THE LIVE STREAM, OVER A WINDOW. lighthouse.bsReceive is one bit per

@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
 # them: Fly, and Drone › Set up & health.
@@ -13,7 +16,7 @@ stage that is not done, in words, with its fix.
 
 One rule for every screen that asks "why is the drone not placed?" — the
 Manual map, the stage list beside it, Auto's ② Position — so they never
-disagree (2026-10-24, Samuel: "make sure the two base stations are properly
+disagree (2026-10-24, design review: "make sure the two base stations are properly
 detected"). In order, because each needs the one before it:
 
   deck       the drone detected its positioning deck at power-on
