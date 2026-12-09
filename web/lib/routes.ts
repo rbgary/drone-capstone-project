@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Team page was removed: its route and its tab in the public navigation are gone.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 /** Route constants, so a path is never spelled twice. */
@@ -9,7 +10,6 @@ export const SETUP = "/setup";
 /** One product's guide. "hardware" is a real page under /setup, never a slug. */
 export const setupPath = (slug: string) => `${SETUP}/${encodeURIComponent(slug)}`;
 export const HARDWARE = "/setup/hardware";
-export const TEAM = "/team";
 
 export const LOGIN = "/login";
 export const AUTH_CALLBACK = "/auth/callback";
@@ -58,7 +58,6 @@ export function isProtectedPath(pathname: string): boolean {
 export const PUBLIC_NAV = [
   { href: HOME, label: "Overview" },
   { href: SETUP, label: "Set Up" },
-  { href: TEAM, label: "Team" },
 ] as const;
 
 export const OPERATOR_NAV = [

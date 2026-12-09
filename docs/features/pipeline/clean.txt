@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 ================================================================================
 CLEAN — robust@1: flag the values a misbehaving sensor or estimator gave, and
 leave a real event alone
@@ -9,7 +13,7 @@ SOURCE: backend/agent/dronedeck/pipeline/stages/clean/robust.py
 --------------------------------------------------------------------------------
 STATUS  (Last verified: 2026-10-09)
 --------------------------------------------------------------------------------
-  agent     BUILT — robust@1 (Samuel) replaced hampel@1 (Kevin, 2026-10-03) on
+  agent     BUILT — robust@1 replaced hampel@1 (Kevin, 2026-10-03) on
             the owner's call, scored against it on the same flights
   NOT BUILT the lab-laptop timing; a re-measure on the hand-warmer flights
             (Kevin's follow-ups: ../../handoffs/sprint-1/done/dpp-clean.txt)

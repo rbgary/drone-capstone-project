@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). DataPipeline.tsx no longer holds the DPP switch; the Hover test is back in ① Plan;
 point labels are placed where they cover nothing (labels.ts); no Forward/front words on the maps.
@@ -53,7 +57,7 @@ STATUS  (Last verified: 2026-09-29)
   layout     BUILT — the flow left, the monitor right (side by side from
              1280 px, stacked below), its own divider; FULL SCREEN for the flow
   room map   BUILT — 2D and 3D (RoomMap), one switch, one selection
-  FIVE STEPS since 2026-10-05 (Samuel: in the order the operator works) —
+  FIVE STEPS since 2026-10-05 (design review: in the order the operator works) —
   ① Plan          BUILT — list (home: Edit on every row, New mission), view,
                   edit (room and path), Close, save, delete, use; end point,
                   reverse direction, start at the drone; above the list,
@@ -366,7 +370,7 @@ desktop/src/lib/agent.ts                           the calls and types
   from-drone; POST /missions/fit while an edit is unsaved) and ③ draws the
   path from it. Points never move with the drone — they mark equipment; only
   points OUTSIDE the flyable space are moved in, each named (floor-plans.txt).
-• ② SHOWS TWO PLANS (2026-10-01, Samuel's ask). TOP: the plan as drawn over
+• ② SHOWS TWO PLANS (2026-10-01, design-review ask). TOP: the plan as drawn over
   the flyable space (green: measured, or predicted with a dashed edge and a
   height slider in 2-D; a see-through volume with its outline at every height
   in 3-D); points outside it ringed red; "Edit the plan here" opens step ①'s
@@ -452,7 +456,7 @@ desktop/src/lib/agent.ts                           the calls and types
   its Control page actions really run, against that fake).
 
 • ② POSITION MEASURES FROM WHERE THE DRONE SITS — ONE PRESS (2026-10-05,
-  Samuel: "no walking the drone back and forth"). Session.measure_station →
+  design review: "no walking the drone back and forth"). Session.measure_station →
   geometry.estimate_quick: one 50-sweep sample, IPPE on the deck's four
   sensors, stored on the drone (it survives a power cycle), the estimator
   restarted from it; that spot becomes (0, 0, 0). IPPE's two answers are
@@ -483,7 +487,7 @@ desktop/src/lib/agent.ts                           the calls and types
   that writes what the drone flies on, and it cannot be checked until the
   deck sees light again. The full solver is `dronedeck geometry` (a 1 m
   step and a few positions) — the refine that exists today.
-• THE BASE STATIONS ARE ON THE MAP, 2-D AND 3-D (2026-10-24, Samuel: "so
+• THE BASE STATIONS ARE ON THE MAP, 2-D AND 3-D (2026-10-24, design review: "so
   that we know where the base station is, both in the real world and in the
   software"). Each measured station is a tripod where the drone has it
   stored (GET /station/poses; plan/stations.ts, every 5 s): its head turned
@@ -519,7 +523,7 @@ desktop/src/lib/agent.ts                           the calls and types
 • THE FLY MAP SHOWS THE AGENT'S AUTO-CORRECTED PLAN (GET …/from-drone every
   2 s before takeoff, kept while flying), not a copy worked out in the page;
   the page's own fromStart (whole path shifted) shows only until it arrives.
-• THE SESSION STARTS IN ⑤ FLY, not its own step (Samuel). A session opened
+• THE SESSION STARTS IN ⑤ FLY, not its own step (design review). A session opened
   before ② sees no position until its checks run again: ② and ⑤ offer
   Check again (Session.retry, allowed while READY).
 

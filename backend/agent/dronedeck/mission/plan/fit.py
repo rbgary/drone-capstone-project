@@ -1,6 +1,9 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """THE PLAN THAT WILL FLY — a mission fitted to the space the drone can fly in.
 
-Samuel (2026-10-01): the plan the operator drew, and below it the plan that
+Design review (2026-10-01): the plan the operator drew, and below it the plan that
 will actually be executed, "relative to the available space". ONE function
 makes the second from the first, and BOTH the Check step's preview and
 Session.run_mission use it — a preview computed anywhere else could show one

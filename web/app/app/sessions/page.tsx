@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, and the list drawn as the desktop app's Flights rows (components/desk/ui.tsx).
 
 import { getRecentSessions } from "@/lib/queries";
@@ -13,7 +16,7 @@ export const metadata = { title: "Sessions" };
 
 /**
  * Every session, newest first — Start session to End session, flying or not.
- * A flight is part of a session; this is the whole of it (2026-10-06, Samuel:
+ * A flight is part of a session; this is the whole of it (2026-10-06, design review:
  * "everything in it, not just flights"). The page per session reads like the
  * flight page, over the session's own one-a-second vitals.
  */

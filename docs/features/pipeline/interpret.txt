@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records a finding's peak and sentence_template (pipeline v5).
 
@@ -16,7 +20,7 @@ SOURCE: backend/agent/dronedeck/pipeline/stages/interpret/findings.py
 --------------------------------------------------------------------------------
 STATUS  (Last verified: 2026-11-15)
 --------------------------------------------------------------------------------
-  agent     BUILT — findings@1 (Samuel); labels@3 kept, for a classifier with
+  agent     BUILT — findings@1; labels@3 kept, for a classifier with
             a label and no events; a session's findings are said for the
             ground
   desktop   BUILT — the findings under the verdicts (DataPipeline.tsx), and an

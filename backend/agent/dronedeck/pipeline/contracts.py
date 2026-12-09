@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Finding has peak and sentence_template (version 5).
 
@@ -238,7 +241,7 @@ class Classifier(Protocol):
                  ctx: FlightContext) -> ClassifyResult: ...
 
 
-# ── stage 3: interpret (Samuel) ──────────────────────────────────────────
+# ── stage 3: interpret (story 4.6) ───────────────────────────────────────
 
 Verdict = Literal["normal", "anomaly", "insufficient_data"]
 Severity = Literal["info", "warning", "critical"]

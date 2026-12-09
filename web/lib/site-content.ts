@@ -1,4 +1,6 @@
-// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, Samuel removed from the site's text.
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Team page's editable text and the home page's team-link label were removed with the page.
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The 12/05 citation below no longer names a departed team member (comment only).
+// This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, a former team member removed from the site's text.
 
 /**
  * The wording of every public page, editable from /admin/pages.
@@ -155,12 +157,7 @@ export const PAGE_SPECS = {
       { type: "text", key: "planLinkLabel", label: "Plan document link label" },
       { type: "text", key: "planFile", label: "Plan document file", hint: "A site path, e.g. /docs/dronedeck-project-management-planning.pdf" },
       { type: "text", key: "teamLine", label: "Line above the footer" },
-      { type: "text", key: "teamLinkLabel", label: "Team link label" },
     ],
-  },
-  team: {
-    key: "team", title: "Team", description: "The heading of the team page.",
-    path: "/team", fields: HEADER_FIELDS,
   },
   "setup-index": {
     key: "setup-index",
@@ -211,7 +208,7 @@ export const PAGE_SPECS = {
 } satisfies Record<string, PageSpec>;
 
 export type PageKey =
-  | "site" | "home" | "team"
+  | "site" | "home"
   | "setup-index" | "setup-desktop" | "setup-web" | "hardware";
 export const PAGE_KEYS = Object.keys(PAGE_SPECS) as PageKey[];
 
@@ -393,13 +390,6 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     teamLine:
       "Built by Hannah Alexander, Reagan Gary, Kevin Loi and Yordanos Tessema, on a " +
       "Crazyflie 2.1 with Lighthouse positioning.",
-    teamLinkLabel: "Meet the team",
-  },
-  team: {
-    eyebrow: "Team 18",
-    title: "The team",
-    intro:
-      "The four people who built DroneDeck.",
   },
   "setup-index": {
     eyebrow: "Set Up",

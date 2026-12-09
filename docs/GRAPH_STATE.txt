@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the STALE pass after PR #9 and PR #10
 (11 docs re-read and re-dated, three lines of drift fixed), and migration 0021 applied.
@@ -19,7 +23,7 @@ re-dated; one drift fixed, floor-plans.txt's ~7 camera frames a hold).
 UNCOMMITTED 1 until the sweep's commit (portfolio.txt + the project seed).
 Earlier: 2026-11-15 on feat/no-camera, Phase 1 — 49 docs, STALE 12; live.txt,
 enhance.txt and scene.txt deleted with their edges, both halves.
-Earlier: 2026-10-25 on experiment/samuel (the CropWatcher -> DroneDeck rename)
+Earlier: 2026-10-25 on the experiment branch (the CropWatcher -> DroneDeck rename)
 — 52 docs. DANGLING 0 · ONE-WAY 0.
 STALE 19: the rename moved backend/agent/cropwatcher/ -> dronedeck/ and renamed
 the env vars, the data folder and the identifiers across the tree, touching the
@@ -118,7 +122,7 @@ WATCH  (5)
             handler (App.tsx, LOCKED) also gets the arrow: a focused console tab
             + an arrow key in Manual flight moves the drone as well as the tab.
             Found while building playback (which uses no Tabs for this reason).
-            Not changed: Tabs serves the Control console; Samuel's call.
+            Not changed: Tabs serves the Control console; the team's call.
 2026-10-10  APPROACHING SIZE: features/missions/mission-controller.txt 257
             lines after the integration. Split section 6 out when next edited.
 2026-10-10  ml/upscaling-eval/ (#103) is outside every gate, like the other

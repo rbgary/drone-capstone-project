@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The example log line no longer shows a hardware address.
 
@@ -176,7 +179,7 @@ export function useSessionNarration(session: Session | null, connected: boolean,
 
 /**
  * The base stations, as the drone hears them — one line when that CHANGES,
- * never ten a second (2026-10-24, Samuel: the command log should show the two
+ * never ten a second (2026-10-24, design review: the command log should show the two
  * stations detected). Over stationsHeard.ts's window, so the sample-to-sample
  * flicker of bsReceive is not news; the stream stopping is the link's line to
  * say, not a station lost.

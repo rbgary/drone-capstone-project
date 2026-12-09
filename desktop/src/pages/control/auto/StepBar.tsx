@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 4: StepList's summary and reason lines wrap.
 // Page 11: no all-caps labels — sentence case at 12 px.
@@ -18,7 +21,7 @@
  *
  * aria-current="step" marks where the operator is (WAI-ARIA 1.2).
  *
- * NEVER SQUEEZED (2026-10-05, Samuel): every label is shown whole. Wide, the
+ * NEVER SQUEEZED (2026-10-05, design review): every label is shown whole. Wide, the
  * steps share the width; narrow, the bar scrolls sideways instead of
  * squashing — the list is never narrower than its own content (min-w-max).
  */

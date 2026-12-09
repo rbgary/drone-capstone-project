@@ -1,11 +1,14 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A departed team member's photo was removed from the team
+# album, the docstring no longer depends on it, and five over-long lines were wrapped (no logic
+# change).
 """Fill the public gallery with albums: the kit, the team, videos and placeholders.
 
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_SERVICE=<secret key> \\
     python backend/supabase/seed/gallery.py
 
-Needs migrations 0007 (images bucket) and 0008 (gallery tables), and the team
-seed (portfolio.py) for Samuel's photo. Uses the SECRET key — developer machine
-only, never commit the key.
+Needs migrations 0007 (images bucket) and 0008 (gallery tables). Uses the SECRET
+key — developer machine only, never commit the key.
 
 Idempotent: albums upsert on slug and their items are replaced, so re-running
 refreshes the albums it owns and leaves every other album alone.
@@ -90,9 +93,8 @@ ALBUMS: list[dict[str, Any]] = [
         "category": "Team",
         "date_label": "2026",
         "items": [
-            {"kind": "image", "storage": "team/samuel-enam-zih.png", "caption": "Samuel Enam Zih",
-             "credit": "CropWatcher team"},
-            *({"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER} for p, c in [
+            *({"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER}
+              for p, c in [
                 ("photo-1581092160607-ee22621dd758", "Working through a build in the lab"),
                 ("photo-1581094488379-6a10d04c0f04", "Reviewing a design on paper"),
                 ("photo-1581091226033-d5c48150dbaa", "Testing hardware together"),
@@ -109,7 +111,8 @@ ALBUMS: list[dict[str, Any]] = [
                    "photos are added.",
         "category": "Flights",
         "date_label": "2026",
-        "items": [{"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER} for p, c in [
+        "items": [{"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER}
+                  for p, c in [
             ("photo-1473968512647-3e447244af8f", "Over the trees"),
             ("photo-1527977966376-1c8408f9f108", "Mid-turn"),
             ("photo-1487219116710-23ffcb172b2b", "Holding a hover"),
@@ -127,7 +130,8 @@ ALBUMS: list[dict[str, Any]] = [
                    "photos until the team's own are added.",
         "category": "Greenhouse",
         "date_label": "2026",
-        "items": [{"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER} for p, c in [
+        "items": [{"kind": "image", "url": unsplash(p), "caption": c, "credit": PLACEHOLDER}
+                  for p, c in [
             ("photo-1623136299195-570a06bdae6b", "Rows under glass"),
             ("photo-1708796705570-33fd29ef67d0", "A long tunnel of greens"),
             ("photo-1591754060004-f91c95f5cf05", "Crops under a steel frame"),
@@ -191,7 +195,8 @@ class Api:
 
 
 def download(url: str) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "dronedeck-seed"})) as r:
+    request = urllib.request.Request(url, headers={"User-Agent": "dronedeck-seed"})
+    with urllib.request.urlopen(request) as r:
         return r.read()
 
 
@@ -236,7 +241,8 @@ def main() -> None:
         )
         album_id = saved[0]["id"]
         api.request("DELETE", f"/rest/v1/gallery_items?album_id=eq.{album_id}")
-        api.request("POST", "/rest/v1/gallery_items", [{**it, "album_id": album_id} for it in items])
+        api.request("POST", "/rest/v1/gallery_items",
+                    [{**it, "album_id": album_id} for it in items])
         print(f"  album  {album['slug']:<20} {len(items)} items")
 
 

@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). PIPELINE_VERSION 5: a finding has its peak and template.
 
@@ -14,7 +17,7 @@ inspection point.
     compose.py     which implementation each stage uses — the one line a
                    stage owner changes to plug in
     runner.py      runs each stage once over the whole flight (contract v3)
-    stages/        clean (Kevin), classify (Reagan), interpret (Samuel)
+    stages/        clean (Kevin), classify (Reagan), interpret
 
 Ports and adapters: the core never knows whether a flight came off this
 laptop's disk or a cloud bucket. A cloud worker later is a new source and a

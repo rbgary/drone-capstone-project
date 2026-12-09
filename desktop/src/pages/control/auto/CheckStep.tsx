@@ -1,6 +1,9 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 /**
  * The first half of ⑤ Fly in the Auto flow: the session and its checks
- * (2026-10-05: moved from its own step ② to Fly, Samuel — the session starts
+ * (2026-10-05: moved from its own step ② to Fly, per design review — the session starts
  * where the flying starts).
  *
  * The same flow Manual runs — start the session, the checks, confirm the area,

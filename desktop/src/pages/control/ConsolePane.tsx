@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3 page 11: no all-caps labels — sentence case at 12 px.
 
@@ -15,7 +18,7 @@
  * One view, still under its strip: the strip carries the stream's status and
  * Full screen. There were two more behind tabs. Scene (the drone in a declared
  * 4 m box) went 2026-10-24 — Manual's room answers it from the base stations
- * (Samuel: "it's of no use"). Camera went 2026-11-15 with the AI deck: the
+ * (design review: "it's of no use"). Camera went 2026-11-15 with the AI deck: the
  * drone carries no camera (docs/features/architecture.txt, DECISIONS).
  *
  * TWO THINGS THE OPERATOR OWNS. A draggable divider between the attitude
@@ -50,7 +53,7 @@ export function ConsolePane({
    *  divider still folds the log right over the map. */
   attitude?: boolean;
   /** Manual: the room map, between the attitude indicator and the command
-   *  log, in place of the vitals tail (ManualMap.tsx — 2026-10-24, Samuel:
+   *  log, in place of the vitals tail (ManualMap.tsx — 2026-10-24, design review:
    *  "remove that vitals, and the bottom should just be the command log …
    *  the 3D, 2D editor should sit right below the gyro display"). The vitals
    *  are in the strip on the right (VitalsNow), so nothing is lost. */

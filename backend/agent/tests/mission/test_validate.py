@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """Every check a mission passes before it can fly — one test per problem, and a
 clean mission with none."""
 
@@ -268,7 +271,7 @@ class TestEndPoint:
 
 class TestFromStart:
     """The drone's position is the start, and the whole path moves with it
-    (2026-10-05, Samuel): the drawn shape is flown from wherever the drone is."""
+    (2026-10-05, design review): the drawn shape is flown from wherever the drone is."""
 
     def test_the_whole_path_moves_with_the_start(self):
         m = mission().from_start((-1.0, -0.4))                 # home (-1, -1): +0.6 in y

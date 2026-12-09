@@ -1,9 +1,10 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The "Meet the team" link was removed with the Team page.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Restyled to look like the desktop app (redesign v3): rounded cards, sentence-case labels, black Inter titles.
 
 import Link from "next/link";
 import { categoryColor } from "@/lib/categories";
 import type { ProjectCard, TeamMemberRow } from "@/lib/queries";
-import { projectPath, TEAM } from "@/lib/routes";
+import { projectPath } from "@/lib/routes";
 import { TeamStack } from "./TeamStack";
 
 /**
@@ -28,7 +29,7 @@ export function TeamSidebar({
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <h2 className="eyebrow">The team</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            No one is listed on this project yet. <Link href={TEAM} className="underline underline-offset-4">Meet the team</Link>.
+            No one is listed on this project yet.
           </p>
         </section>
       ) : (

@@ -1,3 +1,9 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A departed team member's name was replaced with "former
+# member" in every story owner and owner table and in a story's estimate and task text, removed
+# from every project's members list and
+# the member-slug constants, every project's "location" is now "Team 18" (leadership was
+# shared), and the overview's staffing table and its text were removed (content only).
 """Publish the DroneDeck project pages: an overview and one page per part.
 
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_SERVICE=<secret key> \\
@@ -55,8 +61,8 @@ RETIRE = [
 ]
 
 # Team member slugs, as in team_members (checked before anything is written).
-SAMUEL, HANNAH, KEVIN, REAGAN, YORDANOS = (
-    "samuel-enam-zih", "hannah", "kevin", "reagan", "yordanos",
+HANNAH, KEVIN, REAGAN, YORDANOS = (
+    "hannah", "kevin", "reagan", "yordanos",
 )
 
 # ── BlockNote builders (the shape lib/blocknote/render.ts renders) ─────────
@@ -156,7 +162,7 @@ OVERVIEW: dict[str, Any] = {
     "date_label": "Fall 2026",
     "location": "Team 18",
     "cover_image_url": "/projects/dronedeck.webp",
-    "members": [HANNAH, REAGAN, KEVIN, YORDANOS, SAMUEL],
+    "members": [HANNAH, REAGAN, KEVIN, YORDANOS],
     "content": [
         h2("What DroneDeck is"),
         p("DroneDeck is an inspection system built around a Crazyflie 2.1 — a palm-sized "
@@ -209,19 +215,6 @@ OVERVIEW: dict[str, Any] = {
            " — in progress: the test boxes, reference instruments and a hand-warmer fault."),
         p("The team's design document — architecture diagram, component table and interface "
           "sketches — is its own page: ", link("Design Document", "/projects/design-document"), "."),
-        h2("Who does what, and how much time there is"),
-        p("Weeks run Monday to Sunday, from 28 September to 13 December: five two-week sprints, "
-          "a Thanksgiving week and a final week. Everyone works at least 12 hours a week — Kevin "
-          "15 — and Hannah and Reagan 10 in Thanksgiving week."),
-        table(["Person", "Leads", "Hours a week", "Semester total"], [
-            ["Hannah Alexander", "Autonomous flight", "12 (10 at Thanksgiving)", "130"],
-            ["Reagan Gary", "Anomaly detection", "12 (10 at Thanksgiving)", "130"],
-            ["Kevin Loi", "Data collection", "15", "165"],
-            ["Yordanos Tessema", "Documentation", "12", "132"],
-            ["Samuel Zih", "Apps, manual flight and live view", "12", "132"],
-        ]),
-        p("That is 689 person-hours across 41 user stories: 34 in the minimum viable product and "
-          "7 stretch goals. Testing is shared."),
         h2("Where it stands"),
         table(["Stage", "When", "What"], [
             ["Sprint 0 — done", "16–27 Sep", "The apps and the flight software under them; 13 user stories built"],
@@ -257,9 +250,9 @@ APPS: dict[str, Any] = {
                "checks, and a one-command install on macOS, Windows and Linux.",
     "category": "Software",
     "date_label": "Built 16–27 Sep 2026",
-    "location": "Led by Samuel Zih",
+    "location": "Team 18",
     "cover_image_url": "/projects/apps.webp",
-    "members": [SAMUEL, REAGAN],
+    "members": [REAGAN],
     "content": [
         h2("What this part is"),
         p("Everything a person touches: the desktop app on the laptop with the radio, which flies "
@@ -268,19 +261,19 @@ APPS: dict[str, Any] = {
           "pipeline's alerts on the dashboard (it needs Part 4 first), and a stretch goal: "
           "commands in plain English."),
         table(STORY_HEADER, [
-            ["1.1", "Clear, labelled pages in both apps", "MVP", "Samuel", "16 h", "Built"],
-            ["1.2", "One account; only operators see data or fly", "MVP", "Samuel", "2 h", "Built"],
-            ["1.3", "Manual flight with smooth, stable control", "MVP", "Samuel", "12 h", "Built"],
-            ["1.4", "Live sensor readings", "MVP", "Samuel", "6 h", "Built"],
-            ["1.5", "Live camera feed", "MVP", "Samuel", "6 h", "Removed — no camera (15 Nov)"],
-            ["1.6", "Past flights saved and comparable", "MVP", "Samuel", "3 h", "Built"],
-            ["1.7", "Checks before every flight", "MVP", "Samuel", "2 h", "Built"],
-            ["1.8", "Install with one command on any OS", "MVP", "Samuel", "8 h", "Built"],
-            ["1.9", "Flagged equipment highlighted with its alert", "MVP", "Samuel", "12 h", "Planned · Sprint 3"],
-            ["1.10", "Commands in plain English", "Stretch", "Samuel, Reagan", "12 h each", "Planned · Sprint 5"],
+            ["1.1", "Clear, labelled pages in both apps", "MVP", "Former member", "16 h", "Built"],
+            ["1.2", "One account; only operators see data or fly", "MVP", "Former member", "2 h", "Built"],
+            ["1.3", "Manual flight with smooth, stable control", "MVP", "Former member", "12 h", "Built"],
+            ["1.4", "Live sensor readings", "MVP", "Former member", "6 h", "Built"],
+            ["1.5", "Live camera feed", "MVP", "Former member", "6 h", "Removed — no camera (15 Nov)"],
+            ["1.6", "Past flights saved and comparable", "MVP", "Former member", "3 h", "Built"],
+            ["1.7", "Checks before every flight", "MVP", "Former member", "2 h", "Built"],
+            ["1.8", "Install with one command on any OS", "MVP", "Former member", "8 h", "Built"],
+            ["1.9", "Flagged equipment highlighted with its alert", "MVP", "Former member", "12 h", "Planned · Sprint 3"],
+            ["1.10", "Commands in plain English", "Stretch", "Reagan, former member", "12 h each", "Planned · Sprint 5"],
         ]),
         h2("The user stories"),
-        *story("1.1", "Clear, labelled pages", kind="MVP", owner="Samuel", estimate="10 h web + 6 h desktop",
+        *story("1.1", "Clear, labelled pages", kind="MVP", owner="Former member", estimate="10 h web + 6 h desktop",
                status="Built",
                want="As a user, I want web and desktop apps with clear, labelled pages for each feature, "
                     "so that I can find what I need quickly.",
@@ -293,7 +286,7 @@ APPS: dict[str, Any] = {
                       "Tauri v2 with React 19: a collapsible sidebar with the pages, the Auto / Manual mode "
                       "switch and the account. Both share one set of colour tokens, a light and a dark "
                       "theme with a switch that remembers your choice, and the DroneDeck wordmark.")]),
-        *story("1.2", "One account, and access enforced by the database", kind="MVP", owner="Samuel",
+        *story("1.2", "One account, and access enforced by the database", kind="MVP", owner="Former member",
                estimate="1 h + 1 h", status="Built",
                want="As a user, I want to create an account and sign in, so that only authorized members "
                     "of the team can see flight data and fly the drone.",
@@ -307,7 +300,7 @@ APPS: dict[str, Any] = {
                       "test proves the policies hold. The desktop app signs in through the flight agent, which "
                       "then uploads with the operator's own session — never a service key — so the drone's "
                       "uploads obey exactly the same rules a person does.")]),
-        *story("1.3", "Manual flight that holds its position", kind="MVP", owner="Samuel", estimate="12 h",
+        *story("1.3", "Manual flight that holds its position", kind="MVP", owner="Former member", estimate="12 h",
                status="Built — flown 22 Sep",
                want="As an operator, I want to fly the drone within the inspection space manually from my "
                     "laptop with smooth, stable control, so that I can position it and test it by hand.",
@@ -324,7 +317,7 @@ APPS: dict[str, Any] = {
                       "continuously. Let go and it holds the spot. Its first flight held x and y to within "
                       "0.0006–0.017 m through a whole climb. Autonomous flight (Part 2) uses the same "
                       "position estimate, guards and checks.")]),
-        *story("1.4", "Live sensor readings", kind="MVP", owner="Samuel", estimate="3 h desktop + 3 h web",
+        *story("1.4", "Live sensor readings", kind="MVP", owner="Former member", estimate="3 h desktop + 3 h web",
                status="Built",
                want="As an operator, I want to see live sensor readings during a flight, so that I can "
                     "watch the drone and the equipment in real time.",
@@ -335,7 +328,7 @@ APPS: dict[str, Any] = {
                       "the windows, the safety guards, the recorder — so there is one version of the truth. "
                       "The desktop Control page shows the live windows beside the keys; the website's Live "
                       "page shows the same readings.")]),
-        *story("1.5", "The drone's camera, live", kind="MVP", owner="Samuel", estimate="6 h", status="Removed — no camera (15 Nov)",
+        *story("1.5", "The drone's camera, live", kind="MVP", owner="Former member", estimate="6 h", status="Removed — no camera (15 Nov)",
                want="As an operator, I want to see the camera feed live, so that I can see what the drone sees.",
                tasks=[("A Camera tab in the desktop app; the Set Up page installs the camera software on a "
                       "newly connected drone and joins it to the Wi-Fi.")],
@@ -346,7 +339,7 @@ APPS: dict[str, Any] = {
                       "stopped answering on 24 October, and a person with a real camera takes far better "
                       "pictures. The deck is off the drone and the Camera tab is gone; photos are taken by "
                       "hand and uploaded in the desktop app instead.")]),
-        *story("1.6", "Every flight saved, and comparable", kind="MVP", owner="Samuel", estimate="2 h + 1 h",
+        *story("1.6", "Every flight saved, and comparable", kind="MVP", owner="Former member", estimate="2 h + 1 h",
                status="Built",
                want="As an inspector, I want past flight sessions saved and made comparable (e.g., previous "
                     "week, previous month), so that I can spot changes over time and plan machine maintenance.",
@@ -357,7 +350,7 @@ APPS: dict[str, Any] = {
                how=[p("The desktop app keeps every session on the laptop as well, so a flight is readable there "
                       "even before it has been uploaded. Compare keeps each flight's colour in the address, so "
                       "removing one never repaints the others.")]),
-        *story("1.7", "Checks before every flight", kind="MVP", owner="Samuel", estimate="2 h", status="Built",
+        *story("1.7", "Checks before every flight", kind="MVP", owner="Former member", estimate="2 h", status="Built",
                want="As an operator, I want the app to check the drone before every flight, so that it "
                     "never takes off in an unsafe state.",
                tasks=[("Check the drone's identity, telemetry, motors, battery, decks, base stations and "
@@ -368,7 +361,7 @@ APPS: dict[str, Any] = {
                       "judged by the firmware's own verdict, never a voltage we guessed — a guessed threshold "
                       "once refused flights the drone would have allowed. Positioning problems warn instead, "
                       "and flying without positioning needs a second, explicit confirmation.")]),
-        *story("1.8", "One command to install", kind="MVP", owner="Samuel", estimate="8 h", status="Built",
+        *story("1.8", "One command to install", kind="MVP", owner="Former member", estimate="8 h", status="Built",
                want="As a new team member, I want to install the system with one command on Mac, Windows, "
                     "or Linux, so that anyone can run it.",
                tasks=[("Bundle the flight agent inside the desktop app, so no Python set-up is needed, and "
@@ -380,7 +373,7 @@ APPS: dict[str, Any] = {
                       "also what gives an Intel Mac and an Apple-silicon Mac each the right one. CI runs the "
                       "same command on an Apple-silicon Mac, an Intel Mac, Windows and Ubuntu and proves "
                       "sign-in works on each. The steps are in the ", link("setup guide", "/setup/desktop-app"), ".")]),
-        *story("1.9", "Flagged equipment on the dashboard", kind="MVP", owner="Samuel",
+        *story("1.9", "Flagged equipment on the dashboard", kind="MVP", owner="Former member",
                estimate="8 h + 4 h", status="Planned · Sprint 3",
                want="As an inspector, I want flagged equipment (abnormal or needing further inspection) "
                     "highlighted in the app with its alert, so that I can review and follow up.",
@@ -392,7 +385,7 @@ APPS: dict[str, Any] = {
                       "flight, with its reason and the reading behind it. The dashboard's Zones map "
                       "already shades each area by its latest result; flagged points will be marked there and "
                       "listed, newest first, each opening to the evidence.")]),
-        *story("1.10", "Commands in plain English", kind="Stretch", owner="Samuel, Reagan",
+        *story("1.10", "Commands in plain English", kind="Stretch", owner="Reagan, former member",
                estimate="12 h each", status="Planned · Sprint 5",
                want="As an operator, I want to give the system commands in plain English, so that I do not "
                     "need to learn the interface.",
@@ -420,9 +413,9 @@ FLIGHT: dict[str, Any] = {
                "and route planner are built; the first autonomous flights are Sprint 1.",
     "category": "Systems",
     "date_label": "Sprint 1 → Sprint 5",
-    "location": "Led by Hannah Alexander",
+    "location": "Team 18",
     "cover_image_url": "/projects/autonomous-flight.webp",
-    "members": [HANNAH, SAMUEL, YORDANOS, KEVIN, REAGAN],
+    "members": [HANNAH, YORDANOS, KEVIN, REAGAN],
     "content": [
         h2("What this part is"),
         p("An inspection is only repeatable if the drone flies the same route the same way every "
@@ -431,12 +424,12 @@ FLIGHT: dict[str, Any] = {
           "a fence it cannot leave. It is built on the same machinery as manual flight (Part 1): the "
           "same position estimate, the same safety guards, the same pre-flight checks."),
         table(STORY_HEADER, [
-            ["2.1", "Take off, hover, land by itself", "MVP", "Samuel, Hannah", "4 h each", "Sprint 1"],
-            ["2.2", "Hold position and height steadily", "MVP", "Samuel, Hannah", "10 h + 5 h", "Sprint 1"],
-            ["2.3", "A virtual fence", "MVP", "Samuel", "3 h", "Built"],
-            ["2.4", "Point A to Point B by itself", "MVP", "Samuel, Hannah", "14 h + 8 h", "Sprint 1"],
-            ["2.5", "Plan a route of inspection points", "MVP", "Samuel, Reagan, Kevin", "15 h", "Planner built · pickup Sprint 3"],
-            ["2.6", "Return to base when the mission ends", "MVP", "Hannah, Samuel", "6 h each", "Sprint 2"],
+            ["2.1", "Take off, hover, land by itself", "MVP", "Hannah, former member", "4 h each", "Sprint 1"],
+            ["2.2", "Hold position and height steadily", "MVP", "Hannah, former member", "10 h + 5 h", "Sprint 1"],
+            ["2.3", "A virtual fence", "MVP", "Former member", "3 h", "Built"],
+            ["2.4", "Point A to Point B by itself", "MVP", "Hannah, former member", "14 h + 8 h", "Sprint 1"],
+            ["2.5", "Plan a route of inspection points", "MVP", "Reagan, Kevin, former member", "15 h", "Planner built · pickup Sprint 3"],
+            ["2.6", "Return to base when the mission ends", "MVP", "Hannah, former member", "6 h each", "Sprint 2"],
             ["2.7", "Return to base on low battery", "Stretch", "Hannah, Yordanos", "24 h + 20 h", "Sprint 4"],
             ["2.8", "Avoid walls, people and equipment", "Stretch", "Kevin", "30 h", "Sprint 5"],
         ]),
@@ -450,7 +443,7 @@ FLIGHT: dict[str, Any] = {
           "this room. Measuring it is the first task of Sprint 1."),
         img("/projects/autonomous-flight.webp", "Position control is the difference between hovering and wandering. (Stock photograph.)"),
         h2("The user stories"),
-        *story("2.1", "Take off, hover and land by itself", kind="MVP", owner="Samuel, Hannah",
+        *story("2.1", "Take off, hover and land by itself", kind="MVP", owner="Hannah, former member",
                estimate="2 h each, twice", status="Sprint 1 — code built, not yet flown on position",
                want="As an operator, I want the drone to take off, hover at a set height and land by itself, "
                     "so that a mission can start and end without anyone piloting it.",
@@ -467,8 +460,8 @@ FLIGHT: dict[str, Any] = {
                       "take-off command and never spins a motor; and ", b("wait for the position estimate to "
                       "settle"), " rather than a fixed pause — an early reading once put the take-off target "
                       "0.14 m below the floor.")]),
-        *story("2.2", "Hold position and height steadily", kind="MVP", owner="Samuel, Hannah",
-               estimate="10 h (Samuel) + 5 h (Hannah)", status="Sprint 1",
+        *story("2.2", "Hold position and height steadily", kind="MVP", owner="Hannah, former member",
+               estimate="10 h (former member) + 5 h (Hannah)", status="Sprint 1",
                want="As an operator, I want the drone to hold its position and height steadily indoors, so "
                     "that every reading and image is taken from the same spot.",
                tasks=["Confirm the Lighthouse deck is detected; measure the base-station geometry; confirm the position estimate settles."],
@@ -482,7 +475,7 @@ FLIGHT: dict[str, Any] = {
                     p("One more rule: the Lighthouse's zero is ", b("not"), " the floor — measured floor level "
                       "ranged from 0.85 to 1.40 m in the same room. Height is always measured from the floor "
                       "captured at take-off.")]),
-        *story("2.3", "A virtual fence", kind="MVP", owner="Samuel", estimate="3 h", status="Built",
+        *story("2.3", "A virtual fence", kind="MVP", owner="Former member", estimate="3 h", status="Built",
                want="As an operator, I want a programmed virtual fence around the flight area, so that the "
                     "drone can never leave the safe space.",
                tasks=["A geofence of ±2.0 m and a 1.0 m ceiling, checked every 0.1 s in flight; a breach lands the drone."],
@@ -492,7 +485,7 @@ FLIGHT: dict[str, Any] = {
                       "height error, stale telemetry and the battery — each a verdict with an action and a "
                       "reason. Routes are checked against the fence, and against a map of known obstacles, "
                       "before a motor spins.")]),
-        *story("2.4", "Point A to Point B by itself", kind="MVP", owner="Samuel, Hannah",
+        *story("2.4", "Point A to Point B by itself", kind="MVP", owner="Hannah, former member",
                estimate="7 h + 4 h, twice", status="Sprint 1",
                want="As an operator, I want the drone to fly a predefined inspection route from one marked "
                     "point of interest to another by itself, so that it can reach a piece of equipment to inspect.",
@@ -503,7 +496,7 @@ FLIGHT: dict[str, Any] = {
                how=[p("How we will do it: the agent already has a waypoint model and a go-to command. The work "
                       "is flying it on the Lighthouse, measuring arrival error from the trace, and repeating "
                       "until three consecutive runs pass.")]),
-        *story("2.5", "Plan a route of inspection points", kind="MVP", owner="Samuel, Reagan, Kevin",
+        *story("2.5", "Plan a route of inspection points", kind="MVP", owner="Reagan, Kevin, former member",
                estimate="5 h + 10 h", status="Planner built · pickup Sprint 3",
                want="As an operator, I want to plan an inspection route by picking the points of interest "
                     "in order, so that the drone visits every piece of equipment.",
@@ -516,7 +509,7 @@ FLIGHT: dict[str, Any] = {
                       "rather than trusting what the browser sent, and validates it."),
                     p("To build: the agent claiming a queued route. The database function that hands a route to "
                       "exactly one agent exists; nothing calls it yet. Routes start from the desktop app until then.")]),
-        *story("2.6", "Return to base when the mission ends", kind="MVP", owner="Hannah, Samuel",
+        *story("2.6", "Return to base when the mission ends", kind="MVP", owner="Hannah, former member",
                estimate="6 h each", status="Sprint 2",
                want="As an operator, I want the drone to return to base and land safely when the mission "
                     "ends, so that it is ready for the next run.",
@@ -565,9 +558,9 @@ DATA: dict[str, Any] = {
                "point, and tagging every reading with the point it belongs to.",
     "category": "Sensing",
     "date_label": "Built 16–27 Sep · Sprint 2",
-    "location": "Led by Kevin Loi",
+    "location": "Team 18",
     "cover_image_url": "/projects/data-collection.webp",
-    "members": [KEVIN, SAMUEL],
+    "members": [KEVIN],
     "content": [
         h2("What this part is"),
         p("An inspection is only as good as what it records. This part is what the drone measures, "
@@ -575,15 +568,15 @@ DATA: dict[str, Any] = {
           "ever being lost. The recording and upload are built; what remains is making the drone "
           "record the same way at every inspection point, and labelling each reading with that point."),
         table(STORY_HEADER, [
-            ["3.1", "Temperature and pressure through every flight", "MVP", "Samuel", "2 h", "Built"],
-            ["3.2", "Greyscale images from the camera", "MVP", "Samuel", "2 h", "Removed — no camera (15 Nov)"],
-            ["3.3", "Data sent off the drone and stored safely", "MVP", "Samuel", "2 h", "Built"],
+            ["3.1", "Temperature and pressure through every flight", "MVP", "Former member", "2 h", "Built"],
+            ["3.2", "Greyscale images from the camera", "MVP", "Former member", "2 h", "Removed — no camera (15 Nov)"],
+            ["3.3", "Data sent off the drone and stored safely", "MVP", "Former member", "2 h", "Built"],
             ["3.4", "Capture at each inspection point", "MVP", "Kevin", "16 h", "Sprint 2"],
-            ["3.5", "Every reading tagged with time and point", "MVP", "Samuel, Kevin", "3 h + 6 h", "Time built · point ID Sprint 2"],
+            ["3.5", "Every reading tagged with time and point", "MVP", "Kevin, former member", "3 h + 6 h", "Time built · point ID Sprint 2"],
         ]),
         img("/projects/data-collection.webp", "Sensors, wired and read. (Stock photograph.)"),
         h2("The user stories"),
-        *story("3.1", "Temperature and pressure through every flight", kind="MVP", owner="Samuel",
+        *story("3.1", "Temperature and pressure through every flight", kind="MVP", owner="Former member",
                estimate="2 h", status="Built",
                want="As an inspector, I want temperature and pressure recorded at inspection points "
                     "throughout every flight, so that I can see the conditions around each piece of equipment.",
@@ -594,7 +587,7 @@ DATA: dict[str, Any] = {
                       "the previous team's tuned values — and both raw and corrected are stored. Distances are "
                       "metres internally everywhere; the temperature is stored in the unit the operator chose, "
                       "with the unit recorded in the row.")]),
-        *story("3.2", "Greyscale images from the drone's camera", kind="MVP", owner="Samuel", estimate="2 h",
+        *story("3.2", "Greyscale images from the drone's camera", kind="MVP", owner="Former member", estimate="2 h",
                status="Removed — no camera (15 Nov)",
                want="As an inspector, I want greyscale images of inspected equipment from the drone's camera, "
                     "so that equipment can be checked visually.",
@@ -604,7 +597,7 @@ DATA: dict[str, Any] = {
                how=[p("Removed on 15 November with the camera (story 1.5). The frames already uploaded are "
                       "kept in storage but no longer shown; equipment is checked visually from photos a "
                       "person takes and uploads, each attached to a session and, optionally, an inspection point.")]),
-        *story("3.3", "Data sent off the drone and stored safely", kind="MVP", owner="Samuel", estimate="2 h",
+        *story("3.3", "Data sent off the drone and stored safely", kind="MVP", owner="Former member", estimate="2 h",
                status="Built",
                want="As an inspector, I want the collected data wirelessly sent off the drone to an external "
                     "program during or immediately after flight, and then stored safely so that nothing is "
@@ -627,11 +620,11 @@ DATA: dict[str, Any] = {
                     p("Changed on 15 November: the plan also asked for at least 10 camera frames per point. "
                       "The drone carries no camera now, so the capture is the readings; the pictures of each "
                       "point are photos taken by hand and uploaded against it.")]),
-        *story("3.5", "Every reading tagged with its time and point", kind="MVP", owner="Samuel, Kevin",
+        *story("3.5", "Every reading tagged with its time and point", kind="MVP", owner="Kevin, former member",
                estimate="3 h + 6 h", status="Time and position built · point ID Sprint 2",
                want="As an inspector, I want every collected reading and image tagged with a timestamp and "
                     "associated inspection point ID, so that I know exactly where and when it was taken.",
-               tasks=["Record the timestamp and drone position with every reading (Samuel).",
+               tasks=["Record the timestamp and drone position with every reading (former member).",
                       "Add the inspection point's ID while the drone holds there (Kevin)."],
                accept=["Every reading carries a timestamp and the drone's position.",
                        "Every reading captured at a point carries that point's unique ID."],
@@ -656,9 +649,9 @@ ANOMALY: dict[str, Any] = {
                "data, data cleaning and the first classifier start in Sprint 1.",
     "category": "Data",
     "date_label": "Sprint 1 → Sprint 5",
-    "location": "Led by Reagan Gary",
+    "location": "Team 18",
     "cover_image_url": "/projects/data-processing.webp",
-    "members": [REAGAN, KEVIN, HANNAH, YORDANOS, SAMUEL],
+    "members": [REAGAN, KEVIN, HANNAH, YORDANOS],
     "content": [
         h2("What this part is"),
         p("This is where a recording becomes a finding. Every flight's readings go through "
@@ -676,9 +669,9 @@ ANOMALY: dict[str, Any] = {
             ["4.4", "An image classifier: faulty or not", "MVP", "Reagan", "12 h", "Sprint 1"],
             ["4.5", "One pipeline per flight", "MVP", "Kevin, Reagan", "10 h each", "Sprint 2"],
             ["4.6", "Readings against normal limits, with alerts", "MVP", "Kevin, Reagan", "4 h + 14 h", "Sprint 2"],
-            ["4.7", "Change against a baseline image", "Stretch", "Reagan, Kevin, Samuel", "14 h each", "Sprint 4"],
-            ["4.8", "Images, readings and history together", "Stretch", "Reagan, Samuel", "12 h each", "Sprint 5"],
-            ["4.9", "Anomalies flagged during the flight", "Stretch", "Samuel, Reagan, Kevin", "12 + 12 + 15 h", "Removed — processed after landing (15 Nov)"],
+            ["4.7", "Change against a baseline image", "Stretch", "Reagan, Kevin, former member", "14 h each", "Sprint 4"],
+            ["4.8", "Images, readings and history together", "Stretch", "Reagan, former member", "12 h each", "Sprint 5"],
+            ["4.9", "Anomalies flagged during the flight", "Stretch", "Reagan, Kevin, former member", "12 + 12 + 15 h", "Removed — processed after landing (15 Nov)"],
             ["4.10", "A second, closer pass over a flagged point", "Stretch", "Yordanos, Hannah", "10 h + 12 h", "Sprint 5"],
         ]),
         h2("The pipeline, end to end"),
@@ -741,19 +734,19 @@ ANOMALY: dict[str, Any] = {
                        "heated with a hand warmer is flagged; an unheated box is not.")],
                how=[p("The hand-warmer test is Part 6's: a known fault, made on purpose, checked against a "
                       "thermometer beside the box.")]),
-        *story("4.7", "Change against a baseline image", kind="Stretch", owner="Reagan, Kevin, Samuel",
+        *story("4.7", "Change against a baseline image", kind="Stretch", owner="Reagan, Kevin, former member",
                estimate="14 h each", status="Sprint 4",
                want="As an inspector, I want visual changes in captured images flagged against a baseline "
                     "reference image, so that a change in the equipment is noticed even without a trained fault class.",
                tasks=["Store a baseline image per inspection point and compare each new image against it."],
                accept=["A visible change to a box is flagged; the same box unchanged is not."], how=[]),
-        *story("4.8", "Images, readings and history together", kind="Stretch", owner="Reagan, Samuel",
+        *story("4.8", "Images, readings and history together", kind="Stretch", owner="Reagan, former member",
                estimate="12 h each", status="Sprint 5",
                want="As an inspector, I want the model to use images and sensor data together, plus the "
                     "equipment's history, so that its verdicts are more reliable.",
                tasks=["Combine the image and sensor models with past readings for the same equipment."],
                accept=["The combined model is at least as accurate as either model alone on the test set."], how=[]),
-        *story("4.9", "Anomalies flagged during the flight", kind="Stretch", owner="Samuel, Reagan, Kevin",
+        *story("4.9", "Anomalies flagged during the flight", kind="Stretch", owner="Reagan, Kevin, former member",
                estimate="12 h + 12 h + 15 h", status="Removed — processed after landing (15 Nov)",
                want="As an operator, I want anomalies flagged during the flight, not after it, so that the "
                     "mission can react right away.",
@@ -787,9 +780,9 @@ DOCS: dict[str, Any] = {
                "and a record of every decision and problem kept each sprint.",
     "category": "Documentation",
     "date_label": "Every sprint",
-    "location": "Led by Yordanos Tessema",
+    "location": "Team 18",
     "cover_image_url": "/projects/documentation.webp",
-    "members": [YORDANOS, HANNAH, SAMUEL],
+    "members": [YORDANOS, HANNAH],
     "content": [
         h2("What this part is"),
         p("The test of this part is simple: someone outside the team picks up the guides and runs a "
@@ -797,7 +790,7 @@ DOCS: dict[str, Any] = {
           "waypoints for a new space — and a running record explains how the system got the way it is."),
         table(STORY_HEADER, [
             ["5.1", "Decisions, changes and problems recorded", "MVP", "Yordanos", "2 h each sprint", "Every sprint"],
-            ["5.2", "Setup instructions", "MVP", "Samuel, Yordanos, Hannah", "6 h each", "Desktop guide live · Sprint 2"],
+            ["5.2", "Setup instructions", "MVP", "Yordanos, Hannah, former member", "6 h each", "Desktop guide live · Sprint 2"],
             ["5.3", "Operating instructions", "MVP", "Yordanos, Hannah", "14 h each", "Sprint 3"],
             ["5.4", "A marker and waypoint scheme", "MVP", "Yordanos, Hannah", "10 h each", "Sprint 4"],
         ]),
@@ -810,7 +803,7 @@ DOCS: dict[str, Any] = {
                how=[p("There is a lot to draw from: the code repository carries a document per feature, and a "
                       "flight log of every lab session — what was flown, what it measured, and what changed "
                       "because of it.")]),
-        *story("5.2", "Setup instructions", kind="MVP", owner="Samuel, Yordanos, Hannah", estimate="6 h each",
+        *story("5.2", "Setup instructions", kind="MVP", owner="Yordanos, Hannah, former member", estimate="6 h each",
                status="Desktop guide live · rest Sprint 2",
                want="As a user, I want set-up and operating instructions for the mini-drone system, so that I "
                     "can prepare the drone for a mission.",
@@ -851,9 +844,9 @@ TESTING: dict[str, Any] = {
                "abnormal temperature, and a thermometer and barometer to confirm what the drone measured.",
     "category": "Testing",
     "date_label": "Sprint 1 → Sprint 3",
-    "location": "Shared — Hannah, Yordanos, Samuel",
+    "location": "Team 18",
     "cover_image_url": "/projects/testing.webp",
-    "members": [HANNAH, YORDANOS, SAMUEL],
+    "members": [HANNAH, YORDANOS],
     "content": [
         h2("What this part is"),
         p("A detector is only trustworthy if it has caught a fault you know is there. This part builds "
@@ -863,7 +856,7 @@ TESTING: dict[str, Any] = {
             ["6.1", "Simulated equipment, and a definition of faulty", "MVP", "Hannah, Yordanos", "5 h + 10 h; 1 h each", "Sprint 1"],
             ["6.2", "Independent thermometer and barometer readings", "MVP", "Hannah, Yordanos", "3 h + 6 h", "Sprint 1"],
             ["6.3", "Abnormal temperatures on purpose", "MVP", "Hannah, Yordanos", "12 h + 16 h", "Sprint 2–3"],
-            ["6.4", "The drone ready for flight and data collection", "MVP", "Samuel", "4 h", "Built"],
+            ["6.4", "The drone ready for flight and data collection", "MVP", "Former member", "4 h", "Built"],
         ]),
         h2("The user stories"),
         *story("6.1", "Simulated equipment, and a definition of faulty", kind="MVP", owner="Hannah, Yordanos",
@@ -890,7 +883,7 @@ TESTING: dict[str, Any] = {
                tasks=["Simulate abnormal temperature readings with a hand warmer."],
                accept=["The drone's reading near the heated box differs from the unheated one by a measurable amount."],
                how=[p("This is the fault Part 4's alert (4.6) must catch, and Part 4's real-time stretch goal (4.9) catch in flight.")]),
-        *story("6.4", "The drone ready for flight and data collection", kind="MVP", owner="Samuel",
+        *story("6.4", "The drone ready for flight and data collection", kind="MVP", owner="Former member",
                estimate="4 h", status="Built",
                want="As a contributor, I want the drone confirmed ready for flight and data collection, so "
                     "that test time is not wasted.",

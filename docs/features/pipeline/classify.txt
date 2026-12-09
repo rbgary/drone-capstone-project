@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 ================================================================================
 CLASSIFY — blocks@1: the stretches of a flight where temperature or pressure
 departs from what was expected
@@ -12,7 +16,7 @@ SOURCE: backend/agent/dronedeck/pipeline/stages/classify/blocks.py
 --------------------------------------------------------------------------------
 STATUS  (Last verified: 2026-11-15)
 --------------------------------------------------------------------------------
-  agent     BUILT for the sensors — blocks@1 (Samuel), its block-finding now
+  agent     BUILT for the sensors — blocks@1, its block-finding now
             run on a Tuning (the flight's constants by default); ground@1 for a
             session on the ground (session.txt). Neither labels frames any
             more (contract v3, 2026-11-15: no camera, scene@1 removed)

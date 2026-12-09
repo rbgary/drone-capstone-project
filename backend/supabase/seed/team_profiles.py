@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). A departed team member's profile and the docstring
+# sentence about his website were removed, and two over-long lines were wrapped (no logic change).
 """Give every team member a page: /team/<slug>.
 
 Run against a project that has migration 0010, after portfolio.py has created
@@ -25,7 +28,7 @@ roles around in the admin so they match who actually did what. Deliberately NOT
 invented, because they would be
 claims about a real person that outlive this seed: employers, schools,
 qualifications, locations, email addresses, and links to accounts that might
-belong to a stranger. Samuel's website is the one real link, because he gave it.
+belong to a stranger.
 
 Photos are stock images from Unsplash (free under the Unsplash Licence),
 captioned as placeholders exactly as the gallery seed does it, and copied into
@@ -169,31 +172,6 @@ PEOPLE: list[dict[str, Any]] = [
         "photos": [("code", "Working through the upload path"),
                    ("greenhouse", "The kind of room CropWatcher is built for")],
     },
-    {
-        "full_name": "Samuel Enam Zih",
-        "role": "Flight agent and apps",
-        "headline": "Builds the flight agent, the desktop app and this website.",
-        "current_work": "Keeping the drone steady in manual flight — eased climbs, a height "
-                        "hold that does not bounce, and a 10 Hz trace of every flight so the "
-                        "next problem can be read rather than guessed at.",
-        "about": "Samuel works on the software between the person and the drone: the agent that "
-                 "owns the radio, the desktop app that flies it, and the site you are reading. "
-                 "The constraint the whole system is shaped around is that the Crazyradio is a "
-                 "USB dongle — only the laptop it is plugged into can command the drone, so no "
-                 "cloud service ever touches it.\n\n"
-                 "Most of the interesting work has been the unglamorous kind: a zero-thrust "
-                 "setpoint that has to be sent before the motors will obey, a barometer "
-                 "estimate too noisy to differentiate, and a lot of CSV files.",
-        "links": [{"label": "Website", "url": "https://samuelzih.savorar.com/"}],
-        "hobbies": [
-            ("Reading", "Non-fiction, a chapter at a time, usually about how something was "
-             "built and what went wrong first.", "books"),
-            ("Photography", "Documenting the build — most of the hardware photos in the gallery "
-             "are from these sessions.", "camera"),
-        ],
-        "photos": [("code", "Writing the manual control loop"),
-                   ("drone", "The drone holding a hover")],
-    },
 ]
 
 CURRENT_WORK = (
@@ -288,14 +266,16 @@ def main() -> None:
         name = urllib.parse.quote(person["full_name"])
         found = api.request("GET", f"/rest/v1/team_members?full_name=eq.{name}&select=id,slug")
         if not found:
-            print(f"  skipped  {person['full_name']} — not on the team yet (run portfolio.py first)")
+            print(f"  skipped  {person['full_name']} — not on the team yet "
+                  "(run portfolio.py first)")
             continue
         profile = profile_for(person, images)
         # An edited slug is somebody's live URL. Never move it.
         if found[0].get("slug"):
             profile.pop("slug")
         api.request("PATCH", f"/rest/v1/team_members?id=eq.{found[0]['id']}", profile)
-        print(f"  profile  {person['full_name']:<20} /team/{found[0].get('slug') or profile['slug']}")
+        slug = found[0].get("slug") or profile["slug"]
+        print(f"  profile  {person['full_name']:<20} /team/{slug}")
 
 
 if __name__ == "__main__":

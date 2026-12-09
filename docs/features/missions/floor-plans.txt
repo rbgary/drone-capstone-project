@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #10; nothing in it changed.
 
@@ -80,7 +84,7 @@ desktop/src/pages/control/auto/FlightPlanCheck.tsx    ② the two plans, the sur
   shape (what it cannot show — a cabinet shading part of the room — the
   walked edge does).
 • THE GREEN IS THE STATIONS' PREDICTED REACH, COMPUTED, NEVER WALKED
-  (2026-10-05, Samuel: no walking the drone about). Until then it was
+  (2026-10-05, design review: no walking the drone about). Until then it was
   "shown to guide the walk, never flown on", and it was computed INSIDE the
   room's fence, so it came out as the room's own box. Now Session._prediction
   computes it over the WHOLE MAP (the agent's ±2 m flying area) in the
@@ -121,7 +125,7 @@ desktop/src/pages/control/auto/FlightPlanCheck.tsx    ② the two plans, the sur
   MAP (the agent's default ±2 m area — validate.py outer_bound) ⊃ the
   geofence ⊃ obstacles, home, points and every LEG between them. The editor
   clamps every typed or dragged dimension to it.
-• THE PLAN IS THE OPERATOR'S; THE GREEN NEVER EDITS IT (2026-10-05, Samuel:
+• THE PLAN IS THE OPERATOR'S; THE GREEN NEVER EDITS IT (2026-10-05, design review:
   "the flyable space is not my architecture"). Until then the room's map WAS
   the measured coverage, so a survey saved from a drifting estimate (-100 m
   to +100 m) became a 102 m room map, put the fence 99 m out and refused the
@@ -146,7 +150,7 @@ desktop/src/pages/control/auto/FlightPlanCheck.tsx    ② the two plans, the sur
   NOT held to the flying rules (validate checks flown_points only). It must
   name one of the mission's points ("end_point" error otherwise), and it wins
   over return_to_start (Mission.returns_home). Older missions read as None.
-• ONE SPEED PER MISSION (speed_m_s, 2026-10-01, Samuel: "an autonomous
+• ONE SPEED PER MISSION (speed_m_s, 2026-10-01, design review: "an autonomous
   flight must be extra steady"): Steady 0.10, Normal 0.15 or Brisk 0.20 m/s
   (SPEED_PRESETS_M_S); anything else is refused. Never a range: every change
   of speed is a lean, and leaning is what makes a hold unsteady. Brisk is
@@ -156,7 +160,7 @@ desktop/src/pages/control/auto/FlightPlanCheck.tsx    ② the two plans, the sur
   controller hands it to fly_to(…, speed_m_s). The editor: "Speed between
   points".
 • A POINT OR LEG MAY PASS OVER AN OBSTACLE WITH A HEIGHT (2026-10-01,
-  Samuel: "above the airspace of an object if it is not too close"). Until
+  design review: "above the airspace of an object if it is not too close"). Until
   then every obstacle was floor to ceiling. Now (obstacles.py clears,
   clears_leg): clear BESIDE it by the clearance, OR — when it has a height —
   at least height + clearance up. A leg is judged at its LOWER end (heights

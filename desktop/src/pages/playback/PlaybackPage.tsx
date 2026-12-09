@@ -1,9 +1,12 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+// from design-rationale notes (dates and reasons kept); no code change.
 // This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: shorter text — intros and notes that repeated
 // a label or button removed, explanations cut to a line.
 
 /**
- * PLAYBACK — its own page, in the sidebar (2026-10-11, Samuel: "make it have
+ * PLAYBACK — its own page, in the sidebar (2026-10-11, design review: "make it have
  * its own page … put it at the sidebar … click there, see all the flights,
  * select one and play it back").
  *

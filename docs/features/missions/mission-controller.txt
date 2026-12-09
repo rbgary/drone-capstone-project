@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #10 and PR #9; nothing in it changed.
 
@@ -12,7 +16,7 @@ is no longer locked, so the motor-lock finding can now be worked on.
 ================================================================================
 THE MISSION CONTROLLER — how a saved mission is flown
 Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against flight/manual.py, session.py and cli.py after PR #10 and PR #9: every graceful stop hands priority back (_stop_and_release), as FOUND, NOT FIXED's first entry says; the emergency stop still latches; mission_blockers, mission and mission-report unchanged. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against backend/agent/dronedeck/cli.py (mission, mission-report unchanged by the camera removal). Before that, 2026-10-11 — re-read after .github/workflows/agent-tests.yml changed for mission playback; it runs this doc's tests in CI, as section 6 says. Before that:
-2026-10-10 against integrate/public (experiment/samuel with
+2026-10-10 against integrate/public (the experiment branch with
 #101, #102, #103 merged) — tests/mission/ and the whole agent suite: 1438
 passed; review.py's planned time and what_happened re-read against the code.
 No radio: the hardware gates were not run.
@@ -27,7 +31,7 @@ STATUS  (Last verified: 2026-09-28)
              fence to the guard, the plan flown kept, events to the app
   stamping   BUILT — point_id on every telemetry row (and frames.csv rows until
              the camera was removed, 2026-11-15)
-  controller BUILT — Samuel's body, built to THE SPEC, BUILT = True; on
+  controller BUILT — the body, built to THE SPEC, BUILT = True; on
              main since 2026-10-10 (#104, with Hannah's #102 merged alongside;
              section 6; ../../handoffs/sprint-1/done/mission-controller.txt).
   proof      BUILT IN SIMULATION — the simulated drone, the scenarios, the
@@ -98,7 +102,7 @@ backend/supabase/migrations/20260928000012_telemetry_point_id.sql
   home, or refused"). The owner's ask: a saved mission is flown later, from
   wherever the drone was set down, and the drone is the start. The session
   applies Mission.from_start(position): THE WHOLE PATH MOVES WITH THE START
-  (2026-10-05, Samuel — until then the start moved and the points stayed,
+  (2026-10-05, design review — until then the start moved and the points stayed,
   "tied to equipment"; but the room was never measured on the floor and
   (0, 0, 0) is wherever the drone sat when the station was measured, so a
   drawn absolute position named no real place). Every point shifts by
@@ -166,9 +170,9 @@ consumed-by       ../desktop/mission-playback.txt
                   recorded flight played back
 
 --------------------------------------------------------------------------------
-6. SAMUEL'S BUILD OF BOTH TICKETS — on main since 2026-10-10
+6. THE BUILD OF BOTH TICKETS — on main since 2026-10-10
 --------------------------------------------------------------------------------
-Built on experiment/samuel (2026-09-30) and landed by integrate/public, which
+Built on the experiment branch (2026-09-30) and landed by integrate/public, which
 also merged the team's PRs for the same tickets — one implementation, never
 two (../../PROJECT_PROFILE.txt, SHIP "experiments"). Both tickets are
 rewritten and in done/.
@@ -218,14 +222,14 @@ DECISIONS
   (the terminal) writes no trace and no plan flown, and records under the
   flight id "cli" — the report says so and exits non-zero. Fly the lab rungs
   from the app.
-• THE EVENTS' WORDS ARE THE OPERATOR'S COMMENTARY (2026-10-01, Samuel's
+• THE EVENTS' WORDS ARE THE OPERATOR'S COMMENTARY (2026-10-01, design-review
   ask): the session puts each event's detail in the Command log, so each
   says what comes next — "P1 complete — flying to P2", "P3 reached — the
   last point", "…; landing now" / "…; returning to the start", "Returning
   over the start, then landing". Words only: THE SPEC's kinds and order are
   unchanged, and it has no event where a landing after a return begins, so
   RETURNING announces it. test_mission_sim.py pins the words.
-• THE MISSION'S SPEED (2026-10-01, with PR #93 merged into experiment/samuel):
+• THE MISSION'S SPEED (2026-10-01, with PR #93 merged into the experiment branch):
   each leg is flown with fly_to(…, speed_m_s=the mission's Steady/Normal/
   Brisk), and T8's timeout is the leg at THAT speed + TRANSIT_MARGIN_S — a
   Steady mission is not timed out as if Brisk. test_controller and
@@ -240,7 +244,7 @@ DECISIONS
   _find_csv, _find_session), the trace beside the CSV, the plan flown in the
   session's missions/ folder.
 
-FOUND, NOT FIXED — outside both tickets; Samuel's call
+FOUND, NOT FIXED — outside both tickets; the team's call
 • WHAT LOCKS THE DRONE AFTER A LANDING — EXPLAINED AND FIXED 2026-11-20,
   and flown the same day: mission a9ac115d (session 2214d12f) landed 542 ->
   526, no lock (../backend/manual-control.txt). It was the lone stop setpoint at the end of the
@@ -252,7 +256,7 @@ FOUND, NOT FIXED — outside both tickets; Samuel's call
   manual system declared "landed" at z 0.055 m with thrust ~47 600 and motor
   m1 ~59 900 — still 5.5 cm up, motors high — then cut them, and within six
   minutes supervisor.info read LOCKED. The landing is flight/manual.py's,
-  which was locked to Samuel then, so it was reported here, not changed: the
+  which was locked then, so it was reported here, not changed: the
   mission path now refuses and names the lock instead of flying blind. (That
   lock was removed 2026-11-04 — ../backend/manual-control.txt.) 2026-11-20
   measured it: every mission landing read 542, then 580 about 2 s after the
@@ -266,7 +270,7 @@ FOUND, NOT FIXED — outside both tickets; Samuel's call
   height moves at CLIMB_RATE_M_S (0.15 m/s). A 0.7 m climb at Brisk
   (0.20 m/s) takes ~4.7 s against 3.5 s + TRANSIT_MARGIN_S — the margin
   absorbs it. The report now plans legs the planner's way (DECISIONS), so
-  the report and T8 differ here; #101 raised it. Samuel's call.
+  the report and T8 differ here; #101 raised it. The team's call.
   Mission.estimated_duration_s already takes the longer of the two.
 • Mission.estimated_duration_s(settle_s=1.0) is a copy of SETTLE_S.
 • In simulation (lag 0.5 s, a guess) the test room's 3-point mission flies

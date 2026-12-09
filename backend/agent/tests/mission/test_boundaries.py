@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """The lines between the parts, held by tests rather than by good intentions.
 
 - mission/plan never imports the flight code: a plan is drawn, checked and
@@ -5,7 +8,7 @@
 - The manual flight system satisfies MissionFlight, the only surface the
   mission controller may use.
 - The mission controller is built, so the session arms a mission and hands the
-  real controller the armed manual flight system (experiment/samuel: this was
+  real controller the armed manual flight system (the experiment branch: this was
   "the skeleton refuses to start" until the body was built).
 """
 

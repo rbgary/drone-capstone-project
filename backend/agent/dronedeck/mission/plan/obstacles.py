@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A file that could not be read says so in plain words; the
 # parser's own message goes to the log (redesign v3).
@@ -14,7 +17,7 @@ clearance. The drone is never allowed to touch an obstacle's outline, and not
 to come within the clearance of it either.
 
 A POINT OR A LEG MAY PASS OVER AN OBSTACLE WITH A HEIGHT (2026-10-01,
-Samuel: "I should be able to put it above the airspace of an object if it is
+design review: "I should be able to put it above the airspace of an object if it is
 not too close"). An obstacle may carry its height above the floor
 (`height_m`); None means floor to ceiling — every room saved before heights
 existed, and any obstacle whose height nobody entered: unknown is unsafe. A

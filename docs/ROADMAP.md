@@ -1,4 +1,7 @@
+<!-- This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Adds a one-line note that this is a historical record; the record itself is unchanged. -->
 # Roadmap
+
+> Historical record: names reflect the team at the time; one member has since left.
 
 100 stages from empty repo to demo. Tick them off as they land.
 

@@ -1,8 +1,11 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 """`dronedeck setup` — put the drone's software on it from a terminal.
 
 The Set up page's engine (drone_setup.DroneSetup), run as a command: the same
 check and the same parts in the same order. The Set up page shows this command to copy rather
-than an Install button (2026-10-24, Samuel: "put it in a command — which the
+than an Install button (2026-10-24, design review: "put it in a command — which the
 user can run and get the firmware on the drone"), so an install is something
 you watch run, with every step printed, not a button whose progress hides in
 a page.

@@ -1,3 +1,7 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
+lines (dates and reasons kept); documentation only.
+
 GALLERY — albums of photos and videos
 =====================================
 
@@ -27,7 +31,7 @@ Albums seeded 2026-09-17:
 
   The kit             Hardware    10 real photos of the kit (web/public/hardware)
   Flight videos       Videos      3 real Crazyflie videos, Bitcraze's channel
-  The team            Team        Samuel's photo + 6 placeholder photos
+  The team            Team        6 placeholder photos
   Drones in flight    Flights     8 placeholder photos
   In the greenhouse   Greenhouse  7 placeholder photos
 

@@ -1,3 +1,8 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Adds a one-line note that this is a historical record; the record itself is unchanged.
+
+Historical record: names reflect the team at the time; one member has since left.
+
 This file was created on 11/4/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It collects the open needs the code and docs record
 for stable flight, take-off, directional changes and landing with two base stations.

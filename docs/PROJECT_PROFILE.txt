@@ -1,3 +1,8 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). A departed team member's name, address and private repo were removed; the retired
+private-experiments workflow is marked RETIRED, the commit-identity note now matches CLAUDE.md,
+and the Vercel project serving the site is recorded as confirmed.
+
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records agent-tests on three machines.
 
@@ -21,7 +26,7 @@ REPOS  (the docs hub is the repo holding docs/)
   drone-capstone  <- docs hub, and the ONLY repo in this project (a monorepo)
     path       the repository root (github.com/rbgary/drone-capstone-project, public)
     mainline   main, landed by pull request. The "main: owner only" ruleset
-               (id 23996708) was set on the OLD repo (samsmoak/drone-capstone);
+               (id 23996708) was set on the OLD repo (a former member's account);
                UNVERIFIED on rbgary/drone-capstone-project since the move.
     committers the team, each as themselves (since 2026-11-04; 5 identities in
                the last 200 commits). Kevin: KL1LK <klcomics1@vt.edu>. Earlier
@@ -95,9 +100,9 @@ SHIP
   identity     each teammate commits as themselves (their own git config) —
                Kevin as KL1LK <klcomics1@vt.edu>, and opens PRs from a GitHub
                compare link (no gh CLI). Never under a former member's identity.
-               CLAUDE.md's "Commit as samsmoaky@gmail.com" is the owner's own
-               rule from before the move; flagged to the team 2026-11-19, not
-               changed here.
+               CLAUDE.md's old rule to commit under a former member's address
+               was replaced by "commit as yourself" (CLAUDE.md, "Git"); flagged
+               to the team 2026-11-19.
   attribution  NONE in commits or PR descriptions — no Claude co-author or
                footer lines (CLAUDE.md "Git"). This overrides any tool default.
                AI assistance is credited in a citation comment at the top of
@@ -111,30 +116,18 @@ SHIP
                backend/agent/ also runs agent-tests (ruff, mypy, pytest with
                the mission simulator) on Linux, Windows and an Intel Mac
                (2026-11-29). Wait for both before merging.
-  experiments  PRIVATE, in a second repo (owner, 2026-10-05): this repo is
-               public and GitHub cannot hide a branch from readers, so
-               experiment/* lives in samsmoak/drone-capstone-lab (private,
-               the same history), remote `lab`. THE WORKFLOW (owner,
-               2026-10-09): every feature on ITS OWN BRANCH, started from
-               public main (origin/main) — or from the branch it needs,
-               stacked and published after it; pushed to `lab` only; merged
-               into experiment/samuel — the HOLISTIC branch, where
-               everything runs together — with a merge commit (--no-ff),
-               never a squash, never a commit made on experiment/samuel
-               itself. When it works, the SAME branch is pushed to `origin`
-               and landed by PR as above — no cherry-picking; its doc edits
-               go in the same PR. Everything stays in `lab` too. Merge
-               origin/main into experiment/samuel regularly (teammates' code
-               and docs). Never push experiment/* to origin. A cloud session
-               needs the Claude GitHub app granted the lab repo.
-               One implementation, never two: an experiment that replaces a
-               teammate's ticket rewrites that ticket in the PR that lands it.
+  experiments  RETIRED. Until the repo moved (2026-11-04), experiments lived in a
+               former member's private repo, which this fork cannot reach.
+               Every change is now a short branch in this repo, landed on
+               main by pull request (mainline, above). One implementation,
+               never two: an experiment that replaces a teammate's ticket
+               rewrites that ticket in the PR that lands it.
   deploy       web: Vercel, Root Directory = web (never give the agent a FastAPI
                entrypoint). The site is https://drone-capstone-project.vercel.app
-               (PR #6, 2026-11-19). WHICH Vercel project serves it is
-               UNVERIFIED since the repo moved: until then the address was
-               served by the LAB project (dronedeck-lab, experiment/samuel,
-               since 2026-10-25), and PR #6 changed only the address. desktop: nothing is published —
+               (PR #6, 2026-11-19), served by Vercel project drone-capstone-project
+               (team drone-capstone), which deploys main: confirmed 2026-12-09
+               from Vercel's deployment status on 1a25400 (PR #20). Before the
+               repo moved, a former member's lab project served it. desktop: nothing is published —
                every machine builds its own from main with
                `node scripts/install.mjs`; CI only proves it builds
                (features/development/releases.txt).

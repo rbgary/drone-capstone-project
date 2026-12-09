@@ -1,3 +1,6 @@
+# This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+# (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
+# from design-rationale notes (dates and reasons kept); no code change.
 # This file was modified on 12/04/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Each gauge photo carries its lights reading (ok,
 # danger or unknown) for the app.
@@ -1333,7 +1336,7 @@ def setup_check() -> dict:
     return agent.setup.state()
 
 
-# NO INSTALL ROUTE (2026-10-24, Samuel: no button may write firmware — "they
+# NO INSTALL ROUTE (2026-10-24, design review: no button may write firmware — "they
 # should copy the command and run it in the terminal"). POST /setup/install
 # was removed so nothing in the app, or anything holding its token, can flash
 # the drone: installing is `dronedeck setup`, run with DroneDeck quit

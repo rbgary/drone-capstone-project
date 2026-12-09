@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The footer's "Meet the team" link was removed with the Team page; the "Built by" line stays.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 import { PROSE_COLUMN, SITE_CONTAINER } from "@/lib/layout";
@@ -6,7 +7,7 @@ import Link from "next/link";
 import { PartCards, StatusTag } from "@/components/site/PartCards";
 import { Wordmark } from "@/components/site/Wordmark";
 import { getPageContent } from "@/lib/queries";
-import { OPERATOR_HOME, TEAM, projectPath } from "@/lib/routes";
+import { OPERATOR_HOME, projectPath } from "@/lib/routes";
 import { items, text } from "@/lib/site-content";
 
 export const metadata = {
@@ -160,8 +161,7 @@ export default async function LandingPage() {
 
       <section className="mt-16 border-t border-[var(--border)] pt-8">
         <p className="text-sm text-[var(--muted)]">
-          {text(home, "teamLine")}{" "}
-          <Link href={TEAM} className="underline underline-offset-4">{text(home, "teamLinkLabel")}</Link>.
+          {text(home, "teamLine")}
         </p>
       </section>
     </main>
