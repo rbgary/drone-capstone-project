@@ -17,6 +17,7 @@ Feature docs are plain `.txt`, grouped by the surface they describe.
 |---|---|
 | [features/architecture-at-a-glance.txt](features/architecture-at-a-glance.txt) | **The short version**: components, tech, connections, the numbers. One screen |
 | [features/architecture.txt](features/architecture.txt) | The long version: the flows end to end, the layers, the decisions, and which arrows are designed but not wired |
+| [system-design.png](system-design.png) | **The picture**: every component in its layer, and what crosses each arrow (`.svg` beside it is the editable source) |
 
 ## Backend — the flight agent (`backend/agent/`)
 
