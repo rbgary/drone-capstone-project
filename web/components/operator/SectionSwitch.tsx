@@ -1,9 +1,10 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Fly section no longer offers Manual: browser manual flight never connected (manual flight is the desktop app's).
 // This file was created on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The grey switch at the top of a tab's pages, as the
 // desktop app's Segmented switch (Flights: Sessions · All flights).
 
 import Link from "next/link";
-import { COMPARE, FLIGHTS, LIVE, MANUAL, SESSIONS } from "@/lib/routes";
+import { COMPARE, FLIGHTS, LIVE, SESSIONS } from "@/lib/routes";
 
 /**
  * One sidebar tab holds several web pages (nav-items.ts); this switches
@@ -12,7 +13,11 @@ import { COMPARE, FLIGHTS, LIVE, MANUAL, SESSIONS } from "@/lib/routes";
  * shared link still opens the right one.
  */
 const SECTIONS = {
-  fly: { label: "Fly", views: [{ href: LIVE, label: "Live" }, { href: MANUAL, label: "Manual" }] },
+  // Manual was hidden 2026-12-09: app/app/manual connects to the agent's /ws/manual, which the
+  // agent does not serve (it serves /ws/live), so it could never connect; manual flight is the
+  // desktop app's. /app/manual redirects to Live (next.config.ts). With more time to test, restore
+  // { href: MANUAL, label: "Manual" } here once the agent serves /ws/manual.
+  fly: { label: "Fly", views: [{ href: LIVE, label: "Live" }] },
   flights: {
     label: "Flights",
     views: [{ href: FLIGHTS, label: "All flights" }, { href: SESSIONS, label: "Sessions" }, { href: COMPARE, label: "Compare" }],

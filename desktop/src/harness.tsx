@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). Sample data only: the made-up operator is now operator@example.com /
+// "Sample Operator" instead of a former team member's details. This preview page is not part of the installed app.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). A fault verdict for the mission report (?verdict=waiting|ok).
 // (Claude Opus 5.5, Anthropic, 2026). DronePage takes its view from the sidebar; a Shell frame can highlight its page;
@@ -75,7 +78,7 @@ import "./styles.css";
 const session: Session = {
   state: "checks_failed",
   mode: "manual",
-  operator: { id: "a0afd4e8", email: "zebachsmoak@gmail.com", name: null },
+  operator: { id: "a0afd4e8", email: "operator@example.com", name: null },
   drone: { hardware_id: "cf-4a3b2c1d0e9f8a7b", battery_v: 3.82, endurance_s: 420 },
   session_id: "3f1c",
   activity: null,
@@ -298,7 +301,7 @@ const sampleFlights: FlightList = {
   flights: [
     { id: "f1", session_id: "s1", started_at: "2026-10-11T14:31:24+00:00", ended_at: "2026-10-11T14:32:06+00:00",
       mode: "auto", program: "mission:m-long@r12 — Weekly thermal sweep of pumps, valves and the compressor manifold",
-      outcome: "done", abort_reason: null, operator_email: "zebachsmoak@gmail.com", operator_name: null,
+      outcome: "done", abort_reason: null, operator_email: "operator@example.com", operator_name: null,
       has_plan: true, on_this_computer: true, in_supabase: false, source: "this_computer", upload: "uploading" },
     { id: "f2", session_id: "s2", started_at: "2026-10-10T10:02:00+00:00", ended_at: "2026-10-10T10:02:40+00:00",
       mode: "auto", program: "mission:m1@r3", outcome: "aborted", abort_reason: "lighthouse_lost_in_flight",
@@ -356,7 +359,7 @@ const sampleOwed: GaugeOwed[] = [
 /** Redesign v3: three sessions on this computer, so Flights › Sessions, one
  *  session and one flight are measured without an agent. Worst-case names. */
 const sampleSessions: SessionRecord[] = [
-  { id: "s-2214d12f", operator_id: "u1", operator_email: "zebachsmoak@gmail.com", operator_name: "Zebach Smoak",
+  { id: "s-2214d12f", operator_id: "u1", operator_email: "operator@example.com", operator_name: "Sample Operator",
     drone_hardware_id: "cf-4a3b2c1d0e9f8a7b", mode: "auto", modes: ["auto"], assisted: true,
     started_at: "2026-11-29T20:52:00+00:00", ended_at: "2026-11-29T21:08:40+00:00", end_reason: "operator", duration_s: 1000,
     flights: [
@@ -724,12 +727,12 @@ createRoot(document.getElementById("root")!).render(
           <FlightsPage view="sessions" onView={() => {}} refreshKey="h" mode="auto" sessionId="s-2214d12f" onSelectSession={() => {}} />
         </Shell>
         <Shell label="Flights · one flight">
-          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak"
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Sample Operator"
                       session={sessionShown} run={runHere} onBack={() => {}} />
         </Shell>
         {/* Page 15: the same flight on its Replay tab. */}
         <Shell label="Flights · one flight, replay">
-          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Zebach Smoak" startView="replay" startAt={33}
+          <FlightPage flight={sampleSessions[0].flights[0]} title={sampleMission.name} sessionId="s-2214d12f" operator="Sample Operator" startView="replay" startAt={33}
                       session={sessionShown} run={runHere} onBack={() => {}} />
         </Shell>
       </>

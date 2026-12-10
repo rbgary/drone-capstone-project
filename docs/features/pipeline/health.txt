@@ -1,3 +1,6 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Records that the website does not show the verdict yet, and the order to add it with more time. Migrations 0024 and 0025 are now applied to the hosted project.
+
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the desktop mission report and the unsaved verdict.
 
@@ -23,11 +26,22 @@ STATUS  (Last verified: 2026-12-05)
   agent     BUILT — assess(findings, gauge_rows, analysed=) -> HealthVerdict, a pure function
   agent     BUILT — `dronedeck health`, to try it by hand (section 6); runs by itself
             when a flight's data is all up (section 7); GET/POST /health/flights/{id}
-  supabase  BUILT, NOT APPLIED — public.flight_health, migration 20261201000024:
-            the owner applies it (`cd backend && supabase db push --remote`); until
-            then the agent logs "apply migration ..." and carries on
+  supabase  BUILT, APPLIED 2026-12-09 — public.flight_health, migration 20261201000024,
+            on the hosted project (supabase/data-model.txt). Not yet seen: a real
+            flight's verdict arriving there
   agent     BUILT, ON SYNTHETIC DATA — a learned model runs beside the rules (section 8)
-  supabase  BUILT, NOT APPLIED — migration 20261202000025 adds its columns to flight_health
+  supabase  BUILT, APPLIED 2026-12-09 — migration 20261202000025 adds its columns to flight_health
+  web       NOT BUILT — no website page reads flight_health; the combined verdict is shown
+            only in the desktop app's mission report. The website's Results shows the sensor
+            pipeline (a verdict per point, findings), not the photos.
+            WITH MORE TIME (2026-12-09, deferred past the final submission so nothing
+            untested reached graders): 1. apply 20261201000024/25 to the hosted project
+            (done 2026-12-09) and confirm one real flight's verdict uploads; 2. backfill
+            past flights (POST /health/flights/{id}/run, forced, on the laptop that holds
+            each flight); 3. add a web view of flight_health (a query in web/lib/queries.ts,
+            the verdict and its reasons on the flight and Results pages); 4. only then
+            `dronedeck process --all`, after snapshotting the laptop's data folder and the
+            three results tables — it overwrites results and has no undo.
   desktop   BUILT (2026-12-05) — the mission report, the first tab of each flight
             (Flights › session › flight › Report; pages/flights/MissionReport.tsx):
             progress, the verdict, the five checks (each "from the drone" or "from

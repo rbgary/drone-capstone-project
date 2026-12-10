@@ -1,3 +1,6 @@
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Adds the fault verdict on the web to DESIGNED BUT NOT WIRED. The hosted database now has every migration through 0027.
+
 ARCHITECTURE AT A GLANCE — components, tech, connections
 ========================================================
 
@@ -104,7 +107,13 @@ DESIGNED BUT NOT WIRED
                           (pipeline/data-pipeline.txt). NOT wired: the photo
                           classifier (story 4.4, over photos taken by hand).
                           The hosted database has every migration (through
-                          0021, applied 2026-11-26)
+                          0027, applied 2026-12-09; supabase/data-model.txt)
+
+  Fault verdict on web    the agent computes one verdict per flight from the
+                          sensors, gauges and lights (pipeline/health.txt) and the
+                          desktop mission report shows it; no website page reads
+                          flight_health yet (2026-12-09). The order to add it is in
+                          health.txt, STATUS.
 
   Web-queued missions     queued_missions() / claim_mission() exist and are
                           never called; Auto runs from the desktop app only

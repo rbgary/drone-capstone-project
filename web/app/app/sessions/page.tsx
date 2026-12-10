@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Shows up to 500 sessions (was 50), so the whole log appears.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
 // from design-rationale notes (dates and reasons kept); no code change.
@@ -21,7 +22,8 @@ export const metadata = { title: "Sessions" };
  * flight page, over the session's own one-a-second vitals.
  */
 export default async function SessionsPage() {
-  const sessions = await getRecentSessions(50);
+  // 500 since 2026-12-09 (was 50); getRecentSessions batches its flight lookup to allow it.
+  const sessions = await getRecentSessions(500);
 
   if (sessions.length === 0) {
     return (

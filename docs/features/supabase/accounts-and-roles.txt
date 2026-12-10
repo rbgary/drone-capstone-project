@@ -1,4 +1,7 @@
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). Records that new accounts default to the viewer role.
+
+This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
 lines (dates and reasons kept), and a former member's account address was removed;
 documentation only.
@@ -42,7 +45,10 @@ ROLES
   viewer     read-only
 
 profiles.role is what RLS reads. The handle_new_user trigger creates the profile
-row on sign-up; the role is set on that row afterwards.
+row on sign-up; the role is set on that row afterwards. NEW ACCOUNTS ARE VIEWERS
+(2026-12-09, migration 20261209000027): sign-up is open on the hosted project, and
+the old default, operator, let anyone who signed up write data. Make an operator
+by hand, as below. The shared read-only grader account is a viewer.
 
 
 CREATING AN OPERATOR

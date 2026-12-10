@@ -1,3 +1,5 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
+// (Claude Opus 5.5, Anthropic, 2026). The "Continue with Google" button was removed: Google sign-in is not enabled.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The password field has an eye button to show what was typed.
 
@@ -62,21 +64,11 @@ export function LoginForm({ next }: { next?: string }) {
     router.refresh();
   }
 
-  async function signInWithGoogle() {
-    setPending(true);
-    setError(null);
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
-      },
-    });
-    if (authError) {
-      setError("Could not start Google sign-in. Try email and password.");
-      setPending(false);
-    }
-  }
+  // Google sign-in was removed 2026-12-09: the provider is not enabled on the Supabase
+  // project, so the button only ever showed an error. With more time to test, it can come
+  // back once Google is switched on in Supabase and its redirect URL is registered
+  // (docs/features/supabase/accounts-and-roles.txt). It used signInWithOAuth({ provider:
+  // "google" }) with redirectTo `${origin}/auth/callback?next=…`; app/auth/callback stays.
 
   return (
     <div className="mt-8">
@@ -128,20 +120,6 @@ export function LoginForm({ next }: { next?: string }) {
         </button>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-[var(--muted)]">
-        <span className="h-px flex-1 bg-[var(--border)]" />
-        or
-        <span className="h-px flex-1 bg-[var(--border)]" />
-      </div>
-
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        disabled={pending}
-        className="min-h-11 w-full rounded-lg border border-[var(--border)] font-medium disabled:opacity-60"
-      >
-        Continue with Google
-      </button>
     </div>
   );
 }
