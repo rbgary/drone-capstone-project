@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The dashboard card says sign-in needs a DroneDeck account.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 /**
@@ -84,7 +85,7 @@ export const PRODUCTS: Product[] = [
     category: "web",
     runsOn: "Anywhere — it is a website",
     points: [
-      "Nothing to install: sign in and open the dashboard.",
+      "Nothing to install: sign in with a DroneDeck account and open the dashboard.",
       "Run it locally against the same Supabase project when you are changing it.",
       "Deployed from the main branch, with the root directory set to web/.",
     ],
