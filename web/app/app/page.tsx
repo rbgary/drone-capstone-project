@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Removed the "Recent flights" tile, which always showed the number of flights loaded (5).
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, as in the desktop app: "the agent" and Supabase are not named on screen.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The latest temperature in the reader's unit, with a °C/°F toggle.
@@ -76,8 +77,9 @@ export default async function DashboardPage() {
       </Panel>
 
       <Panel title="Overview" action={<ButtonLink href={FLIGHTS}>See all flights</ButtonLink>}>
+        {/* "Recent flights" was removed 2026-12-09: it counted the 5 flights this page loads,
+            so it always read 5. With more time to test, a real total (a count query) could return. */}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Stat label="Recent flights" value={summary.flightCount} digits={0} hint="The last few recorded" />
           <Stat label="Readings in the last flight" value={summary.sampleCount} digits={0} />
         </div>
       </Panel>

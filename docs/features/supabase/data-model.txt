@@ -1,6 +1,6 @@
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
-lines (dates and reasons kept); documentation only.
+lines (dates and reasons kept); documentation only. Records that migrations 0024–0027 were applied to the hosted project.
 
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records that the room temperature's unit is required, and
@@ -112,6 +112,14 @@ profile matches. Since the accounts' move was never verified (above), the
 flights the update would touch were checked first for an owner with no
 profile (0), so no flight lost who ran it. Any later migration that updates
 sessions or flights re-stamps them the same way: run that check first.
+
+ON THE HOSTED PROJECT (tmswmgwomoabvftdreeb): 0024, 0025 and 0026 were applied
+2026-12-09 by hand in the SQL Editor, in order, then `notify pgrst, 'reload schema'`;
+a read-only check found flight_health's five ml_ columns and pipeline_findings' peak and
+sentence_template. 0027 (profiles.role default 'viewer') was run there the same day
+before its file was committed. The SQL Editor does not write Supabase's migration
+history, so `supabase db push` would offer 0024–0027 again: all four are idempotent
+(if not exists / drop policy if exists / set default), so re-running is harmless.
 
 Applied to the old hosted project (fuwojlqpavvfgmqardfo) through 0019 (this line
 said 0017 until 2026-10-11 — drift: 0018 was already live). 0015–0017

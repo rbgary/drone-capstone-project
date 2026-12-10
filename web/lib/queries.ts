@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). getRecentSessions looks up flight counts 100 sessions at a time and each drone once, so the Sessions page can list 500.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). getFindingsByIds, for notifications said in the reader's unit.
@@ -199,14 +200,21 @@ export const getRecentSessions = cache(async (limit = 50): Promise<SessionSummar
   if (error) failed(error, "sessions");
   if (sessions.length === 0) return [];
   const ids = sessions.map((s) => s.id);
-  const [flights, drones] = await Promise.all([
-    supabase.from("flights").select("session_id").in("session_id", ids),
-    supabase.from("drones").select("id, name")
-      .in("id", sessions.map((s) => s.drone_id).filter((x): x is string => !!x)),
+  // Ids travel in the request's URL, so they go 100 at a time (500 would be ~18 KB of URL),
+  // and each drone id once (2026-12-09, when the Sessions page went from 50 to 500).
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += 100) batches.push(ids.slice(i, i + 100));
+  const droneIds = [...new Set(sessions.map((s) => s.drone_id).filter((x): x is string => !!x))];
+  const [flightBatches, drones] = await Promise.all([
+    Promise.all(batches.map((batch) => supabase.from("flights").select("session_id").in("session_id", batch))),
+    supabase.from("drones").select("id, name").in("id", droneIds),
   ]);
-  if (flights.error) failed(flights.error, "session flights");
+  const flightsError = flightBatches.find((r) => r.error)?.error;
+  if (flightsError) failed(flightsError, "session flights");
   const counts = new Map<string, number>();
-  for (const f of flights.data) if (f.session_id) counts.set(f.session_id, (counts.get(f.session_id) ?? 0) + 1);
+  for (const f of flightBatches.flatMap((r) => r.data ?? [])) {
+    if (f.session_id) counts.set(f.session_id, (counts.get(f.session_id) ?? 0) + 1);
+  }
   const what = new Map((drones.data ?? []).map((d) => [d.id, d.name]));
   return sessions.map((s) => ({
     ...s,

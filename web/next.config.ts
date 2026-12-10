@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /app/manual redirects to Live: browser manual flight never connected.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /projects/<slug> now redirects to the home page; the project write-ups are retired.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). /team and /team/<slug> now redirect to the home page, since the Team page was removed.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
@@ -34,6 +35,9 @@ const nextConfig: NextConfig = {
     return [
       // The Projects list repeated the home page's six parts (2026-12-05).
       { source: "/projects", destination: "/", permanent: false },
+      // Browser manual flight never connected (the agent serves /ws/live, not /ws/manual);
+      // hidden 2026-12-09 — see components/operator/SectionSwitch.tsx.
+      { source: "/app/manual", destination: "/app/live", permanent: false },
       // The project write-ups (user stories, owners, sprint status) were class
       // planning, not the product, and out of date; retired 2026-12-09. Their code
       // (app/(public)/projects/[slug]) and /admin/projects remain; with more time to

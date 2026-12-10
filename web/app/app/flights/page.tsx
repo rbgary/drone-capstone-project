@@ -1,3 +1,4 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Shows up to 500 flights (was 50), so the whole log appears.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Plain words, and the list drawn as the desktop app's Flights rows (components/desk/ui.tsx).
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 // (Claude Opus 5.5, Anthropic, 2026). The room temperature column in the reader's unit, with a °C/°F toggle.
@@ -17,7 +18,9 @@ import { TempUnitToggle } from "@/components/ui/temp-unit-toggle";
 export const metadata = { title: "Flights" };
 
 export default async function FlightsPage() {
-  const flights = await getRecentFlights(50);
+  // 500 since 2026-12-09 (was 50, which stopped at early December). With more time to test,
+  // page through older flights instead of one long list.
+  const flights = await getRecentFlights(500);
   const unit = await getTempUnit();
 
   if (flights.length === 0) {
