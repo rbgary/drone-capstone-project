@@ -1,3 +1,6 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Comment only: this page is retired and unreachable (next.config.ts redirects /projects/<slug> home since
+// 2026-12-09). With more time to test, delete it with components/portfolio/TeamSidebar.tsx, TeamStack.tsx,
+// components/site/PartCards.tsx and app/admin/projects, then drop the redirect.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Projects list page was removed; its six parts are on the home page.
 
 import { WIDE_CONTAINER } from "@/lib/layout";

@@ -1,3 +1,7 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Set Up text: the cloned folder is drone-capstone-project, Start session is on the Fly page, and the dashboard needs a DroneDeck account, a step points to the app's
+// Set up & health page for installing the drone's software (wording mirrors desktop/src/pages/setup/SetupPage.tsx — keep the two in step),
+// and the old app name was removed. With more time to test: confirm the step's wording against a fresh drone.
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Comment only: notes which home-page fields are no longer shown.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Team page's editable text and the home page's team-link label were removed with the page.
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The 12/05 citation below no longer names a departed team member (comment only).
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Missions removed (nothing flies a web-queued mission), out-of-date public text fixed, a former team member removed from the site's text.
@@ -113,6 +117,10 @@ export const PAGE_SPECS = {
     description: "The landing page every visitor sees first.",
     path: "/",
     defaultsRevised: "2026-12-05T00:00:00Z",
+    // Since 2026-12-09 the home page shows only eyebrow, title, intro, secondaryCta,
+    // the hero image and teamLine. primaryCta, stats, capabilities, roadmap and the
+    // plan* fields are no longer shown; with more time to test, remove them here and
+    // in DEFAULTS.home below (the admin form still lists them, harmlessly).
     fields: [
       { type: "text", key: "eyebrow", label: "Small label above the name" },
       { type: "text", key: "title", label: "Tagline", hint: "The line under the DroneDeck name." },
@@ -401,7 +409,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
   "setup-web": {
     title: "Run the dashboard",
     intro:
-      "Nothing to install to use it — sign in and open the dashboard. This is for running the "
+      "Nothing to install to use it — sign in with a DroneDeck account and open the dashboard. This is for running the "
       + "site locally, or deploying your own copy.",
     steps: [
       {
@@ -499,7 +507,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         ],
         commands: [
           "git clone https://github.com/rbgary/drone-capstone-project.git",
-          "cd drone-capstone",
+          "cd drone-capstone-project",
           "node scripts/install.mjs",
         ],
         bullets: [],
@@ -524,7 +532,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         ],
         commands: [
           "git clone https://github.com/rbgary/drone-capstone-project.git",
-          "cd drone-capstone",
+          "cd drone-capstone-project",
           "node scripts/install.mjs",
         ],
         bullets: [],
@@ -552,7 +560,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         ],
         commands: [
           "git clone https://github.com/rbgary/drone-capstone-project.git",
-          "cd drone-capstone",
+          "cd drone-capstone-project",
           "node scripts/install.mjs",
         ],
         bullets: [],
@@ -592,13 +600,31 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         linkHardware: false,
       },
       {
+        title: "Install the drone's software",
+        paragraphs: [
+          "The drone needs this project's software on it, for the drone itself and its " +
+          "positioning deck. Open DroneDeck with the radio plugged in and the drone switched on, " +
+          "and go to Set up & health: it reads what is installed and lists anything missing.",
+        ],
+        bullets: [
+          "Charge the battery above 3.8 V first",
+          "Quit DroneDeck — only one program can use the radio at a time",
+          "Paste the command the Set up & health page shows into a terminal (PowerShell on Windows)",
+          "When it finishes, reopen DroneDeck and press Check",
+        ],
+        note: "The command is made for your computer, so copy it from the app rather than from " +
+              "here. If the app already shows the drone's software as installed, skip this step.",
+        showDownloads: false,
+        linkHardware: false,
+      },
+      {
         title: "Set up positioning",
         paragraphs: [
           "The drone cannot hold a position without this. Two base stations, in opposite corners " +
           "of the flight area, about two metres up, both angled toward the middle. One works; " +
           "two is steadier, because a single station leaves nothing to fall back on when the " +
           "drone blocks its own view.",
-          "Then measure where the stations are, once: quit the app, and from the drone-capstone " +
+          "Then measure where the stations are, once: quit the app, and from the drone-capstone-project " +
           "folder run ./dronedeck geometry --distance 1.0 — it asks you to move the drone " +
           "between samples. Repeat it any time a base station is moved or knocked.",
         ],
@@ -609,7 +635,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
       },
       {
         title: "Check before you fly",
-        paragraphs: ["On the Control page, press Start session. Nothing spins — the app asks the drone its questions and shows each answer as it arrives, among them:"],
+        paragraphs: ["On the Fly page, press Start session. Nothing spins — the app asks the drone its questions and shows each answer as it arrives, among them:"],
         bullets: [
           "Is the battery charged enough to arm?",
           "Is the positioning deck fitted?",
@@ -635,7 +661,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
     ],
     commandsTitle: "Useful commands",
     commandsIntro:
-      "Run these in a terminal, inside the drone-capstone folder you cloned. Each one works on " +
+      "Run these in a terminal, inside the drone-capstone-project folder you cloned. Each one works on " +
       "every system unless it names one.",
     reference: [
       { group: "Install and update", command: "git pull",
@@ -666,9 +692,7 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
                  "~/.local/share/icons/hicolor/128x128/apps/dronedeck.png ~/.local/bin/dronedeck",
         what: "Linux: remove the app. The install command prints this line with your exact paths." },
       { group: "Logs", command: "open ~/Library/Application\\ Support/DroneDeck/logs",
-        what: "Mac: the folder with agent.log — send it to us when the app reports a problem. " +
-              "When the app was renamed from CropWatcher it moved this folder across, so " +
-              "older sessions are still found." },
+        what: "Mac: the folder with agent.log — send it to us when the app reports a problem." },
       { group: "Logs", command: "explorer \"$env:APPDATA\\DroneDeck\\logs\"",
         what: "Windows, in PowerShell: the same folder." },
       { group: "Logs", command: "ls ~/.local/share/DroneDeck/logs",
@@ -731,14 +755,6 @@ export const PAGE_DEFAULTS: Record<PageKey, ContentObject> = {
         fix:
           "Install the xdg-utils package (on Debian or Ubuntu: sudo apt install xdg-utils) and run " +
           "it again. node scripts/install.mjs does not need it — it builds only what it installs.",
-      },
-      {
-        symptom: "The old CropWatcher app is still installed",
-        cause: "The app was renamed DroneDeck on 28 September 2026.",
-        fix:
-          "Run node scripts/install.mjs again after git pull. Once DroneDeck is installed it " +
-          "removes the CropWatcher copy it installed before — quit that copy first. Your sign-in, " +
-          "sessions and saved Wi-Fi passwords carry over.",
       },
       {
         symptom: "Linux: the app says this user may not open the Crazyradio",

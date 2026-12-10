@@ -1,6 +1,9 @@
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Adds the "All setup guides" back link the setup guides already have.
 import { PROSE_COLUMN, SITE_CONTAINER } from "@/lib/layout";
 import Image from "next/image";
+import Link from "next/link";
 import { getPageContent } from "@/lib/queries";
+import { SETUP } from "@/lib/routes";
 import { items, strings, text } from "@/lib/site-content";
 
 export const metadata = {
@@ -16,6 +19,18 @@ export default async function HardwarePage() {
 
   return (
     <main className={`${SITE_CONTAINER} py-14`}>
+      {/* The same back link as the setup guides (app/(public)/setup/[slug]/page.tsx). With more
+          time to test, the two could share one component. */}
+      <Link
+        href={SETUP}
+        className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5M11 18l-6-6 6-6" />
+        </svg>
+        All setup guides
+      </Link>
+
       <header className={PROSE_COLUMN}>
         <h1 className="font-display text-4xl font-semibold tracking-tight">{text(hardware, "title")}</h1>
         <p className="mt-3 text-lg text-[var(--muted)]">{text(hardware, "intro")}</p>
