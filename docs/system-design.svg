@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- This file was created on 12/5/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.5, Anthropic, 2026). It draws the DroneDeck system design from
+docs/features/architecture.txt and architecture-at-a-glance.txt. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1480" viewBox="0 0 1600 1480" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif">
+<defs><marker id="m808080" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#808080"/></marker><marker id="m1d3fd0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d3fd0"/></marker><marker id="mf0a010" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a010"/></marker><marker id="m1c8a2c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c8a2c"/></marker><marker id="m8a1a9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a1a9a"/></marker></defs>
+<rect x="8" y="8" width="1584" height="1464" rx="6" fill="#fff" stroke="#d8d8d8" stroke-width="2"/>
+<text x="30.0" y="62.0" font-size="36" font-weight="bold" fill="#111" text-anchor="start">DroneDeck — Indoor Equipment Inspection System</text>
+<text x="31.0" y="92.0" font-size="17" font-weight="normal" fill="#222" text-anchor="start">Autonomous inspection with a Crazyflie 2.1: one laptop flies the drone and keeps the record; the cloud is where the findings are read</text>
+<rect x="30" y="115" width="1540" height="440" rx="8" fill="#f2f6fc" stroke="#2c5ad0" stroke-width="2"/>
+<rect x="42" y="125" width="253" height="34" rx="3" fill="#dde7f8" stroke="#2c5ad0" stroke-opacity="0.45"/>
+<g transform="translate(50.0,132.0) scale(0.833)" fill="none" stroke="#1d3fd0" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7.2 7.2 9 9M16.8 7.2 15 9M7.2 16.8 9 15M16.8 16.8 15 15"/></g>
+<text x="76.0" y="149.0" font-size="19" font-weight="500" fill="#1d3fd0" text-anchor="start">Physical / Edge Layer</text>
+<rect x="30" y="595" width="1070" height="485" rx="8" fill="#fffaf2" stroke="#e0a040" stroke-width="2"/>
+<rect x="42" y="605" width="579" height="34" rx="3" fill="#fdebd0" stroke="#e0a040" stroke-opacity="0.45"/>
+<g transform="translate(50.0,612.0) scale(0.833)" fill="none" stroke="#f0a010" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></g>
+<text x="76.0" y="629.0" font-size="19" font-weight="500" fill="#f0a010" text-anchor="start">Operator's Laptop — Local Control Plane  ·  Python 3.11</text>
+<rect x="1130" y="595" width="440" height="485" rx="8" fill="#f3f9f3" stroke="#2e9a44" stroke-width="2"/>
+<rect x="1142" y="605" width="336" height="34" rx="3" fill="#dcefdf" stroke="#2e9a44" stroke-opacity="0.45"/>
+<g transform="translate(1150.0,612.0) scale(0.833)" fill="none" stroke="#1c8a2c" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+<text x="1176.0" y="629.0" font-size="19" font-weight="500" fill="#1c8a2c" text-anchor="start">Data Layer — Supabase cloud</text>
+<rect x="30" y="1140" width="1540" height="310" rx="8" fill="#f2f6fc" stroke="#2c5ad0" stroke-width="2"/>
+<rect x="42" y="1150" width="193" height="34" rx="3" fill="#dde7f8" stroke="#2c5ad0" stroke-opacity="0.45"/>
+<g transform="translate(50.0,1157.0) scale(0.833)" fill="none" stroke="#1d3fd0" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></g>
+<text x="76.0" y="1174.0" font-size="19" font-weight="500" fill="#1d3fd0" text-anchor="start">Frontend Layer</text>
+<path d="M1250,70 h34" stroke="#444" stroke-width="2"/>
+<text x="1292.0" y="75.0" font-size="14" font-weight="normal" fill="#444" text-anchor="start">wired</text>
+<path d="M1350,70 h34" stroke="#444" stroke-width="2" stroke-dasharray="9 7"/>
+<text x="1392.0" y="75.0" font-size="14" font-weight="normal" fill="#444" text-anchor="start">designed, not wired</text>
+<rect x="100" y="240" width="370" height="200" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="95" y="235" width="370" height="200" rx="12" fill="#dce6f5" stroke="#3d6bd6" stroke-width="2"/>
+<g transform="translate(123.0,321.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7.2 7.2 9 9M16.8 7.2 15 9M7.2 16.8 9 15M16.8 16.8 15 15"/></g>
+<text x="308.0" y="265.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Crazyflie 2.1 Drone</text>
+<text x="308.0" y="284.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Autonomous flight platform</text>
+<text x="175.0" y="306.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="188.0" y="306.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Lighthouse positioning deck</text>
+<text x="175.0" y="324.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="188.0" y="324.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Flies a route of inspection points</text>
+<text x="188.0" y="342.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">inside a geofence (±2 m, 1 m ceiling)</text>
+<text x="175.0" y="360.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="188.0" y="360.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Firmware supervisor decides when it</text>
+<text x="188.0" y="378.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">may arm</text>
+<text x="175.0" y="396.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="188.0" y="396.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">No camera — AI deck removed Nov</text>
+<text x="188.0" y="414.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">2026</text>
+<rect x="100" y="463" width="370" height="80" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="95" y="458" width="370" height="80" rx="12" fill="#f5e8f6" stroke="#c050cf" stroke-width="2"/>
+<g transform="translate(123.0,484.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9M7.8 4.7a6.14 6.14 0 0 0-.8 7.5M16.2 4.8c2 2 2.26 5.11.8 7.47M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><circle cx="12" cy="9" r="2"/><path d="M9.5 22 12 11l2.5 11M10.2 18h3.6"/></g>
+<text x="308.0" y="482.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Lighthouse Base Stations</text>
+<text x="308.0" y="505.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">Two stations sweep the room so the</text>
+<text x="308.0" y="523.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">drone knows where it is</text>
+<rect x="565" y="240" width="360" height="140" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="560" y="235" width="360" height="140" rx="12" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<g transform="translate(588.0,291.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></g>
+<text x="768.0" y="270.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Temperature &amp; Pressure</text>
+<text x="768.0" y="291.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Sensor</text>
+<text x="640.0" y="314.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="653.0" y="314.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">BMP388 barometer on the drone's</text>
+<text x="653.0" y="332.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">board, logged at 10 Hz</text>
+<text x="640.0" y="350.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="653.0" y="350.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Corrected for the board's own heat</text>
+<rect x="565" y="410" width="360" height="125" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="560" y="405" width="360" height="125" rx="12" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<g transform="translate(588.0,453.5) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="14" r="1"/></g>
+<text x="768.0" y="443.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Inspected Equipment</text>
+<text x="768.0" y="466.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">Pressure gauges, system-status</text>
+<text x="768.0" y="484.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">gauges and indicator lights at each</text>
+<text x="768.0" y="502.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">inspection point</text>
+<rect x="1040" y="240" width="330" height="200" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="1035" y="235" width="330" height="200" rx="12" fill="#dce6f5" stroke="#3d6bd6" stroke-width="2"/>
+<g transform="translate(1063.0,321.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v4M15 2v4"/><rect x="6" y="6" width="12" height="7" rx="1"/><path d="M8 13v4a4 4 0 0 0 8 0v-4M12 21v2"/></g>
+<text x="1228.0" y="282.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Crazyradio PA USB</text>
+<text x="1228.0" y="303.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Dongle</text>
+<text x="1228.0" y="322.0" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Ground-station link</text>
+<text x="1115.0" y="344.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="1128.0" y="344.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Plugged into one laptop — only</text>
+<text x="1128.0" y="362.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">that laptop can command the</text>
+<text x="1128.0" y="380.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">drone</text>
+<text x="1115.0" y="398.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="1128.0" y="398.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">No cloud service can reach it</text>
+<rect x="65" y="710" width="285" height="330" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="60" y="705" width="285" height="330" rx="12" fill="#fbe7cc" stroke="#d6922c" stroke-width="2"/>
+<g transform="translate(88.0,856.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></g>
+<text x="230.5" y="782.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Flight Agent</text>
+<text x="230.5" y="801.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">FastAPI · cflib · Controller</text>
+<text x="140.0" y="823.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="153.0" y="823.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">The only process that</text>
+<text x="153.0" y="841.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">touches the radio</text>
+<text x="140.0" y="859.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="153.0" y="859.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Session state machine:</text>
+<text x="153.0" y="877.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">sign in → checks →</text>
+<text x="153.0" y="895.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">confirm → fly</text>
+<text x="140.0" y="913.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="153.0" y="913.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Manual 50 Hz loop and</text>
+<text x="153.0" y="931.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">autonomous missions</text>
+<text x="140.0" y="949.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="153.0" y="949.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">REST + WebSocket on</text>
+<text x="153.0" y="967.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">127.0.0.1:8765</text>
+<rect x="395" y="710" width="285" height="330" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="390" y="705" width="285" height="330" rx="12" fill="#fbe7cc" stroke="#d6922c" stroke-width="2"/>
+<g transform="translate(418.0,856.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="560.5" y="781.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Safety &amp;</text>
+<text x="560.5" y="802.1" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Recording</text>
+<text x="560.5" y="821.0" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Guards · local record</text>
+<text x="470.0" y="843.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="483.0" y="843.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Pre-flight checks; guards</text>
+<text x="483.0" y="861.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">every 0.1 s land or stop</text>
+<text x="483.0" y="879.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">the drone</text>
+<text x="470.0" y="897.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="483.0" y="897.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Flight CSV written to disk</text>
+<text x="483.0" y="915.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">first</text>
+<text x="470.0" y="933.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="483.0" y="933.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Outbox uploads every 60</text>
+<text x="483.0" y="951.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">s — retried, never lost</text>
+<text x="483.0" y="969.0" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">offline</text>
+<rect x="725" y="710" width="295" height="150" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="720" y="705" width="295" height="150" rx="12" fill="#fbe7cc" stroke="#d6922c" stroke-width="2"/>
+<g transform="translate(748.0,766.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 18v-3M12 18v-6M16 18v-4"/></g>
+<text x="895.5" y="737.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Data Pipeline</text>
+<text x="895.5" y="756.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Model</text>
+<text x="800.0" y="778.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="813.0" y="778.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">clean → classify →</text>
+<text x="813.0" y="796.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">interpret, after landing</text>
+<text x="800.0" y="814.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="813.0" y="814.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">A verdict per inspection</text>
+<text x="813.0" y="832.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">point</text>
+<rect x="725" y="880" width="295" height="160" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="720" y="875" width="295" height="160" rx="12" fill="#f5e8f6" stroke="#c050cf" stroke-width="2"/>
+<g transform="translate(748.0,941.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="13" r="4"/><path d="m12 13 2.2-2.2"/></g>
+<text x="895.5" y="903.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Gauge Pipeline</text>
+<text x="895.5" y="922.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">OpenCV reader</text>
+<text x="800.0" y="944.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="813.0" y="944.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Reads pressure (kPa) and</text>
+<text x="813.0" y="962.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">system status from each</text>
+<text x="813.0" y="980.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">photo</text>
+<text x="800.0" y="998.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="813.0" y="998.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Flags ok / warning /</text>
+<text x="813.0" y="1016.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">danger</text>
+<path d="M1159,684 v150 a195.0,30 0 0 0 390,0 v-150" fill="#d4d4d4" opacity="0.6"/>
+<path d="M1155,680 v150 a195.0,30 0 0 0 390,0 v-150" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<ellipse cx="1350.0" cy="680" rx="195.0" ry="30" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<g transform="translate(1183.0,771.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+<text x="1378.0" y="760.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Supabase (Postgres)</text>
+<text x="1378.0" y="783.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">Flights, sessions, audit trail, findings and</text>
+<text x="1378.0" y="801.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">gauge readings — row-level security on</text>
+<text x="1378.0" y="819.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">every table</text>
+<rect x="1160" y="883" width="390" height="80" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="1155" y="878" width="390" height="80" rx="12" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<g transform="translate(1183.0,904.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/></g>
+<text x="1378.0" y="902.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Supabase Storage</text>
+<text x="1378.0" y="925.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">flight-logs (gzipped CSV), gauge-photos,</text>
+<text x="1378.0" y="943.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">site images</text>
+<rect x="1160" y="980" width="390" height="82" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="1155" y="975" width="390" height="82" rx="12" fill="#e2f0e3" stroke="#3f9b4f" stroke-width="2"/>
+<g transform="translate(1183.0,1002.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+<text x="1378.0" y="1000.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Supabase Auth</text>
+<text x="1378.0" y="1023.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">One account for web and desktop;</text>
+<text x="1378.0" y="1041.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">operator and viewer roles</text>
+<rect x="75" y="1225" width="430" height="200" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="70" y="1220" width="430" height="200" rx="12" fill="#dce6f5" stroke="#3d6bd6" stroke-width="2"/>
+<g transform="translate(98.0,1306.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></g>
+<text x="313.0" y="1268.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Desktop App</text>
+<text x="313.0" y="1287.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Tauri v2 · React 19 · View</text>
+<text x="150.0" y="1309.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="163.0" y="1309.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Bundles the agent as a sidecar — no Python</text>
+<text x="163.0" y="1327.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">to install</text>
+<text x="150.0" y="1345.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="163.0" y="1345.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Pre-flight checklist, live sensors, room map,</text>
+<text x="163.0" y="1363.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">held keys</text>
+<text x="150.0" y="1381.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="163.0" y="1381.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Asks for inspection photos after every landing</text>
+<rect x="595" y="1225" width="400" height="200" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="590" y="1220" width="400" height="200" rx="12" fill="#f5e8f6" stroke="#c050cf" stroke-width="2"/>
+<g transform="translate(618.0,1306.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21a8 8 0 0 1 13.29-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></g>
+<text x="818.0" y="1286.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Facility Operator</text>
+<text x="818.0" y="1309.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">Flies the route, photographs each inspected</text>
+<text x="818.0" y="1327.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">gauge after landing, then reviews the</text>
+<text x="818.0" y="1345.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">findings and decides on follow-up</text>
+<text x="818.0" y="1363.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="middle">inspections</text>
+<rect x="1095" y="1225" width="440" height="200" rx="12" fill="#cfcfcf" opacity="0.55"/>
+<rect x="1090" y="1220" width="440" height="200" rx="12" fill="#dce6f5" stroke="#3d6bd6" stroke-width="2"/>
+<g transform="translate(1118.0,1306.0) scale(1.167)" fill="none" stroke="#222" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></g>
+<text x="1338.0" y="1286.6" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">Web App</text>
+<text x="1338.0" y="1305.5" font-size="13" font-weight="normal" fill="#7a7a7a" text-anchor="middle">Next.js 16 on Vercel · View</text>
+<text x="1170.0" y="1327.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="1183.0" y="1327.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Operator dashboard: flights, findings, gauge</text>
+<text x="1183.0" y="1345.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">readings</text>
+<text x="1170.0" y="1363.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">•</text>
+<text x="1183.0" y="1363.5" font-size="13.5" font-weight="normal" fill="#2a2a2a" text-anchor="start">Public project site and admin CMS</text>
+<path d="M250,540 L250,545 L70,545 L70,200 L230,200 L230,233" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<rect x="117.1" y="188.5" width="45.7" height="23" fill="#ffffff"/>
+<text x="140.0" y="204.5" font-size="15" font-weight="normal" fill="#808080" text-anchor="middle">pose</text>
+<path d="M558,300 L467,300" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<rect x="474.6" y="288.5" width="74.8" height="23" fill="#ffffff"/>
+<text x="512.0" y="304.5" font-size="15" font-weight="normal" fill="#808080" text-anchor="middle">readings</text>
+<path d="M467,405 L512,405 L512,467 L558,467" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<rect x="481.8" y="424.5" width="60.5" height="23" fill="#ffffff"/>
+<text x="512.0" y="440.5" font-size="15" font-weight="normal" fill="#808080" text-anchor="middle">flies to</text>
+<path d="M300,233 L300,165 L1200,165 L1200,233" fill="none" stroke="#1d3fd0" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1d3fd0)" marker-start="url(#m1d3fd0)"/>
+<rect x="537.9" y="153.5" width="424.2" height="23" fill="#ffffff"/>
+<text x="750.0" y="169.5" font-size="15" font-weight="normal" fill="#1d3fd0" text-anchor="middle">CRTP radio  ·  50 Hz setpoints out  ·  10 Hz telemetry in</text>
+<path d="M1200,437 L1200,575 L660,575 L660,670 L200,670 L200,703" fill="none" stroke="#f0a010" stroke-width="2" stroke-linejoin="round" marker-end="url(#mf0a010)" marker-start="url(#mf0a010)"/>
+<rect x="808.3" y="563.5" width="243.4" height="23" fill="#ffffff"/>
+<text x="930.0" y="579.5" font-size="15" font-weight="normal" fill="#f0a010" text-anchor="middle">USB  ·  data in / commands out</text>
+<path d="M347,870 L388,870" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<text x="367.0" y="856.0" font-size="12" font-weight="normal" fill="#777" text-anchor="middle">10 Hz</text>
+<path d="M677,780 L718,780" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<text x="697.0" y="766.0" font-size="12" font-weight="normal" fill="#777" text-anchor="middle">CSV</text>
+<path d="M560,703 L560,685 L1110,685 L1110,750 L1153,750" fill="none" stroke="#1c8a2c" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1c8a2c)"/>
+<rect x="726.2" y="673.5" width="287.6" height="23" fill="#ffffff"/>
+<text x="870.0" y="689.5" font-size="15" font-weight="normal" fill="#1c8a2c" text-anchor="middle">outbox sync · operator's own session</text>
+<path d="M1017,805 L1153,805" fill="none" stroke="#1c8a2c" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1c8a2c)"/>
+<rect x="1044.2" y="794.5" width="61.5" height="21" fill="#ffffff"/>
+<text x="1075.0" y="808.5" font-size="13" font-weight="normal" fill="#1c8a2c" text-anchor="middle">findings</text>
+<path d="M1017,925 L1153,925" fill="none" stroke="#1c8a2c" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1c8a2c)" marker-start="url(#m1c8a2c)"/>
+<rect x="1029.2" y="936.0" width="91.5" height="38" fill="#ffffff"/>
+<text x="1075.0" y="950.0" font-size="13" font-weight="normal" fill="#1c8a2c" text-anchor="middle">photos in,</text>
+<text x="1075.0" y="967.0" font-size="13" font-weight="normal" fill="#1c8a2c" text-anchor="middle">readings out</text>
+<path d="M347,1010 L365,1010 L365,1058 L700,1058 L700,990 L718,990" fill="none" stroke="#808080" stroke-width="2" stroke-linejoin="round" marker-end="url(#m808080)"/>
+<text x="530.0" y="1052.0" font-size="12" font-weight="normal" fill="#777" text-anchor="middle">inspection photos, saved on the laptop first</text>
+<path d="M270,1218 L270,1037" fill="none" stroke="#1d3fd0" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1d3fd0)" marker-start="url(#m1d3fd0)"/>
+<text x="260.0" y="1097.0" font-size="12.5" font-weight="normal" fill="#1d3fd0" text-anchor="end">REST + WebSocket · token</text>
+<text x="260.0" y="1112.0" font-size="12.5" font-weight="normal" fill="#1d3fd0" text-anchor="end">keys + photos out</text>
+<text x="260.0" y="1127.0" font-size="12.5" font-weight="normal" fill="#1d3fd0" text-anchor="end">telemetry back</text>
+<path d="M588,1295 L502,1295" fill="none" stroke="#8a1a9a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m8a1a9a)"/>
+<rect x="525.7" y="1284.0" width="38.6" height="22" fill="#ffffff"/>
+<text x="545.0" y="1299.0" font-size="14" font-weight="normal" fill="#8a1a9a" text-anchor="middle">flies</text>
+<path d="M588,1350 L502,1350" fill="none" stroke="#8a1a9a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m8a1a9a)"/>
+<rect x="516.2" y="1339.0" width="57.7" height="22" fill="#ffffff"/>
+<text x="545.0" y="1354.0" font-size="14" font-weight="normal" fill="#8a1a9a" text-anchor="middle">photos</text>
+<path d="M1088,1320 L992,1320" fill="none" stroke="#1d3fd0" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1d3fd0)"/>
+<rect x="1008.2" y="1309.0" width="63.6" height="22" fill="#ffffff"/>
+<text x="1040.0" y="1324.0" font-size="14" font-weight="normal" fill="#1d3fd0" text-anchor="middle">reviews</text>
+<path d="M1350,1218 L1350,1059" fill="none" stroke="#1c8a2c" stroke-width="2" stroke-linejoin="round" marker-end="url(#m1c8a2c)" marker-start="url(#m1c8a2c)"/>
+<rect x="1298.6" y="1090.0" width="102.9" height="40" fill="#ffffff"/>
+<text x="1350.0" y="1105.0" font-size="14" font-weight="normal" fill="#1c8a2c" text-anchor="middle">query + auth</text>
+<text x="1350.0" y="1123.0" font-size="14" font-weight="normal" fill="#1c8a2c" text-anchor="middle">RLS enforced</text>
+<path d="M1130,1218 L1130,1110 L320,1110 L320,1037" fill="none" stroke="#8a1a9a" stroke-width="2" stroke-dasharray="9 7" stroke-linejoin="round" marker-end="url(#m8a1a9a)"/>
+<rect x="558.3" y="1099.0" width="323.4" height="22" fill="#ffffff"/>
+<text x="720.0" y="1114.0" font-size="14" font-weight="normal" fill="#8a1a9a" text-anchor="middle">web-queued missions — designed, not wired</text>
+</svg>
