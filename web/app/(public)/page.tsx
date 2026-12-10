@@ -1,4 +1,4 @@
-// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Simplified to the top section and the team line: the numbers, part cards, roadmap and plan document were removed; the main button now opens Set Up.
+// This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). Simplified to the top section and the team line: the numbers, part cards, roadmap and plan document were removed; the main button now opens Set Up; the link-preview description no longer mentions images (no camera since November).
 // This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The footer's "Meet the team" link was removed with the Team page; the "Built by" line stays.
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
@@ -14,8 +14,8 @@ export const metadata = {
   title: "DroneDeck — autonomous indoor drone inspection",
   description:
     "An autonomous indoor inspection drone built on a Crazyflie 2.1: it flies a route of " +
-    "inspection points, records temperature, pressure and images at each, and flags what " +
-    "looks wrong on a dashboard.",
+    "inspection points, records temperature and pressure at each, reads photos of the " +
+    "equipment's gauges taken after landing, and flags what looks wrong on a dashboard.",
 };
 
 /**
