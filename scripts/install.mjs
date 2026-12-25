@@ -2,7 +2,7 @@
 // Install DroneDeck from a terminal, on macOS, Windows or Linux, in one command:
 //
 //   git clone https://github.com/rbgary/drone-capstone-project.git
-//   cd drone-capstone
+//   cd drone-capstone-project
 //   node scripts/install.mjs
 //
 // It runs three things, and stops at the first that fails, saying why:
@@ -17,13 +17,14 @@
 //      user only too — the program in ~/.local/lib/dronedeck, a menu entry,
 //      an icon, and a `dronedeck` command in ~/.local/bin. No sudo anywhere.
 //
-// Running it again updates the installed app in place.
+// To update later: `git pull`, then run it again. The installed app is
+// replaced in place.
 //
 // The app was called CropWatcher until 2026-09-28. A copy installed under that
 // name is removed once DroneDeck is installed (removeLegacyCopy) — only files
-// this script put there, and never while that copy is running. Sign-in,
-// sessions and saved Wi-Fi passwords are untouched: the agent's data folder,
-// the app identifier and the keychain entry keep their original names.
+// this script put there, and never while that copy is running. The sign-in and
+// saved flights are not lost: the agent moves the old data folder to the new
+// name the first time DroneDeck runs (backend/agent/dronedeck/paths.py).
 //
 //   --open         open the app when it is installed
 //   --no-install   build only; leave the installed app alone
