@@ -20,8 +20,9 @@ STATUS  (Last verified: 2026-11-15)
             run on a Tuning (the flight's constants by default); ground@1 for a
             session on the ground (session.txt). Neither labels frames any
             more (contract v3, 2026-11-15: no camera, scene@1 removed)
-  NOT BUILT minimums measured on a real heat source (the hand-warmer
-            flights) — ../../handoffs/sprint-1/done/dpp-classify.txt
+  NOT BUILT minimums measured on a real heat source. The hand-warmer flights
+            meant to measure them will not be flown (data-pipeline.txt), so
+            the minimums stay provisional
   ELSEWHERE the image model (story 4.4, Reagan) classifies photos taken by
             hand, each on its own — not a stage of this pipeline (Phase 5 of
             the no-camera work; origin/feat/image-model-stage)

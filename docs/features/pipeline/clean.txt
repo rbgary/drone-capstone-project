@@ -15,8 +15,10 @@ STATUS  (Last verified: 2026-10-09)
 --------------------------------------------------------------------------------
   agent     BUILT — robust@1 replaced hampel@1 (Kevin, 2026-10-03) on
             the owner's call, scored against it on the same flights
-  NOT BUILT the lab-laptop timing; a re-measure on the hand-warmer flights
-            (Kevin's follow-ups: ../../handoffs/sprint-1/done/dpp-clean.txt)
+  NOT DONE  timing it on the lab laptop (19.5 ms a flight on the development
+            Mac); looking at the 5 recorded runs where pressure held to the
+            last digit for 10+ readings, to say whether the sensor really
+            froze (ml/sensor-faults/MEASUREMENTS.txt, "Spike")
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS

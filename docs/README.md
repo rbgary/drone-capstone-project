@@ -56,13 +56,16 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 | [features/missions/README.txt](features/missions/README.txt) | The index: what to fly, and how it is flown |
 | [features/missions/how-autonomous-flight-works.txt](features/missions/how-autonomous-flight-works.txt) | **The whole autonomous system in one page**: light → position → green → plan → plan that will fly → Start → flight |
 | [features/missions/floor-plans.txt](features/missions/floor-plans.txt) | Rooms (closed geofence, obstacles, the room's map), missions, inspection points, the agent's checks, saving |
-| [features/missions/mission-controller.txt](features/missions/mission-controller.txt) | How a mission flies: fly_to in the manual system, run_mission, point_id stamping; the controller body is Hannah's, its proof (simulated drone, mission report, lab flights) Yordi's |
+| [features/missions/mission-controller.txt](features/missions/mission-controller.txt) | How a mission flies: fly_to in the manual system, run_mission, point_id stamping; the simulated drone and the mission report |
+| [features/missions/mission-controller-rules.md](features/missions/mission-controller-rules.md) | The numbered rules (`T8`, `E5`…) the mission controller follows, which the code and tests cite |
+| [features/missions/mission-lab-tests.md](features/missions/mission-lab-tests.md) | **Still to do**: the five real mission flights, and how to measure the controller's four guessed values |
 
 ## Pipeline — the data pipeline (`backend/agent/dronedeck/pipeline/`)
 
 | Doc | What it covers |
 |---|---|
 | [features/pipeline/data-pipeline.txt](features/pipeline/data-pipeline.txt) | **The index**: `dronedeck process` — clean → classify → interpret once over the flight after it lands, laptop-first, resumed when the app restarts; the DPP switch (top of Control, on by default); `process --all` |
+| [features/pipeline/stage-rules.md](features/pipeline/stage-rules.md) | The rules every pipeline stage follows, and how to add a stage or a trained model |
 | [features/pipeline/clean.txt](features/pipeline/clean.txt) | robust@1: sensor faults flagged, never edited — scored against hampel@1 on 66 real flights |
 | [features/pipeline/classify.txt](features/pipeline/classify.txt) | blocks@1: stretches where temperature or pressure departs from what was expected |
 | [features/pipeline/interpret.txt](features/pipeline/interpret.txt) | findings@1: each stretch judged and put into words, a verdict per point |
@@ -122,6 +125,9 @@ are the only thing that survives a session.
 
 ## Plans
 
+Plans are records of past work. Some mention tickets in `docs/handoffs/`, a folder
+removed on 2026-12-24; Git history still has it.
+
 [plans/2026-09-16-sessions-flight-portfolio.txt](plans/2026-09-16-sessions-flight-portfolio.txt) — the 70-stage plan for sessions, barometer flight, the desktop redesign and the portfolio.
 
 [plans/2026-09-22-desktop-ui-redesign.txt](plans/2026-09-22-desktop-ui-redesign.txt) — the 100-stage plan for the desktop sidebar shell, the two-column Control page and its three console tabs. What shipped is in [features/desktop/pages-and-windows.txt](features/desktop/pages-and-windows.txt).
@@ -139,10 +145,6 @@ are the only thing that survives a session.
 [plans/2026-11-04-flight-stability-two-stations.txt](plans/2026-11-04-flight-stability-two-stations.txt) — not yet a plan: the open needs the code and docs record for stable flight, take-off, turns and landing with two base stations, which are locked, hardware or buildable now.
 
 [plans/2026-11-16-no-camera-phases-5-7.txt](plans/2026-11-16-no-camera-phases-5-7.txt) — **what is next for the no-camera work**: where Phases 0–4 stand on feat/no-camera, what Reagan hands over before Phase 5 (the photo classifier), then photos in the desktop app (5), on the web (6) and the docs sweep (7).
-
-## Handoffs — work orders given to teammates
-
-[handoffs/](handoffs/README.txt) — one ticket per piece of work, filed by sprint: `sprint-1/done/` holds every sprint-1 ticket — the mission planner, mission start, the mission controller and its proof (the lab rungs still open), the DPP switch and contract, the pipeline's clean, enhance and classify stages (4.4's image model still Reagan's), the Control layout; only follow-ups left. `sprint-1/undone/` is empty. We are in sprint 1. Not feature docs: a ticket moves to `done/` when its work is on main, and is deleted once its follow-ups are closed and what shipped is written into `features/`.
 
 ## Platform — not written yet
 

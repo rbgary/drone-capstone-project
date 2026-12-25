@@ -33,17 +33,16 @@ STATUS  (Last verified: 2026-09-28)
              the camera was removed, 2026-11-15)
   controller BUILT — the body, built to THE SPEC, BUILT = True; on
              main since 2026-10-10 (#104, with Hannah's #102 merged alongside;
-             section 6; ../../handoffs/sprint-1/done/mission-controller.txt).
+             section 6). THE SPEC is mission-controller-rules.md.
   proof      BUILT IN SIMULATION — the simulated drone, the scenarios, the
              mission report; on main since 2026-10-10 (#104, with Yordi's
              #101 merged alongside; two of its improvements in review.py). The lab
-             rungs are NOT FLOWN and the constants are still guesses
-             (../../handoffs/sprint-1/done/mission-verification.txt).
-  flown      NEVER — no mission has flown. 2026-10-05 lab: the 1 m square
-             (0.40 m, Steady, 5 s holds, return) flies in simulation in 72.6 s;
-             on the drone it is blocked on station reception with the drone
-             on the floor (../../flight-log.txt 2026-10-05). The app path to
-             it: Set up step 3 → ② Check → ③ Fly (../desktop/setup.txt).
+             tests are NOT DONE and the constants are still guesses
+             (mission-lab-tests.md).
+  flown      TWICE ON RECORD — 2026-10-05, a 1 m square from the app, 62 s
+             (flight 0fca5fb4, ../../flight-log.txt); 2026-11-20, mission
+             a9ac115d, which landed without locking the drone (section 6).
+             Neither is recorded as one of the lab tests.
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS
@@ -89,8 +88,8 @@ backend/supabase/migrations/20260928000012_telemetry_point_id.sql
 • THE MISSION'S SPEED (2026-10-01): MissionFlight.fly_to takes an optional
   speed_m_s, and the controller passes the mission's (floor-plans.txt, ONE
   SPEED PER MISSION). Optional, so nothing written against the seam before
-  breaks — but it IS a change to THE SPEC's seam, which is Hannah's to know
-  about (../../handoffs/sprint-1/done/mission-controller.txt).
+  breaks. Rule T8 in mission-controller-rules.md says how it sets the time
+  limit.
 • THE HEARTBEAT STAYS WITH THE APP. The controller never calls heartbeat(): if
   the window goes quiet the drone lands, mission or not.
 • EVERY REFUSAL BEFORE ANYTHING ARMS: Auto, assisted, checks passed, the
@@ -153,6 +152,10 @@ backend/supabase/migrations/20260928000012_telemetry_point_id.sql
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
+depends-on        mission-controller-rules.md
+                  THE SPEC: the numbered rules the controller follows
+consumed-by       mission-lab-tests.md
+                  the real flights still to do, and the constants to measure
 depends-on        floor-plans.txt
                   the validated Mission and Room it flies
 depends-on        ../backend/manual-control.txt
@@ -174,8 +177,8 @@ consumed-by       ../desktop/mission-playback.txt
 --------------------------------------------------------------------------------
 Built on the experiment branch (2026-09-30) and landed by integrate/public, which
 also merged the team's PRs for the same tickets — one implementation, never
-two (../../PROJECT_PROFILE.txt, SHIP "experiments"). Both tickets are
-rewritten and in done/.
+two. The two tickets were removed on 2026-12-24; what still mattered in them is
+in mission-controller-rules.md and mission-lab-tests.md.
 
 THE TEAM'S PRs FOR THESE TICKETS (2026-10-10, merged in #104)
   #102 Hannah   merged alongside; the team kept one controller.
@@ -205,8 +208,7 @@ DECISIONS
   and delivered with no lock held, by one caller at a time. Delivering right
   after unlocking let an abort()'s ABORTED reach the listener before a tick's
   POINT_COMPLETE — the ordering E1 forbids. A test races the two.
-• WHERE THE SPEC IS SILENT, and what this does (THE SPEC itself is Hannah's
-  and Yordi's to settle, so none of this is written into their ticket):
+• WHERE THE SPEC IS SILENT, and what this does:
     hold_at() refused at start()   FAILED, and start() raises MissionError
     no commanded point at T6       the exception path: land, FAILED, named
     tick() before start()          nothing

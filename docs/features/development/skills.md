@@ -52,8 +52,8 @@ flight safety, belong in `CLAUDE.md`, which the skill follows.
   this one. When a `.txt` doc links to a Markdown one, it wrongly reports the
   link as `ONE-WAY`; ignore that. The skill checks dates itself, so the checker
   can be removed once every doc has been rewritten.
-- **Older plans and tickets mention commands that no longer exist.** They are
-  records of past work. Use `/feature` instead.
+- **Older plans mention commands that no longer exist.** They are records of
+  past work. Use `/feature` instead.
 - **You may have a leftover folder.** The old setup copied its scripts to
   `~/.claude/feature-kit` on each developer's computer. Nothing in this project
   uses that folder now.

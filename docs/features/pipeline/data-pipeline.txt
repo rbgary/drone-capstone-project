@@ -69,6 +69,8 @@ STATUS  (Last verified: 2026-11-15)
             origin/feat/image-model-stage): photos taken by hand, uploaded in
             the desktop app, each with its own verdict — outside this
             pipeline, Phase 5 of the no-camera work
+  NOT BUILT cancelling a queued or running job from the app: today a job
+            stops only when the agent shuts down
   DATA      pipeline_findings still has evidence_frames, image_support and
             image_note, retired: migration 20261118000020 makes image_support
             optional and sync sends none of them (sync/results.py). Applied to
@@ -108,7 +110,8 @@ backend/agent/dronedeck/api/rest.py              POST /session/processing,
                                                    the resume in the lifespan
 desktop/src/pages/control/DataPipeline.tsx         the switch, verdicts, findings
 backend/agent/tests/pipeline/                      fixture, conformance, tests
-../../handoffs/sprint-1/done/dpp-contract.txt      the contract, for the team
+docs/features/pipeline/stage-rules.md              the rules for every stage,
+                                                   and how to add one
 ../../plans/2026-10-09-data-pipeline-v2.txt        the plan this was built from
 
 --------------------------------------------------------------------------------
@@ -204,6 +207,8 @@ backend/agent/tests/pipeline/                      fixture, conformance, tests
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
+shares-data-with  stage-rules.md
+                  the rules every stage follows, and how to add one
 consumed-by       clean.txt
                   the contract the cleaner implements; the runner calls it
 consumed-by       classify.txt

@@ -194,7 +194,7 @@ deliberately, a held-out set chosen by day, labels written first).
     HistGradientBoostingClassifier, 100 trees, depth 4), exported as arrays
     (pipeline/models/fault-ml-<version>.json, listed with a checksum in MODELS.json)
     and run with numpy alone: scikit-learn is NOT in the agent or the installer
-    (dpp-contract.txt, rule 11). `fault_demo.py --export` refuses to write the file
+    (stage-rules.md, rule 11). `fault_demo.py --export` refuses to write the file
     unless the numpy predictor matches scikit-learn to 1e-9 on every training flight;
     the file carries 40 scikit-learn answers that tests/pipeline/test_faultml.py checks.
   * Its five inputs (features_of): temp_dev_c and pressure_dev_hpa, the largest event's
