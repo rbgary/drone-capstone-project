@@ -46,9 +46,6 @@
  * off. The flow is locked here while it flies: a plan cannot be edited in the
  * air. Land and Emergency stop stay in the strip at the top, as always.
  *
- * THE DPP SWITCH sits beside Start (on by default in Auto), and when the
- * mission has landed its verdicts appear under the progress (DataPipeline).
- *
  * GAUGE PHOTOS: once the mission has landed, the panel under its outcome asks
  * the operator to photograph the gauges and upload them, then shows each
  * photo being read and its readings (GaugePhotos.tsx).
@@ -251,18 +248,18 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
                   <p className="text-xs text-[var(--muted)]">The flight is already saved. The data uploads in the background.</p>
                 </Panel>
               ) : (
-              <Panel title="What next?" bodyClassName="grid gap-3 px-4 py-3 sm:grid-cols-2">
-                <div className="grid content-start gap-1.5">
-                  <Button variant="primary" onClick={onPlanAnother}>Run another mission</Button>
-                  <p className="text-xs text-[var(--muted)]">The session stays open: choose or build the next mission.</p>
-                </div>
-                {canEnd && (
+                <Panel title="What next?" bodyClassName="grid gap-3 px-4 py-3 sm:grid-cols-2">
                   <div className="grid content-start gap-1.5">
-                    <Button variant="primary" onClick={() => void endSession()}>Finish — end session</Button>
-                    <p className="text-xs text-[var(--muted)]">Done flying for now: the session closes and its data uploads.</p>
+                    <Button variant="primary" onClick={onPlanAnother}>Run another mission</Button>
+                    <p className="text-xs text-[var(--muted)]">The session stays open: choose or build the next mission.</p>
                   </div>
-                )}
-              </Panel>
+                  {canEnd && (
+                    <div className="grid content-start gap-1.5">
+                      <Button variant="primary" onClick={() => void endSession()}>Finish — end session</Button>
+                      <p className="text-xs text-[var(--muted)]">Done flying for now: the session closes and its data uploads.</p>
+                    </div>
+                  )}
+                </Panel>
               )}
             </div>
             <Panel title="This flight's results" bodyClassName="grid gap-2 px-4 py-3">
@@ -279,85 +276,85 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
       {/* Landed: no card to fly the same mission again, no map — the choice
           above decides what comes next (2026-12-05). */}
       {!finished && (<>
-      <section aria-label="Start the mission" className="flex flex-wrap items-end justify-between gap-3 border border-[var(--border)] bg-[var(--surface)] p-3">
-        <div className="min-w-0">
-          <p className="eyebrow">Mission · revision {mission.revision}</p>
-          <h2 className="wrap-anywhere text-lg font-bold text-[var(--heading)]">{mission.name}</h2>
-          <p className="mono text-xs text-[var(--muted)]">
-            {flownPoints(mission).length} point{flownPoints(mission).length === 1 ? "" : "s"} · about {formatDuration(mission.estimated_duration_s)} · {returnsHome(mission) ? "returns to where it took off" : lands ? `lands at ${lands}` : "no points"}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-44">
-            <RoomTempField ambient={ambient} setAmbient={setAmbient} />
+        <section aria-label="Start the mission" className="flex flex-wrap items-end justify-between gap-3 border border-[var(--border)] bg-[var(--surface)] p-3">
+          <div className="min-w-0">
+            <p className="eyebrow">Mission · revision {mission.revision}</p>
+            <h2 className="wrap-anywhere text-lg font-bold text-[var(--heading)]">{mission.name}</h2>
+            <p className="mono text-xs text-[var(--muted)]">
+              {flownPoints(mission).length} point{flownPoints(mission).length === 1 ? "" : "s"} · about {formatDuration(mission.estimated_duration_s)} · {returnsHome(mission) ? "returns to where it took off" : lands ? `lands at ${lands}` : "no points"}
+            </p>
           </div>
-          <div className="grid gap-1">
-            <Button
-              variant="primary"
-              disabled={why !== null}
-              title={why ?? undefined}
-              onClick={() => void run(() => api.runMission(mission.id, ambient), `Start mission ${mission.name}`)}
-            >
-              {flying ? "Flying…" : "Start mission"}
-            </Button>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-44">
+              <RoomTempField ambient={ambient} setAmbient={setAmbient} />
+            </div>
+            <div className="grid gap-1">
+              <Button
+                variant="primary"
+                disabled={why !== null}
+                title={why ?? undefined}
+                onClick={() => void run(() => api.runMission(mission.id, ambient), `Start mission ${mission.name}`)}
+              >
+                {flying ? "Flying…" : "Start mission"}
+              </Button>
+            </div>
           </div>
-        </div>
-        {/* Why Start is disabled is the one thing the operator must read here:
+          {/* Why Start is disabled is the one thing the operator must read here:
             a warning, never muted text (2026-10-01 — a refusal in grey read as
             "the mission is running"). */}
-        {!flying && blockers && blockers.length > 0 && (
-          <div className="grid w-full gap-2" role="status" aria-label="Why the mission cannot start">
-            <p className="text-sm font-semibold">The mission cannot start yet:</p>
-            <ul className="grid gap-2">
-              {blockers.map((b) => (
-                <li key={b.code} className="grid gap-1 border-l-2 border-[var(--status-warning)] pl-3 text-sm">
-                  <span>{b.message}</span>
-                  <span className="text-xs">→ {b.fix}</span>
-                  {b.code === "motors" && (
-                    <span><Button onClick={() => void run(api.resetDrone, "Reset drone")}>Reset drone</Button></span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {!flying && (!blockers || blockers.length === 0) && why && <div className="w-full"><Message tone="warning" text={why} /></div>}
-        {!flying && askError && <div className="w-full"><Message tone="critical" text={askError} /></div>}
-        {flying && (
-          <p className="w-full text-xs">
-            <kbd>L</kbd> lands. Any movement key takes over.
-          </p>
-        )}
-      </section>
-
-      <div className="@container">
-      <div className="grid gap-3 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
-        <div className="min-w-0">
-          {error ? (
-            <div className="grid gap-3 border border-[var(--border)] p-4">
-              <Message tone="critical" text={error} />
-              <div><Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button></div>
+          {!flying && blockers && blockers.length > 0 && (
+            <div className="grid w-full gap-2" role="status" aria-label="Why the mission cannot start">
+              <p className="text-sm font-semibold">The mission cannot start yet:</p>
+              <ul className="grid gap-2">
+                {blockers.map((b) => (
+                  <li key={b.code} className="grid gap-1 border-l-2 border-[var(--status-warning)] pl-3 text-sm">
+                    <span>{b.message}</span>
+                    <span className="text-xs">→ {b.fix}</span>
+                    {b.code === "motors" && (
+                      <span><Button onClick={() => void run(api.resetDrone, "Reset drone")}>Reset drone</Button></span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
-          ) : room ? (
-            <RoomMap
-              outer={room.outer} fence={room.geofence} obstacles={room.obstacles}
-              path={path} takeoffHeight={mission.cruise_height_m}
-              drone={drone} droneHeight={telemetry?.height_m ?? null}
-              droneYaw={telemetry?.values["stabilizer.yaw"] ?? null}
-              progress={progressOf(mission, progress)} heightClass={heightClass}
-              label={`${mission.name}, from where the drone is: the room, the path and the drone`}
-            />
-          ) : (
-            <div className="border border-[var(--border)] p-4"><Spinner label="Loading the room…" /></div>
           )}
-          {!flying && start && (
-            <p className="pt-1 text-xs">The path starts from where the drone is (D): the whole plan moves with it, fitted into the green.</p>
+          {!flying && (!blockers || blockers.length === 0) && why && <div className="w-full"><Message tone="warning" text={why} /></div>}
+          {!flying && askError && <div className="w-full"><Message tone="critical" text={askError} /></div>}
+          {flying && (
+            <p className="w-full text-xs">
+              <kbd>L</kbd> lands. Any movement key takes over.
+            </p>
           )}
-        </div>
+        </section>
 
-        <MissionProgressCard mission={mission} progress={progress} />
-      </div>
-      </div>
+        <div className="@container">
+          <div className="grid gap-3 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
+            <div className="min-w-0">
+              {error ? (
+                <div className="grid gap-3 border border-[var(--border)] p-4">
+                  <Message tone="critical" text={error} />
+                  <div><Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button></div>
+                </div>
+              ) : room ? (
+                <RoomMap
+                  outer={room.outer} fence={room.geofence} obstacles={room.obstacles}
+                  path={path} takeoffHeight={mission.cruise_height_m}
+                  drone={drone} droneHeight={telemetry?.height_m ?? null}
+                  droneYaw={telemetry?.values["stabilizer.yaw"] ?? null}
+                  progress={progressOf(mission, progress)} heightClass={heightClass}
+                  label={`${mission.name}, from where the drone is: the room, the path and the drone`}
+                />
+              ) : (
+                <div className="border border-[var(--border)] p-4"><Spinner label="Loading the room…" /></div>
+              )}
+              {!flying && start && (
+                <p className="pt-1 text-xs">The path starts from where the drone is (D): the whole plan moves with it, fitted into the green.</p>
+              )}
+            </div>
+
+            <MissionProgressCard mission={mission} progress={progress} />
+          </div>
+        </div>
       </>)}
 
       {/* Not just landed: the session's last flight, if any, under the map. */}
@@ -429,7 +426,7 @@ export function MissionProgressCard({ mission, progress, title = "Progress", tak
             <li key={p.id} className="grid gap-0.5">
               <span className="mono flex flex-wrap items-baseline gap-2 text-xs">
                 <span aria-hidden="true" className="w-4 text-center"
-                      style={{ color: done || current ? "var(--primary)" : "var(--muted)" }}>
+                  style={{ color: done || current ? "var(--primary)" : "var(--muted)" }}>
                   {done ? "✓" : current ? "●" : "○"}
                 </span>
                 <span className="font-semibold">{p.id}</span>

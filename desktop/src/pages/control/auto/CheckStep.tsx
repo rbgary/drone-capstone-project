@@ -15,9 +15,6 @@
  * never on this page's own judgement.
  *
  * The plans and the green space are steps ③ and ④ (FlightPlanCheck.tsx).
- *
- * The DPP switch sits here too, before the session starts (on by default in
- * Auto).
  */
 
 import type { Run } from "@/App";

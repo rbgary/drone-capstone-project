@@ -32,7 +32,7 @@
  *
  * THE UPLOAD goes to the agent, one photo at a time, and is SAVED ON THIS
  * LAPTOP before anything else. The agent sends the batch to Supabase and the
- * gauge worker reads it (docs/features/pipeline/gauge.txt); a batch is polled
+ * gauge worker reads it (docs/features/pipeline/gauge.md); a batch is polled
  * every 2 s until every photo is read.
  *
  * THE STATES, each in words: saving to this laptop (photo n of N) → waiting

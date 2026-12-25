@@ -77,9 +77,8 @@ export function Stat({
       <p className="text-xs text-[var(--muted)]">{label}</p>
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
         <span
-          className={`min-w-0 font-semibold ${
-            isText ? (fit ? "wrap-anywhere text-[15px] leading-snug" : "text-base wrap-anywhere") : "tabular text-[24px] leading-none"
-          } ${missing ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
+          className={`min-w-0 font-semibold ${isText ? (fit ? "wrap-anywhere text-[15px] leading-snug" : "text-base wrap-anywhere") : "tabular text-[24px] leading-none"
+            } ${missing ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
         >
           {missing ? "—" : shown}
         </span>
@@ -121,9 +120,8 @@ export function StatusBar({ items }: {
       {items.map((item, i) => (
         <div
           key={item.label}
-          className={`min-w-0 px-3 py-2 ${i > 0 ? "border-l border-[var(--border)]" : ""} ${
-            item.grow ? "flex-1" : ""
-          }`}
+          className={`min-w-0 px-3 py-2 ${i > 0 ? "border-l border-[var(--border)]" : ""} ${item.grow ? "flex-1" : ""
+            }`}
         >
           <p className="text-xs text-[var(--muted)]">{item.label}</p>
           <p className="mt-0.5 font-semibold wrap-anywhere">
@@ -237,8 +235,7 @@ export function Button({
 
 /**
  * An on/off switch with its state in words beside it ("…: on"), so the state
- * never rests on the knob's colour alone. The DPP switch at the top of Control
- * is this (the camera's auto-capture switch was too, until 2026-11-15).
+ * never rests on the knob's colour alone.
  */
 export function Switch({ on, label, onClick, disabled, title, bare = false }: {
   /** Beside a row that already names it (Settings, v3 page 18): shows only
@@ -262,7 +259,7 @@ export function Switch({ on, label, onClick, disabled, title, bare = false }: {
       className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold disabled:opacity-40"
     >
       <span aria-hidden="true"
-            className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
+        className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
         <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full ${on ? "left-3.5 bg-[var(--on-primary)]" : "left-0.5 bg-[var(--muted)]"}`} />
       </span>
       {bare ? (on ? "On" : "Off") : `${label}: ${on ? "on" : "off"}`}
@@ -343,11 +340,10 @@ export function Segmented<K extends string>({ options, value, onChange, label }:
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`min-h-9 rounded-md px-3.5 text-sm font-medium ${
-            value === o.key
+          className={`min-h-9 rounded-md px-3.5 text-sm font-medium ${value === o.key
               ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
               : "text-[var(--muted)] hover:text-[var(--foreground)]"
-          }`}
+            }`}
         >
           {o.label}
         </button>
