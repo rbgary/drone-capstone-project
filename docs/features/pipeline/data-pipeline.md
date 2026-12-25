@@ -182,13 +182,13 @@ The docs for each part are listed at the top of this page. Outside the pipeline:
 
 - [Mission controller](../missions/mission-controller.md): labels each reading
   with the inspection point where it was taken.
-- [Telemetry stream](../backend/telemetry-stream.txt): defines the columns in a
+- [Telemetry stream](../backend/telemetry-stream.md): defines the columns in a
   flight's recording.
-- [Session history](../backend/session-history.txt): stores each flight's
+- [Session history](../backend/session-history.md): stores each flight's
   processing state, which is how unfinished work is found.
-- [Sessions and modes](../backend/sessions-and-modes.txt): starts and ends the
+- [Sessions and modes](../backend/sessions-and-modes.md): starts and ends the
   flights and sessions that are processed.
-- [Agent API](../backend/agent-api.txt): the routes for results and processing.
+- [Agent API](../backend/agent-api.md): the routes for results and processing.
 - [Auto mode](../desktop/auto-control.md): shows the results after a mission.
 - [Playback](../desktop/mission-playback.md): finds and reads the same
   recordings to replay a flight.

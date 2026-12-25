@@ -217,7 +217,7 @@ reliable:
   mission, what is refused before takeoff, and why it was designed this way.
 - [Mission lab tests](mission-lab-tests.md): the real flights that check these
   rules and measure the four values.
-- [Manual control](../backend/manual-control.txt): the flight system that
+- [Manual control](../backend/manual-control.md): the flight system that
   carries out the controller's commands.
 - [Data pipeline](../pipeline/data-pipeline.md): uses `current_point_id` to
   match readings to inspection points.

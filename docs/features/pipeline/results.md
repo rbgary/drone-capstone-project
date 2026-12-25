@@ -148,7 +148,7 @@ that isn't the unit the reader chose, a note says "Figures in °C, as recorded" 
 - [Fault verdict](health.md): the plan for adding the verdict to the website.
 - [Operator dashboard](../frontend/operator-dashboard.txt): the pages these results
   appear on.
-- [Offline sync](../backend/offline-sync.txt): the upload order and retries.
+- [Offline sync](../backend/offline-sync.md): the upload order and retries.
 - [Data model](../supabase/data-model.txt): the database tables.
 - [Components](../../design/components.txt): the readings table, What went wrong table
   and colour key.

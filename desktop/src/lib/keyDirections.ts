@@ -8,7 +8,7 @@
  * tick (backend flight/keyframe.py resolve(), locked 2026-09-30) and tells the
  * app as the session's `controls.live` — but only when the MEANING changes:
  * "away from you" turns continuously as the drone circles and the agent does
- * not send that (manual-control.txt, "THE OPERATOR'S SPOT"). So the direction
+ * not send that (manual-control.md, "Which way the arrows go"). So the direction
  * is worked out here from the same inputs, the same way:
  *
  *   flying (controls.live)   the agent's active frame; "operator" is the

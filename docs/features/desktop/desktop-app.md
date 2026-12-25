@@ -35,7 +35,7 @@ app and runs beside it. On each launch, the shell:
 
 1. Creates a new control token. The agent gets it as an environment variable, and the
    window asks the shell for it with the `agent_token` command. Every command to the
-   agent has to carry it. See [Agent API](../backend/agent-api.txt).
+   agent has to carry it. See [Agent API](../backend/agent-api.md).
 2. Starts the agent with `--exit-with-parent`, so the agent stops when the app does.
 3. Passes on the address of the Supabase project and its publishable key, which are
    compiled into the app. Environment variables can override them.
@@ -214,9 +214,9 @@ running.
 
 - [Pages and windows](pages-and-windows.md): what's on the screen, and the rules for
   layout and keyboard.
-- [Agent API](../backend/agent-api.txt): the control token, `/health`, and how the agent
+- [Agent API](../backend/agent-api.md): the control token, `/health`, and how the agent
   shuts down.
-- [Running from source](../backend/running-from-source.txt): running the agent without
+- [Running from source](../backend/running-from-source.md): running the agent without
   the app, with the same Python environment.
 - [Releases](../development/releases.txt): why there are no installers to download, and
   why the Rust version is pinned.

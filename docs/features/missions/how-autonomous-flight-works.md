@@ -64,7 +64,7 @@ the app shows no position, rather than a number that is drifting.
 
 Details: [Setting up a drone](../desktop/setup.md),
 [Auto mode](../desktop/auto-control.md) and
-[Flight safety](../backend/flight-safety.txt).
+[Flight safety](../backend/flight-safety.md).
 
 ## 2. The flyable space
 
@@ -115,7 +115,7 @@ If anything would stop the mission from starting, ⑤ Fly lists every reason and
 to do about it.
 
 Details: [Mission controller](mission-controller.md#what-stops-a-mission-from-starting)
-and [Sessions and modes](../backend/sessions-and-modes.txt).
+and [Sessions and modes](../backend/sessions-and-modes.md).
 
 ## 6. Flying
 
@@ -141,8 +141,8 @@ While it flies:
   lands.
 
 Details: [Mission controller](mission-controller.md),
-[Manual control](../backend/manual-control.txt) and
-[Flight safety](../backend/flight-safety.txt).
+[Manual control](../backend/manual-control.md) and
+[Flight safety](../backend/flight-safety.md).
 
 ## 7. After landing
 
@@ -153,7 +153,7 @@ point a verdict, which the app shows under ⑤ Fly.
 The spot where the drone landed becomes the start of the next flight.
 
 Details: [Data pipeline](../pipeline/data-pipeline.md) and
-[Offline sync](../backend/offline-sync.txt).
+[Offline sync](../backend/offline-sync.md).
 
 ## Still to do
 

@@ -145,7 +145,7 @@ dynamic one, which is why the parts page still works.
 The flight agent is deliberately NOT a piece. It ships inside the desktop app,
 so nobody who flies the drone sets it up; as a card it read like a second thing
 to install. Running it from source is developer work and lives in the repo:
-../backend/running-from-source.txt.
+../backend/running-from-source.md.
 
 
 A SETUP STEP

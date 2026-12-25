@@ -24,18 +24,18 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 
 | Doc | What it covers |
 |---|---|
-| [features/backend/flight-status.txt](features/backend/flight-status.txt) | **Where flight actually is**: every symptom diagnosed, what is proven, what has never flown |
-| [features/backend/flight-safety.txt](features/backend/flight-safety.txt) | The pre-flight checks and the in-flight guards. **Read this one first** |
-| [features/backend/telemetry-stream.txt](features/backend/telemetry-stream.txt) | The single 10 Hz subscription every reader shares |
-| [features/backend/sessions-and-modes.txt](features/backend/sessions-and-modes.txt) | The session state machine, Auto and Manual, ending an operation |
-| [features/backend/manual-control.txt](features/backend/manual-control.txt) | Assisted manual flight from held keys, the 50 Hz loop, holding the spot |
-| [features/backend/agent-api.txt](features/backend/agent-api.txt) | The local HTTP/WebSocket surface, the control token, CORS |
-| [features/backend/offline-sync.txt](features/backend/offline-sync.txt) | The outbox, CSV-first recording, idempotent upload |
-| [features/backend/audit-trail.txt](features/backend/audit-trail.txt) | Every action and safety decision, against a person and a drone |
-| [features/backend/flight-tuning.txt](features/backend/flight-tuning.txt) | Why the drone bounced and spun, the tuning applied per flight, the 10 Hz trace |
-| [features/backend/session-history.txt](features/backend/session-history.txt) | Every session kept on the laptop; Auto/Manual filtered per reading |
-| [features/backend/temperature-correction.txt](features/backend/temperature-correction.txt) | The barometer's self-heating: Matthew's ThermalEngine, the CPU and thrust heat biases, the sensor-only bench test |
-| [features/backend/running-from-source.txt](features/backend/running-from-source.txt) | Running the agent from a terminal, for developers — not something operators set up |
+| [features/backend/flight-status.md](features/backend/flight-status.md) | **Where flight actually is**: what has been proven on the real drone, what is still open, and the lessons learned |
+| [features/backend/flight-safety.md](features/backend/flight-safety.md) | The checks before a flight, the guard during one, and measuring the base stations. **Read this one first** |
+| [features/backend/telemetry-stream.md](features/backend/telemetry-stream.md) | The one source of live readings, 10 times a second, that everything else uses |
+| [features/backend/sessions-and-modes.md](features/backend/sessions-and-modes.md) | The states of a session, Auto and Manual, and what happens after a flight ends badly |
+| [features/backend/manual-control.md](features/backend/manual-control.md) | Flying from held keys: the point the drone follows, which way the arrows go, and landing |
+| [features/backend/agent-api.md](features/backend/agent-api.md) | How the desktop app talks to the agent: the addresses, the token and the live connection |
+| [features/backend/offline-sync.md](features/backend/offline-sync.md) | Saving on the laptop first, then uploading: the order, retries, and what happens when storage is full |
+| [features/backend/audit-trail.md](features/backend/audit-trail.md) | Every action and safety decision, with the person and the drone |
+| [features/backend/flight-tuning.md](features/backend/flight-tuning.md) | The settings changed on the drone before each flight, and the trace that records what it did |
+| [features/backend/session-history.md](features/backend/session-history.md) | The record of every session that is kept on the laptop |
+| [features/backend/temperature-correction.md](features/backend/temperature-correction.md) | Removing the drone's own heat from its temperature readings, and the bench test |
+| [features/backend/running-from-source.md](features/backend/running-from-source.md) | Running the agent from a terminal, for developers, and fixing common radio problems |
 
 ## Desktop — the Tauri app (`desktop/`)
 
@@ -145,14 +145,6 @@ removed on 2026-12-24; Git history still has it.
 [plans/2026-11-04-flight-stability-two-stations.txt](plans/2026-11-04-flight-stability-two-stations.txt) — not yet a plan: the open needs the code and docs record for stable flight, take-off, turns and landing with two base stations, which are locked, hardware or buildable now.
 
 [plans/2026-11-16-no-camera-phases-5-7.txt](plans/2026-11-16-no-camera-phases-5-7.txt) — **what is next for the no-camera work**: where Phases 0–4 stand on feat/no-camera, what Reagan hands over before Phase 5 (the photo classifier), then photos in the desktop app (5), on the web (6) and the docs sweep (7).
-
-## Platform — not written yet
-
-`platform/architecture.md`, `platform/flight-safety.md` (superseded by the
-backend doc above), `platform/temperature-correction.md` and
-`platform/data-model.md` do not exist. CLAUDE.md names the temperature
-constants' source; the engine itself is
-`backend/agent/dronedeck/telemetry/correction.py`.
 
 ## Hardware
 

@@ -92,7 +92,7 @@ starting, the flight ends with "The motors did not start".
 | Readings, with a `point_id` column | The flight's CSV file, then the `telemetry` table online |
 | A detailed record of how the drone was controlled (the trace) | Beside the CSV file |
 | The plan that was flown, and any points that were moved | `sessions/<session id>/missions/<flight id>.json` |
-| The start and end of the mission | The [audit trail](../backend/audit-trail.txt) |
+| The start and end of the mission | The [audit trail](../backend/audit-trail.md) |
 
 The flight's name is `mission:<mission id>@r<revision>`.
 
@@ -182,7 +182,7 @@ flight would block every upload behind it. The CSV file always keeps the ids.
 - **An emergency stop still locks the drone.** This is on purpose. Press Reset drone to
   clear it. A normal landing used to lock it too, because the motor-stop command was the
   last one the drone received. That was fixed on 2026-11-20 and confirmed with a real
-  mission. [Manual control](../backend/manual-control.txt) has the details.
+  mission. [Manual control](../backend/manual-control.md) has the details.
 - **Moving a base station isn't detected.** The plan's positions would then refer to
   different places in the room.
 - **The estimated flight time may be too short.** In simulation, a three-point mission
@@ -216,12 +216,14 @@ simulated drone's delay in following commands is a guess.
   step of a mission.
 - [Mission lab tests](mission-lab-tests.md): the real flights still to do.
 - [Floor plans](floor-plans.md): the rooms and missions, and how the plan is adjusted.
-- [Manual control](../backend/manual-control.txt): the flight system that carries out
+- [Manual control](../backend/manual-control.md): the flight system that carries out
   the controller's commands.
-- [Sessions and modes](../backend/sessions-and-modes.txt): how a session starts, and
+- [Sessions and modes](../backend/sessions-and-modes.md): how a session starts, and
   what Auto and Manual allow.
-- [Flight safety](../backend/flight-safety.txt): the checks before a flight and the
+- [Flight safety](../backend/flight-safety.md): the checks before a flight and the
   guard during it.
+- [Audit trail](../backend/audit-trail.md): records the start and the end of each
+  mission.
 - [Auto mode](../desktop/auto-control.md): the screens for starting and following a
   mission.
 - [Data pipeline](../pipeline/data-pipeline.md): uses the point ids to give each point

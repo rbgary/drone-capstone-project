@@ -203,7 +203,7 @@ THE TABLES
   pipeline_session_results  ONE ROW PER PROCESSED SESSION (migration
                 20261009000018): a session's own pipeline result, as
                 pipeline_results is a flight's. See the scope invariant below.
-  audit_events  append-only history. No foreign keys — see ../backend/audit-trail.txt
+  audit_events  append-only history. No foreign keys — see ../backend/audit-trail.md
   zones         rectangular areas of the room (label, x/y bounds), from the
                 greenhouse brief. Only the seed writes them; the web reads them
                 beside predictions.

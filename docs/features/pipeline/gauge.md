@@ -97,7 +97,7 @@ it:
    machine. HEIC, JPG and PNG files up to 25 MB are accepted, with at most 100 in
    one upload.
 2. **Record that there are none.** This needs a written reason, which is saved in
-   the [audit trail](../backend/audit-trail.txt) with the operator's name.
+   the [audit trail](../backend/audit-trail.md) with the operator's name.
 
 The agent remembers which flights still need photos, so ending the session or
 restarting the app doesn't clear the request.
@@ -251,9 +251,9 @@ repository. If you change how a dial is found, also try it on real photos with
 - [Auto mode](../desktop/auto-control.md) and
   [pages and windows](../desktop/pages-and-windows.md): where the photos appear in
   the desktop app.
-- [Agent API](../backend/agent-api.txt): the `/gauge/...` routes.
-- [Audit trail](../backend/audit-trail.txt): records uploads, and the reason when
+- [Agent API](../backend/agent-api.md): the `/gauge/...` routes.
+- [Audit trail](../backend/audit-trail.md): records uploads, and the reason when
   there are no photos.
-- [Offline sync](../backend/offline-sync.txt): follows the same rule of saving on
+- [Offline sync](../backend/offline-sync.md): follows the same rule of saving on
   the laptop first.
 - [Data model](../supabase/data-model.txt): the photo tables.

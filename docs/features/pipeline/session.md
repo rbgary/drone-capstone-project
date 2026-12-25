@@ -127,9 +127,9 @@ they were added to.
 - [Clean](clean.md), [classify](classify.md) and [interpret](interpret.md): the
   stages this reuses.
 - [Results on the website](results.md): uploads and shows the session's result.
-- [Session history](../backend/session-history.txt): creates `samples.csv` and
+- [Session history](../backend/session-history.md): creates `samples.csv` and
   `meta.json`.
-- [Sessions and modes](../backend/sessions-and-modes.txt): starts and ends sessions.
-- [Offline sync](../backend/offline-sync.txt): uploads the result after the
+- [Sessions and modes](../backend/sessions-and-modes.md): starts and ends sessions.
+- [Offline sync](../backend/offline-sync.md): uploads the result after the
   session's own record.
 - [Data model](../supabase/data-model.txt): the database tables.

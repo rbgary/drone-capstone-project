@@ -117,7 +117,7 @@ when that happened, which was the moment the operator needed it most.
 
 ## Related
 
-- [Manual control](../backend/manual-control.txt): how the keys fly the drone, and how
+- [Manual control](../backend/manual-control.md): how the keys fly the drone, and how
   the direction of the arrow keys is chosen.
 - [Auto mode](auto-control.md): the same map, base stations and green area, used for
   missions.

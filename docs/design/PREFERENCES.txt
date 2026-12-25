@@ -79,7 +79,7 @@ STANDING  (made a rule — lives in the doc named)
             the team, and the team removed the lock entirely (the CLAUDE.md
             rule, test_manual_control_lock.py, its workflow, CODEOWNERS):
             anyone on it may change manual flight · ->
-            features/backend/manual-control.txt.
+            features/backend/manual-control.md.
 2026-09-29 · Every screen fits every width it can be shown at, in both themes:
             desktop measured at 720 / 900 / 1024 / 1280 / 1600, the website
             at 390 / 768 / 1024 / 1440; layout by the container's width;

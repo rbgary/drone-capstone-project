@@ -360,12 +360,12 @@ INVARIANTS
 
 WHERE TO GO NEXT
 
-  backend/flight-safety.txt        the checks and the guards — read first
-  backend/sessions-and-modes.txt   the state machine and retry
-  backend/manual-control.txt       the 50 Hz loop
-  backend/telemetry-stream.txt     the single subscription
-  backend/offline-sync.txt         outbox, CSV-first, idempotent upload
-  backend/flight-tuning.txt        why the drone bounces, and what is not fixed
+  backend/flight-safety.md        the checks and the guards — read first
+  backend/sessions-and-modes.md   the state machine and retry
+  backend/manual-control.md       the 50 Hz loop
+  backend/telemetry-stream.md     the single subscription
+  backend/offline-sync.md         outbox, CSV-first, idempotent upload
+  backend/flight-tuning.md        why the drone bounces, and what is not fixed
   desktop/desktop-app.md           the shell, the sidecar, installers
   frontend/site-pages-and-views.txt  visitor vs operator, editable pages
   supabase/data-model.txt          tables, RLS, grants

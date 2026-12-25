@@ -11,7 +11,7 @@
  *
  * The flight agent is not listed. It ships inside the desktop app, so nobody who
  * flies the drone ever sets it up; running it from source is developer work,
- * documented in docs/features/backend/running-from-source.txt.
+ * documented in docs/features/backend/running-from-source.md.
  *
  * This list is code, not a database row, because every field describes an
  * artifact CI produces — an object path in the bucket is only meaningful next

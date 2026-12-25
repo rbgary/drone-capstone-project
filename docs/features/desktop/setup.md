@@ -185,7 +185,7 @@ station its own channel.
   channels are set.
 - [Manual room map](manual-room-map.md): shows the same stages when the room can't be
   drawn.
-- [Sessions and modes](../backend/sessions-and-modes.txt): how the agent stays connected
+- [Sessions and modes](../backend/sessions-and-modes.md): how the agent stays connected
   between sessions, and pauses that during a check.
-- [Flight safety](../backend/flight-safety.txt): how base stations are measured, and
+- [Flight safety](../backend/flight-safety.md): how base stations are measured, and
   when the position can be trusted.

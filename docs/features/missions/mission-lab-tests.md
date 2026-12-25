@@ -87,4 +87,6 @@ command. It is currently a guess of 0.5 seconds.
   should do in each of these tests.
 - [Mission controller](mission-controller.md): how missions are started, and
   the mission report.
+- [Flight status](../backend/flight-status.md): what has been proven on the real
+  drone so far.
 - [Flight log](../../flight-log.txt): where every result is recorded.

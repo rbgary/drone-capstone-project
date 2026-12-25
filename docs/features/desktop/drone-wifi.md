@@ -92,5 +92,5 @@ revision, so they count as installed.
 - [Setting up a drone](setup.md): installs this firmware and reads its version.
 - [Commands](../development/commands.txt): the commands for building and installing
   firmware.
-- [Flight status](../backend/flight-status.txt): where the firmware revision was
+- [Flight status](../backend/flight-status.md): where the firmware revision was
   recorded.

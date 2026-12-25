@@ -138,5 +138,5 @@ earlier cleaner too (`hampel_v1.py`, which loads it from Git).
   weren't flagged.
 - [Session](session.md): runs the same cleaner on the readings taken around the
   flights.
-- [Temperature correction](../backend/temperature-correction.txt): calculates
+- [Temperature correction](../backend/temperature-correction.md): calculates
   the corrected temperature and the thermal states used here.

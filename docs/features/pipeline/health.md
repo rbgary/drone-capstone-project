@@ -192,7 +192,7 @@ pytest tests/pipeline/test_health.py tests/pipeline/test_faultml.py tests/test_f
 - [Data pipeline](data-pipeline.md): processes the flight first.
 - [Playback](../desktop/mission-playback.md): describes the flight page that
   holds the report.
-- [Agent API](../backend/agent-api.txt): the routes.
-- [Offline sync](../backend/offline-sync.txt): starts the verdict after a result is
+- [Agent API](../backend/agent-api.md): the routes.
+- [Offline sync](../backend/offline-sync.md): starts the verdict after a result is
   uploaded.
 - [Data model](../supabase/data-model.txt): the `flight_health` table.

@@ -230,9 +230,9 @@ The tests are in `backend/agent/tests/mission/`, and none of them need a drone. 
 - [Mission controller](mission-controller.md): flies the plan that this part prepares.
 - [Auto mode](../desktop/auto-control.md): the editor and the five steps in the
   desktop app.
-- [Agent API](../backend/agent-api.txt): how the desktop app is allowed to call these
+- [Agent API](../backend/agent-api.md): how the desktop app is allowed to call these
   routes.
-- [Flight safety](../backend/flight-safety.txt): the guard that watches the geofence
+- [Flight safety](../backend/flight-safety.md): the guard that watches the geofence
   during a flight, and when a position can be trusted.
 - [Mission planner](../frontend/mission-planner.txt): the website's older planner,
   which is no longer used.

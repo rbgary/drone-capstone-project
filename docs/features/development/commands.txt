@@ -24,7 +24,7 @@ STATUS  (Last verified: 2026-10-23)
 --------------------------------------------------------------------------------
   reference  A flat index of the shell commands across all surfaces. The deep
              "agent from a terminal" setup (venv, driver problems) stays in
-             ../backend/running-from-source.txt — this doc points there rather
+             ../backend/running-from-source.md — this doc points there rather
              than repeating it.
   note       /feature is a Claude Code skill, not a shell command — see
              development/skills.md.
@@ -70,7 +70,7 @@ AGENT CLI — the `dronedeck` command (motors only where noted)
                                     (leave out the fitted CPU warm-up correction,
                                     on by default). Writes a CSV
                                     for `python -m dronedeck.telemetry.heat_bias
-                                    fit` (backend/temperature-correction.txt).
+                                    fit` (backend/temperature-correction.md).
   dronedeck geometry              Measure where the base stations are; no
                                     motors. --quick (one sample, restore hold
                                     now), --distance, --countdown, --dry-run.
@@ -240,7 +240,7 @@ HARDWARE / LAB PASS — ONLY with the radio plugged in and a charged battery
 3. DECISIONS
 --------------------------------------------------------------------------------
 • A FLAT INDEX, NOT A SECOND SETUP GUIDE. The agent's from-source setup, venv
-  creation and driver troubleshooting live in ../backend/running-from-source.txt
+  creation and driver troubleshooting live in ../backend/running-from-source.md
   and are not repeated here — this doc points there. Duplicating them is how two
   setup guides drift apart.
 • RECORDED FLIGHTS GO TO THE APP DATA DIR, not a relative organized_flights/.
@@ -266,7 +266,7 @@ HARDWARE / LAB PASS — ONLY with the radio plugged in and a charged battery
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-shares-data-with  ../backend/running-from-source.txt
+shares-data-with  ../backend/running-from-source.md
                   the same agent terminal commands and venv; that doc owns the
                   from-source setup and driver troubleshooting this one points to
 shares-data-with  skills.md

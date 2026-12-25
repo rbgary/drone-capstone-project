@@ -155,8 +155,10 @@ flights could be missing from the list the next day without any explanation.
 - [Pages and windows](pages-and-windows.md): the Flights page.
 - [Data pipeline](../pipeline/data-pipeline.md): finds the same flight files in the same
   way.
-- [Session history](../backend/session-history.txt): the list of sessions and their
+- [Session history](../backend/session-history.md): the list of sessions and their
   flights.
-- [Offline sync](../backend/offline-sync.txt): the upload queue.
+- [Flight tuning](../backend/flight-tuning.md#the-flight-trace): the trace that playback
+  replays.
+- [Offline sync](../backend/offline-sync.md): the upload queue.
 - [Data model](../supabase/data-model.txt): the tables that playback reads.
 - [Layout rules](../../design/layout.txt): the window sizes that the player must fit.

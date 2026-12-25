@@ -117,7 +117,7 @@ takes over.
 
 **The command log** lists what the window asked for and what the agent answered, in
 order. It starts when the window opens and is lost when it closes. It isn't the
-[audit trail](../backend/audit-trail.txt), which is saved in Supabase.
+[audit trail](../backend/audit-trail.md), which is saved in Supabase.
 
 ### Live sensors
 
@@ -291,12 +291,14 @@ The test page isn't part of the installed app.
 - [Manual room map](manual-room-map.md): the map on the Fly page in Manual.
 - [Playback](mission-playback.md): the flights lists and the player.
 - [Setting up a drone](setup.md): the Set up & health page.
-- [Manual control](../backend/manual-control.txt): how held keys fly the drone, and
+- [Manual control](../backend/manual-control.md): how held keys fly the drone, and
   which way the arrow keys move it.
-- [Sessions and modes](../backend/sessions-and-modes.txt): the states of a session, and
+- [Sessions and modes](../backend/sessions-and-modes.md): the states of a session, and
   why Auto is the default.
-- [Telemetry stream](../backend/telemetry-stream.txt): where the live readings come
+- [Telemetry stream](../backend/telemetry-stream.md): where the live readings come
   from.
+- [Audit trail](../backend/audit-trail.md): the saved record of what operators did. The
+  Command log only looks similar.
 - [Reading gauge photos](../pipeline/gauge.md): the photos asked for after a flight.
 - [Layout rules](../../design/layout.txt): the window sizes and themes that every page
   must fit.

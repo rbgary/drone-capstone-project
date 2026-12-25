@@ -272,6 +272,6 @@ every click that was meant for the floor inside the room.
 - [Reading gauge photos](../pipeline/gauge.md): the photos asked for after landing.
 - [Turning events into findings](../pipeline/interpret.md): the findings shown with the
   results.
-- [Flight safety](../backend/flight-safety.txt): when the drone's position can be
+- [Flight safety](../backend/flight-safety.md): when the drone's position can be
   trusted.
 - [Layout rules](../../design/layout.txt): the window sizes that every page must fit.

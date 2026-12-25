@@ -10,7 +10,7 @@
  * WHAT THIS IS NOT: the audit trail. That one is written BY the agent INTO
  * Supabase (`audit_events`, append-only) against a person and a drone, and the
  * WEB DASHBOARD is what reads it back with filters — see
- * docs/features/backend/audit-trail.txt. It survives a crash and it is the
+ * docs/features/backend/audit-trail.md. It survives a crash and it is the
  * record that counts.
  *
  * The agent offers no local route to read it, so this pane is built entirely
