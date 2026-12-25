@@ -100,7 +100,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
   const excerpts = excerptsFor(all, (key) => key === id
     ? readTracks(own.row?.tracks ?? []) : readTracks(resultOf.get(key)?.tracks ?? []), readings);
   const sessionMarks = marksOf(ownFindings.rows, own.row ? readFlags(own.row.flags) : [],
-                               samples.rows, "seq", unit);
+    samples.rows, "seq", unit);
   const bySeverity = (s: string) => all.filter((f) => severityOf(f.severity) === s).length;
   const nothingProcessed = processed.length === 0 && !own.row;
 
@@ -124,7 +124,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
 
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label="Flights processed" value={`${processed.length} of ${flights.length}`}
-              hint={own.row ? "and the session itself" : "the session itself not yet"} />
+          hint={own.row ? "and the session itself" : "the session itself not yet"} />
         <Stat label="Anomalies" value={all.length
           ? `${all.length} · ${bySeverity("critical")} critical, ${bySeverity("warning")} warning`
           : "None"} />
@@ -138,9 +138,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
         </Note>
       ) : nothingProcessed ? (
         <Note>
-          Nothing in this session has been processed yet. Leave Process flights (DPP) on at the top of
-          the desktop app&apos;s Control page: each flight is processed when it lands and the session when
-          it ends, and the results upload here.
+          Nothing in this session has been processed yet.
         </Note>
       ) : (
         <>
@@ -174,7 +172,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
             const sev = r.worst_severity ? SEVERITY[severityOf(r.worst_severity)] : null;
             return (
               <section key={f.id} id={`flight-${f.id}`} aria-labelledby={`flight-${f.id}-heading`}
-                       className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
+                className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h2 id={`flight-${f.id}-heading`} className="text-lg font-semibold text-[var(--foreground)]">
                     Flight {flightNumber.get(f.id)}{" "}
@@ -194,12 +192,12 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">What went wrong</h3>
                   <ErrorTable marks={flightMarks} rows={tempRowsIn(rows, f.temp_unit, unit)}
-                              table={`flight-${f.id}-readings`} unit={unit} />
+                    table={`flight-${f.id}-readings`} unit={unit} />
                 </div>
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">Every reading</h3>
                   <RawReadings rows={tempRowsIn(rows, f.temp_unit, unit)} unit={unit} marks={flightMarks}
-                               id={`flight-${f.id}-readings`} />
+                    id={`flight-${f.id}-readings`} />
                 </div>
               </section>
             );
@@ -214,7 +212,7 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
           )}
 
           <section id="session-own" aria-labelledby="own-heading"
-                   className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
+            className="scroll-mt-24 space-y-6 border-t border-[var(--border)] pt-6">
             <h2 id="own-heading" className="text-lg font-semibold text-[var(--foreground)]">
               Around the flights — the session, one reading a second
             </h2>
@@ -231,16 +229,16 @@ export default async function ProcessedSessionPage(props: PageProps<"/app/proces
             ) : (
               <>
                 <FlightProcessing result={own.row} telemetry={sampleRows} findings={ownFindings.rows}
-                                  over="session" unit="C" shown={unit} />
+                  over="session" unit="C" shown={unit} />
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">What went wrong</h3>
                   <ErrorTable marks={sessionMarks} rows={tempRowsIn(samples.rows, "C", unit)} indexKey="seq"
-                              table="session-readings" unit={unit} what="session" />
+                    table="session-readings" unit={unit} what="session" />
                 </div>
                 <div className="space-y-3">
                   <h3 className="text-base font-semibold">Every reading</h3>
                   <RawReadings rows={tempRowsIn(samples.rows, "C", unit)} unit={unit} columns={SESSION_COLUMNS} indexKey="seq"
-                               what="session" marks={sessionMarks} id="session-readings" />
+                    what="session" marks={sessionMarks} id="session-readings" />
                 </div>
               </>
             )}
