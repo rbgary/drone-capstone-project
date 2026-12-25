@@ -83,8 +83,10 @@ WARN  (2)
 --------------------------------------------------------------------------------
 DEBT  (4)
 --------------------------------------------------------------------------------
-2026-09-27  NO MARKER (29): the docs predate docs/_templates/feature.txt and
-            have no STATUS block. Add one when a doc is next touched.
+2026-09-27  NO MARKER (29): these older docs have no "Last verified" line the
+            checker can read. Each gets one when it is rewritten as Markdown
+            (/feature, "Rewriting an older doc"). The checker does not read
+            .md docs, so a rewritten doc drops out of its findings.
 2026-09-27  OVERSIZED (3): architecture.txt 363, backend/flight-status.txt 545,
             desktop/pages-and-windows.txt 516 lines (was 457; +59 on
             2026-09-29 for the narrow-column fixes) — past the 350 split line.

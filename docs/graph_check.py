@@ -6,9 +6,8 @@ only — it never edits a doc.
 
 GENERIC. Everything project-specific — the repos, where docs live, which source
 folders and file types exist, how code reaches an endpoint — comes from
-graph.config.json NEXT TO THIS FILE. The feature-kit (~/.claude/feature-kit)
-generates both for a new project and upgrades this file in place; the config is
-the project's own and is never overwritten.
+graph.config.json NEXT TO THIS FILE. It reads the older .txt docs only; docs
+rewritten as Markdown are not checked.
 
 What it checks, and why each one is here rather than left to judgement:
 
@@ -29,7 +28,7 @@ What it checks, and why each one is here rather than left to judgement:
               also a repo checked out somewhere other than the mainline.
   UNCOMMITTED code a doc cites has uncommitted changes. STALE reads commit
               dates, so work in the tree is invisible to it until it lands.
-  PARITY      a `PARITY: <path>` provenance marker (left by /copy-adapt) whose
+  PARITY      a `PARITY: <path>` provenance marker (left in copied code) whose
               source no longer exists, or whose copy and source are owned by
               different docs that declare no copied-from/copied-to edge.
   PARITY, COPY UNCITED
@@ -93,8 +92,7 @@ DEFAULTS = {
 def load_config(here):
     p = here / "graph.config.json"
     if not p.exists():
-        print(f"graph_check: no graph.config.json next to {here} — run "
-              "`python3 ~/.claude/feature-kit/kit.py init` to generate one")
+        print(f"graph_check: no graph.config.json next to {here}")
         sys.exit(3)
     try:
         raw = json.loads(p.read_text())

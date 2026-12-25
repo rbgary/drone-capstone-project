@@ -23,8 +23,8 @@ web/lib/pipeline.ts   anomalyMarks, faultMarks, marksOf, groupTint — the one
 --------------------------------------------------------------------------------
 2. EXTRACTION CANDIDATES  (the rule of three, written down)
 --------------------------------------------------------------------------------
-/copy-adapt writes here the second or third time the same thing is copied, so
-the flag survives the conversation. Clear an entry when it is extracted.
+Add a line here the second or third time the same thing is copied, so the flag
+survives the conversation. Clear an entry when it is extracted.
 (date · what keeps being copied · the copies (paths) · where it should live)
 
 --------------------------------------------------------------------------------

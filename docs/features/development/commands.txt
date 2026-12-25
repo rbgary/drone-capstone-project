@@ -1,3 +1,6 @@
+This file was modified on 12/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.6, Anthropic, 2026). Points to the single /feature skill.
+
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
 lines (dates and reasons kept); documentation only.
@@ -23,8 +26,8 @@ STATUS  (Last verified: 2026-10-23)
              "agent from a terminal" setup (venv, driver problems) stays in
              ../backend/running-from-source.txt — this doc points there rather
              than repeating it.
-  note       Slash commands (/feature, /copy-adapt, /preflight, /adapt) are
-             Claude Code skills, not shell commands — see development/skills.txt.
+  note       /feature is a Claude Code skill, not a shell command — see
+             development/skills.md.
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS
@@ -244,9 +247,9 @@ HARDWARE / LAB PASS — ONLY with the radio plugged in and a charged battery
   CLAUDE.md's "Commands" still shows `# writes organized_flights/` beside hover;
   that comment is stale — the real location is the per-user data dir (macOS
   ~/Library/Application Support/DroneDeck/flights, see paths.py).
-• SLASH COMMANDS ARE NOT SHELL COMMANDS. /feature and friends are Claude Code
-  skills in .claude/commands/ (development/skills.txt), deliberately out of this
-  index so it stays a reference of things you type in a terminal.
+• SLASH COMMANDS ARE NOT SHELL COMMANDS. /feature is a Claude Code skill in
+  .claude/skills/ (development/skills.md), deliberately out of this index so it
+  stays a reference of things you type in a terminal.
 
 --------------------------------------------------------------------------------
 4. INVARIANTS
@@ -266,8 +269,8 @@ HARDWARE / LAB PASS — ONLY with the radio plugged in and a charged battery
 shares-data-with  ../backend/running-from-source.txt
                   the same agent terminal commands and venv; that doc owns the
                   from-source setup and driver troubleshooting this one points to
-shares-data-with  skills.txt
-                  the /feature-family slash commands, deliberately excluded here
+shares-data-with  skills.md
+                  the /feature skill, deliberately excluded here
 shares-data-with  releases.txt
                   the gates listed here are the same gates a merge to main must
                   pass before it becomes a download on /apps

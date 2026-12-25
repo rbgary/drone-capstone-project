@@ -1,3 +1,6 @@
+This file was modified on 12/24/2026 with the assistance of Claude Code in VS Code
+(Claude Opus 5.6, Anthropic, 2026). Describes the single /feature skill and where its doc template is.
+
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). A departed team member is no longer named as a contact or merger; his finished tickets
 are credited to "former member".
@@ -17,8 +20,8 @@ it on their own and have it fit when it is plugged into the whole.
 HANDOFFS ARE NOT FEATURE DOCS. docs/features/ describes what is built and
 verified, and a checker compares it with the code. A ticket describes what
 does not exist yet, so it would fail that check. When a ticket is done, its
-owner writes what actually shipped into docs/features/ (template:
-docs/_templates/feature.txt) and the ticket moves to its sprint's done/
+owner writes what actually shipped into docs/features/ (template: in
+.claude/skills/feature/SKILL.md) and the ticket moves to its sprint's done/
 (below). Once its FOLLOW-UPS are closed too, the ticket is deleted. Git
 keeps the history.
 
@@ -41,8 +44,8 @@ done. WE ARE IN SPRINT 1.
     folders are left as the record of what that sprint did.
   - Moving a ticket moves its path: grep the repo for its file name and fix
     every reference — the code's comments and messages name tickets too
-    (backend/agent/dronedeck/, tests/). `python3 .claude/feature-kit/kit.py
-    check` finds the broken doc links; it cannot see Python strings.
+    (backend/agent/dronedeck/, tests/). `python3 docs/graph_check.py` finds
+    broken links between the .txt docs; it cannot see Python strings.
 
 
 THE TICKETS — SPRINT 1
@@ -129,11 +132,11 @@ Data pipeline (backend/agent/dronedeck/pipeline/, docs/features/pipeline/)
 
 RULES THAT APPLY TO EVERY TICKET
 
-- WORK WITH /feature, IN FOUR STEPS: tell the coding agent all your ideas
-  first; it plans (/feature) and waits; you settle every disagreement until
-  no doubt is left; then `/feature plan and implement- aim for
-  completeness , thoroughness , accuracy and precision`. Written out in full
-  in sprint-1/undone/mission-controller.txt, "HOW TO WORK THIS TICKET".
+- WORK WITH /feature: type `/feature` and describe the ticket and all your
+  ideas. The agent checks what the work affects, gives you a plan, and waits.
+  Settle every disagreement, then approve the plan and it builds. See
+  ../features/development/skills.md. (Finished tickets describe an older,
+  longer version of these steps.)
 
 - READ CLAUDE.md AT THE REPO ROOT FIRST. It outranks these tickets. The
   flight invariants are there, and each cost real debugging time.

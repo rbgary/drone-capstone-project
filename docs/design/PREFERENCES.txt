@@ -15,10 +15,10 @@ manual flight control to a former team member; the team removed the lock.
 
 ================================================================================
 PREFERENCES — WHAT THE OWNER ASKED FOR MORE THAN ONCE
-Last verified: 2026-09-27 (created by the feature-kit).
+Last verified: 2026-09-27
 ================================================================================
 
-The rule (from /feature): the SECOND time the owner asks for the same thing — a
+The rule: the SECOND time the owner asks for the same thing — a
 design approach, an architectural choice, a way of laying something out — log
 it here with what was asked and where it was applied. On the THIRD, ask once
 whether to make it standing. If yes, move it into the design or platform doc it
