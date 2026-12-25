@@ -17,8 +17,8 @@
 # red from 2026-11-15). tauri-build 2.7.6 finds the folder by name instead.
 #
 # To move past 1.99: update the Tauri crates and @tauri-apps packages in the
-# same pull request. See docs/features/development/releases.txt, "THE RUST
-# COMPILER IS PINNED".
+# same pull request. See docs/features/development/releases.md, "The
+# pinned Rust version".
 
 [toolchain]
 channel = "1.99.1"

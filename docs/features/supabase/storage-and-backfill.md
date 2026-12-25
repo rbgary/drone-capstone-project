@@ -32,7 +32,7 @@ the project's storage limit.
 The files in `installers` are out of date: the last ones are from 2026-09-24 (macOS) and
 2026-09-21 (Windows). Installers stopped being published on 2026-09-25, because the
 Windows one had passed the bucket's 50 MB limit. The app is now
-[installed from a terminal](../development/releases.txt).
+[installed from a terminal](../development/releases.md).
 
 ### Filling in missing readings
 
@@ -100,4 +100,4 @@ who downloads it.
 - [Gallery](../frontend/gallery.md): the removed albums, whose pictures are kept there too.
 - [Access rules](rls-and-grants.md): the same idea, for tables.
 - [Data model](data-model.md): the tables beside these files.
-- [Releases](../development/releases.txt): how the app is installed now.
+- [Releases](../development/releases.md): how the app is installed now.

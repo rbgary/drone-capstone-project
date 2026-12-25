@@ -9,15 +9,14 @@ and two-station survey in plans/. -->
 # Docs router
 
 One line per doc. Read this first, then open only what your work touches.
-Feature docs are grouped by the part of the system they describe. New ones are
-Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdown.
+Feature docs are grouped by the part of the system they describe.
 
 ## Start here — the whole system
 
 | Doc | What it covers |
 |---|---|
-| [features/architecture-at-a-glance.txt](features/architecture-at-a-glance.txt) | **The short version**: components, tech, connections, the numbers. One screen |
-| [features/architecture.txt](features/architecture.txt) | The long version: the flows end to end, the layers, the decisions, and which arrows are designed but not wired |
+| [features/architecture-at-a-glance.md](features/architecture-at-a-glance.md) | **Start here.** The parts, how they connect, the main numbers, and what isn't connected yet, on one page |
+| [features/architecture.md](features/architecture.md) | Why the system is built this way, what's inside the agent, and what happens from opening the app to seeing the results |
 | [system-design.png](system-design.png) | **The picture**: every component in its layer, and what crosses each arrow (`.svg` beside it is the editable source) |
 
 ## Backend — the flight agent (`backend/agent/`)
@@ -100,8 +99,8 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 | Doc | What it covers |
 |---|---|
 | [features/development/skills.md](features/development/skills.md) | The `/feature` skill: how to use it in Claude Code to build a change or rewrite docs |
-| [features/development/releases.txt](features/development/releases.txt) | How a merge to main becomes a download on /apps, on both platforms |
-| [features/development/commands.txt](features/development/commands.txt) | Every shell command in the project — agent CLI, web, desktop, scripts, Supabase, gates, hardware — where to run it and what it does |
+| [features/development/releases.md](features/development/releases.md) | How everyone installs and updates the app, the automatic checks, and the pinned Rust version |
+| [features/development/commands.md](features/development/commands.md) | Every command in the project: where to run it and what it does |
 
 ## The project's working memory — read before starting
 

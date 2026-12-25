@@ -15,7 +15,7 @@ Last run: 2026-11-26 on docs/stale-pass (main 48d41aa, after PR #9 the
 thermal and low-battery work, PR #10 feat/ui-updates, PR #13 the 0021 docs)
 — 47 docs. DANGLING 0 · ONE-WAY 0 · STALE 0 (was 11: each re-read against
 the diff that set it off and re-dated; drift fixed in temperature-correction.md
-and commands.txt). UNMERGED BRANCH 2, both notes about this branch.
+and commands.md). UNMERGED BRANCH 2, both notes about this branch.
 Earlier: 2026-11-19 on docs/no-camera (main 540114c, after PR #5 landed the
 no-camera work and PR #6 the repo move) — 46 docs. DANGLING 0 · ONE-WAY 0 ·
 STALE 0 (was 16: every one re-read against the diff that set it off and
@@ -87,7 +87,7 @@ DEBT  (4)
             checker can read. Each gets one when it is rewritten as Markdown
             (/feature, "Rewriting an older doc"). The checker does not read
             .md docs, so a rewritten doc drops out of its findings.
-2026-09-27  OVERSIZED (3): architecture.txt 363, backend/flight-status.md 545,
+2026-09-27  OVERSIZED (3): architecture.md 363, backend/flight-status.md 545,
             desktop/pages-and-windows.md 516 lines (was 457; +59 on
             2026-09-29 for the narrow-column fixes) — past the 350 split line.
             Split into a folder with an index when next edited; this pass
@@ -149,7 +149,7 @@ RESOLVED
             re-dating the docs they touched. Each re-read against the files
             and commits that flagged it. DRIFT FIXED: temperature-correction.md
             (thermal-test does pass a heat-bias model; the cooling ramp is on
-            main; `./dronedeck` is not a command), commands.txt (thirteen
+            main; `./dronedeck` is not a command), commands.md (thirteen
             commands; thermal-test's --no-warmup). The other nine needed only
             the date: the changes missed what they describe, or (auto-control,
             manual-room-map, mission-controller) PR #10 had updated the prose.

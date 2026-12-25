@@ -8,8 +8,8 @@ identity, and credits AI assistance in file headers rather than commit lines. --
 
 > **Picking this up fresh?** Read `docs/README.md` — it routes to a doc per
 > feature. **What is built and what is left comes from `docs/features/`**,
-> starting with the DESIGNED BUT NOT WIRED list in
-> `features/architecture-at-a-glance.txt` — never from `docs/ROADMAP.md`, a
+> starting with the "What isn't connected" list in
+> `features/architecture-at-a-glance.md` — never from `docs/ROADMAP.md`, a
 > tick-list that understates how far the project has come. Use `/feature` for
 > every change, not just the first in a session; before writing up a finding,
 > grep `docs/features/` for it and extend its existing home.
@@ -96,7 +96,7 @@ fresh clone because the `PageProps` route types only exist after generation.
 ```bash
 cd backend/agent && source .venv/bin/activate
 dronedeck check
-dronedeck hover --height 0.3 --secs 30 --ambient 74F   # writes organized_flights/
+dronedeck hover --height 0.3 --secs 30 --ambient 74F   # saved in the app's data folder
 pytest -m hardware                                       # deselected without a drone
 ```
 
@@ -215,7 +215,7 @@ blanking the site — but sign-in will not work until they are set.
 A camera on the drone. The AI deck was taken off the airframe on 2026-11-15 and its code
 removed (PR #5): photos are taken by a person and uploaded in the desktop app, and the
 pipeline runs on the sensors after the data arrives — no live verdicts, no image
-enhancement. See `docs/features/architecture.txt`, DECISIONS. Docker for the agent, real-time stick control over the internet, and haptics as a
+enhancement. See `docs/features/architecture.md`, "Why the drone has no camera". Docker for the agent, real-time stick control over the internet, and haptics as a
 requirement (`navigator.vibrate` is Android-only) are also out.
 
 ## Reference material

@@ -1,133 +1,81 @@
+<!--
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). Adds the fault verdict on the web to DESIGNED BUT NOT WIRED. The hosted database now has every migration through 0027.
+-->
 
-ARCHITECTURE AT A GLANCE — components, tech, connections
-========================================================
+# Architecture at a glance
 
-The short version. Why anything is shaped this way: architecture.txt.
+Last verified: 2026-12-24 (against the code)
 
-ONE SENTENCE
+One laptop flies the drone and saves everything. Supabase and the website are where that
+record goes afterwards, so other people can see it. This is the short version.
+[Architecture](architecture.md) explains why it's built this way.
 
-The Crazyradio is a USB dongle, so one laptop flies the drone and records
-everything locally; Supabase and the website are where that record goes
-afterwards.
+There's also [a picture of the whole system](../system-design.png). One detail in it
+isn't built yet: the website doesn't show gauge readings.
 
+## The parts
 
-COMPONENTS AND TECH
+| Part | What it does | Built with | Runs on |
+|---|---|---|---|
+| **Drone** | Flies, and measures temperature and air pressure. It has no camera | Crazyflie 2.1 with a Lighthouse deck, which tells it where it is | |
+| **Crazyradio** | The USB radio that talks to the drone | Crazyradio PA | The laptop |
+| **Agent** (`backend/agent`) | The only program that uses the radio. It checks, flies, records, processes and uploads | Python 3.11, FastAPI, cflib | The laptop |
+| **Desktop app** (`desktop`) | The operator's window. It starts the agent and sends it requests | Tauri 2 (Rust), React 19 | The laptop |
+| **Database** (`backend/supabase`) | Stores everything online, and decides who can see it | Supabase: Postgres, sign-in and file storage | Supabase |
+| **Website** (`web`) | The public pages, and the dashboard for signed-in people | Next.js 16, React 19 | Vercel |
 
-  Component       Tech                          Lives in        Runs on
-  ───────────────────────────────────────────────────────────────────────────
-  Drone           Crazyflie 2.1, Lighthouse      —              the air
-                  deck. No camera (AI deck off
-                  since 2026-11-15)
-  Crazyradio PA   USB dongle, CRTP               —              the laptop
-  Flight agent    Python 3.11, FastAPI,          backend/agent/ the laptop
-                  cflib, uvicorn                                (127.0.0.1:8765)
-  Desktop app     Tauri v2 (Rust), React 19,     desktop/       the laptop
-                  Vite, TypeScript
-  Database        Postgres, row-level security,  backend/       Supabase cloud
-                  Auth, Storage                  supabase/
-  Web app         Next.js 16, React 19,          web/           Vercel
-                  Tailwind v4, @supabase/ssr
-  Release CI      GitHub Actions, PyInstaller,   .github/       macOS + Windows
-                  Tauri bundler, NSIS            workflows/     runners
+## How they connect
 
+| From | To | How | What's sent |
+|---|---|---|---|
+| Desktop app | Agent | HTTP and a WebSocket on the same computer (`127.0.0.1:8765`), with a secret token | Requests and held keys. The agent sends back live readings and the session's state |
+| Agent | Drone | Radio | Commands 50 times a second. The drone sends readings 10 times a second |
+| Agent | Supabase | Internet, signed in as the operator | Sessions, flights, readings, results, photos and the audit trail |
+| Website | Supabase | Internet, signed in as the visitor | Whatever that person is allowed to see |
 
-WHAT EACH ONE DOES
+The website and the agent never talk to each other directly, except that the Settings
+page can ask whether the agent is running on the same computer.
 
-  Flight agent    Owns the radio. Checks, guards, flight control, recording,
-                  upload. The only thing that can move the drone. Also holds
-                  the missions (rooms, inspection points) and runs the data
-                  pipeline over recorded flights.
-  Desktop app     The operator's window. Starts the agent, shows the checks and
-                  the live sensors, sends held keys. Touches no hardware.
-  Database        Stores flights, sessions, audit trail, website content.
-                  Decides who may read and write anything.
-  Web app         Public site, operator dashboard, admin CMS.
-  Release CI      Builds the installers and publishes them for download.
+## The numbers
 
+| What | Value |
+|---|---|
+| Live readings | 10 per second |
+| Commands to the drone | 50 per second |
+| The guard checks a flight | At least every 0.1 seconds |
+| The drone lands if the app goes quiet | After 0.5 seconds |
+| Uploads | Every 60 seconds, and after a flight |
+| How far it may fly | The room's boundary in a mission, otherwise 2 m each way from takeoff |
+| The highest point in a mission | 1 m |
 
-CONNECTIONS
+## The most important rules
 
-  From          To            How                        What crosses
-  ───────────────────────────────────────────────────────────────────────────
-  Desktop app   Flight agent  HTTP + WebSocket on        Commands, held keys,
-                              127.0.0.1:8765, control    heartbeat; session
-                              token on every call        state and telemetry
-                                                         back
-  Desktop app   Flight agent  Spawns it as a sidecar     Control token, at
-                              at launch (Rust)           launch only
-  Flight agent  Drone         CRTP over the radio        50 Hz setpoints out,
-                                                         10 Hz telemetry in
-  Flight agent  Supabase      HTTPS, operator's own      Flights, sessions,
-                              session (never a service   audit events, the
-                              key), retried              gzipped flight CSV
-  Web app       Supabase      Server-side reads and      Everything the
-                              Server Actions, RLS        signed-in user is
-                              enforced                   allowed to see
-  Browser       Web app       HTTPS                      Pages
-  Release CI    Supabase      Service role, in Actions   Installers and a
-                              secrets                    build manifest
-  Web app       Supabase      Public bucket read         /apps lists the
-                                                         installers
-  Desktop app   Web app       Opens the system browser   A link, nothing else
+1. Only the agent uses the radio.
+2. Everything is saved on the laptop before it's uploaded.
+3. The app says which keys are held. The agent decides what the drone does.
+4. The database decides who can see and change what, not the apps.
+5. Ask the drone whether it can fly. Don't guess from the battery's voltage.
 
+## What isn't connected
 
-THE NUMBERS
+These are finished in part, or were designed and never connected:
 
-  Telemetry stream        10 Hz, one shared subscription
-  Manual control loop     50 Hz, generated by the agent
-  Heartbeat timeout       0.5 s of silence → the agent lands
-  Guard check             every 0.1 s while flying
-  Upload                  every 60 s, or on demand
-  Agent                   127.0.0.1:8765, localhost only
-  Geofence                ±2.0 m, 1.0 m ceiling (defaults)
+| What | Where it stands |
+|---|---|
+| Mission lab tests | Missions fly, but [five planned test flights](missions/mission-lab-tests.md) haven't been recorded. They would replace four guessed values with measured ones |
+| The fault verdict on the website | The desktop app shows it. [The steps to add it](pipeline/health.md#adding-it-to-the-website) are written down |
+| Judging photos of equipment | Gauges and lights are read from photos. A model that says whether equipment looks faulty [isn't finished](pipeline/data-pipeline.md#status) |
+| Missions planned on the website | [Never flown](architecture.md#missions-from-the-website). Missions are planned in the desktop app |
+| Flying from the browser | [Can't connect](architecture.md#flying-from-the-browser) |
+| Plant health predictions | [Not possible](architecture.md#plant-health-predictions) with this drone |
 
+Read the linked section before working on one of the last three. Each has a problem that
+isn't obvious from the code.
 
-THE RULES THAT MATTER MOST
+## Related
 
-  1. Only the agent touches the radio.
-  2. The CSV is written before anything is uploaded.
-  3. The app sends intent (which keys are held), never setpoints.
-  4. Authorization is row-level security in Postgres, not app code.
-  5. Read the drone's own verdicts; never invent a threshold.
-
-
-DESIGNED BUT NOT WIRED
-
-  Mission lab tests       the mission controller is built and has flown real
-                          missions. Not recorded as done: its five lab tests,
-                          which replace four guessed values with measured ones
-                          (missions/mission-lab-tests.md)
-  Pipeline                all three stages are built and wired — clean
-                          robust@1, classify blocks@1 (the sensors),
-                          interpret findings@1 — processed once a flight has
-                          landed (never in the air), resumed when the app
-                          restarts, uploaded, shown on the web and notified
-                          (pipeline/data-pipeline.md). NOT wired: the photo
-                          classifier (story 4.4, over photos taken by hand).
-                          The hosted database has every migration (through
-                          0027, applied 2026-12-09; supabase/data-model.md)
-
-  Fault verdict on web    the agent computes one verdict per flight from the
-                          sensors, gauges and lights (pipeline/health.md) and the
-                          desktop mission report shows it; no website page reads
-                          flight_health yet (2026-12-09). The order to add it is in
-                          health.md, "Adding it to the website".
-
-  Web-queued missions     queued_missions() / claim_mission() exist and are
-                          never called; Auto runs from the desktop app only
-  Browser manual flight   the page opens /ws/manual; the agent serves /ws/live
-
-  Crop-health predictions  best_lnn_stable.pt cannot be fed by this airframe:
-                          1280 of its 1291 inputs are an embedding of another
-                          team's PHOTOGRAPHS, and the drone has no camera
-
-  Each of the last three is broken for a reason that decides the work, not for want
-  of an afternoon. architecture.txt has them in full; do not re-derive them.
-
-
-FULL DETAIL
-
-  architecture.txt        the flows, the layers, the decisions, the invariants
-  ../README.md            one line per doc, by surface
+- [Architecture](architecture.md): the reasons, the agent's structure and what happens
+  during a flight.
+- [Data model](supabase/data-model.md): what's stored online.
+- [All docs](../README.md): one line for each doc.

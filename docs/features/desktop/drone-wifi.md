@@ -69,7 +69,7 @@ Choice C is still possible. The steps are:
 3. **Change the check.** In `drone_setup.py`, read `firmware.revision0`. The firmware is
    installed when it matches 2025.12.1. Remove `cwsetup.fw` and the `drone_wifi` number.
 4. **Delete `firmware/drone-wifi/` and this doc.** Update the
-   [commands](../development/commands.txt), [Setting up a drone](setup.md), the layout
+   [commands](../development/commands.md), [Setting up a drone](setup.md), the layout
    table in `CLAUDE.md`, and `docs/README.md`.
 5. **Test it in the lab.** Install the new file on a drone through setup, then fly a
    hover test before anything else.
@@ -90,7 +90,7 @@ revision, so they count as installed.
 ## Related
 
 - [Setting up a drone](setup.md): installs this firmware and reads its version.
-- [Commands](../development/commands.txt): the commands for building and installing
+- [Commands](../development/commands.md): the commands for building and installing
   firmware.
 - [Flight status](../backend/flight-status.md): where the firmware revision was
   recorded.

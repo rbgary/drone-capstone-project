@@ -86,7 +86,7 @@ project. Three groups of tables aren't fully used:
 | `missions` | Missions planned on the website. [Nothing flies them](../frontend/mission-planner.md) |
 | `predictions` | Plant health for each zone. The model needs photos from the drone, which has no camera |
 
-[Architecture at a glance](../architecture-at-a-glance.txt) lists what isn't connected,
+[Architecture at a glance](../architecture-at-a-glance.md) lists what isn't connected,
 and why.
 
 ### Who writes what
@@ -197,3 +197,4 @@ instead of refusing the row, because a refused upload would be retried forever.
 - [Portfolio](../frontend/portfolio.md), [gallery](../frontend/gallery.md),
   [mission planner](../frontend/mission-planner.md) and
   [site pages](../frontend/site-pages-and-views.md): the website's own tables.
+- [Architecture](../architecture.md): how the database fits into the whole system.

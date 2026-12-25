@@ -192,6 +192,6 @@ The docs for each part are listed at the top of this page. Outside the pipeline:
 - [Auto mode](../desktop/auto-control.md): shows the results after a mission.
 - [Playback](../desktop/mission-playback.md): finds and reads the same
   recordings to replay a flight.
-- [Architecture](../architecture.txt): explains why the drone has no camera.
+- [Architecture](../architecture.md): explains why the drone has no camera.
 - [The original plan](../../plans/2026-10-09-data-pipeline-v2.txt): a record of
   how the pipeline was designed. Parts of it are out of date.

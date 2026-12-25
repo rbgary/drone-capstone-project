@@ -121,4 +121,4 @@ before the database moved to its current project.
 - [Storage and backfill](storage-and-backfill.md): files have their own rules.
 - [Audit trail](../backend/audit-trail.md): the history that nobody can change.
 - [Portfolio](../frontend/portfolio.md): pages whose safety depends on these rules.
-- [Commands](../development/commands.txt): how to run the local database and the checks.
+- [Commands](../development/commands.md): how to run the local database and the checks.

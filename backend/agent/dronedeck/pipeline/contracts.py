@@ -11,8 +11,8 @@ has the rules every stage follows. Change a type here and every stage's code is
 affected, so a change is agreed first and that doc updated in the same commit.
 
 THREE STAGES, THE SENSORS ONLY (v3, 2026-11-15). clean → classify →
-interpret. The drone carries no camera (docs/features/architecture.txt,
-DECISIONS), so v2's frames, its enhance stage (clahe@1), the scene measure
+interpret. The drone carries no camera (docs/features/architecture.md,
+"Why the drone has no camera"), so v2's frames, its enhance stage (clahe@1), the scene measure
 (scene@1) and every image field of a finding are gone. Photos taken by hand
 are classified on their own, outside this pipeline. A flight is processed once
 its data has arrived — there is no live run while it flies.

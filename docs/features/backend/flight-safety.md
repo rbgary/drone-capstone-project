@@ -265,3 +265,4 @@ In `backend/agent`:
 - [Mission controller](../missions/mission-controller.md): gives the guard the room's
   boundary as its fence.
 - [Floor plans](../missions/floor-plans.md): how that boundary is drawn.
+- [Architecture](../architecture.md): why the agent, and nothing else, flies the drone.

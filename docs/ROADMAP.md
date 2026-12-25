@@ -113,9 +113,9 @@ Legend: `[x]` done · `[ ]` not started · **⚠** blocked on something external
 75. [x] Heartbeat — auto-land after 0.5 s of silence
 76. [x] Bind to localhost by default; LAN only behind an explicit flag
 77. [ ] Telemetry broadcast over the same socket. The agent side is **done** — `/ws/live` sends telemetry and the desktop console consumes it. Two gaps remain:
-    - **Browser manual flight** — the detail lives in its own home, `features/architecture-at-a-glance.txt` under *DESIGNED BUT NOT WIRED*. Do not re-derive it here.
+    - **Browser manual flight** — the detail lives in its own home, `features/architecture-at-a-glance.md` under *What isn't connected*. Do not re-derive it here.
     - **Manual control starts no `TelemetryReader`**, so a manual flight records nothing at all. Fixing it means an in-memory broadcast sink plus starting the reader during manual control. **Needs a lab check first: logging and 50 Hz control share one radio.**
-77b. [ ] `serve` does not run the mission poller — also in *DESIGNED BUT NOT WIRED*.
+77b. [ ] `serve` does not run the mission poller — also in *What isn't connected*.
 77b. [ ] `serve` does not run the mission poller (confirmed: nothing calls `claim_mission` on a loop — `sync/cloud.py:281` is the only reference). An installed desktop app therefore never flies missions queued from the website, which is the whole point of the Supabase leg. Run the poller inside the desktop agent.
 78. [x] Tests: dropped heartbeat triggers land
 79. [x] Tests: malformed control frame is rejected, not crashed on
@@ -202,7 +202,7 @@ the only instructions. Added:
 >    does not exist yet.
 > 3. ~~**Fix the camera datalink first**, then revisit~~ — gone: the drone
 >    carries no camera since 2026-11-15 (the AI deck is off it;
->    `docs/features/architecture.txt`, DECISIONS). The model was trained on
+>    `docs/features/architecture.md`, "Why the drone has no camera"). The model was trained on
 >    pomegranates anyway, not on our equipment.
 
 97. [ ] ~~Port the notebook's feature extraction~~ — see above. Nine of the

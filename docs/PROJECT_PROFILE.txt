@@ -82,8 +82,8 @@ DOCS
              rewritten as Markdown, one area at a time
   health     python3 docs/graph_check.py  ->  docs/GRAPH_STATE.txt
              (.txt docs only)
-  what's left  docs/features/ (architecture-at-a-glance.txt, DESIGNED BUT NOT
-             WIRED) — never docs/ROADMAP.md
+  what's left  docs/features/ (architecture-at-a-glance.md, "What isn't
+             connected") — never docs/ROADMAP.md
 
 CONVENTIONS  (CLAUDE.md "Conventions" is the full text)
   units      metres and seconds internally, everywhere; feet only in UI labels,
@@ -133,4 +133,4 @@ SHIP
                repo moved, a former member's lab project served it. desktop: nothing is published —
                every machine builds its own from main with
                `node scripts/install.mjs`; CI only proves it builds
-               (features/development/releases.txt).
+               (features/development/releases.md).

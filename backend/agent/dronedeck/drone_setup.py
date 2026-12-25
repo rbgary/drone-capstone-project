@@ -8,7 +8,7 @@ A new Crazyflie 2.1 runs stock firmware. Two pieces ship inside the agent
                 SAME 2025.12.1 release (lighthouse-fpga V6)
 
 NO AI DECK (2026-11-15). The drone carries no camera (docs/features/
-architecture.txt, DECISIONS), so the AI deck's two chips — the GAP8 streamer
+architecture.md, "Why the drone has no camera"), so the AI deck's two chips — the GAP8 streamer
 and the patched ESP32 — are no longer installed, and a drone without the deck
 is set up like any other. (Until then a drone with no AI deck was REFUSED,
 before main or the positioning deck were written.)

@@ -123,5 +123,5 @@ in `backend/agent`.
 - [Telemetry stream](telemetry-stream.md): where the temperature and the thrust come
   from.
 - [Cleaning](../pipeline/clean.md): checks the corrected temperature after the flight.
-- [Commands](../development/commands.txt): the bench test and the fit, with the other
+- [Commands](../development/commands.md): the bench test and the fit, with the other
   commands.

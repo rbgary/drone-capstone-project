@@ -64,3 +64,4 @@ Build it on the desktop app's mission format, not this one. These lessons still 
 - [Auto mode](../desktop/auto-control.md): the mission editor in the desktop app.
 - [Operator dashboard](operator-dashboard.md): the pages that are left.
 - [Data model](../supabase/data-model.md): the `missions` and `zones` tables.
+- [Architecture](../architecture.md#missions-from-the-website): what was never connected.

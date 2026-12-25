@@ -59,4 +59,4 @@ The Windows messages were tested without a Windows machine.
 
 - [Agent API](agent-api.md): the requests that the agent answers.
 - [Desktop app](../desktop/desktop-app.md): how the agent is packed into the app.
-- [Commands](../development/commands.txt): every command in the project.
+- [Commands](../development/commands.md): every command in the project.

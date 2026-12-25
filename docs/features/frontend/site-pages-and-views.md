@@ -74,7 +74,7 @@ Put one command on each line and don't join them with `&&`. If a joined line fai
 halfway, the reader can't tell which part ran.
 
 The two parts are listed in `web/lib/products.ts`. Neither has a download, because the
-app is [installed from a terminal](../development/releases.txt). The code for download
+app is [installed from a terminal](../development/releases.md). The code for download
 buttons is kept.
 
 ### Saving safely
@@ -146,7 +146,8 @@ at 390, 768, 1024 and 1440 px, in light and dark. Nothing should scroll sideways
 - [Gallery](gallery.md): the albums that were removed.
 - [Accounts and roles](../supabase/accounts-and-roles.md): who can sign in and edit.
 - [Data model](../supabase/data-model.md): the `site_pages` table.
-- [Releases](../development/releases.txt): the install steps that the setup guide
+- [Releases](../development/releases.md): the install steps that the setup guide
   repeats.
 - [Layout rules](../../design/layout.txt): the screen sizes and themes that every page
   must fit.
+- [Architecture](../architecture.md): how the website fits into the whole system.

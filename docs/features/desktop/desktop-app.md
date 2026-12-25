@@ -46,7 +46,7 @@ check` works on a computer that has no Python.
 ### Installing and building
 
 Everyone installs from a terminal, and each computer builds its own copy. There is no
-installer to download. See [Releases](../development/releases.txt) for the reason.
+installer to download. See [Releases](../development/releases.md) for the reason.
 
 | Command | What it does |
 |---|---|
@@ -195,7 +195,7 @@ running.
   have no ready-made package for them. The version that pip built instead couldn't load
   inside the frozen agent, so nobody could sign in.
 - **The Rust version is pinned** in `rust-toolchain.toml`, because a newer one broke the
-  Linux install. See [Releases](../development/releases.txt).
+  Linux install. See [Releases](../development/releases.md).
 
 ### Linux
 
@@ -218,7 +218,7 @@ running.
   shuts down.
 - [Running from source](../backend/running-from-source.md): running the agent without
   the app, with the same Python environment.
-- [Releases](../development/releases.txt): why there are no installers to download, and
+- [Releases](../development/releases.md): why there are no installers to download, and
   why the Rust version is pinned.
 - [Auto mode](auto-control.md): uses the 3-D map that is loaded separately.
 - [Accounts and roles](../supabase/accounts-and-roles.md): signing in, and the Supabase

@@ -19,7 +19,8 @@
  * Full screen. There were two more behind tabs. Scene (the drone in a declared
  * 4 m box) went 2026-10-24 — Manual's room answers it from the base stations
  * (design review: "it's of no use"). Camera went 2026-11-15 with the AI deck: the
- * drone carries no camera (docs/features/architecture.txt, DECISIONS).
+ * drone carries no camera (docs/features/architecture.md,
+ * "Why the drone has no camera").
  *
  * TWO THINGS THE OPERATOR OWNS. A draggable divider between the attitude
  * indicator and the log — drag it up mid-flight to read more of the log, down
