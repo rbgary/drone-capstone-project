@@ -175,8 +175,7 @@ MAX_UNASSISTED_HEIGHT_M = 0.80
 # the drone kept going: "the keys don't work anymore". Never cut a held key.
 MAX_TILT_DEG = 2.5
 # The generic z-distance packet and the legacy rpyt packet disagree on the sign
-# of pitch (cfclient negates it for its height-hold mode). VERIFY IN THE LAB:
-# if the up arrow moves the drone backwards, flip this.
+# of pitch (cfclient negates it for its height-hold mode).
 PITCH_SIGN = -1.0
 LAND_RATE_M_S = 0.25                # target lowered to the floor at this rate
 TOUCHDOWN_HOLD_S = 0.6              # settle on the floor before the motors stop
