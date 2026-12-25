@@ -30,7 +30,7 @@ WHAT IT DOES
     land                                       LANDING → DONE
 
 THIS BODY (2026-09-30, landed on main 2026-10-10) is built to THE
-SPEC in docs/handoffs/sprint-1/done/mission-controller.txt — every rule is
+SPEC in docs/features/missions/mission-controller-rules.md — every rule is
 cited by its number below (S1, T8, E5 ...). Hannah's #102 for the same ticket
 was merged alongside it; the team kept one controller.
 
@@ -47,7 +47,7 @@ HOW IT KEEPS THE SPEC'S PROMISES ACROSS THREADS
     E1 forbids. A listener may call back into the controller (the session
     reads state, current_point_id and completed_point_ids from inside it).
 
-    Time is read ONLY through `clock` (the seam, 3). The thread sleeps in real
+    Time is read ONLY through `clock`. The thread sleeps in real
     time between ticks, but every decision is taken on `clock`.
 """
 
@@ -73,7 +73,7 @@ from dronedeck.mission.plan.mission import InspectionPoint, Mission
 log = logging.getLogger(__name__)
 
 #: Starting values, each a guess until the lab replaces it with a measurement
-#: and cites the flight trace beside it (mission-verification.txt, PART 4).
+#: and cites the flight trace beside it (docs/features/missions/mission-lab-tests.md).
 ARRIVE_M = 0.10
 SETTLE_S = 1.0
 SETTLE_TIMEOUT_S = 10.0

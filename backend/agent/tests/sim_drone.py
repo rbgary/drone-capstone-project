@@ -31,8 +31,6 @@ THE THINGS THAT GO WRONG, each a real path the flight system already has:
     guard_lands()       what the in-flight guard does: land()
     emergency_stop()    the motors stop now
     window_goes_quiet() heartbeats stop: the dead-man lands it
-
-The shape is the one agreed in mission-verification.txt, PART 1.
 """
 
 from __future__ import annotations

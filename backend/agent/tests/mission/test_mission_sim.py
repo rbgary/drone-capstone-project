@@ -1,9 +1,10 @@
 """The end-to-end scenarios: the mission controller flying the simulated drone
 (tests/sim_drone.py) through the REAL manual flight system, on one FakeClock,
-tick_s=0 (mission-verification.txt, PART 3; the seam, 3).
+tick_s=0 (docs/features/missions/mission-controller-rules.md,
+"Testing the controller").
 
 Each scenario names the rules of THE SPEC it proves. Every constant is
-imported (the seam, 4). Every mission here is checked for E1 when its test
+imported. Every mission here is checked for E1 when its test
 ends.
 """
 
@@ -369,8 +370,8 @@ def test_a_listener_that_raises_does_not_stop_the_mission():
 def test_the_flown_time_against_the_planners_estimate(record_property, capsys):
     """Mission.estimated_duration_s is the number the battery refusal uses. A
     flight longer than it is a battery budget that is wrong: this REPORTS the
-    comparison rather than asserting it away (mission-verification.txt PART 3),
-    and the feature doc carries what it found."""
+    comparison rather than asserting it away, and
+    docs/features/missions/mission-lab-tests.md carries what it found."""
     for returning in (True, False):
         s = Scenario(mission(return_to_start=returning))
         s.fly()

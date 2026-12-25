@@ -11,7 +11,7 @@ For the operator after a mission flight, and for the lab: the numbers the
 mission controller's four constants must be set from (ARRIVE_M, SETTLE_S,
 SETTLE_TIMEOUT_S, TRANSIT_MARGIN_S). Without it "measure the constants from
 the trace" means reading thousands of CSV rows by hand, and nobody can repeat
-the reading. (mission-verification.txt, PART 2.)
+the reading. (docs/features/missions/mission-lab-tests.md.)
 
 WHAT IT READS — everything a mission flight flown FROM THE APP already writes:
     the control trace   flights/<day>/trace_<id[:8]>.csv   (telemetry/trace.py,

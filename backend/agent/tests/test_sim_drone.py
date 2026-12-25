@@ -1,6 +1,6 @@
 """The simulated drone's own tests. A simulator that is wrong makes every
 scenario built on it lie, so it is held to the real system's behaviour here
-before any mission flies it (mission-verification.txt, PART 1)."""
+before any mission flies it."""
 
 from __future__ import annotations
 

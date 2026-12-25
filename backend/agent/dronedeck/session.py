@@ -1620,8 +1620,8 @@ class Session:
         if not getattr(self._mission_controller, "BUILT", False):
             found.append(Blocker(
                 "controller",
-                "The mission controller is not built yet (docs/handoffs/sprint-1/undone/"
-                "mission-controller.txt), so this mission cannot fly. Nothing was armed.",
+                "The mission controller is not built yet, so this mission cannot fly. "
+                "Nothing was armed.",
                 "Build the mission controller."))
         return found
 

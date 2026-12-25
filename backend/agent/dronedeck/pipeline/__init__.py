@@ -11,7 +11,7 @@ inspection point.
              (4.2)     (4.6)        (4.6)
 
     contracts.py   the types and interfaces every stage builds against — THE
-                   agreement (docs/handoffs/sprint-1/done/dpp-contract.txt)
+                   agreement (docs/features/pipeline/stage-rules.md)
     sources.py     where a flight comes from   (a port; LocalFlightSource)
     sinks.py       where a result goes         (a port; LocalResultSink)
     compose.py     which implementation each stage uses — the one line a

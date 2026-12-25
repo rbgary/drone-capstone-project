@@ -2,7 +2,8 @@
 
 THIS IS THE LINE A STAGE OWNER CHANGES TO PLUG IN: replace a stub with your
 class, add your class to tests/pipeline/conformance.py, and every contract
-check runs against it (docs/handoffs/sprint-1/done/dpp-contract.txt, "How you plug in").
+check runs against it (docs/features/pipeline/stage-rules.md,
+"Adding or replacing a stage").
 """
 
 from __future__ import annotations

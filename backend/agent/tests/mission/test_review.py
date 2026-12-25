@@ -4,7 +4,7 @@
 """The mission report (dronedeck/mission/review.py): every figure exact on a
 hand-built flight, the imperfect flights reported in words, the command line,
 and a simulated mission written through the REAL FlightTrace whose report
-agrees with what the simulator did (mission-verification.txt, PART 2)."""
+agrees with what the simulator did."""
 
 from __future__ import annotations
 

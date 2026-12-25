@@ -6,9 +6,9 @@
 
 """The contract every pipeline stage builds against — version 3.
 
-The same types as docs/handoffs/sprint-1/done/dpp-contract.txt — this file is the
-authority. Change a type here and every stage owner's code is affected, so a
-change is agreed first and the contract doc updated in the same commit.
+This file is the authority on the types; docs/features/pipeline/stage-rules.md
+has the rules every stage follows. Change a type here and every stage's code is
+affected, so a change is agreed first and that doc updated in the same commit.
 
 THREE STAGES, THE SENSORS ONLY (v3, 2026-11-15). clean → classify →
 interpret. The drone carries no camera (docs/features/architecture.txt,

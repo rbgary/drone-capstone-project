@@ -4,7 +4,7 @@ To plug a stage in, add your class to the list for its stage below. Every check
 in tests/pipeline/test_conformance.py then runs against it on the fixture — a
 real flight's readings — plus an empty point.
 
-These are the rules marked [checked] in docs/handoffs/sprint-1/done/dpp-contract.txt:
+These are the automatically tested rules in docs/features/pipeline/stage-rules.md:
   1  self-contained (no flight, session, api, sync or camera imports)
   3  the input is never changed (a cleaner only flags)
   5  the same input gives the same output

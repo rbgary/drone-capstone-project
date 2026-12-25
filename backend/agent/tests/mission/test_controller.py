@@ -1,5 +1,5 @@
 """The mission controller against THE SPEC, rule by rule
-(docs/handoffs/sprint-1/done/mission-controller.txt).
+(docs/features/missions/mission-controller-rules.md).
 
 The flight here is SCRIPTED: a stand-in satisfying MissionFlight whose state,
 goal_active, drift_m and operator_override each test sets by hand, and which
@@ -7,7 +7,7 @@ records every hold_at / fly_to / land. That isolates each rule, in
 milliseconds. tests/mission/test_mission_sim.py proves the same rules against
 the REAL manual flight system.
 
-Every constant is imported — no test writes 0.10 or 1.0 itself (the seam, 4).
+Every constant is imported — no test writes 0.10 or 1.0 itself.
 Every controller any test builds is checked for E1 when the test ends.
 """
 
