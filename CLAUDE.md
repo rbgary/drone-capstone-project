@@ -10,9 +10,9 @@ identity, and credits AI assistance in file headers rather than commit lines. --
 > feature. **What is built and what is left comes from `docs/features/`**,
 > starting with the DESIGNED BUT NOT WIRED list in
 > `features/architecture-at-a-glance.txt` — never from `docs/ROADMAP.md`, a
-> tick-list that understates how far the project has come. Run `/feature`'s
-> Step 0 on every new request, not just the first in a session; before writing
-> up a finding, grep `docs/features/` for it and extend its existing home.
+> tick-list that understates how far the project has come. Use `/feature` for
+> every change, not just the first in a session; before writing up a finding,
+> grep `docs/features/` for it and extend its existing home.
 >
 > The project's working memory is committed, so a Claude Code cloud session
 > continues where a local one left off: `docs/PROJECT_PROFILE.txt` (repos,
@@ -206,9 +206,9 @@ blanking the site — but sign-in will not work until they are set.
   rule working, not a failure.
 - **After every build that passes its gates: commit, push and merge** — on a
   short-lived branch, merged into `main` through a pull request.
-- Project skills `/feature`, `/copy-adapt`, `/preflight` and `/adapt` live in
-  `.claude/commands/`, and the feature-kit they run in `.claude/feature-kit/` —
-  see `docs/features/development/skills.txt`.
+- The project skill `/feature` lives in `.claude/skills/feature/SKILL.md`: it
+  plans, waits for approval, builds, and keeps the docs current — see
+  `docs/features/development/skills.md`.
 
 ## Out of scope
 
