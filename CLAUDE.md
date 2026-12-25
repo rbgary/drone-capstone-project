@@ -225,6 +225,6 @@ team's implementation in `code/`, plus the working flight scripts from the bring
 session. Read-only: consult it, never import from it.
 
 The one thing worth taking verbatim is the tuned temperature-correction constants — see
-`docs/platform/temperature-correction.md`. `short_hover.py` there is the reference
+`docs/features/backend/temperature-correction.md`. `short_hover.py` there is the reference
 implementation for the invariants above; it is the script that achieved the first
 successful autonomous hover.
