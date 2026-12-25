@@ -213,7 +213,7 @@ reliable:
 
 ## Related
 
-- [Mission controller](mission-controller.txt): how the session starts a
+- [Mission controller](mission-controller.md): how the session starts a
   mission, what is refused before takeoff, and why it was designed this way.
 - [Mission lab tests](mission-lab-tests.md): the real flights that check these
   rules and measure the four values.

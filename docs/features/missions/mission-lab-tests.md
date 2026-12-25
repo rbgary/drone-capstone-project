@@ -85,6 +85,6 @@ command. It is currently a guess of 0.5 seconds.
 
 - [Mission controller rules](mission-controller-rules.md): what the controller
   should do in each of these tests.
-- [Mission controller](mission-controller.txt): how missions are started, and
+- [Mission controller](mission-controller.md): how missions are started, and
   the mission report.
 - [Flight log](../../flight-log.txt): where every result is recorded.
