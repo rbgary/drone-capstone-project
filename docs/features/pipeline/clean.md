@@ -106,7 +106,7 @@ sensor.
   and update that file.
 - **Limits given in seconds depend on how often readings arrive.** A flight
   records ten readings a second, but a
-  [session](session.txt) records one. Use `period_s` from the flight's context,
+  [session](session.md) records one. Use `period_s` from the flight's context,
   never a fixed 0.1 seconds. When this was fixed at 0.1, every session reading
   was marked as a gap. Limits counted in readings, such as the 10 for a stuck
   value, are the same for both.
@@ -134,9 +134,9 @@ earlier cleaner too (`hampel_v1.py`, which loads it from Git).
 - [Data pipeline](data-pipeline.md): runs this stage and passes its flags on.
 - [Stage rules](stage-rules.md): the rules that this and every other stage must
   follow.
-- [Classify](classify.txt): the next stage, which uses only the values that
+- [Classify](classify.md): the next stage, which uses only the values that
   weren't flagged.
-- [Session](session.txt): runs the same cleaner on the readings taken around the
+- [Session](session.md): runs the same cleaner on the readings taken around the
   flights.
 - [Temperature correction](../backend/temperature-correction.txt): calculates
   the corrected temperature and the thermal states used here.

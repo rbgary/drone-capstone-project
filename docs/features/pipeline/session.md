@@ -1,129 +1,135 @@
+<!--
 This file was modified on 11/26/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc after PR #9 and PR #10; nothing in it changed.
+-->
 
-================================================================================
-THE SESSION, PROCESSED — whatever a session records, not only its flights
-Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against cli.py, session.py and history.py after PR #9 and PR #10 (thermal-test, the battery report, the Hover test's motor lock, no abort reason on a completed flight): process --session, the End session queue, interrupted_sessions and recorded_sessions unchanged. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against backend/agent/dronedeck/cli.py (process --session unchanged). Before that, 2026-11-15 on feat/no-camera — contract v3: a session's run
-reads its samples only (no frames), tests/pipeline/test_session.py passing.
-2026-10-11 — re-read after session.py changed for playback (#109). Before that:
-2026-10-09 against dpp/session … data/session-results — 179
-real sessions through `dronedeck process --session` (14 s, slowest 2 s), the
-ground classifier measured on them (ml/session-eval/MEASUREMENTS.txt), the
-upload through the real client to the local stack, session_results_check
-12/12, the web pages in a browser at 390 and 1440 px in both themes.
-SOURCE: backend/agent/dronedeck/pipeline/stages/classify/ground.py
-================================================================================
+# Session processing
 
---------------------------------------------------------------------------------
-STATUS  (Last verified: 2026-10-09)
---------------------------------------------------------------------------------
-  agent     BUILT — LocalSessionSource, run_session, ground@1, the cleaner at
-            1 Hz, `process --session` and `--all`, queued at session end,
-            resumed after a restart
-  database  BUILT — migration 20261009000018 (pipeline_session_results,
-            session-scope findings); proved on the local stack, NOT YET on the
-            hosted database until it is applied there
-  web       BUILT — the session's own result on the session and Processed data
-            pages: its findings, error table, readings and charts
-  NOT BUILT the desktop's Sessions page does not show a session's own
-            processing state yet (it is in meta.json, "processing")
+Last verified: 2026-12-24
 
---------------------------------------------------------------------------------
-1. WHAT IT IS
---------------------------------------------------------------------------------
-The owner, 2026-10-09: "data processing should happen in both Auto and Manual
-— as long as a session is started we process whatever data comes, not only
-data in flight." A session records its own samples once a second from Start
-session to End session (samples.csv, the same file the web's session vitals
-come from). A flight's result covers its flight; the session's run covers
-everything around them: its samples cleaned, and the stretches when the drone
-sat on the ground judged for anomalies. (Until 2026-11-15 it also enhanced the
-camera frames taken outside the flights; the drone carries no camera now.)
+A session runs from Start session to End session, and records one reading a second
+the whole time. Each flight has its own detailed result. This part of the
+[data pipeline](data-pipeline.md) covers the rest: the times when the drone was
+sitting on the ground before, between and after flights.
 
---------------------------------------------------------------------------------
-2. WHERE IT LIVES
---------------------------------------------------------------------------------
-backend/agent/dronedeck/pipeline/sources.py      LocalSessionSource,
-                                                   session_values (the flight
-                                                   CSV's names), phase
-backend/agent/dronedeck/pipeline/runner.py       run_session (scope "session",
-                                                   period 1 s)
-backend/agent/dronedeck/pipeline/compose.py      session_stages
-backend/agent/dronedeck/pipeline/stages/classify/ground.py   ground@1
-backend/agent/dronedeck/pipeline/stages/clean/robust.py      gap_limit_s,
-                                                   plausible_horizon_s
-backend/agent/dronedeck/cli.py                   process --session, --all,
-                                                   _queue_session_result_upload
-backend/agent/dronedeck/session.py               queued at End session
-backend/agent/dronedeck/history.py               processing on the session's
-                                                   meta; interrupted_sessions,
-                                                   recorded_sessions
-backend/agent/dronedeck/processing.py            kind "session"
-backend/agent/dronedeck/sync/results.py          session_result_row
-backend/agent/dronedeck/sync/syncer.py           _send_session_results
-backend/supabase/migrations/20261009000018_session_results.sql
-backend/supabase/checks/session_results_check.py
-backend/agent/tests/pipeline/test_session.py
-ml/session-eval/evaluate.py, MEASUREMENTS.txt
-<data folder>/results/sessions/<session id>/result.json
+## Status
 
---------------------------------------------------------------------------------
-3. DECISIONS
---------------------------------------------------------------------------------
-• THE SAME THREE STAGES, one swapped. The cleaner and interpreter are the
-  flight's; the classifier is ground@1. A flight is judged against the
-  board cooling in the propellers' air at 10 Hz; on the ground the board does
-  the opposite (it warms, towards a level) at 1 Hz. Same model family —
-  T∞ + A·e^(−t/τ) fits warming as well as cooling — fitted per ground stretch.
-• ONLY THE GROUND IS JUDGED. Every reading in a flight, or within
-  GROUND_SETTLE_S (10 s) of one, is left out: the flights have results of their
-  own at ten times the rate, and a flight's cooling is not a ground event.
-• QUEUED AT END SESSION, read from the DPP switch as it ends, after the samples
-  file is closed — in Auto and Manual alike. A session the app closed before
-  its job finished is processed again when the app starts.
-• ITS OWN TABLE, pipeline_session_results, and findings with scope 'session'
-  and no flight. A session finding is deleted with its session (a trigger: the
-  findings' session link is "set null", which would orphan it).
-• THE WORDS SAY SO: "Warmer than expected on the ground", "its own trend
-  there", never a cooling curve, an inspection point or a height — on the
-  ground z is the floor's Lighthouse height, not a height above it.
+Finished and in use, in both Auto and Manual. The website shows a session's
+result, and its database tables are in place on the hosted project.
 
---------------------------------------------------------------------------------
-4. INVARIANTS
---------------------------------------------------------------------------------
-• A SESSION'S READINGS COME ONCE A SECOND. Every limit counted in seconds
-  scales with FlightContext.period_s: the cleaner's gap (2.5 periods), its
-  plausibility horizon, and the seconds its sentences quote ("14 readings
-  (14.0 s"). A 10 Hz constant used at 1 Hz flagged every reading a gap, and
-  said 1.4 s for 14 s (found 2026-10-09, in the browser).
-• Ground thresholds are measured, not copied from flights: a normal ground
-  block wanders up to 0.93 °C and 0.16 hPa, so the minimums are 1.0 °C and
-  0.2 hPa. At the flight's 0.8 °C one normal session raised an event.
-  0 false events on 179 sessions; every 2–5 °C bump and 0.3–0.5 hPa step
-  planted into 31 of them found (MEASUREMENTS.txt, "Grid").
-• A reading's index is its samples.csv row, 1-based — the same `seq` as
-  public.session_samples, so the web tints exactly the rows a finding names.
-• A flight that never closed (the app quit mid-flight) does not mark the rest
-  of the session as flying: the motor thrust decides there.
+**Not built:** the desktop app doesn't show whether a session's own processing has
+finished. The state is saved in the session's `meta.json`, under `processing`.
 
---------------------------------------------------------------------------------
-5. RELATED
---------------------------------------------------------------------------------
-depends-on        data-pipeline.md
-                  the contract (scope, period_s), the runner, the stages
-depends-on        clean.md
-                  robust@1, at the session's own period
-depends-on        classify.txt
-                  blocks@1's block-finding, with ground@1's Tuning
-depends-on        interpret.txt
-                  findings@1, said for the ground
-consumed-by       results.txt
-                  the session's own result, uploaded and shown
-shares-data-with  ../backend/session-history.txt
-                  samples.csv and meta.json; the session's processing state
-depends-on        ../backend/offline-sync.txt
-                  Kind.SESSION_RESULTS, after the session's row
-depends-on        ../backend/sessions-and-modes.txt
-                  End session queues it, from the DPP switch
-shares-data-with  ../supabase/data-model.txt
-                  pipeline_session_results, session-scope findings (0018)
+The limits are **provisional**, for the same reason as
+[the flight limits](classify.md#status).
+
+## How it works
+
+Processing starts when the operator ends the session, after the file of readings is
+closed. If the app closes before it finishes, it runs again the next time the app
+starts.
+
+The readings go through the same stages as a flight, except that a different
+classifier is used:
+
+| Stage | Used for sessions |
+|---|---|
+| Clean | The same [cleaner](clean.md), set for one reading a second |
+| Classify | `GroundClassifier`, saved in results as `ground@1` |
+| Interpret | The same [interpreter](interpret.md), with wording such as "on the ground" |
+
+You can also run it by hand:
+
+```bash
+dronedeck process --session <session id>
+dronedeck process --all    # every flight and session without an up-to-date result
+```
+
+Results are saved in DroneDeck's data folder as
+`results/sessions/<session id>/result.json`, then uploaded.
+
+### How the ground classifier differs
+
+It finds events the same way as [the flight classifier](classify.md), with these
+differences:
+
+| | Flight | Ground |
+|---|---|---|
+| Readings per second | 10 | 1 |
+| Smallest temperature event | 0.8 °C | 1.0 °C |
+| Smallest pressure event | 0.2 hPa | 0.2 hPa |
+| Shortest block | 2 seconds | 10 seconds |
+| Pressure corrected for height | Yes | No, the drone isn't moving |
+
+Each stretch on the ground is compared with its own expected curve. Stretches
+shorter than 30 seconds are skipped. So is anything during a flight or within 10
+seconds of one.
+
+### Main files
+
+All paths are in `backend/agent/dronedeck/` unless they say otherwise.
+
+| File | What it does |
+|---|---|
+| `pipeline/stages/classify/ground.py` | The ground classifier and its limits |
+| `pipeline/sources.py` | Loads a session's readings and marks each as on the ground or flying (`LocalSessionSource`) |
+| `pipeline/runner.py` | Runs the stages (`run_session`) |
+| `session.py` | Queues the work when a session ends |
+| `sync/results.py`, `sync/syncer.py` | Upload the result |
+| `backend/agent/tests/pipeline/test_session.py` | Tests |
+| `backend/supabase/checks/session_results_check.py` | Checks the database tables |
+| `ml/session-eval/MEASUREMENTS.txt` | The measurement behind every limit |
+
+## Why it's built this way
+
+- **All data is processed, not only flights.** This was a project requirement: once
+  a session starts, whatever it records should be checked.
+- **Flights are left out.** They already have results with ten times as many
+  readings. The cooling during a flight would also look unusual here.
+- **The ground needs its own expected curve.** In flight the propellers cool the
+  circuit board. On the ground the electronics warm it up.
+- **The ground temperature limit is higher.** Normal ground readings vary by up to
+  0.93 °C. With the flight limit of 0.8 °C, one normal session produced a false
+  event.
+- **Sessions have their own table, `pipeline_session_results`.** Their findings are
+  marked with the scope `session` and don't belong to a flight. Deleting a session
+  deletes them too.
+
+## Things to watch out for
+
+- **Don't assume 10 readings a second.** Any limit in seconds must use the
+  `period_s` value passed to the stage. A fixed limit once marked every session
+  reading as a gap, and described 14 seconds as 1.4.
+- **A reading's number is its row in `samples.csv`, starting from 1.** The website
+  uses it to highlight the right rows.
+- **Height means something different on the ground.** It is the floor's position as
+  measured by the positioning system, not a height above the floor. Findings don't
+  mention it.
+- **If the app closes during a flight, the flight has no end time.** The motors'
+  thrust is then used to tell when the drone was flying.
+
+## Testing a change
+
+```bash
+cd backend/agent && source .venv/bin/activate
+pytest tests/pipeline/test_session.py
+python ../../ml/session-eval/evaluate.py "<data folder>"    # add --grid to compare settings
+```
+
+The second command needs recorded sessions, which stay on the lab laptop. The last
+results were no false events in 179 sessions. Every temperature change of 2 °C or
+more, and every pressure step of 0.3 hPa or more, was found in the 31 sessions
+they were added to.
+
+## Related
+
+- [Data pipeline](data-pipeline.md): the stages, and when processing runs.
+- [Clean](clean.md), [classify](classify.md) and [interpret](interpret.md): the
+  stages this reuses.
+- [Results on the website](results.md): uploads and shows the session's result.
+- [Session history](../backend/session-history.txt): creates `samples.csv` and
+  `meta.json`.
+- [Sessions and modes](../backend/sessions-and-modes.txt): starts and ends sessions.
+- [Offline sync](../backend/offline-sync.txt): uploads the result after the
+  session's own record.
+- [Data model](../supabase/data-model.txt): the database tables.

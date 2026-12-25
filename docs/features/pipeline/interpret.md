@@ -1,3 +1,4 @@
+<!--
 This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). A departed team member's name was removed from design-rationale notes and ownership
 lines (dates and reasons kept); documentation only.
@@ -7,93 +8,112 @@ This file was modified on 12/05/2026 with the assistance of Claude Code in VS Co
 
 This file was modified on 12/02/2026 with the assistance of Claude Code in the Claude desktop app
 (Claude Opus 5.5, Anthropic, 2026). It re-dates the doc against redesign v3.
+-->
 
-================================================================================
-INTERPRET — findings@1: each event judged, put into words, pinned to its point
-Last verified: 2026-12-02 on redesign/desktop-v3 — DataPipeline.tsx re-read after its text trims: the findings under the verdicts unchanged; announceFindings unchanged. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against desktop/src/pages/control/DataPipeline.tsx after 6dfe230 (no camera wording left). Before that, 2026-11-15 on feat/no-camera — contract v3: no frames on a
-finding; tests/pipeline/test_interpret.py passing. Before that, 2026-10-09
-against docs/pipeline-v2 — tests/pipeline/
-test_interpret.py, the end-to-end test of a warm patch on the fixture flight.
-SOURCE: backend/agent/dronedeck/pipeline/stages/interpret/findings.py
-================================================================================
+# Turning events into findings
 
---------------------------------------------------------------------------------
-STATUS  (Last verified: 2026-11-15)
---------------------------------------------------------------------------------
-  agent     BUILT — findings@1; labels@3 kept, for a classifier with
-            a label and no events; a session's findings are said for the
-            ground
-  desktop   BUILT — the findings under the verdicts (DataPipeline.tsx), and an
-            OS notification when a job finishes with a warning or worse
-  REMOVED   2026-11-15 (contract v3): the frames attached to a finding, and
-            its image support (supports / contradicts / cannot tell)
-  NOT BUILT severities measured on a real heat source (PROVISIONAL until the
-            hand-warmer flights — `dronedeck calibrate`, calibrate.txt)
+Last verified: 2026-12-24
 
---------------------------------------------------------------------------------
-1. WHAT IT IS
---------------------------------------------------------------------------------
-"What this means at a particular point" (the owner). Every event becomes a
-FINDING: a severity, a title, and one sentence with when, where, how much and
-for how long. Since 2026-12-05 (pipeline v5) it also carries `peak` (the "at
-its peak" figure, signed, in its unit; `delta` is "on average") and
-`sentence_template`: the same sentence from the same code (findings.py
-_sentence, template=True) with those two temperatures left as {peak} and
-{delta}. An app fills them in its reader's unit — they are differences, so ×
-9/5 or × 5/9 — and filled in the finding's own unit the template IS the
-sentence (tests/pipeline/test_interpret.py holds that). A pressure finding's
-template is its sentence: hPa either way. Every inspection point gets a
-verdict: anomaly when a warning-or-worse finding overlaps its readings,
-normal when it was analysed and nothing did, insufficient data otherwise.
+The third and last stage of the [data pipeline](data-pipeline.md). It takes each
+event from the [classify stage](classify.md), decides how serious it is, and
+describes it in one sentence. The result is called a *finding*.
 
---------------------------------------------------------------------------------
-2. WHERE IT LIVES
---------------------------------------------------------------------------------
-backend/agent/dronedeck/pipeline/stages/interpret/findings.py   FindingInterpreter
-backend/agent/dronedeck/pipeline/stages/interpret/labels.py     LabelInterpreter
-backend/agent/tests/pipeline/test_interpret.py
-desktop/src/pages/control/DataPipeline.tsx     the findings on the desktop
-desktop/src/lib/os-notify.ts                   the OS notification
+It also gives every inspection point a verdict.
 
---------------------------------------------------------------------------------
-3. DECISIONS
---------------------------------------------------------------------------------
-• SEVERITY ON THE PEAK, AGAINST THE MEASURED MINIMUM the classifier reports in
-  its features: info = an event (beyond any normal flight's wander); warning
-  ≥ 2×; critical ≥ 5× (1.6 / 4.0 °C, 0.4 / 1.0 hPa). PROVISIONAL. Cooler
-  counts like warmer. A pressure event with no measured height is at most
-  info — a climb would look the same.
-• WORDS FROM TEMPLATES, numbers exact — no LLM. Past 100× the noise it says
-  "far beyond its noise" (a 0.009 °C-noise sensor made a 4 °C patch "436×").
-• THE TELEMETRY DECIDES (the owner). A finding rests on the readings alone.
-  Until 2026-11-15 the camera's frames within ±1 s were attached and could
-  "support" it; the drone carries no camera now, and a hand-taken photo's
-  verdict stays its own, never a finding's.
-• DETERMINISTIC FINDING IDS (uuid5 of flight, signal, start, end): processing
-  a flight again replaces a finding instead of duplicating it — and never
-  re-notifies.
+## Status
 
---------------------------------------------------------------------------------
-4. INVARIANTS
---------------------------------------------------------------------------------
-• Exactly one verdict per inspection point, in order (the runner breaks an
-  interpreter that skips one).
-• A °F flight's minimum is a difference: 0.8 °C is 1.44 °F, never 33.44.
-• An exact severity boundary counts as reached in either unit (1e-9).
-• A point never reached is insufficient data, and says why.
+Finished and in use. Findings appear in the desktop app and on the website.
 
---------------------------------------------------------------------------------
-5. RELATED
---------------------------------------------------------------------------------
-depends-on        data-pipeline.md
-                  the contract (Finding, InterpretResult) and the runner
-depends-on        classify.txt
-                  its events and the minimums in its features
-consumed-by       results.txt
-                  findings are uploaded, shown and notified
-consumed-by       session.txt
-                  the words for a session's ground findings
-consumed-by       calibrate.txt
-                  WARNING_FACTOR and CRITICAL_FACTOR, measured
-consumed-by       health.txt
-                  the findings' severities and events are two of the five readings of the fault verdict
+The severity levels are **provisional**. They are multiples of how much a normal
+flight varies, not measurements of a real fault. No heat-source flights will be
+flown (decided 2026-12-05), so this will stay provisional.
+
+## How it works
+
+The interpreter is `FindingInterpreter` in
+`backend/agent/dronedeck/pipeline/stages/interpret/findings.py`. In saved results
+it appears as `findings@1`.
+
+### Severity
+
+Severity depends on the event's peak, compared with the smallest difference that
+counts as an event:
+
+| Severity | Peak | Temperature | Pressure |
+|---|---|---|---|
+| `info` (shown as "Slight") | Any event | 0.8 °C | 0.2 hPa |
+| `warning` | At least 2 times the smallest | 1.6 °C | 0.4 hPa |
+| `critical` | At least 5 times the smallest | 4.0 °C | 1.0 hPa |
+
+Being cooler than expected counts the same as being warmer. These figures are for
+flights. [Sessions](session.md) start from a higher temperature limit.
+
+A pressure event with no measured height is never more than `info`, because
+climbing would look the same.
+
+### Verdicts
+
+Every inspection point gets one verdict:
+
+| Verdict | When |
+|---|---|
+| `anomaly` | A finding of `warning` or `critical` happened at the point |
+| `normal` | The readings were checked and nothing serious was found. Slight findings are listed |
+| `insufficient_data` | There were no usable readings, or they couldn't be checked. The reason is given |
+
+### What a finding contains
+
+- A severity, a title and one sentence saying when, where, how much and for how
+  long.
+- `delta`, the average difference, and `peak`, the largest.
+- `sentence_template`, the same sentence with `{peak}` and `{delta}` in place of
+  the two temperatures. An app fills these in using the reader's unit. For
+  pressure the template is the same as the sentence.
+- An ID based on the flight, the signal, and the first and last reading.
+
+### Main files
+
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/pipeline/stages/interpret/findings.py` | Severity, sentences and verdicts |
+| `backend/agent/dronedeck/pipeline/stages/interpret/labels.py` | A simpler interpreter for a classifier that gives a label but no events. Not used at the moment |
+| `backend/agent/tests/pipeline/test_interpret.py` | Tests |
+| `desktop/src/pages/control/DataPipeline.tsx` | Shows the findings in the desktop app |
+| `desktop/src/lib/os-notify.ts` | Sends a computer notification when a flight has a `warning` or `critical` finding |
+
+## Why it's built this way
+
+- **Sentences come from fixed templates, not a language model.** Every number is
+  exact, the wording can be tested, and nothing is made up.
+- **Only sensor readings can create a finding.** Photos are read separately and
+  never change one. The two are combined later, in the
+  [fault verdict](health.md).
+- **Finding IDs stay the same when a flight is processed again.** The new finding
+  replaces the old one instead of adding a copy, and nobody is notified twice.
+- **Very large noise comparisons are put into words.** Beyond 100 times the noise,
+  the sentence says "far beyond its noise". A very steady sensor once produced
+  "436×", which means little to a reader.
+
+## Things to watch out for
+
+- **The smallest difference must be converted as a difference.** 0.8 °C is
+  1.44 °F, not 33.44 °F. The same applies when filling in a template.
+- **Every inspection point needs exactly one verdict, in order.** The pipeline
+  rejects an interpreter that skips one.
+- **A value exactly on a limit counts as reaching it**, in either unit. A tiny
+  tolerance in the code allows for rounding.
+
+## Related
+
+- [Data pipeline](data-pipeline.md): how the stages fit together.
+- [Classify](classify.md): finds the events and sets the smallest difference that
+  counts.
+- [Results on the website](results.md): uploads the findings, shows them and sends
+  notifications.
+- [Session processing](session.md): uses the same interpreter, with wording for a
+  drone on the ground.
+- [Calibration](calibrate.md): could check the severity levels against a real heat
+  source.
+- [Fault verdict](health.md): uses the severity of each finding.
+- [Auto control](../desktop/auto-control.txt): where operators see findings after a
+  mission.

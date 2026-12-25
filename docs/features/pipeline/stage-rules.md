@@ -124,9 +124,9 @@ threshold.
 
 - [Data pipeline](data-pipeline.md): the whole pipeline, when it runs and where
   results go.
-- [Clean](clean.md), [Classify](classify.txt) and
-  [Interpret](interpret.txt): the stages in use today, which follow these
+- [Clean](clean.md), [Classify](classify.md) and
+  [Interpret](interpret.md): the stages in use today, which follow these
   rules.
-- [Session](session.txt): runs the same stages on the readings taken around the
+- [Session](session.md): runs the same stages on the readings taken around the
   flights.
-- [Fault verdict](health.txt): has the trained model, and follows rule 11.
+- [Fault verdict](health.md): has the trained model, and follows rule 11.

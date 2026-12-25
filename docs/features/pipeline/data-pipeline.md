@@ -28,14 +28,14 @@ This page explains the pipeline as a whole. Each part has its own doc:
 | Doc | What it covers |
 |---|---|
 | [Clean](clean.md) | Stage 1: marks readings that can't be trusted |
-| [Classify](classify.txt) | Stage 2: finds stretches that differ from what was expected |
-| [Interpret](interpret.txt) | Stage 3: judges those stretches and describes them in words |
-| [Session](session.txt) | Runs the same steps on the readings taken around the flights |
-| [Results](results.txt) | Uploads the results and shows them on the website |
-| [Fault verdict](health.txt) | Combines the results with the gauges and lights into one verdict |
-| [Calibrate](calibrate.txt) | A command for measuring the limits with a real heat source |
+| [Classify](classify.md) | Stage 2: finds stretches that differ from what was expected |
+| [Interpret](interpret.md) | Stage 3: judges those stretches and describes them in words |
+| [Session](session.md) | Runs the same steps on the readings taken around the flights |
+| [Results](results.md) | Uploads the results and shows them on the website |
+| [Fault verdict](health.md) | Combines the results with the gauges and lights into one verdict |
+| [Calibrate](calibrate.md) | A command for measuring the limits with a real heat source |
 | [Stage rules](stage-rules.md) | The rules for every stage, and how to add one |
-| [Gauge photos](gauge.txt) | A separate pipeline that reads gauges from uploaded photos |
+| [Gauge photos](gauge.md) | A separate pipeline that reads gauges from uploaded photos |
 
 ## Status
 
