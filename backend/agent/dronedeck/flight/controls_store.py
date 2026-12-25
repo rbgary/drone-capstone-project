@@ -4,7 +4,7 @@ One file, `controls.json` in the agent's data folder (paths.py). It belongs to
 the LIGHTHOUSE SETUP, not to a room or a mission: the operator's spot is a
 point in the base stations' frame, and Manual flight has no room selected.
 Re-running `dronedeck geometry` redefines that frame, so a spot marked
-before it means somewhere else afterwards — mark it again (manual-control.txt).
+before it means somewhere else afterwards — mark it again (manual-control.md).
 
 A missing or unreadable file is the defaults, never an error: the arrows must
 work on a fresh laptop and after a bad write.

@@ -20,7 +20,7 @@ THE CLEARANCE, 0.25 m BY DEFAULT, IS DERIVED, NOT GUESSED:
               DRIFT_NOTICE_M): the drift it treats as ordinary before saying
               anything
     +0.05 m   the estimator's measured noise on one base station (1.3 cm
-              settled, with margin for motion — flight-status.txt)
+              settled, with margin for motion — flight-status.md)
 A point on the fence line itself would be landed by the in-flight guard on
 ordinary drift, which is why the fence edge gets the clearance too.
 """

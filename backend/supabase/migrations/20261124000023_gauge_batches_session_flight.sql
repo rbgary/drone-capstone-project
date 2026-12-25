@@ -12,7 +12,7 @@
 --
 -- NO FOREIGN KEYS, deliberately. A session's id is made on the laptop and
 -- its flight's row reaches Supabase later, from the agent's outbox
--- (docs/features/backend/offline-sync.txt). Photos uploaded straight after
+-- (docs/features/backend/offline-sync.md). Photos uploaded straight after
 -- landing can arrive BEFORE their flight row; a foreign key would refuse
 -- the batch, and the agent would retry it forever. The ids are matched on
 -- read instead.

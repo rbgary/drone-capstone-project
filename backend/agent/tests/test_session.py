@@ -732,7 +732,7 @@ class TestManualFinishes:
         assert flights[-1]["status"] == "aborted"
         assert flights[-1]["abort_reason"] == "tumbled"
         # The session is free again — but it is still a Manual session
-        # (sessions-and-modes.txt): the mode changes only once it has ended.
+        # (sessions-and-modes.md): the mode changes only once it has ended.
         with pytest.raises(SessionError, match="A Manual session is open"):
             rig.session.set_mode(Mode.AUTO)
         rig.session.end()

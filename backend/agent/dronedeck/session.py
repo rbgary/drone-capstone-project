@@ -131,7 +131,7 @@ MANUAL_SPACE_FLOOR_M = 0.1
 
 #: How often a signed-in agent with no drone looks for one. NOT faster: polling
 #: the radio every 2 s (from /status) wedged the agent with [Errno 19] No such
-#: device — sessions-and-modes.txt. It never scans while a link is open.
+#: device — sessions-and-modes.md. It never scans while a link is open.
 STANDBY_RETRY_S = 15.0
 #: After a drone drops off or a session ends, look again this soon.
 STANDBY_SOON_S = 2.0
@@ -222,9 +222,9 @@ class Snapshot:
     # AUTO again since 2026-12-05 (redesign v3): the app opens on the Auto tab.
     # It was MANUAL from 2026-09-23, because Auto needs `assisted` — a position
     # the drone can hold — and a preset program is refused without it (see
-    # run_program below, and flight-safety.txt). An unassisted session in Auto
+    # run_program below, and flight-safety.md). An unassisted session in Auto
     # still cannot fly a program; the operator switches to Manual before
-    # starting a session. See sessions-and-modes.txt.
+    # starting a session. See sessions-and-modes.md.
     #
     # Tests set the mode they are about explicitly rather than inheriting it.
     mode: Mode = Mode.AUTO

@@ -509,7 +509,7 @@ class ManualController:
         IT IS A GOAL, NOT A JUMP. Writing `_target_height` directly would move
         the commanded height instantly, and the leash and the firmware's own
         controller would answer a step input with everything they have. The
-        whole reason the glide exists (see "THE GLIDE" in manual-control.txt) is
+        whole reason the glide exists (see "Smooth movement" in manual-control.md) is
         that a step at either end made the motors hammer.
 
         THE KEYS ALWAYS WIN. Any W or S cancels the goal on the next tick, so
@@ -965,7 +965,7 @@ class ManualController:
         is the thing this controller owns; the drone follows it on the leash,
         and closing on a measured position here would be a second controller
         chasing the first at 50 Hz over a 10 Hz link — the arrangement that was
-        deleted from this file once already (flight-tuning.txt).
+        deleted from this file once already (flight-tuning.md).
         """
         goal = self._goal_height
         if goal is None:
