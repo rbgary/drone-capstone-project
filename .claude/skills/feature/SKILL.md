@@ -65,7 +65,7 @@ the result briefly, including what you ruled out:
 ```
 Impact check (before)
 - desktop/src/lib/agent.ts: affected. It reads the field being renamed.
-- pipeline/session.txt: affected. It describes the same field.
+- pipeline/session.md: affected. It describes the same field.
 - web/lib/queries.ts: not affected. It never reads this route.
 ```
 

@@ -1,7 +1,7 @@
 # This file was created on 12/02/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). The learned fault model, run with numpy alone.
 
-"""The LEARNED fault model, beside the rules (docs/features/pipeline/health.txt, section 8).
+"""The LEARNED fault model, beside the rules (docs/features/pipeline/health.md).
 
 A gradient-boosted decision-tree classifier, trained in ml/fault-demo/ and exported as
 plain arrays (a JSON file under pipeline/models/, listed in MODELS.json), so the agent
@@ -20,8 +20,9 @@ Five numbers per flight, the same readings the rules judge (features_of):
     pressure_dev_hpa    the same for pressure, hPa
     pressure_gauge_kpa  the highest readable pressure gauge needle, 0-600 (None: unreadable)
     system_gauge        the highest readable system status needle, 0-100 (None: unreadable)
-    lights_off          how many lights a photo shows OFF, the most over the photos, 0-2
-                        (None: no photo showed a light's state)
+    lights_off          how many lights a photo shows RED, the most over the photos, 0-2
+                        (None: no photo showed the lights). The name is from the old
+                        white lights, where off was the fault; the trained model uses it
 
 A missing reading (None) is something the model learned to handle, not an error.
 """

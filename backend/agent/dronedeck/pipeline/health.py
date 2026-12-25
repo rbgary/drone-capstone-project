@@ -7,13 +7,13 @@
 # This file was created on 12/01/2026 with the assistance of Claude Code in VS Code
 # (Claude Sonnet 5.5, Anthropic, 2026). The fault verdict that combines the five readings.
 
-"""Is the machine faulty? One verdict from five readings (docs/features/pipeline/health.txt).
+"""Is the machine faulty? One verdict from five readings (docs/features/pipeline/health.md).
 
     temperature   ─┐ the flight's findings (blocks@1 → findings@1), by signal
     pressure      ─┤
     pressure gauge ┤ the photos' readings (gauge pipeline), per photo
     system gauge  ─┤
-    lights        ─┘ both domes should be ON; a dark one is the fault
+    lights        ─┘ both should glow green; a red one is the fault
 
 Each reading becomes one piece of EVIDENCE with a level: ok, warning, critical,
 or missing. The verdict is then, in this order:
@@ -27,9 +27,9 @@ A pure function: no Supabase, no radio, no flight code. It takes what the two
 pipelines already produced, so it adds no threshold of its own for a reading —
 the gauges' bands (dial.py, status.py) and the findings' severities
 (interpret/findings.py) are the stages' measured ones. The only numbers here
-are in how they combine, and they are PROVISIONAL: the project has no labelled
-fault runs (classify.txt, "NO ML MODEL"), so nothing here can be checked against
-a real fault yet.
+are in how they combine, and they are PROVISIONAL: tried on test flights with
+a fault created on the test machine, but their accuracy has not been measured
+(docs/features/pipeline/health.md, "Status").
 """
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ def assess(findings: Sequence[FindingLike], gauge_rows: Sequence[Mapping[str, An
                   none at all makes the gauges and lights missing
 
     Several photos: the worst reading of each source stands, so one photo showing a
-    dark light or a danger needle is enough."""
+    red light or a danger needle is enough."""
     evidence = (
         _sensor(findings, analysed, "temperature"),
         _sensor(findings, analysed, "pressure"),

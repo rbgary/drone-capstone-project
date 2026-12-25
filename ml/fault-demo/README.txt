@@ -26,7 +26,7 @@ WHAT THE MODEL IS
   5-fold cross-validation. The rules baseline is dronedeck/pipeline/health.py, imported.
 
 WHAT WOULD MAKE IT REAL
-  Labelled flights of the real machine (see the plan in the conversation / health.txt):
+  Labelled flights of the real machine (see the plan in the conversation / health.md):
   about 30-50+ per class, faults planted deliberately, a held-out set chosen by day, labels
   written before looking at any output. Then run the same script on that CSV instead of the
   generator, and compare against the rules on the same flights.
@@ -35,5 +35,5 @@ IN THE PRODUCT, 2026-12-02 (the owner's call): `python ml/fault-demo/fault_demo.
 writes the trained model to backend/agent/dronedeck/pipeline/models/ (the file and its
 MODELS.json entry). The agent runs it with numpy alone, beside the rules, when a flight's
 data and photos are all up, and stores its answer in flight_health's ml_* columns, labelled
-'synthetic'. It never replaces the rules' verdict. See docs/features/pipeline/health.txt,
-section 8. The demo's chart and CSV (output/) are still not for the database.
+'synthetic'. It never replaces the rules' verdict. See docs/features/pipeline/health.md,
+"The learned model". The demo's chart and CSV (output/) are still not for the database.

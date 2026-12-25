@@ -5,7 +5,7 @@
 -- backend/agent/dronedeck/pipeline/faultml.py) on the same readings, when it
 -- runs the rules — i.e. when a flight's data is up and its photos are read.
 -- Its answer is stored in these columns of the same row and NEVER replaces
--- `state`: the rules remain the verdict. docs/features/pipeline/health.txt, section 8.
+-- `state`: the rules remain the verdict. docs/features/pipeline/health.md.
 --
 -- *** The shipped model was trained on SYNTHETIC flights (the project has no
 -- labelled faults), so ml_trained_on says 'synthetic' and every reader should

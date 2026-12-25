@@ -650,7 +650,7 @@ def process_flight(flight_id: str) -> dict:
 # After a flight lands, Control asks the operator to photograph the gauges
 # they inspected and upload them. Each photo is saved on this laptop first,
 # then sent to Supabase for the gauge worker to read; the page polls a batch
-# for its progress and readings (docs/features/pipeline/gauge.txt). One
+# for its progress and readings (docs/features/pipeline/gauge.md). One
 # photo per request, as raw bytes: no multipart parser to bundle, and the
 # page can show each file's upload as it goes.
 
@@ -844,7 +844,7 @@ def gauge_annotated(batch_id: str, photo_id: str) -> Response:
 # The agent runs the model by itself once a flight's data is up and its photos
 # are read; these let a page ask for it now, or read what it said. The verdict
 # is also a table, public.flight_health, which a page can read straight from
-# Supabase (docs/features/pipeline/health.txt).
+# Supabase (docs/features/pipeline/health.md).
 
 
 def _health_cloud() -> SupabaseCloud:

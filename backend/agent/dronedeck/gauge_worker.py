@@ -8,7 +8,7 @@
 
 """Reads the pressure-gauge photos users upload on the web.
 
-THE FLOW (docs/features/pipeline/gauge.txt)
+THE FLOW (docs/features/pipeline/gauge.md)
 
     browser ─ uploads photos, queues the batch ─▶ Supabase
     this worker ─ polls ─▶ claims a photo ─▶ downloads it ─▶ reads it ─▶ uploads the

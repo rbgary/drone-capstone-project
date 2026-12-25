@@ -6,7 +6,7 @@
 -- into ONE verdict. The agent computes it when the last piece arrives — the
 -- flight's result uploaded and every photo batch of the flight read — and
 -- again whenever either changes; the web and the desktop app only read it.
--- docs/features/pipeline/health.txt.
+-- docs/features/pipeline/health.md.
 --
 --   state      ok | suspect | fault | insufficient_data
 --   evidence   [{source, level, reason}] — one per reading: temperature,

@@ -3,7 +3,7 @@
 Never "normal": a stub that called everything normal would write confident
 nonsense into every result — the failure that retired the greenhouse model
 (docs/features/architecture.txt, crop-health predictions). Replaced by
-blocks@1 (stages/classify/blocks.py; docs/features/pipeline/classify.txt).
+blocks@1 (stages/classify/blocks.py; docs/features/pipeline/classify.md).
 """
 
 from __future__ import annotations

@@ -31,10 +31,10 @@ gradient-boosted tree, which learns what to do with a NaN).
 
 The made-up numbers are anchored to the project's own measurements:
   * a normal flight's temperature blocks wander up to 0.78 C and its pressure up to
-    0.17 hPa (docs/features/pipeline/classify.txt);
+    0.17 hPa (docs/features/pipeline/classify.md);
   * the gauge bands (pressure ok <=200, warning <=400, danger above; system status
     ok <=30, warning <70, danger above);
-  * the light reader says "unknown" for about a third of photos (gauge/lights.txt);
+  * the light reader says "unknown" for about a third of photos (docs/features/pipeline/lights.md);
 and there are HARD cases on purpose: healthy flights with a mildly high reading, and
 faults that are only mild, so the two classes overlap and the task is not trivial.
 

@@ -692,7 +692,7 @@ def cmd_health(args: argparse.Namespace) -> int:
             findings = [f for f in findings if f.signal != signal]
             if level != "ok":
                 note = f"a {level} {signal} event (simulated)"
-                # a departure of the size the severity stands for (interpret.txt's bands)
+                # a departure of the size the severity stands for (interpret.md's bands)
                 delta = {("temperature", "warning"): 2.0, ("temperature", "critical"): 5.0,
                          ("pressure", "warning"): 0.5, ("pressure", "critical"): 1.2}[
                     (signal, level)]

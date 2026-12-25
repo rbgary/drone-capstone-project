@@ -13,14 +13,15 @@
 """Gauge photos uploaded from the Control page.
 
 After a mission lands, the operator photographs the gauges they inspected and
-uploads the photos on Control (docs/features/pipeline/gauge.txt, "FROM THE
-CONTROL PAGE"). The desktop has no Supabase client; it hands each photo to the
+uploads the photos on Control (docs/features/pipeline/gauge.md, "Photos
+are required after a flight"). The desktop has no Supabase client; it hands each photo to the
 agent, and this module does the rest:
 
     desktop ─ create ─▶ add each photo ─▶ release ─▶ agent (this module)
     this module ─ saves every photo on this laptop FIRST
                 ─ then, on the gauge worker's pass, sends the batch to
-                  Supabase in the web's order (gauge.txt §4)
+                  Supabase in the order in gauge.md, "Uploading
+                  from somewhere else"
     gauge worker ─ reads the photos, writes the readings back (gauge_worker.py)
 
 SAVED FIRST, THEN SENT — the rule flights follow (CLAUDE.md invariant 6): a
@@ -116,7 +117,7 @@ def photos_owed(program: str | None) -> bool:
 
 
 def original_path(batch_id: str, photo_id: str, ext: str) -> str:
-    """Where a photo goes in the gauge-photos bucket — the web's layout (gauge.txt §4)."""
+    """Where a photo goes in the gauge-photos bucket — the layout in gauge.md."""
     return f"{batch_id}/original/{photo_id}{ext}"
 
 

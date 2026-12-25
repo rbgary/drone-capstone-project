@@ -16,7 +16,7 @@
 --                     <batch_id>/original/<image_id>.<ext>   (the web uploads)
 --                     <batch_id>/annotated/<image_id>.png    (the agent uploads)
 --
--- THE WEB'S STEPS, in order (docs/features/pipeline/gauge.txt):
+-- THE WEB'S STEPS, in order (docs/features/pipeline/gauge.md):
 --   1. insert a gauge_batches row                      status 'uploading'
 --   2. per photo: upload the file, then insert its gauge_images row
 --   3. update the batch: status 'queued', image_count = N   <- releases it
