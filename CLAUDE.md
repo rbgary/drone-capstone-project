@@ -113,7 +113,7 @@ run.
    `SUPABASE_SERVICE_ROLE_KEY` GitHub Actions secrets**: a key that bypasses
    RLS should not sit where nothing needs it.
 2. **Register the Google redirect URL** — see
-   `docs/features/supabase/accounts-and-roles.txt`.
+   `docs/features/supabase/accounts-and-roles.md`.
 3. **Delete the two junk Vercel projects, `agent` and `agent-kpqe`.** They are
    still connected to this repo and fail on every push to `main` with "No
    FastAPI entrypoint found" — those are the failed-deployment emails.
@@ -182,7 +182,7 @@ and deploying it would put operator credentials on a server for no benefit.
 the actual fix.
 
 The hosted Supabase project is `tmswmgwomoabvftdreeb`, owned by Kevin since 2026-11-16
-(`docs/features/supabase/data-model.txt`, "THE HOSTED PROJECT MOVED").
+(`docs/features/supabase/data-model.md`, "The hosted project").
 
 Env vars needed on Vercel: `NEXT_PUBLIC_SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`. The build succeeds

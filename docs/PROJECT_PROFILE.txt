@@ -47,7 +47,7 @@ REPOS  (the docs hub is the repo holding docs/)
 OTHER FOLDERS BESIDE IT — confirmed NOT part of this project (2026-09-27): every
 other folder in ~/Desktop/current projects is a separate product. The one link
 is doctor-portfolio: the portfolio page was copy-adapted FROM it
-(features/frontend/portfolio.txt) — a copied-from edge, not a member repo.
+(features/frontend/portfolio.md) — a copied-from edge, not a member repo.
 
 BRIDGE  (every cross-surface relationship runs through it)
   Two, by design (CLAUDE.md, "The constraint everything follows from"):

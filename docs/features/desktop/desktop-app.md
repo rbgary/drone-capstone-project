@@ -221,3 +221,5 @@ running.
 - [Releases](../development/releases.txt): why there are no installers to download, and
   why the Rust version is pinned.
 - [Auto mode](auto-control.md): uses the 3-D map that is loaded separately.
+- [Accounts and roles](../supabase/accounts-and-roles.md): signing in, and the Supabase
+  address that is built into the app.

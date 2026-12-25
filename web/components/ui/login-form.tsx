@@ -67,7 +67,7 @@ export function LoginForm({ next }: { next?: string }) {
   // Google sign-in was removed 2026-12-09: the provider is not enabled on the Supabase
   // project, so the button only ever showed an error. With more time to test, it can come
   // back once Google is switched on in Supabase and its redirect URL is registered
-  // (docs/features/supabase/accounts-and-roles.txt). It used signInWithOAuth({ provider:
+  // (docs/features/supabase/accounts-and-roles.md). It used signInWithOAuth({ provider:
   // "google" }) with redirectTo `${origin}/auth/callback?next=…`; app/auth/callback stays.
 
   return (

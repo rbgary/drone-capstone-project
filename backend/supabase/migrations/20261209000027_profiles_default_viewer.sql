@@ -7,7 +7,7 @@
 -- 'operator', the role every write policy checks (public.is_operator()). A
 -- stranger who signed up with the public key could therefore write data.
 -- From here a new account can only read; an operator is made by hand, as
--- docs/features/supabase/accounts-and-roles.txt ("CREATING AN OPERATOR")
+-- docs/features/supabase/accounts-and-roles.md ("Creating an operator")
 -- already describes. Existing accounts keep their role.
 --
 -- Applied to the hosted project by hand on 2026-12-09, before this file was

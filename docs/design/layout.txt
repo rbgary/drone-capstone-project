@@ -108,8 +108,10 @@ consumed-by       ../features/desktop/pages-and-windows.md
                   the harness, the narrow-column fixes, the sidebar folds
 consumed-by       ../features/desktop/auto-control.md
                   the flow's breakpoints, full screen, the room map
-consumed-by       ../features/frontend/site-pages-and-views.txt
+consumed-by       ../features/frontend/site-pages-and-views.md
                   the visitor nav and operator bar drawers, folding side menus
+consumed-by       ../features/frontend/operator-dashboard.md
+                  the signed-in pages, at the same widths and themes
 consumed-by       ../features/desktop/mission-playback.md
                   measured at the five widths, both themes, inline and full
                   screen ("Playback ·" sections of the harness)

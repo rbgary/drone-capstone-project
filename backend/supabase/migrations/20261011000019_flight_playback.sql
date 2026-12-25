@@ -74,7 +74,7 @@ create policy "operators write their own flight traces"
                 where f.id = flight_id and f.created_by = auth.uid())
   );
 
--- A policy without a grant is a 403 (20261008000014, rls-and-grants.txt):
+-- A policy without a grant is a 403 (20261008000014, rls-and-grants.md):
 -- this project revokes the platform's default privileges, so grant exactly
 -- what telemetry has — read and append for signed-in users, nothing more,
 -- nothing for anon. No update or delete: the record is append-only.

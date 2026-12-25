@@ -182,7 +182,7 @@ RLS / DATABASE CHECKS — prove the policies against a running database
   cd <repo root>
   (Each creates and deletes its own rows, so it is safe against hosted. They need
   connection env vars — SUPABASE_API, SUPABASE_ANON, SUPABASE_SERVICE,
-  CHECK_EMAIL, CHECK_PASSWORD; see supabase/rls-and-grants.txt for each one.)
+  CHECK_EMAIL, CHECK_PASSWORD; see supabase/rls-and-grants.md for each one.)
 
   python backend/supabase/checks/rls_check.py             Row-level security —
                                                           what each role may and
@@ -277,6 +277,6 @@ shares-data-with  releases.txt
 shares-data-with  ../desktop/drone-wifi.md
                   the firmware build.sh + flash_firmware commands; that doc owns
                   how drone_wifi is built and flashed
-shares-data-with  ../supabase/rls-and-grants.txt
+shares-data-with  ../supabase/rls-and-grants.md
                   the checks/*.py commands; that doc owns what each one proves
                   and the env vars they need

@@ -156,6 +156,7 @@ while its connection hangs hasn't been tested on a real build.
 - [Session history](session-history.md): what the history addresses return.
 - [Running the agent from source](running-from-source.md): starting it from a terminal.
 - [Desktop app](../desktop/desktop-app.md): starts the agent and gives it the token.
+- [Accounts and roles](../supabase/accounts-and-roles.md): how signing in works.
 - [Floor plans](../missions/floor-plans.md): the rooms and missions.
 - [Data pipeline](../pipeline/data-pipeline.md): the results.
 - [Gauge photos](../pipeline/gauge.md) and [Fault verdict](../pipeline/health.md): their

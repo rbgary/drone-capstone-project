@@ -24,7 +24,7 @@
 -- half-uploaded one.
 --
 -- Everyone signed in reads; operators write. anon: nothing. Explicit grants —
--- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.txt).
+-- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.md).
 
 create table if not exists public.gauge_batches (
   id           uuid primary key default gen_random_uuid(),

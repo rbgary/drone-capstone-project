@@ -171,7 +171,7 @@ on conflict (flight_id, index) do nothing;
 
 -- One prediction per zone, so the zone map and Compare have values to colour.
 -- health_score is 0–1 — the range the dashboard's sequential ramp assumes. See
--- docs/features/frontend/operator-dashboard.txt.
+-- docs/features/frontend/mission-planner.md.
 insert into public.predictions (
   flight_id, zone_id, health_score, disease_risk, label, model, sample_count, notes
 )

@@ -195,4 +195,4 @@ pytest tests/pipeline/test_health.py tests/pipeline/test_faultml.py tests/test_f
 - [Agent API](../backend/agent-api.md): the routes.
 - [Offline sync](../backend/offline-sync.md): starts the verdict after a result is
   uploaded.
-- [Data model](../supabase/data-model.txt): the `flight_health` table.
+- [Data model](../supabase/data-model.md): the `flight_health` table.

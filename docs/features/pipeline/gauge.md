@@ -256,4 +256,6 @@ repository. If you change how a dial is found, also try it on real photos with
   there are no photos.
 - [Offline sync](../backend/offline-sync.md): follows the same rule of saving on
   the laptop first.
-- [Data model](../supabase/data-model.txt): the photo tables.
+- [Data model](../supabase/data-model.md): the photo tables.
+- [Storage and backfill](../supabase/storage-and-backfill.md): the bucket that holds the
+  photos.

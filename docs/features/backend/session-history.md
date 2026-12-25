@@ -77,5 +77,5 @@ matching readings. Live readings are never filtered.
   its progress here.
 - [Session processing](../pipeline/session.md): uses `samples.csv` as its input.
 - [Playback](../desktop/mission-playback.md): reads the plan as it was flown.
-- [Operator dashboard](../frontend/operator-dashboard.txt): the Sessions page on the
+- [Operator dashboard](../frontend/operator-dashboard.md): the Sessions page on the
   web, which reads the uploaded copy.

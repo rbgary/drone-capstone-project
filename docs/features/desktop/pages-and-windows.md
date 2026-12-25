@@ -303,5 +303,5 @@ The test page isn't part of the installed app.
 - [Layout rules](../../design/layout.txt): the window sizes and themes that every page
   must fit.
 - [Text rules](../../design/operator-text.txt): how messages are written.
-- [Operator dashboard](../frontend/operator-dashboard.txt): the website that shares this
+- [Operator dashboard](../frontend/operator-dashboard.md): the website that shares this
   look.

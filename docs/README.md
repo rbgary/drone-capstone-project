@@ -80,20 +80,20 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 
 | Doc | What it covers |
 |---|---|
-| [features/frontend/operator-dashboard.txt](features/frontend/operator-dashboard.txt) | The `/app` pages: live, flights, zones, compare, settings |
-| [features/frontend/mission-planner.txt](features/frontend/mission-planner.txt) | Building, validating, queuing and cancelling missions |
-| [features/frontend/portfolio.txt](features/frontend/portfolio.txt) | Public projects and team pages, and the /admin that edits them |
-| [features/frontend/gallery.txt](features/frontend/gallery.txt) | Albums of photos and videos, and the admin that manages them |
-| [features/frontend/site-pages-and-views.txt](features/frontend/site-pages-and-views.txt) | Editable wording for every page; visitor vs. operator view, Dashboard |
+| [features/frontend/operator-dashboard.md](features/frontend/operator-dashboard.md) | The signed-in pages under `/app`: live readings, flights, sessions, comparing and results |
+| [features/frontend/mission-planner.md](features/frontend/mission-planner.md) | **Removed.** The website's old mission planner, what's kept, and what to know before bringing it back |
+| [features/frontend/portfolio.md](features/frontend/portfolio.md) | **Mostly removed.** The project and team pages, and the editors that are left |
+| [features/frontend/gallery.md](features/frontend/gallery.md) | **Removed.** The photo albums, what's kept, and how to bring them back |
+| [features/frontend/site-pages-and-views.md](features/frontend/site-pages-and-views.md) | The public website: its pages, editing the text, and visitors and operators |
 
 ## Supabase — the database (`backend/supabase/`)
 
 | Doc | What it covers |
 |---|---|
-| [features/supabase/data-model.txt](features/supabase/data-model.txt) | The tables and what ties them together |
-| [features/supabase/rls-and-grants.txt](features/supabase/rls-and-grants.txt) | Authorization, and the 15-check proof that it holds |
-| [features/supabase/accounts-and-roles.txt](features/supabase/accounts-and-roles.txt) | One account for web and desktop; creating an operator |
-| [features/supabase/storage-and-backfill.txt](features/supabase/storage-and-backfill.txt) | The four buckets and the CSV backfill |
+| [features/supabase/data-model.md](features/supabase/data-model.md) | What each table is for, and how to change the live database safely |
+| [features/supabase/rls-and-grants.md](features/supabase/rls-and-grants.md) | The access rules: who can read and change what, and the scripts that check them |
+| [features/supabase/accounts-and-roles.md](features/supabase/accounts-and-roles.md) | One account for both apps, the two roles, and how to make someone an operator |
+| [features/supabase/storage-and-backfill.md](features/supabase/storage-and-backfill.md) | Where files are stored, and filling in readings that didn't upload |
 
 ## Development — how work here is done
 

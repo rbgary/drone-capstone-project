@@ -107,7 +107,7 @@ DESIGNED BUT NOT WIRED
                           (pipeline/data-pipeline.md). NOT wired: the photo
                           classifier (story 4.4, over photos taken by hand).
                           The hosted database has every migration (through
-                          0027, applied 2026-12-09; supabase/data-model.txt)
+                          0027, applied 2026-12-09; supabase/data-model.md)
 
   Fault verdict on web    the agent computes one verdict per flight from the
                           sensors, gauges and lights (pipeline/health.md) and the

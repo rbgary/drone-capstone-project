@@ -160,5 +160,5 @@ flights could be missing from the list the next day without any explanation.
 - [Flight tuning](../backend/flight-tuning.md#the-flight-trace): the trace that playback
   replays.
 - [Offline sync](../backend/offline-sync.md): the upload queue.
-- [Data model](../supabase/data-model.txt): the tables that playback reads.
+- [Data model](../supabase/data-model.md): the tables that playback reads.
 - [Layout rules](../../design/layout.txt): the window sizes that the player must fit.

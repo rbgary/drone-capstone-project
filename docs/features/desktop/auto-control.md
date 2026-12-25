@@ -242,7 +242,7 @@ every click that was meant for the floor inside the room.
 - **The two sides are next to each other from 1280 px.** Below that they are stacked,
   and the live readings come first.
 - **The website's planner is separate.** See
-  [Mission planner](../frontend/mission-planner.txt).
+  [Mission planner](../frontend/mission-planner.md).
 
 ## Testing a change
 
@@ -262,6 +262,8 @@ every click that was meant for the floor inside the room.
   what stops it from starting.
 - [Pages and windows](pages-and-windows.md): the Fly page, the live readings and the
   keys.
+- [Mission planner](../frontend/mission-planner.md): the website's older planner, which
+  was removed.
 - [Setting up a drone](setup.md): the base station channels, which must be set before ②
   Position.
 - [Manual room map](manual-room-map.md): the same map in Manual mode.

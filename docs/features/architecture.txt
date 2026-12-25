@@ -367,6 +367,6 @@ WHERE TO GO NEXT
   backend/offline-sync.md         outbox, CSV-first, idempotent upload
   backend/flight-tuning.md        why the drone bounces, and what is not fixed
   desktop/desktop-app.md           the shell, the sidecar, installers
-  frontend/site-pages-and-views.txt  visitor vs operator, editable pages
-  supabase/data-model.txt          tables, RLS, grants
+  frontend/site-pages-and-views.md  visitor vs operator, editable pages
+  supabase/data-model.md          tables, RLS, grants
   development/releases.txt         merge → build → bucket → /apps

@@ -89,4 +89,5 @@ entries, and `tests/test_session.py` covers when they are recorded.
   mission.
 - [Pages and windows](../desktop/pages-and-windows.md): the Command log, which looks
   similar but isn't saved.
-- [Data model](../supabase/data-model.txt): the table.
+- [Data model](../supabase/data-model.md): the table.
+- [Access rules](../supabase/rls-and-grants.md): what stops anyone changing an entry.

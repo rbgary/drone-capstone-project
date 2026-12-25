@@ -68,7 +68,7 @@ last reading it has, and sends the rest.
 The whole file is also compressed and uploaded to the `flight-logs` storage. The server
 is then asked to fill in anything missing from the file, so the upload can finish even
 if the laptop is closed. A flight on a full battery makes a file of about 470 KB, or 250
-KB compressed. See [Storage and backfill](../supabase/storage-and-backfill.txt).
+KB compressed. See [Storage and backfill](../supabase/storage-and-backfill.md).
 
 ### When file storage is full
 
@@ -147,10 +147,11 @@ In `backend/agent`: `tests/test_sync.py`, `tests/test_storage_full.py`,
 - [Audit trail](audit-trail.md): sent first in every pass.
 - [Session history](session-history.md): the operator's own copy, which stays on the
   laptop.
-- [Storage and backfill](../supabase/storage-and-backfill.txt): what the server does
+- [Storage and backfill](../supabase/storage-and-backfill.md): what the server does
   with the files.
 - [Results](../pipeline/results.md): what is uploaded for a processed flight.
 - [Session processing](../pipeline/session.md): what is uploaded for a session.
 - [Fault verdict](../pipeline/health.md): starts after a flight's result is uploaded.
 - [Gauge photos](../pipeline/gauge.md): uses the same rule, with its own queue.
 - [Playback](../desktop/mission-playback.md): shows flights from any computer.
+- [Data model](../supabase/data-model.md): the tables that everything is uploaded to.

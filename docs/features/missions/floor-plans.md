@@ -216,7 +216,7 @@ known, flying over it isn't safe.
   remove the survey.
 - **The website's planner uses an old format.** Its pages have been removed from the
   website, and nothing flies the plans it made. See
-  [Mission planner](../frontend/mission-planner.txt).
+  [Mission planner](../frontend/mission-planner.md).
 
 ## Testing a change
 
@@ -234,5 +234,5 @@ The tests are in `backend/agent/tests/mission/`, and none of them need a drone. 
   routes.
 - [Flight safety](../backend/flight-safety.md): the guard that watches the geofence
   during a flight, and when a position can be trusted.
-- [Mission planner](../frontend/mission-planner.txt): the website's older planner,
+- [Mission planner](../frontend/mission-planner.md): the website's older planner,
   which is no longer used.

@@ -132,4 +132,4 @@ they were added to.
 - [Sessions and modes](../backend/sessions-and-modes.md): starts and ends sessions.
 - [Offline sync](../backend/offline-sync.md): uploads the result after the
   session's own record.
-- [Data model](../supabase/data-model.txt): the database tables.
+- [Data model](../supabase/data-model.md): the database tables.

@@ -161,8 +161,10 @@ consumed-by       ../desktop/desktop-app.md
 shares-data-with  commands.txt
                   the same gates — this doc requires them before a release;
                   commands.txt indexes how to run them
-shares-data-with  ../frontend/site-pages-and-views.txt
+shares-data-with  ../frontend/site-pages-and-views.md
                   the setup guide's terminal steps
+shares-data-with  ../supabase/storage-and-backfill.md
+                  the installers bucket, which holds the last published files
 
 
 LAST VERIFIED  2026-09-25: install.mjs end to end on an M-series Mac (1 min 47
