@@ -641,7 +641,7 @@ export const api = {
   setupCheck: () => command<SetupState>("/setup/check"),
   /** The terminal command that installs the drone's software on this machine
    *  (`dronedeck setup`). Set up shows it to copy: the install runs in a
-   *  terminal, with DroneDeck quit, not from a button (setup.txt). */
+   *  terminal, with DroneDeck quit, not from a button (setup.md). */
   setupCommand: () => command<SetupCommand>("/setup/command", undefined, "GET"),
   /** Hold the drone on standby now (vitals). Never arms. */
   connectDrone: () => command<Session>("/drone/connect"),

@@ -151,7 +151,7 @@ INVARIANTS
   locked, and skipped while busy.
 - --exit-with-parent exits when stdin closes. A one-file PyInstaller binary is
   two processes; killing the child reaches only the bootloader, and the real
-  Python process keeps the radio. See ../desktop/desktop-app.txt. The
+  Python process keeps the radio. See ../desktop/desktop-app.md. The
   verifier now proves it on every build, per OS — but only with no session
   open, which is why it passed on the build below.
 - EVERY SHUTDOWN IS BOUNDED: 20 s (SHUTDOWN_DEADLINE_S), then os._exit(1)
@@ -212,7 +212,7 @@ consumed-by       ../missions/floor-plans.md
                   the plan routes; the token and the CORS method list shape them
 consumed-by       ../pipeline/data-pipeline.md
                   the processing switch and the result routes
-consumed-by       ../desktop/desktop-app.txt
+consumed-by       ../desktop/desktop-app.md
                   /health probe after a failed command; CORS for the window
 consumed-by       ../pipeline/gauge.md
                   the /gauge/batches routes the Control page uploads through

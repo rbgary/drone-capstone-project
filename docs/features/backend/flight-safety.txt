@@ -113,7 +113,7 @@ all. That was the lab's state on 2026-09-21: received 0, calibrated 0 and 1.
 MEASURING WHERE THE STATIONS ARE
 
   Set up › Measure the base station     the one-station walk, in the app
-                                        (../desktop/setup.txt, step 3)
+                                        (../desktop/setup.md, step 3)
   dronedeck geometry                  walks the steps and writes the result
   dronedeck geometry --distance 1.25  the measured distance that sets scale
   dronedeck geometry --dry-run        solve and print, write nothing
@@ -359,10 +359,10 @@ check` run against the lab drone (battery passes, deck named).
 
 RELATED
 
-consumed-by       ../desktop/setup.txt
+consumed-by       ../desktop/setup.md
                   Set up's step 3 runs the one-station geometry solve and is
                   done when assess_positioning says ready
-consumed-by       ../desktop/auto-control.txt
+consumed-by       ../desktop/auto-control.md
                   position_trusted decides when the drone is drawn and when
                   the plan is checked from it
 consumed-by       ../missions/mission-controller.md

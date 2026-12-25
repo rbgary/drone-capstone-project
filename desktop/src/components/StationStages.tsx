@@ -12,7 +12,7 @@
  * One row per stage between the station's light and a position, in the order
  * the drone needs them: the first row that is not ✓ is the one to fix
  * (agent session.station_status; firmware log names in docs/features/desktop/
- * setup.txt).
+ * setup.md).
  */
 
 import { useEffect, useState } from "react";

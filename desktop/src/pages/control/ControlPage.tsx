@@ -561,7 +561,7 @@ export function Checklist({ session, run }: { session: Session; run: Run }) {
           {session.mode === "auto" && (
             // A mission's heights are measured from where the drone takes off
             // (CLAUDE.md invariant 4). Set down on a bench since the flight
-            // now starts wherever the drone is (auto-control.txt), every point
+            // now starts wherever the drone is (auto-control.md), every point
             // — and the ceiling guard's idea of the ceiling — would ride up by
             // the bench's height, and no stored floor can catch it: the same
             // room's floor read 0.85–1.40 m across sessions.

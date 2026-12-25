@@ -32,7 +32,7 @@
  *
  * "Use this mission" is what completes the step; the flow then moves to ②.
  * Every list has its four states: loading, empty, an error with a retry, and
- * content (desktop design rule, and pages-and-windows.txt).
+ * content (desktop design rule, and pages-and-windows.md).
  */
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";

@@ -97,5 +97,5 @@ RELATED
 --------------------------------------------------------------------------------
 shares-data-with  ../features/pipeline/gauge.md
                   the gauge photo half of this rule
-consumed-by       ../features/desktop/pages-and-windows.txt
+consumed-by       ../features/desktop/pages-and-windows.md
                   every page shows these words

@@ -5,7 +5,7 @@ Both are files the laptop wrote first (CLAUDE.md invariant 6) — the plan in
 sessions/<id>/missions/<flight>.json, the trace beside the flight CSV — and
 until 2026-10-11 neither left it, so another computer could replay where a
 drone went (public.telemetry) but not the plan it flew or what the loop was
-doing (docs/features/desktop/mission-playback.txt).
+doing (docs/features/desktop/mission-playback.md).
 
 ONE OUTBOX RECORD PER FLIGHT (Kind.PLAYBACK), queued when the flight ends and,
 for flights flown before this existed, when the agent starts

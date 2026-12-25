@@ -366,7 +366,7 @@ WHERE TO GO NEXT
   backend/telemetry-stream.txt     the single subscription
   backend/offline-sync.txt         outbox, CSV-first, idempotent upload
   backend/flight-tuning.txt        why the drone bounces, and what is not fixed
-  desktop/desktop-app.txt          the shell, the sidecar, installers
+  desktop/desktop-app.md           the shell, the sidecar, installers
   frontend/site-pages-and-views.txt  visitor vs operator, editable pages
   supabase/data-model.txt          tables, RLS, grants
   development/releases.txt         merge → build → bucket → /apps

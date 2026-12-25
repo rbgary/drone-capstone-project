@@ -190,7 +190,7 @@ the only instructions. Added:
 >
 > There is a third cost even if the data existed: torch + torchvision + `ncps`
 > inside the PyInstaller one-file binary, which today is 27 MB and ships in a
-> 30 MB .dmg to operators (`docs/features/desktop/desktop-app.txt`).
+> 30 MB .dmg to operators (`docs/features/desktop/desktop-app.md`).
 >
 > **The honest options**, none of which is "port the notebook":
 > 1. **Zone-level thermal aggregates** — mean and spread of corrected

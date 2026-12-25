@@ -19,7 +19,7 @@ If you are new to this, start with
 
 ## Related
 
-- [Auto control](../desktop/auto-control.txt): the desktop screens where missions
+- [Auto mode](../desktop/auto-control.md): the desktop screens where missions
   are planned and flown.
 - [Data pipeline](../pipeline/data-pipeline.md): what happens to a mission's
   readings after it lands.

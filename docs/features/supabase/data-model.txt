@@ -179,7 +179,7 @@ THE TABLES
                 the drone's real start — its room and the points moved
                 (mission, room, moves jsonb). PRIMARY KEY flight_id. One per
                 mission flight, uploaded by the agent (sync/flight_playback.py)
-                for playback on any computer (../desktop/mission-playback.txt).
+                for playback on any computer (../desktop/mission-playback.md).
   flight_traces the 10 Hz control trace: the loop's state, the keys held, the
                 commanded point, drift, height error; every other trace column
                 in `values`. PRIMARY KEY (flight_id, seq). Both: signed-in read;
@@ -307,7 +307,7 @@ shares-data-with  ../pipeline/gauge.md
                   gauge_batches and gauge_images, and the gauge-photos bucket
 shares-data-with  ../pipeline/session.md
                   pipeline_session_results, session-scope findings (0018)
-consumed-by       ../desktop/mission-playback.txt
+consumed-by       ../desktop/mission-playback.md
                   flights, telemetry, flight_plans and flight_traces, read back
                   to play anyone's flight
 shares-data-with  ../pipeline/health.md

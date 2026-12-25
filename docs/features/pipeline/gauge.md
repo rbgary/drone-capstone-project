@@ -248,8 +248,8 @@ repository. If you change how a dial is found, also try it on real photos with
 - [Fault verdict](health.md): uses the readings, and runs once a flight's photos
   have all been read.
 - [Operator text](../../design/operator-text.txt): the rule for wording messages.
-- [Auto control](../desktop/auto-control.txt) and
-  [pages and windows](../desktop/pages-and-windows.txt): where the photos appear in
+- [Auto mode](../desktop/auto-control.md) and
+  [pages and windows](../desktop/pages-and-windows.md): where the photos appear in
   the desktop app.
 - [Agent API](../backend/agent-api.txt): the `/gauge/...` routes.
 - [Audit trail](../backend/audit-trail.txt): records uploads, and the reason when

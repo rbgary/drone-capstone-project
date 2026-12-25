@@ -11,7 +11,7 @@
  *
  * It exists so that **Land and Emergency stop are always visible** while a
  * session is running. That is a safety decision recorded in
- * docs/features/desktop/pages-and-windows.txt, and it is the reason the
+ * docs/features/desktop/pages-and-windows.md, and it is the reason the
  * navigation moved to a sidebar but these did not: a nav rail scrolls, and an
  * abort control that can be scrolled out of reach is not an abort control.
  *

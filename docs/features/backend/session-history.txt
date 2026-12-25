@@ -89,8 +89,8 @@ shares-data-with  ../pipeline/data-pipeline.md
 shares-data-with  ../pipeline/session.md
                   samples.csv is the session's own pipeline input; meta.json
                   carries the session's processing state
-consumed-by       ../desktop/mission-playback.txt
+consumed-by       ../desktop/mission-playback.md
                   each flight's Play back; the plan as flown is read from the
                   session's missions/ folder
-copied-to         ../desktop/mission-playback.txt
+copied-to         ../desktop/mission-playback.md
                   parts.tsx SessionRow's layout is AllFlights' FlightRow

@@ -62,8 +62,9 @@ The agent only accepts a position if the drone is using a measured station and i
 own estimate of the error is under 10 cm, or under 5 cm to start a flight. Otherwise
 the app shows no position, rather than a number that is drifting.
 
-Details: [Setup](../desktop/setup.txt), [Auto control](../desktop/auto-control.txt)
-and [Flight safety](../backend/flight-safety.txt).
+Details: [Setting up a drone](../desktop/setup.md),
+[Auto mode](../desktop/auto-control.md) and
+[Flight safety](../backend/flight-safety.txt).
 
 ## 2. The flyable space
 

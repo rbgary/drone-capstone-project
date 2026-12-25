@@ -107,7 +107,7 @@ INVARIANTS
   has no CORS headers, so the window's browser discarded it and showed "The
   flight agent is running but did not answer /auth/sign-in" — for an Intel
   Mac whose agent could not import the Supabase client at all (cryptography;
-  see ../desktop/desktop-app.txt). LocalCORS now answers such errors itself,
+  see ../desktop/desktop-app.md). LocalCORS now answers such errors itself,
   readable and CORS-headed, and logs the traceback to agent.log. A client that
   will not build is a plain AuthError: "Sign-in could not start on this
   computer".

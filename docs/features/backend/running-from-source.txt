@@ -75,12 +75,12 @@ INVARIANTS
   repo, and there was none when it was written.)
 - To build the frozen sidecar the desktop app ships: `cd desktop && pnpm
   sidecar` (backend/agent/packaging/build_sidecar.py). See
-  ../desktop/desktop-app.txt.
+  ../desktop/desktop-app.md.
 
 
 RELATED
 
-shares-data-with  ../desktop/desktop-app.txt
+shares-data-with  ../desktop/desktop-app.md
                   the same venv, created by scripts/setup.mjs
 shares-data-with  ../development/commands.txt
                   the flat command index points here for the from-source setup

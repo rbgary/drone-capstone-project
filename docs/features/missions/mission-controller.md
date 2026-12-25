@@ -222,9 +222,9 @@ simulated drone's delay in following commands is a guess.
   what Auto and Manual allow.
 - [Flight safety](../backend/flight-safety.txt): the checks before a flight and the
   guard during it.
-- [Auto control](../desktop/auto-control.txt): the screens for starting and following a
+- [Auto mode](../desktop/auto-control.md): the screens for starting and following a
   mission.
 - [Data pipeline](../pipeline/data-pipeline.md): uses the point ids to give each point
   a verdict.
-- [Mission playback](../desktop/mission-playback.txt): shows the mission report beside a
+- [Playback](../desktop/mission-playback.md): shows the mission report beside a
   recorded flight.

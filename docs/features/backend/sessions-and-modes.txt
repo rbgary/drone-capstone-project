@@ -73,7 +73,7 @@ rail as always — getting the drone down is never mode-locked. It also cannot
 change while busy: swapping controller mid-air would hand the drone to a
 different command source with no warning. (It sat in a
 top bar until 2026-09-22; the window is a sidebar and a flight strip now — see
-../desktop/pages-and-windows.txt.)
+../desktop/pages-and-windows.md.)
 
 The default was AUTO until 2026-09-23, and that was the wrong way round for this
 drone. Auto needs `assisted` — a position the drone can hold — and run_program
@@ -88,7 +88,7 @@ request): the app opens on the Auto tab, where missions and the hover test
 live. The trade-off above still holds — an unassisted session in Auto cannot
 run a program — so an operator flying without base stations switches to Manual
 before starting the session. The history views still count and offer what the
-toggle hides (../desktop/pages-and-windows.txt, WHEN A LOG LOOKS EMPTY). Tests
+toggle hides (../desktop/pages-and-windows.md, "Auto and Manual"). Tests
 now name the mode they are about, Manual included; none inherits the default.
 
   auto    Hover test (rise, hold a steady height, land where it started) —
@@ -263,13 +263,13 @@ consumed-by       ../missions/mission-controller.md
 consumed-by       ../pipeline/data-pipeline.md
                   the DPP switch: processing_on is read as each flight begins
 
-consumed-by       ../desktop/pages-and-windows.txt
+consumed-by       ../desktop/pages-and-windows.md
                   Home's standby row, vitals with no session; the mode a
                   session keeps — the sidebar switch and the lock page
 consumed-by       telemetry-stream.txt
                   published on standby, recorded only in a session
 
-shares-data-with  ../desktop/setup.txt
+shares-data-with  ../desktop/setup.md
                   pauses and resumes standby
 consumed-by       ../pipeline/session.md
                   End session queues the session's own processing (DPP on)

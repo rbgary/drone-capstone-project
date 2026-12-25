@@ -33,16 +33,16 @@ LOG  (asked twice — watching for a third)
             however its box is left, a card's button acting on the click that
             selects it (Remove asks instead) · asked twice the same day ("type
             and save a height multiple times", then the card buttons) ·
-            -> features/desktop/auto-control.txt, A NUMBER TYPED IS KEPT and
-            ONE CLICK DOES WHAT IT SAYS. Replaces the owner's 2026-09-29 rule
+            -> features/desktop/auto-control.md, "The mission editor"
+            and "Things to watch out for". Replaces the owner's 2026-09-29 rule
             that the selecting click did nothing else.
 2026-12-05 · maps carry only what helps read them — no arbitrary direction
             words ("Forward", "front"), no origin, no captions that repeat a
             control; the base stations orient the map; one legend line that
             names only what is drawn; red only for what needs attention ·
             asked twice the same day (remove the direction words, then "a
-            clear but clean visual") · -> features/desktop/auto-control.txt,
-            A CLEAN MAP. A third time makes it a design/layout.txt rule.
+            clear but clean visual") · -> features/desktop/auto-control.md,
+            "The room map". A third time makes it a design/layout.txt rule.
 2026-09-27 · "just copy" means copy — do not rename, replace or delete what is
             already there · the project skills: the global /feature and
             /copy-adapt were copied beside /preflight and /adapt, not over them.
@@ -60,8 +60,8 @@ LOG  (asked twice — watching for a third)
             getting squeezed", and "the mission planning part … properly
             responsive" · Tabs wrap, readouts and the motor test reflow by
             their own width (@container), Auto splits from 1280 px, the
-            mission flow goes full screen (pages-and-windows.txt,
-            auto-control.txt). Third time: asked the owner (2026-09-29)
+            mission flow goes full screen (pages-and-windows.md,
+            auto-control.md). Third time: asked the owner (2026-09-29)
             whether to make "every screen measured at 720 / 900 / 1024 /
             1280 / 1600 in both themes, layout by container width" STANDING.
             The owner said yes (2026-09-29) — see STANDING below.
@@ -87,6 +87,7 @@ STANDING  (made a rule — lives in the doc named)
             · -> design/layout.txt. Asked three times (the LOG above).
 2026-09-24 · Don't touch UI that was not asked about; a layout fix must not
             alter neighbouring panels (the Vitals divider must still drag over
-            the gyro) · -> features/desktop/pages-and-windows.txt, INVARIANTS.
+            the gyro) · -> features/desktop/pages-and-windows.md,
+            "Layout and text".
             Was a machine-local memory until 2026-09-27; moved here so a
             Claude Code cloud session sees it too.

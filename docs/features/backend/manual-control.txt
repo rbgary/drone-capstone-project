@@ -452,11 +452,11 @@ direction at any heading, keys cancel it, the leash holds, the dead-man lands.
 
 RELATED
 
-consumed-by       ../desktop/pages-and-windows.txt
+consumed-by       ../desktop/pages-and-windows.md
                   the FlightDeck's Arrows row: the frame, I'm here, and what the
                   arrows mean now (session `controls`)
 consumed-by       ../missions/mission-controller.md
                   fly_to, hold_at, the leash and the dead-man fly every mission
-consumed-by       ../desktop/manual-room-map.txt
+consumed-by       ../desktop/manual-room-map.md
                   the keys' frame (keyframe.py resolve) drawn round the drone as
                   F/B/L/R; mirrored read-only in lib/keyDirections.ts

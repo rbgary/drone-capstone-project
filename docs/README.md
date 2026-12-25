@@ -41,13 +41,13 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 
 | Doc | What it covers |
 |---|---|
-| [features/desktop/desktop-app.txt](features/desktop/desktop-app.txt) | The shell, the bundled agent sidecar, installers and CI |
-| [features/desktop/setup.txt](features/desktop/setup.txt) | The Set up page: the drone firmware and positioning deck on a new drone (no AI deck), base station channels, then a session |
-| [features/desktop/drone-wifi.txt](features/desktop/drone-wifi.txt) | drone_wifi, the firmware app kept only for Set up's "main is installed" marker — why it stays (Option A), and the cleanup to stock firmware (Option C) |
-| [features/desktop/pages-and-windows.txt](features/desktop/pages-and-windows.txt) | The sidebar shell, Control's two columns and its console, the five live sensor windows, and how the layout is measured |
-| [features/desktop/manual-room-map.txt](features/desktop/manual-room-map.txt) | Manual's room drawn from the two base stations, the drone in it, F/B/L/R where the keys move it, stations heard |
-| [features/desktop/auto-control.txt](features/desktop/auto-control.txt) | Control in Auto: ① Mission (plan, edit, pick) → ② Check → ③ Fly, the monitor on the right |
-| [features/desktop/mission-playback.txt](features/desktop/mission-playback.txt) | Playback (its own sidebar page) — every flight, then Play back: anyone's recorded flight watched again on the room map (2-D/3-D, full screen) with its readings, events and report — this laptop's files first, Supabase for the rest; recorded, never simulated |
+| [features/desktop/desktop-app.md](features/desktop/desktop-app.md) | The app's shell, the agent packed inside it, how it is built and installed, and what differs on each system |
+| [features/desktop/setup.md](features/desktop/setup.md) | The Set up & health page: installing the drone's software, base station channels, and the stages from a signal to a position |
+| [features/desktop/drone-wifi.md](features/desktop/drone-wifi.md) | The small app added to the drone's firmware, why it is kept, and how to remove it later |
+| [features/desktop/pages-and-windows.md](features/desktop/pages-and-windows.md) | **Start here for the app's screens**: the pages, the sidebar and top strip, the keyboard, and how to test the layout |
+| [features/desktop/manual-room-map.md](features/desktop/manual-room-map.md) | The room map in Manual mode: the green area, the drone, and which way each arrow key moves it |
+| [features/desktop/auto-control.md](features/desktop/auto-control.md) | Auto mode: the five steps from choosing a mission to flying it, the mission editor, and the hover test |
+| [features/desktop/mission-playback.md](features/desktop/mission-playback.md) | Watching any recorded flight again on the room map, from this computer or from Supabase |
 
 ## Missions — autonomous flight (`backend/agent/dronedeck/mission/`)
 
@@ -130,13 +130,13 @@ removed on 2026-12-24; Git history still has it.
 
 [plans/2026-09-16-sessions-flight-portfolio.txt](plans/2026-09-16-sessions-flight-portfolio.txt) — the 70-stage plan for sessions, barometer flight, the desktop redesign and the portfolio.
 
-[plans/2026-09-22-desktop-ui-redesign.txt](plans/2026-09-22-desktop-ui-redesign.txt) — the 100-stage plan for the desktop sidebar shell, the two-column Control page and its three console tabs. What shipped is in [features/desktop/pages-and-windows.txt](features/desktop/pages-and-windows.txt).
+[plans/2026-09-22-desktop-ui-redesign.txt](plans/2026-09-22-desktop-ui-redesign.txt) — the 100-stage plan for the desktop sidebar shell, the two-column Control page and its three console tabs. What shipped is in [features/desktop/pages-and-windows.md](features/desktop/pages-and-windows.md).
 
 [plans/2026-09-25-any-machine-desktop.txt](plans/2026-09-25-any-machine-desktop.txt) — the 50-stage plan that made the desktop app build, run and explain its failures on any Mac or Windows PC: one setup command, one build path, the Windows radio driver, the Intel installer.
 
 [plans/2026-09-25-linux.txt](plans/2026-09-25-linux.txt) — the 40-stage plan that brought the terminal install, a real sign-in check and the radio's USB permission to Linux.
 
-[plans/2026-09-28-missions-and-pipeline.txt](plans/2026-09-28-missions-and-pipeline.txt) — the 100-stage plan for autonomous missions (floor plans, the mission controller through the manual system), the data pipeline, and the Control page remodelled for Auto. What shipped is in features/missions/, features/pipeline/ and features/desktop/auto-control.txt.
+[plans/2026-09-28-missions-and-pipeline.txt](plans/2026-09-28-missions-and-pipeline.txt) — the 100-stage plan for autonomous missions (floor plans, the mission controller through the manual system), the data pipeline, and the Control page remodelled for Auto. What shipped is in features/missions/, features/pipeline/ and features/desktop/auto-control.md.
 
 [plans/2026-10-09-data-pipeline-v2.txt](plans/2026-10-09-data-pipeline-v2.txt) — the plan for the pipeline built whole: clean, enhance, classify, interpret, results on the web, notifications and owners. What shipped is in features/pipeline/.
 

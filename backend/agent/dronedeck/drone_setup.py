@@ -19,7 +19,7 @@ it also holds cwsetup.fw, the one marker that says main is ours and current.
 Keeping the exact image already flown (flight-log.txt: v4) means no drone is
 reflashed for this change and a new drone gets a proven build. The cleanup
 that drops the custom build (Option C: Bitcraze's own cf2.bin, main detected
-by firmware.revision0) is written up in docs/features/desktop/drone-wifi.txt.
+by firmware.revision0) is written up in docs/features/desktop/drone-wifi.md.
 
 THE LIGHTHOUSE DECK (added 2026-10-01). A new deck can arrive without the image
 its drone's firmware asks for: it is detected, sits in its bootloader, and

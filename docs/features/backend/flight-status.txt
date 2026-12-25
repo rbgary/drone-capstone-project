@@ -34,7 +34,7 @@ WHERE THE NEW DRONE STANDS (flight-log.txt, 2026-10-01)
   written; the Wi-Fi chip's patched image was being written.
 - Lighthouse deck: detected; arrived WITHOUT its image (in its bootloader,
   deaf); Bitcraze's own 2025.12.1 image written — Set up now does this itself
-  (../desktop/setup.txt). It lost the image across one battery unplug and was
+  (../desktop/setup.md). It lost the image across one battery unplug and was
   written again; whether it keeps it now is not yet re-measured.
 - Base stations: station 0's calibration was decoded from its light, but only
   sensors 0 and 1 see pulses and no sweep decodes. NOTHING IS ASSISTED YET.

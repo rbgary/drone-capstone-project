@@ -156,7 +156,7 @@ KNOWN DIVERGENCE (2026-09-25)
 
 RELATED
 
-consumed-by       ../desktop/desktop-app.txt
+consumed-by       ../desktop/desktop-app.md
                   the same build path and install, run by CI
 shares-data-with  commands.txt
                   the same gates — this doc requires them before a release;

@@ -189,8 +189,8 @@ The docs for each part are listed at the top of this page. Outside the pipeline:
 - [Sessions and modes](../backend/sessions-and-modes.txt): starts and ends the
   flights and sessions that are processed.
 - [Agent API](../backend/agent-api.txt): the routes for results and processing.
-- [Auto control](../desktop/auto-control.txt): shows the results after a mission.
-- [Mission playback](../desktop/mission-playback.txt): finds and reads the same
+- [Auto mode](../desktop/auto-control.md): shows the results after a mission.
+- [Playback](../desktop/mission-playback.md): finds and reads the same
   recordings to replay a flight.
 - [Architecture](../architecture.txt): explains why the drone has no camera.
 - [The original plan](../../plans/2026-10-09-data-pipeline-v2.txt): a record of

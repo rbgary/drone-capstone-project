@@ -18,7 +18,7 @@
  *           ④ Auto-correct → ⑤ Fly. In Auto this is
  *           where the operator works, so it takes the larger share.
  *   right   the monitor: FlightDeck (the vitals, the keys and the action rail —
- *           never behind a tab, pages-and-windows.txt) above the console's
+ *           never behind a tab, pages-and-windows.md) above the console's
  *           Vitals. The Scene moved into ③ Fly, where the mission it now
  *           draws lives.
  *
@@ -37,7 +37,7 @@
  * place (not a copy in an overlay), so the step, the chosen mission and an
  * unsaved plan survive going in and out. Escape leaves it. Land and Emergency
  * stop are in its bar whenever the drone is in the air: they must never be
- * behind anything (pages-and-windows.txt), and full screen covers the strip
+ * behind anything (pages-and-windows.md), and full screen covers the strip
  * that normally carries them. L still lands from the keyboard, as everywhere.
  *
  * Manual is untouched by this file.

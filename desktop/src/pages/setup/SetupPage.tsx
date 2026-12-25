@@ -14,7 +14,7 @@
  *
  * ONE LIST, ONE STEP OPEN. The step in front of the operator is open; finished
  * steps shrink to a line with a check; later steps are titles only. Words are
- * instructions, not explanations — the why lives in the docs (setup.txt), not
+ * instructions, not explanations — the why lives in the docs (setup.md), not
  * on the screen.
  *
  * Step 2 is the agent's drone_setup.py, RUN IN A TERMINAL — there is no

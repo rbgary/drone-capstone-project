@@ -88,14 +88,17 @@ DEBT  (4)
             (/feature, "Rewriting an older doc"). The checker does not read
             .md docs, so a rewritten doc drops out of its findings.
 2026-09-27  OVERSIZED (3): architecture.txt 363, backend/flight-status.txt 545,
-            desktop/pages-and-windows.txt 516 lines (was 457; +59 on
+            desktop/pages-and-windows.md 516 lines (was 457; +59 on
             2026-09-29 for the narrow-column fixes) — past the 350 split line.
             Split into a folder with an index when next edited; this pass
             added to it rather than splitting, to keep the change reviewable.
+            pages-and-windows DONE 2026-12-24: rewritten as Markdown, one
+            file, about half the length.
 2026-09-29  SceneView's `plan` prop and drawPlan() have no caller since the
             Fly step moved to RoomMap. Left in place so Manual's Scene tab was
             not touched; delete when SceneView is next edited
-            (pages-and-windows.txt RELATED).
+            (pages-and-windows.md RELATED).
+            DONE: SceneView was deleted on 2026-10-24.
 2026-09-29  `cargo test` (desktop/src-tauri) cannot run in a Claude Code cloud
             container: the gdk-3.0 system library is missing. Run it on a
             machine set up by `node scripts/setup.mjs --dev`.
@@ -118,7 +121,7 @@ WATCH  (5)
             `gh pr list --state merged --head <branch>` before believing it;
             deleting the merged local branches clears the noise.
 2026-09-27  APPROACHING SIZE (3): backend/manual-control.txt 257,
-            desktop/camera.txt 279, desktop/desktop-app.txt 251 lines.
+            desktop/camera.txt 279, desktop/desktop-app.md 251 lines.
 2026-10-11  FLAG — components/Tabs.tsx moves between tabs on ArrowLeft/Right
             with preventDefault but NOT stopPropagation, so the window's flight
             handler (App.tsx, LOCKED) also gets the arrow: a focused console tab

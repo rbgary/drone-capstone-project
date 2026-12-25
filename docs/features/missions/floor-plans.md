@@ -228,7 +228,7 @@ The tests are in `backend/agent/tests/mission/`, and none of them need a drone. 
 ## Related
 
 - [Mission controller](mission-controller.md): flies the plan that this part prepares.
-- [Auto control](../desktop/auto-control.txt): the editor and the five steps in the
+- [Auto mode](../desktop/auto-control.md): the editor and the five steps in the
   desktop app.
 - [Agent API](../backend/agent-api.txt): how the desktop app is allowed to call these
   routes.

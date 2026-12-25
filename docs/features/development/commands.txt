@@ -194,7 +194,7 @@ RLS / DATABASE CHECKS — prove the policies against a running database
   python backend/supabase/checks/notifications_check.py   Notifications: one each.
 
 FIRMWARE — the Crazyflie app (drone_wifi) on the drone's STM32 — kept as is
-  for its cwsetup.fw marker; its Wi-Fi is dead code (../desktop/drone-wifi.txt)
+  for its cwsetup.fw marker; its Wi-Fi is dead code (../desktop/drone-wifi.md)
   cd firmware/drone-wifi
 
   ./build.sh                        Run the wire test, then build the stock
@@ -274,7 +274,7 @@ shares-data-with  skills.md
 shares-data-with  releases.txt
                   the gates listed here are the same gates a merge to main must
                   pass before it becomes a download on /apps
-shares-data-with  ../desktop/drone-wifi.txt
+shares-data-with  ../desktop/drone-wifi.md
                   the firmware build.sh + flash_firmware commands; that doc owns
                   how drone_wifi is built and flashed
 shares-data-with  ../supabase/rls-and-grants.txt

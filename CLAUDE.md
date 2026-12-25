@@ -31,8 +31,8 @@ Crazyflie 2.1. The drone flies a route of inspection points, records temperature
 pressure and images at each, and the findings surface on a web dashboard. Named
 CropWatcher until 2026-09-28 (a greenhouse brief), then renamed DroneDeck; the
 2026-10-25 rename removed the CropWatcher name from the code and moved the data
-folder across (migrated on first run) — see `docs/features/desktop/desktop-app.txt`,
-"THE NAME". The project's parts, stories and owners come from
+folder across (migrated on first run) — see `docs/features/desktop/desktop-app.md`,
+"The name". The project's parts, stories and owners come from
 `web/public/docs/dronedeck-project-management-planning.pdf`.
 
 ## The constraint everything follows from

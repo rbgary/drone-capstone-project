@@ -1,6 +1,6 @@
 -- ── flight_plans, flight_traces: what playback needs that telemetry lacks ──
 --
--- Mission playback (docs/features/desktop/mission-playback.txt) replays a
+-- Mission playback (docs/features/desktop/mission-playback.md) replays a
 -- recorded flight on the room map. public.telemetry already holds where the
 -- drone was and what it read, for every flight. Two things never left the
 -- laptop that flew, so another computer could not replay a mission:
