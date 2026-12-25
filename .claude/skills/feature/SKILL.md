@@ -202,8 +202,7 @@ offer to when your work already changes most of one. For each doc:
    comment (`<!-- -->`) so they don't show on the page.
 3. Search the whole project for the old file name and update each reference,
    including the ones in code comments and in `docs/README.md`. Leave
-   `docs/plans/` and finished tickets in `docs/handoffs/` alone, since they
-   are records of past work.
+   `docs/plans/` alone, since those files are records of past work.
 4. Compare the new version with the old one, section by section. Every rule,
    limit, reason, measurement and unfinished item should still be there or be
    left out on purpose. List what you left out in your report.
