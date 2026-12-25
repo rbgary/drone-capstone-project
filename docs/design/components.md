@@ -1,49 +1,53 @@
-================================================================================
-COMPONENTS — THE SHARED BUILDING BLOCKS
-Reach for one of these before writing a new one.
-Last verified: 2026-11-19 on docs/no-camera (main 540114c) — re-read against web/lib/pipeline.ts after Phase 6a: anomalyMarks, faultMarks, marksOf, groupTint still exported, every component path present; nothing here named the removed frame helpers. Before that, 2026-10-09 against web/tables — the components below, in a
-browser at 390 and 1440 px in both themes.
-================================================================================
+# Shared components
 
---------------------------------------------------------------------------------
-1. THE SHARED LAYER
---------------------------------------------------------------------------------
-web/components/ui/raw-readings.tsx   RawReadings — every stored reading of a
-    flight (FLIGHT_COLUMNS) or a session (SESSION_COLUMNS, indexKey "seq"),
-    25 fixed rows a page, marks tinted. Not for a summary: it is the evidence.
-web/components/processing/error-table.tsx   ErrorTable — only what went wrong,
-    one row per mark, in time order; "Show" opens a RawReadings by its id.
-web/components/ui/mark-legend.tsx   MarkLegend, MarkShape — the key to the
-    marks, and the severity's shape in its group's colour.
-web/components/ui/hint.tsx   useHint — a tooltip that works on hover, focus and
-    tap, fixed so a scrolling box cannot clip it.
-web/lib/pipeline.ts   anomalyMarks, faultMarks, marksOf, groupTint — the one
-    place a mark's colour, depth and words are decided.
+Last verified: 2026-12-24 (against the code)
 
---------------------------------------------------------------------------------
-2. EXTRACTION CANDIDATES  (the rule of three, written down)
---------------------------------------------------------------------------------
-Add a line here the second or third time the same thing is copied, so the flag
-survives the conversation. Clear an entry when it is extracted.
-(date · what keeps being copied · the copies (paths) · where it should live)
+Parts of the website that are used in more than one place. Look here before you write a
+new one.
 
---------------------------------------------------------------------------------
-3. RULES
---------------------------------------------------------------------------------
-• Tokens only — no raw colours or ad-hoc sizes.
-• Every theme the project supports, every component, every time.
-• COLOUR IS THE DATA, DEPTH IS HOW SEVERE (the owner, 2026-10-09). Anything
-  the pipeline highlights takes its data group's token (--group-temperature,
-  --group-pressure, --group-fault, --group-position — app/globals.css) at
-  the severity's depth (lib/pipeline SHADE: 14 / 28 / 48 %), with the
-  severity's shape and word beside it, and the same legend. Status colours
-  (--status-*) stay for health and states, never for a data group.
-• A box that scrolls sideways is `relative`: an absolutely positioned child
-  (screen-reader text) otherwise escapes it and widens the page (found
-  2026-10-09: 139 px on the error table's Show buttons).
+## What there is
 
---------------------------------------------------------------------------------
-RELATED
---------------------------------------------------------------------------------
-shares-data-with  ../features/pipeline/results.md
-                  the readings table, the error table and the marks it shows
+| Part | File | What it's for |
+|---|---|---|
+| `RawReadings` | `web/components/ui/raw-readings.tsx` | A table of every stored reading of a flight (`FLIGHT_COLUMNS`) or a session (`SESSION_COLUMNS`, with `indexKey="seq"`), 20 to a page |
+| `ErrorTable` | `web/components/processing/error-table.tsx` | Only what went wrong, one row for each problem, in time order. "Show" opens that row in a `RawReadings` table, found by its `id` |
+| `MarkLegend`, `MarkShape` | `web/components/ui/mark-legend.tsx` | The key to the highlight colours, and the shape that shows how serious a highlight is |
+| `useHint` | `web/components/ui/hint.tsx` | A tooltip that works with a mouse, the keyboard and touch, and isn't cut off by a scrolling box |
+| `anomalyMarks`, `faultMarks`, `marksOf`, `groupTint` | `web/lib/pipeline.ts` | The one place that decides each highlight's colour, strength and words |
+| `Drawer`, `MenuButton` | `web/components/ui/drawer.tsx` | A menu that slides in on small screens |
+| `Collapsible` | `web/components/site/Collapsible.tsx` | A side menu that folds away on small screens |
+| Panels, rows and buttons | `web/components/desk/ui.tsx` | Copied from the desktop app's `desktop/src/components/ui.tsx`, so that both apps look the same. Check both when you change one |
+
+`RawReadings` is the evidence behind a result, so it always shows every reading. Don't
+use it as a summary, and never shorten it: a flight's problems are often at the end.
+
+## Rules
+
+- **Use the colour and size variables**, never a colour written directly in a component.
+  The website's are in `web/app/globals.css`, and the desktop's in
+  `desktop/src/styles.css`.
+- **Every part must work in light and dark mode.**
+- **In a highlight, the colour says which kind of data it is, and the strength says how
+  serious it is.** Each kind has its own colour: `--group-temperature`,
+  `--group-pressure`, `--group-fault` and `--group-position`. The strength is 14% for
+  information, 28% for a warning and 48% for critical (`SHADE` in
+  `web/lib/pipeline.ts`).
+- **Never rely on colour alone.** Show the shape and the word beside it, and use the
+  same key everywhere.
+- **Keep the `--status-*` colours for health and states**, never for a kind of data.
+- **Give a box that scrolls sideways the `relative` class.** Without it, text that is
+  hidden for screen readers can escape the box and make the whole page wider. The Show
+  buttons once made a page 139 px too wide this way.
+
+## When to make a new shared part
+
+If you're about to copy the same code for the third time, make it a shared part instead,
+and add it to the table above.
+
+## Related
+
+- [Results](../features/pipeline/results.md): the pages that use the readings table, the
+  What went wrong table and the highlights.
+- [Operator dashboard](../features/frontend/operator-dashboard.md): the rest of the
+  signed-in pages.
+- [Layout rules](layout.md): the screen sizes that every part must fit.

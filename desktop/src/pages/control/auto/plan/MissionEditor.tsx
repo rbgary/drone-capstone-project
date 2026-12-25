@@ -422,7 +422,7 @@ export function MissionEditor({ draft, limits, run, drone, missionsInRoom, onSav
 
       {/* THE MAP AND THE FORM, WITH A DIVIDER YOU DRAG between them once
           there is room for both (the editor's own width, not the window's —
-          design/layout.txt), inline and in full screen alike; stacked below
+          design/layout.md), inline and in full screen alike; stacked below
           that. The bounds are pixels (the map never under 300 px, the form
           never under 280 px) turned into fractions of the current width.
           The panes stretch: an `items-start` row collapsed the divider itself

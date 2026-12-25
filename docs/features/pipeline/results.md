@@ -150,5 +150,5 @@ that isn't the unit the reader chose, a note says "Figures in °C, as recorded" 
   appear on.
 - [Offline sync](../backend/offline-sync.md): the upload order and retries.
 - [Data model](../supabase/data-model.md): the database tables.
-- [Components](../../design/components.txt): the readings table, What went wrong table
+- [Components](../../design/components.md): the readings table, What went wrong table
   and colour key.

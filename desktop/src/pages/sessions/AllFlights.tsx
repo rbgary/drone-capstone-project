@@ -37,7 +37,7 @@ const MISSION_TAG = /^mission:([^@\s]+)@r\d+(?:\s+—\s+(.+))?$/;
 /**
  * What a flight is called (redesign v3 page 12): the saved mission's name, else
  * the name its tag carries, else "A mission no longer on this computer" — never
- * the tag itself, though the PDF's page 13 fell back to it (operator-text.txt).
+ * the tag itself, though the PDF's page 13 fell back to it (operator-text.md).
  */
 export function flightLabel(f: Pick<FlightListItem, "program" | "mode">, names?: Map<string, string>): string {
   const tag = f.program?.match(MISSION_TAG);
@@ -73,7 +73,7 @@ function Where({ f }: { f: FlightListItem }) {
 // Play back instead of opening a session.
 function FlightRow({ f, onPlay, names }: { f: FlightListItem; onPlay: (f: FlightListItem) => void; names: Map<string, string> }) {
   return (
-    // By the list's own width (design/layout.txt), not the window's: four
+    // By the list's own width (design/layout.md), not the window's: four
     // columns in a wide list; stacked in a narrow one, where four squeezed an
     // email to "gmail.c / om" at 720 px (measured 2026-10-11).
     <li className="grid items-center gap-x-6 gap-y-2 px-4 py-2.5 @3xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]">

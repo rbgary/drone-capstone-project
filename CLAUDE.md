@@ -15,9 +15,9 @@ identity, and credits AI assistance in file headers rather than commit lines. --
 > grep `docs/features/` for it and extend its existing home.
 >
 > The project's working memory is committed, so a Claude Code cloud session
-> continues where a local one left off: `docs/PROJECT_PROFILE.txt` (repos,
+> continues where a local one left off: `docs/PROJECT_PROFILE.md` (repos,
 > gates, ship rules), `docs/GRAPH_STATE.txt` (which docs to trust),
-> `docs/design/PREFERENCES.txt` (standing rules). Keep them current.
+> `docs/design/PREFERENCES.md` (standing rules). Keep them current.
 >
 > There used to be a `NEXT-STEPS.txt` here. It was deleted on 2026-09-22 after
 > drifting six days out of date — it still claimed 177 tests (501), that the

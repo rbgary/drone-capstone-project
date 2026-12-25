@@ -155,5 +155,5 @@ page does.
   laptop.
 - [Pages and windows](../desktop/pages-and-windows.md): the desktop app that this
   copies.
-- [Layout rules](../../design/layout.txt): the screen sizes and themes that every page
+- [Layout rules](../../design/layout.md): the screen sizes and themes that every page
   must fit.

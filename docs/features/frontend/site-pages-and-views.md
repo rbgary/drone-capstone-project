@@ -148,6 +148,6 @@ at 390, 768, 1024 and 1440 px, in light and dark. Nothing should scroll sideways
 - [Data model](../supabase/data-model.md): the `site_pages` table.
 - [Releases](../development/releases.md): the install steps that the setup guide
   repeats.
-- [Layout rules](../../design/layout.txt): the screen sizes and themes that every page
+- [Layout rules](../../design/layout.md): the screen sizes and themes that every page
   must fit.
 - [Architecture](../architecture.md): how the website fits into the whole system.

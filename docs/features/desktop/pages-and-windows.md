@@ -234,7 +234,7 @@ too, and the comment names the other file.
 - **Say when a value is missing.** An empty space where the battery level belongs looks
   as if everything is fine. Without data, the tilt dial says so instead of drawing a
   level drone.
-- **Follow the [text rules](../../design/operator-text.txt)**: plain words, never an
+- **Follow the [text rules](../../design/operator-text.md)**: plain words, never an
   error code or a blank message.
 - **Use `--heading` for coloured titles, not `--primary`.** `--primary` is too faint for
   text in dark mode.
@@ -272,12 +272,17 @@ Measure the layout with it instead of judging by eye.
 | `only=<text>` | Shows only the sections with this text in their name |
 | `map=2d` or `map=3d` | Chooses the map's view |
 | `unit=C` or `unit=F` | Chooses the temperature unit |
-| `agent=<token>` | Uses the agent that is running on this computer instead of sample data |
+| `agent=<token>&port=<port>` | Uses the agent that is running on this computer instead of sample data. The port is 8765 if you leave it out |
 
 - **Always run the self-test too.** The first version of the measurement skipped almost
   everything and still said PASS.
 - Measure at 720, 900, 1024, 1280 and 1600 px, in both themes. Chrome can't go below 500
   px this way.
+- **Check the `width=` in the report.** On Windows, Chrome counts its own borders, so
+  `--window-size=720` measured only 683 px. Make the window wider until the report shows
+  the width you want.
+- **An agent refuses this page unless you allow its address.** Start the agent with
+  `DRONEDECK_ALLOWED_ORIGINS=http://localhost:5199`.
 - Never save the agent's token in the project.
 - `pnpm test` checks the keyboard rules. `pnpm build` checks the types and builds the
   window.
@@ -300,8 +305,8 @@ The test page isn't part of the installed app.
 - [Audit trail](../backend/audit-trail.md): the saved record of what operators did. The
   Command log only looks similar.
 - [Reading gauge photos](../pipeline/gauge.md): the photos asked for after a flight.
-- [Layout rules](../../design/layout.txt): the window sizes and themes that every page
+- [Layout rules](../../design/layout.md): the window sizes and themes that every page
   must fit.
-- [Text rules](../../design/operator-text.txt): how messages are written.
+- [Text rules](../../design/operator-text.md): how messages are written.
 - [Operator dashboard](../frontend/operator-dashboard.md): the website that shares this
   look.

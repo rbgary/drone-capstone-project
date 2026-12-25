@@ -228,7 +228,7 @@ Paths are in `backend/agent/dronedeck/` unless they say otherwise.
 - **Keys pressed in the window must not reach the flight controls.** Key releases
   still do, so that a held key can't get stuck.
 - **Messages for operators use plain words.** Technical details go in the agent's
-  log. [Operator text](../../design/operator-text.txt) has the full rule.
+  log. [Operator text](../../design/operator-text.md) has the full rule.
 
 ## Testing a change
 
@@ -247,7 +247,7 @@ repository. If you change how a dial is found, also try it on real photos with
 - [Indicator lights](lights.md): read from the same photos.
 - [Fault verdict](health.md): uses the readings, and runs once a flight's photos
   have all been read.
-- [Operator text](../../design/operator-text.txt): the rule for wording messages.
+- [Operator text](../../design/operator-text.md): the rule for wording messages.
 - [Auto mode](../desktop/auto-control.md) and
   [pages and windows](../desktop/pages-and-windows.md): where the photos appear in
   the desktop app.

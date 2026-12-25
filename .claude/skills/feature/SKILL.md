@@ -25,8 +25,8 @@ If the task is only about documentation, do step 1, then go to
   that the doc was out of date.
 - Note which flight invariants in CLAUDE.md apply. Each one prevents a
   failure that has already happened.
-- For anything a person sees on screen, read `docs/design/layout.txt` and
-  `docs/design/operator-text.txt`.
+- For anything a person sees on screen, read `docs/design/layout.md` and
+  `docs/design/operator-text.md`.
 
 To tell whether a doc is out of date, check whether the code it names has
 changed since its "Last verified" date:

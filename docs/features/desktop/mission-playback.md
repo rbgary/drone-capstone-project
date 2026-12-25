@@ -161,4 +161,4 @@ flights could be missing from the list the next day without any explanation.
   replays.
 - [Offline sync](../backend/offline-sync.md): the upload queue.
 - [Data model](../supabase/data-model.md): the tables that playback reads.
-- [Layout rules](../../design/layout.txt): the window sizes that the player must fit.
+- [Layout rules](../../design/layout.md): the window sizes that the player must fit.

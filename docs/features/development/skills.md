@@ -44,9 +44,8 @@ flight safety, belong in `CLAUDE.md`, which the skill follows.
 
 ## Things to watch out for
 
-- **A few docs are still in the older `.txt` style:** the ones in `docs/design/`,
-  and `docs/PROJECT_PROFILE.txt`. The skill explains how to rewrite them without
-  losing information. Plans and the flight log stay as they are.
+- **Plans and the flight log stay as `.txt` files.** They are records of past work, so
+  they aren't rewritten.
 - **The docs checker only reads `.txt` files.** `docs/graph_check.py` looks for
   broken links and out-of-date docs, but it skips Markdown docs, including
   this one. When a `.txt` doc links to a Markdown one, it wrongly reports the
@@ -62,3 +61,4 @@ flight safety, belong in `CLAUDE.md`, which the skill follows.
 
 - [Commands](commands.md): lists the commands you type in a terminal.
   `/feature` is typed in Claude Code instead, so it is described here.
+- [Preferences](../../design/PREFERENCES.md): the standing rules that every change follows.

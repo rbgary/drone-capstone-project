@@ -1,101 +1,117 @@
+<!--
 This file was modified on 12/02/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). New: the standing rule that every piece of text an
-operator sees is plain words — never technical, never blank (redesign v3 review).
+operator sees is plain words — never technical, never blank (redesign v3 review). -->
 
-================================================================================
-OPERATOR TEXT — PLAIN WORDS, NEVER TECHNICAL, NEVER BLANK      (STANDING)
-Last verified: 2026-12-02 on redesign-desktop-app-2 — agent ruff, mypy, pytest
-(1563 passed); desktop pnpm build, pnpm test; src-tauri cargo test (9 passed);
-the harness's startup and gauge frames looked at.
-================================================================================
+# Text rules
 
-THE RULE (owner, 2026-12-02 — asked for gauge photos, then "across all pages"):
-nothing on screen is a Python class name, an error or HTTP code, an errno, a
-raw exception's text, a temporary path, an exit code, an API route — or empty.
-Every message says what happened in words, and what to do when there is
-something to do. The detail an engineer needs is NOT deleted: it goes to the
-agent's log (or the shell log), next to the words.
+Last verified: 2026-12-24 (against the code; the agent's gauge photo tests and the
+desktop's own tests weren't run)
 
---------------------------------------------------------------------------------
-WHERE IT LIVES
---------------------------------------------------------------------------------
-backend/agent/dronedeck/sync/cloud.py        operator_words, _why (the log's)
-backend/agent/dronedeck/api/rest.py          the unexpected-error answer
-backend/agent/dronedeck/pipeline/runner.py   a stage's failure reason
-desktop/src-tauri/src/lib.rs                 describe_exit, exit_detail
-desktop/src/lib/agent.ts                     words(), unreachable()
-desktop/src/components/ui.tsx                Message, never blank
+Everything an operator reads must be in plain words. An operator is the person flying
+the drone, and may not be a developer. This is a standing rule for every page.
 
-WHERE THE WORDS ARE MADE — fix at the source, not by filtering the screen
-  Agent, unexpected failures   a catch-all logs the exception and returns words:
-                               rest.py middleware, checks.py identity,
-                               link.py battery test, pipeline/runner.py _why,
-                               session.py a failed hover test.
-  Agent, Supabase              sync/cloud.py operator_words(e): one of five
-                               reasons — storage full · refused (ask the owner)
-                               · no connection · sign-in expired · could not be
-                               reached. It reads the whole cause chain first: a
-                               renewal lost to the Wi-Fi is "no connection".
-                               cloud._why stays the LOG's ("APIError 42501",
-                               the 2026-11-29 decision — still logged
-                               everywhere). Used by the sync status, the
-                               flights list, playback and gauge batches.
-                               Sign-in messages log their code, not show it.
-  Agent, files                 mission/room/geofence/obstacle/point/store,
-                               playback, review: "<thing> could not be read: a
-                               value is missing or not valid" / "its file is
-                               damaged"; the parser's message is logged.
-  Agent, gauge photos          pipeline/gauge.md, "Things to watch out for".
-  Shell                        lib.rs describe_exit: one plain sentence (the
-                               port-in-use case keeps its own); exit_detail —
-                               code and last error line — to the shell log.
-  Desktop                      lib/agent.ts: an agent refusal is shown as-is
-                               when it is words, else the caller's sentence; no
-                               route in "did not answer". ui.tsx Message is
-                               never blank. "Something went wrong" alone is
-                               never the text.
+## The rule
 
-AN INSTRUCTION MUST BE ONE THE OPERATOR CAN FOLLOW (2026-12-02): it names the
-page as the app calls it now — "Fly › Auto › ② Position", "Drone › Set up &
-health › Base stations" (never the pre-v3 Control, Home or "Set up, step 3") —
-and never a tool DroneDeck does not install: not cfclient, which DroneDeck
-replaced (safety/flight_guard.py; the Positioning page says the same).
+A message says what happened and, if there is something to do, what to do next. It never
+shows:
 
-A FLIGHT IS NAMED, AND ENDS, IN WORDS (page 12, 2026-12-02): a mission flight's
-program tag ("mission:<id>@r<rev>") is data, never shown — AllFlights.tsx
-flightLabel gives the saved mission's name, else the name the tag carries, else
-"A mission no longer on this computer" (overriding the PDF's page 13, which fell
-back to the tag); "hover-test" reads "Hover test". How it ended is
-format.ts flightOutcomeLabel — every flight_guard.Reason, emergency_stop and the
-hover test's outcomes in words ("Aborted: base station signal was lost"), used
-by All flights, a session's flights and the flight page. A Set up command the
-operator copies (… setup --reinstall lighthouse) stays exact: it is typed, not
-read.
+- the name of a Python class, or the text of a raw error
+- an error code, such as an HTTP status or an exit code
+- an address inside the agent, or the path of a temporary file
+- an empty box
 
-THE DRONE'S HARDWARE ADDRESS IS NEVER SHOWN (owner, 2026-12-02): the project
-flies one drone, so "cf-4a3b2c1d0e9f8a7b" tells an operator nothing. The
-identity check says "The drone answered over the radio" (checks.py; the
-address stays in its data and in report.hardware_id, which registration and the
-session record use), Fly's standby line has none, and a session shows the
-operator's name only. If a second drone arrives, give drones a name the
-operator chooses — do not bring the address back.
+**Don't throw the technical details away.** Write them to the agent's log or the desktop
+app's log, so that a developer can find them.
 
-KEEPS ITS DETAIL ON PURPOSE: the agent's log, the shell log, the command-line
-tool's output and the audit trail are for engineers. The log FILE PATH is shown
-("Log file: …"): it is what an operator sends to whoever supports them.
+## Writing a message
 
-WHEN ADDING A MESSAGE: write the sentence for the operator first; if it wraps an
-exception, log the exception and do not interpolate it ({e}, type(e).__name__,
-str(e) of anything but the project's own *Error classes, whose text is
-written for the operator). Tests assert the words AND that the detail is in
-the log: tests/test_operator_words.py, test_gauge_operator_text.py,
-mission/test_plan_read_words.py, and the shell's
-a_crash_tells_the_operator_in_words_with_no_code_or_class.
+1. Write the sentence for the operator first.
+2. If it comes from an error, log the error, and don't put its text in the sentence. In
+   Python, that means no `{e}`, `str(e)` or `type(e).__name__`. The project's own
+   errors, such as `PlanError`, are the exception, because their text is written for
+   operators.
+3. Test both parts: the operator sees the words, and the log has the details.
 
---------------------------------------------------------------------------------
-RELATED
---------------------------------------------------------------------------------
-shares-data-with  ../features/pipeline/gauge.md
-                  the gauge photo half of this rule
-consumed-by       ../features/desktop/pages-and-windows.md
-                  every page shows these words
+"Something went wrong" is never enough by itself.
+
+### Instructions
+
+An instruction must be something the operator can do. Name the page as the app names it
+today, such as "Fly › Auto › ② Position" or "Set up & health › Base stations". Never
+send them to a tool that DroneDeck doesn't install, such as Bitcraze's `cfclient`.
+
+A command to copy into a terminal stays exactly as it is, because it's typed, not read.
+
+### Flights
+
+- **A flight has a name, not a code.** A mission flight is stored with a code such as
+  `mission:<id>@r<rev>`. Show the saved mission's name, or else the name stored in the
+  code. If there's neither, show "A mission no longer on this computer". `flightLabel`
+  in `desktop/src/pages/sessions/AllFlights.tsx` does this.
+- **How it ended is in words too**, such as "Aborted: base station signal was lost".
+  `flightOutcomeLabel` in `desktop/src/lib/format.ts` has the wording for each reason.
+
+### The drone's address
+
+**Never show the drone's hardware address.** The project has one drone, so the address
+tells an operator nothing. It's still saved with the drone and the session. If there is
+ever a second drone, let the operator give each one a name instead.
+
+## Where the words are written
+
+Fix a message where it's created. Don't filter it on the page.
+
+| Where it comes from | What handles it |
+|---|---|
+| An unexpected error in the agent | `backend/agent/dronedeck/api/rest.py` logs it and answers in words. The checks, the battery test and the hover test do the same |
+| A step of the data pipeline | `_why` in `backend/agent/dronedeck/pipeline/runner.py` |
+| Supabase | `operator_words` in `backend/agent/dronedeck/sync/cloud.py` |
+| A room, mission or recording that can't be read | The code that reads it, for example "the mission could not be read: a value is missing or not valid" |
+| Gauge photos | See [Reading gauge photos](../features/pipeline/gauge.md#things-to-watch-out-for) |
+| The agent stopping | `describe_exit` in `desktop/src-tauri/src/lib.rs` writes the sentence, and `exit_detail` writes the log |
+| The desktop app | `desktop/src/lib/agent.ts` shows the agent's own words, or a sentence for that action if there are none. `Message` in `desktop/src/components/ui.tsx` is never blank |
+
+`operator_words` gives one of five reasons: storage is full, Supabase refused, there's
+no connection, the sign-in has expired, or Supabase couldn't be reached. It looks at the
+whole chain of errors first, so a sign-in that couldn't be renewed because the Wi-Fi
+dropped is reported as a connection problem.
+
+`cloud.py` also has its own `_why`, which gives details such as "APIError 42501". That
+one is only for the log.
+
+## What stays technical
+
+The logs, the `dronedeck` commands and the audit trail are for developers, so they keep
+the details. The path of the log file is also shown to operators, because it's the file
+they send when they need help.
+
+## Not done yet
+
+Three messages still break these rules:
+
+- Two messages about base station channels say "Drone › Set up & health › Base
+  stations". The sidebar no longer has a "Drone" entry, so they should start at "Set up
+  & health". They are in `backend/agent/dronedeck/safety/flight_guard.py` and
+  `backend/agent/dronedeck/flight/position_stages.py`.
+- If a mission report's verdict can't be saved or read, the page can show an error code,
+  such as "APIError 42501". The two `/health/flights` functions in
+  `backend/agent/dronedeck/api/rest.py` should use `operator_words`.
+
+## Testing a change
+
+```bash
+cd backend/agent && source .venv/bin/activate
+pytest tests/test_operator_words.py tests/test_gauge_operator_text.py \
+       tests/mission/test_plan_read_words.py
+```
+
+`cargo test` in `desktop/src-tauri` checks the message for when the agent stops.
+
+## Related
+
+- [Reading gauge photos](../features/pipeline/gauge.md): the messages about photos.
+- [Pages and windows](../features/desktop/pages-and-windows.md): the pages that show
+  these messages.
+- [Layout rules](layout.md): how the same pages must fit.
+- [Preferences](PREFERENCES.md): the list of standing rules.

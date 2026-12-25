@@ -276,4 +276,4 @@ every click that was meant for the floor inside the room.
   results.
 - [Flight safety](../backend/flight-safety.md): when the drone's position can be
   trusted.
-- [Layout rules](../../design/layout.txt): the window sizes that every page must fit.
+- [Layout rules](../../design/layout.md): the window sizes that every page must fit.
