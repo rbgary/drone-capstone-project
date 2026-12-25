@@ -1,96 +1,81 @@
-SESSION HISTORY — every session, kept on the laptop
-===================================================
+# Session history
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code)
 
-Each session leaves a folder the desktop app reads back, online or not: who ran
-it, which drone, when it started and ended, why it ended, its flights, a summary
-(battery, highest point, temperature range), and every stream variable once a
-second for the WHOLE session — checks, idling and aborted takeoffs included.
+The agent keeps a record of every session on the laptop, so that the desktop app can
+show it with or without internet. A record says who flew which drone and when, lists the
+flights, and holds one reading per second for the whole session, including the time on
+the ground.
 
-The desktop app shows it three ways: recent sessions on Control, the Sessions
-page (list + detail), and a per-window log that groups readings by session.
+## How it works
 
+Each session has a folder in the agent's data folder:
 
-WHERE IT LIVES
+| File | What it holds |
+|---|---|
+| `sessions/<session id>/meta.json` | The operator, the drone, the start and end, why it ended, the flights, and a summary of the battery, height and temperature |
+| `sessions/<session id>/samples.csv` | Every live reading, once a second. About 1 MB an hour |
+| `sessions/<session id>/missions/<flight id>.json` | For a mission, the room and the plan exactly as it was flown |
 
-  backend/agent/dronedeck/history.py      SessionLog, list/read/samples
-  backend/agent/dronedeck/session.py      opens, samples, closes the log
-  backend/agent/dronedeck/api/rest.py     GET /history/sessions[/{id}[/samples]],
-                                            GET /history/flights (this laptop's
-                                            and Supabase's, merged),
-                                            GET /history/flights/{id}/playback
-                                            (the frames routes went with the
-                                            camera, 2026-11-15)
-  desktop/src/pages/sessions/               RecentSessions, SessionsPage (Play back
-                                            on every flight), WindowLog, Playback
+Each flight in `meta.json` also says how far its processing has got: waiting, running,
+done or failed. See [Data pipeline](../pipeline/data-pipeline.md).
 
-  On disk:  <app data>/sessions/<session id>/meta.json
-            <app data>/sessions/<session id>/samples.csv
+If the drone had no position, `meta.json` keeps the reason, so a flight on the barometer
+can still be explained later.
 
+The app shows the history as recent sessions on the Control page, on the Sessions page,
+and in a log under each group of readings. It reads it through `/history/sessions` and
+`/history/flights`, and asks for up to 5,000 readings at a time.
 
-DECISIONS
+A copy of `samples.csv` is uploaded for the web dashboard. The file stays on the laptop.
 
-- Kept separate from the outbox. The outbox deletes a record once Supabase has
-  it; an operator's own history must not vanish because the upload worked.
-- samples.csv IS ALSO UPLOADED (2026-10-06), as a copy: the outbox carries a
-  cursor through it (sync/samples.py → public.session_samples), the file
-  stays. The web app's Sessions tab reads the copy
-  (../frontend/operator-dashboard.txt).
-- Kept separate from the flight CSVs, which cover flights only at 10 Hz. The
-  session log is 1 Hz for the whole session: about 1 MB an hour.
-- AUTO AND MANUAL ARE FILTERED PER READING, NOT PER SESSION. The mode can change
-  between flights inside one session, so every sample row carries the mode that
-  was active when it was taken, and meta.modes lists every mode used. A session
-  that used both appears under both filters, each showing only its own readings.
-  The desktop's Auto/Manual toggle chooses the filter on every history view;
-  live windows are never filtered — they show what the drone is doing now.
-- Readings load when a section is opened. React mounts a closed <details>'
-  children anyway, so the disclosure mounts its body on first open instead.
+### Main files
 
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/history.py` | Writes and reads the records |
+| `backend/agent/dronedeck/session.py` | Opens a record when a session starts, and closes it when it ends |
+| `backend/agent/dronedeck/sync/samples.py` | Uploads the copy of `samples.csv` |
+| `desktop/src/pages/sessions/` | The Sessions page, the recent sessions and the logs |
 
-INVARIANTS
+## Why it's built this way
 
-- meta.json is written atomically (temp file + rename): a crash leaves the last
-  whole record, never half of one. It is re-saved every ten samples.
-- A CLOSED session's meta.json has ONE WRITER AT A TIME, through a temp file of
-  its own (history.set_flight_processing). A processing job reports from the
-  caller's thread and the queue's worker at once; with one shared temp name
-  and no lock the two writes interleaved and left meta.json not JSON — found
-  2026-10-09 by the resume tests (2 runs in 15); test_processing.py hammers
-  it from 8 threads.
-- A session id comes from a URL, so any id containing "/", "\" or "." is refused
-  before it touches the filesystem.
-- Height in a sample is relative to the reference the flight is using — the
-  checks' ground when assisted, the barometer ground when not, and blank before
-  either exists. A Kalman z with no base stations is noise and is never shown as
-  a height.
-- History endpoints need the control token like every command: they name people
-  and carry their flight data.
+**The history is separate from the upload queue.** The queue deletes a record once it
+has been uploaded. The operator's own history shouldn't disappear because an upload
+worked.
 
-- A mission flight keeps the plan it flew in the session folder:
-  sessions/<id>/missions/<flight id>.json (mission and room). An edit to the
-  mission later makes a new revision; this copy is what the flight flew — AS
-  FLOWN: its start is where the drone really was, and points after an end
-  point are gone (Mission.from_start, 2026-09-29).
-- Each flight's line in meta.json carries `processing` (null = DPP was off as
-  it began; "pending" until it lands; then queued / running / done / failed)
-  and `processing_error`. An OPEN session's meta is written only through its
-  SessionLog, which keeps it in memory — writing the file under it would be
-  overwritten on the next save; a CLOSED one is updated in place
-  (history.set_flight_processing). Older meta.json files without the fields
-  read as null.
+**It is also separate from the flight recordings.** Those hold 10 readings a second, but
+only while flying. A failed check or a takeoff that was called off would be missing.
 
-RELATED
+**Every reading carries its mode.** Older sessions could switch between Auto and Manual,
+so each reading says which mode was in use. The app's filter then shows only the
+matching readings. Live readings are never filtered.
 
-shares-data-with  ../pipeline/data-pipeline.md
-                  meta.json names each session's flights; the pipeline finds a
-                  flight's plan by it
-shares-data-with  ../pipeline/session.md
-                  samples.csv is the session's own pipeline input; meta.json
-                  carries the session's processing state
-consumed-by       ../desktop/mission-playback.md
-                  each flight's Play back; the plan as flown is read from the
-                  session's missions/ folder
-copied-to         ../desktop/mission-playback.md
-                  parts.tsx SessionRow's layout is AllFlights' FlightRow
+## Things to watch out for
+
+- **Write `meta.json` through the code in `history.py`.** It writes a temporary file and
+  renames it, so a crash can't leave half a record. While a session is open its record
+  is held in memory, so a change made directly to the file is lost at the next save.
+- **Only one thing may write a closed session at a time.** Two processing updates once
+  wrote together and left a broken file. `tests/test_processing.py` checks this with
+  eight threads.
+- **Heights are measured from the floor**, and stay empty until the floor is known.
+  Without base stations, the drone's own height value is noise, so it's never shown.
+- **Session ids come from web addresses.** Any id with `/`, `\` or `.` in it is refused
+  before it reaches the disk.
+- **Reading the history needs the control token**, because it contains names and flight
+  data.
+- **Older records may lack newer fields, or have a purpose of "capture"** from when the
+  drone had a camera. They still have to load.
+
+## Related
+
+- [Sessions and modes](sessions-and-modes.md): when a session starts and ends.
+- [Offline sync](offline-sync.md): uploads the copy of the readings.
+- [Agent API](agent-api.md): the `/history` addresses.
+- [Data pipeline](../pipeline/data-pipeline.md): finds a flight's plan here, and saves
+  its progress here.
+- [Session processing](../pipeline/session.md): uses `samples.csv` as its input.
+- [Playback](../desktop/mission-playback.md): reads the plan as it was flown.
+- [Operator dashboard](../frontend/operator-dashboard.txt): the Sessions page on the
+  web, which reads the uploaded copy.

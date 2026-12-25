@@ -1,92 +1,62 @@
-RUNNING THE AGENT FROM SOURCE — for working on flight code
-==========================================================
+# Running the agent from source
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code)
 
-The desktop app bundles the flight agent as a frozen sidecar, so nobody who only
-flies the drone ever starts it by hand. This is for developers: changing flight
-code, running the tests, reading a trace, or bringing up a drone from a terminal.
+The desktop app contains its own copy of the flight agent, so people who only fly the
+drone never start it by hand. This doc is for developers who change flight code, run the
+tests, or work with a drone from a terminal.
 
-It used to be a setup guide on the website (/setup/flight-agent). It moved here
-because the website is for the people who fly the drone, and a second card on
-/setup read like a second thing they had to install.
+## Setting it up
 
+On the laptop with the Crazyradio plugged in, from the project's root folder:
 
-SET IT UP
+```
+node scripts/setup.mjs --dev
+```
 
-On the laptop the Crazyradio is plugged into, from the repository root:
+The command is the same on every system. It checks for Python 3.11 or later, Rust, pnpm
+and the system's build tools, then creates `backend/agent/.venv` with the agent and its
+test tools. Add `--check` to only check.
 
-  node scripts/setup.mjs --dev
+Then start the agent:
 
-It checks Python 3.11+, Rust, pnpm and the native toolchain, creates
-backend/agent/.venv (recreating one that cannot run here, or is for another
-CPU), and installs the agent editable with its test tools and PyInstaller.
-The same command on macOS and Windows. Then:
+```
+cd backend/agent
+source .venv/bin/activate
+dronedeck serve
+```
 
-  cd backend/agent
-  source .venv/bin/activate        (Windows PowerShell: .venv\Scripts\Activate.ps1)
+On Windows, activate with `.venv\Scripts\Activate.ps1`.
 
-Editable install: changes are live without reinstalling.
+Open http://127.0.0.1:8765/health to see whether it answers. Changes to the code are
+used the next time the agent starts, with no reinstall. The other requests need the
+[control token](agent-api.md#who-may-call-it).
 
-  dronedeck serve                starts the local API on 127.0.0.1:8765
-  pytest                           the gate — guards and checks need no drone
-  pytest -k guard                  just the in-flight guards
+Run the tests with `pytest`, or only the guard's with `pytest -k guard`. They don't need
+a drone.
 
-Open http://127.0.0.1:8765/health to check it answers. Every command needs the
-control token, even on localhost (agent-api.txt).
+## When it doesn't work
 
+The Windows messages were tested without a Windows machine.
 
-WHEN IT WILL NOT RUN
+| Problem | What to do |
+|---|---|
+| No Crazyradio found | Another program may be using it. Close DroneDeck, cfclient and any scripts, then plug it in again |
+| Linux: "this user may not open it" | Linux needs a rule that lets you use the radio. `node scripts/install.mjs` prints the exact commands. Sign out and in again afterwards |
+| Windows: "no driver" or "the wrong driver" | Install the **libusb-win32** driver with Zadig: Options → List All Devices → Crazyradio PA USB Dongle → libusb-win32. WinUSB is the wrong one |
+| The drone connects, but the motors never turn | An earlier direct command is still in control. Call `send_notify_setpoint_stop()` first, or switch the drone off and on. `takeoff()` reports success either way |
+| It refuses to fly and mentions the battery | Charge it. The drone refuses below about 3.75 V. Read the message first, because a crash can also stop it. See [Flight safety](flight-safety.md) |
 
-- No Crazyradio found
-  Usually: another program holds the dongle, or the process cannot see it.
-  Close cfclient and any script using the radio, re-plug the dongle.
+## Things to watch out for
 
-- Linux: "Crazyradio found, but this user may not open it"
-  Only root may open it until Bitcraze's udev rule is in place and the user
-  is in its group (plugdev), after a fresh login. `node scripts/install.mjs`
-  prints the exact rule and commands (scripts/lib/radio-access.mjs); the agent
-  reads the device node /dev/bus/usb/BBB/DDD to tell (flight/radio.py).
+- **Docker can't use the radio on macOS.** It runs a virtual machine that can't reach
+  USB, so the agent runs directly on the computer.
+- **The installed app doesn't use your changes.** It has its own copy of the agent.
+  `pnpm sidecar` in `desktop` builds a new one. See
+  [Desktop app](../desktop/desktop-app.md).
 
-- Windows: "Crazyradio found, but Windows has no driver" / "the wrong driver"
-  cflib opens the radio through libusb0 on Windows, i.e. the libusb-win32
-  driver, which Windows never installs itself. Zadig → Options → List All
-  Devices → Crazyradio PA USB Dongle → libusb-win32 → Install (or Replace)
-  Driver. WinUSB is the wrong one. flight/radio.py tells these apart by asking
-  the bundled libusb-1.0 (which lists the dongle whatever its driver) and
-  then libusb0 (which only sees it with the right one).
+## Related
 
-- The drone connects but the motors never spin
-  Usually: a low-level setpoint earlier in the same power cycle still holds
-  priority over the high-level commander. Call send_notify_setpoint_stop()
-  first, or power-cycle the drone. takeoff() returns successfully either way,
-  which is what makes this slow to spot. (CLAUDE.md flight invariant 2.)
-
-- It refuses to arm and blames the battery
-  Usually: the firmware supervisor will not arm below roughly 3.75 V. Charge
-  it. Read sys.canfly rather than guessing a threshold. (Invariant 1.)
-
-
-INVARIANTS
-
-- Docker cannot reach USB on macOS: Docker Desktop runs a Linux VM with no USB
-  passthrough. The agent runs bare in a venv. (This used to say "the
-  Dockerfile is for CI and Linux teammates" — there is no Dockerfile in the
-  repo, and there was none when it was written.)
-- To build the frozen sidecar the desktop app ships: `cd desktop && pnpm
-  sidecar` (backend/agent/packaging/build_sidecar.py). See
-  ../desktop/desktop-app.md.
-
-
-RELATED
-
-shares-data-with  ../desktop/desktop-app.md
-                  the same venv, created by scripts/setup.mjs
-shares-data-with  ../development/commands.txt
-                  the flat command index points here for the from-source setup
-                  and driver troubleshooting this doc owns
-
-
-LAST VERIFIED  2026-09-25: `node scripts/setup.mjs --check` and `--dev` on an
-M-series Mac; tests/test_radio.py for the Windows driver messages (mocked —
-no Windows machine was available).
+- [Agent API](agent-api.md): the requests that the agent answers.
+- [Desktop app](../desktop/desktop-app.md): how the agent is packed into the app.
+- [Commands](../development/commands.txt): every command in the project.

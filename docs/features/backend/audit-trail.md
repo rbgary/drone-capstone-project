@@ -1,91 +1,92 @@
+<!--
 This file was modified on 11/29/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It lists the two gauge photo actions.
+-->
 
-AUDIT TRAIL — who did what, with which drone, and how it ended
-==============================================================
+# Audit trail
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code; the database checks weren't run)
 
-Every operator action and every automatic safety decision is recorded, for all
-time, against the person who was signed in and the drone that was connected.
-The agent writes the events; the web dashboard reads them with filters.
+The audit trail records every action an operator takes and every time the safety guard
+steps in. Each entry has the person who was signed in, the drone, the session, the time
+and how it ended. The agent writes the entries, and the web dashboard shows them.
 
-This is why sign-in exists in the desktop app at all: a flight with nobody's
-name on it is not an audit trail.
+## How it works
 
+| Group | Actions |
+|---|---|
+| Signing in | `sign_in`, `sign_out` |
+| Session | `session_start`, `session_end`, `session_retry`, `mode_changed`, `checks`, `area_confirmed` |
+| Tests | `health_test`, `drone_reset` |
+| Flying | `program_run` (the hover test), `mission_run`, `manual_arm`, `manual_flight`, `land`, `emergency_stop` |
+| Safety | `guard_abort`, with the reason |
+| Data | `processing_set`, `processing_run` |
+| Gauge photos | `gauge_photos_uploaded`, `gauge_photos_declined`, with the operator's reason |
 
-WHERE IT LIVES
+A mission has two `mission_run` entries: one when it starts, with the plan and the
+tuning, and one when it ends, with the points that were completed.
 
-  backend/agent/dronedeck/audit.py        the events and their shape
-  backend/agent/dronedeck/session.py      where they are raised
-  backend/supabase/migrations/…0006…sql     the append-only audit_events table
-  backend/agent/tests/test_audit.py
+Each entry has one of four results:
 
+| Result | Meaning |
+|---|---|
+| `ok` | It worked |
+| `refused` | The system said no, for example because a check failed |
+| `failed` | It was tried, and went wrong |
+| `aborted` | The guard or the operator ended it early |
 
-THE EVENTS
+Older entries can contain actions that no longer exist, such as `prop_test`,
+`capture_set` and `camera_capture`. The database accepts any text, so they still show.
 
-  sign_in, sign_out
-  session_start, session_end
-  mode_changed
-  checks                (with which check failed, and why)
-  area_confirmed
-  prop_test
-  program_run           auto: Hover test
-  mission_run
-  manual_arm, manual_flight
-  processing_set        the DPP switch, on or off, and the mode it was set in
-  processing_run        a recorded flight processed by hand
-  gauge_photos_uploaded a landed flight's gauge photos submitted (batch, count)
-  gauge_photos_declined "No photos for this flight", with the operator's reason
-                        (../pipeline/gauge.md)
-  land
-  emergency_stop
-  guard_abort           with the guard's reason (see flight-safety.txt)
+### Main files
 
-capture_set and camera_capture (the camera's auto-capture switch and a frame
-captured by hand) are no longer written since 2026-11-15 — the drone carries no
-camera. Rows already on the web keep them; audit_events.action is free text.
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/audit.py` | The list of actions, and writing an entry |
+| `backend/agent/dronedeck/session.py` | Records most of them |
+| `backend/supabase/checks/rls_check.py` | Checks the database's access rules |
 
-Each carries an outcome: ok / refused / failed / aborted.
+The table is `audit_events`, created by the sixth migration in
+`backend/supabase/migrations/`.
 
-  refused   the system declined — checks failed, wrong role
-  failed    it was attempted and went wrong
-  aborted   a guard or the operator ended it early
+## Why it's built this way
 
+**Entries are saved on the laptop before anything is sent.** A flight without internet
+is still fully recorded.
 
-DECISIONS
+**An entry doesn't depend on any other record.** It stores the ids as plain values, with
+no links that the database enforces, so it can be uploaded first even when its flight
+isn't there yet.
 
-- Events are written to the local outbox BEFORE any network call, so a flight
-  with no internet is still fully accounted for.
-- audit_events carries no foreign keys. It can therefore upload first and never
-  waits for a flight row that may not exist on the server yet — the event stands
-  on its own with the operator id, drone hardware id and session id as plain
-  columns.
-- Append-only in the database: there is no update or delete policy, and the
-  grants are explicitly revoked. Operators included. A trail somebody can edit
-  is not evidence.
-- The operator id comes from the signed-in Supabase session, not from anything
-  the window sends, so it cannot be spoofed by a local page.
+**Nobody can change or delete an entry**, including operators. A record that can be
+edited proves nothing.
 
+**The name comes from the sign-in, not from the app.** A page on the same computer can't
+pretend to be someone else.
 
-INVARIANTS
+## Things to watch out for
 
-- A policy without a GRANT is a 403 "permission denied", and a GRANT with no
-  policy is a silent hole. Both halves are checked by
-  backend/supabase/checks/rls_check.py — 15/15 must pass, against hosted as
-  well as local.
-- audit_events had an UPDATE grant that no policy used. That is not harmless:
-  add a policy later and the hole opens silently. The grants are revoked
-  explicitly in migration 0006.
-- Never log the password or a raw provider error. Sign-in failures surface as
-  plain, actionable words.
+- **The database needs both a permission and a rule for each kind of access.** A rule
+  without the permission gives "permission denied". A permission without a rule is
+  worse: it does nothing until someone adds a rule later, and then opens access by
+  accident. This table once had one for updates, which was removed.
+- **Run `rls_check.py` after changing the access rules**, on the hosted database as well
+  as a local one. Every check must pass. It creates its own rows and deletes them.
+- **Never record a password or the raw text of a sign-in error.**
 
-- A mission records MISSION_RUN twice (since 2026-09-28): detail.stage "start"
-  (mission id, revision, name, room, points, tuning) when it arms, and "end"
-  (state, the points completed, the last event's words) with result ok for a
-  finished mission and aborted otherwise.
+## Testing a change
 
-RELATED
+`TestAudit` in `tests/test_sync.py` (`backend/agent`) covers saving and uploading the
+entries, and `tests/test_session.py` covers when they are recorded.
 
-No typed edge since 2026-11-15: its one, to the Capture page's doc, went with
-the camera's audit actions.
+## Related
+
+- [Offline sync](offline-sync.md): uploads the entries, before everything else.
+- [Sessions and modes](sessions-and-modes.md): the actions that are recorded.
+- [Flight safety](flight-safety.md): the reasons behind `guard_abort`.
+- [Gauge photos](../pipeline/gauge.md): the two photo actions.
+- [Mission controller](../missions/mission-controller.md): the start and end of a
+  mission.
+- [Pages and windows](../desktop/pages-and-windows.md): the Command log, which looks
+  similar but isn't saved.
+- [Data model](../supabase/data-model.txt): the table.

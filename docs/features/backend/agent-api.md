@@ -1,3 +1,4 @@
+<!--
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It notes the app no longer calls POST /session/processing.
 
@@ -9,222 +10,153 @@ This file was modified on 11/29/2026 with the assistance of Claude Code in VS Co
 
 This file was modified on 11/24/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It lists the /gauge/batches routes the Control page's photo upload uses.
+-->
 
-AGENT API — the local HTTP and WebSocket surface
-================================================
+# Agent API
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code)
 
-What the desktop window talks to. It binds 127.0.0.1 by default: it can arm a
-real drone, so putting it on a network is a deliberate act — and even on
-localhost every command needs the local control token, because any page the
-operator has open can reach 127.0.0.1.
+The agent API is how the desktop app talks to the flight agent. It runs only on the
+operator's computer, at `127.0.0.1:8765`. Because it can start a real drone's motors,
+every command needs a secret token.
 
-Served by `dronedeck serve`. `python -m dronedeck.api.rest` does nothing —
-the module has no entry point.
+Start it with `dronedeck serve`.
 
+## How it works
 
-WHERE IT LIVES
+### Who may call it
 
-  backend/agent/dronedeck/api/rest.py     routes, auth, the live socket
-  backend/agent/dronedeck/api/tokens.py   the control token
-  backend/agent/dronedeck/api/events.py   EventHub, the in-process fan-out
-  backend/agent/dronedeck/flight/manual.py  the 50 Hz loop
-  backend/agent/tests/test_api.py
+| Caller | What it may do |
+|---|---|
+| The desktop app | Everything, with the token |
+| The project's website, open on the same computer | Read `/health` and `/status`, to see whether the agent is running |
+| Any other web page | Nothing |
 
+The token is sent in the `X-Agent-Token` header. The desktop app makes a new one each
+time it opens and passes it to the agent as `DRONEDECK_AGENT_TOKEN`. When the agent is
+started from a terminal, it uses the one in `agent-token` in its data folder, and
+creates it if needed.
 
-ENDPOINTS
+To let another website read the status, add its address to `DRONEDECK_ALLOWED_ORIGINS`.
+Never use `*`.
 
-  open, no token
-    GET  /health                    liveness, for the window and /setup
-    GET  /status                    state, mode, drone, sync summary
+### The addresses
 
-  token required (header X-Agent-Token)
-    GET  /session                   the full session state
-    POST /auth/sign-in              email + password -> operator
-    POST /auth/sign-out
-    POST /session/mode              {"mode": "auto" | "manual"}
-    POST /session/start             connect + run the checks (a body is ignored;
-                                    {"purpose": "capture"} meant a camera session
-                                    until 2026-11-15)
-    POST /session/confirm           the area is clear
-    POST /session/prop-test         Start test
-    POST /session/program           Hover test {height_m, hold_s, ambient}
-    POST /session/manual/arm        props idle on the ground
-    POST /session/manual/hold       rise to a height and hold it {height_m}
-    POST /controls/frame            {"frame": "operator" | "room"} — which way
-                                    the arrows move the drone; works in the air
-    POST /controls/operator         {"from_drone": true} ("I'm here") | {x, y} |
-                                    {"clear": true} — the operator's spot
-                                    (manual-control.txt, "THE ARROWS FOLLOW YOU")
-    POST /session/land              graceful landing
-    POST /session/emergency-stop    cut the motors
-    POST /session/reset-drone       motors off, restart the drone, checks again,
-                                    same session (sessions-and-modes.txt)
-    POST /session/end               land if needed, close, flush
-    POST /sync/now                  push whatever is waiting
-    POST /drone/connect             hold the drone on standby now — never arms
-    POST /drone/disconnect          free the radio until Connect (409 mid-session)
-    POST /gauge/batches             start a gauge photo upload {name?,
-                                    session_id?, flight_id?} (409 signed out)
-    POST /gauge/batches/{id}/photos?filename=  one photo, raw bytes; saved on
-                                    this laptop before answering (400 in words)
-    POST /gauge/batches/{id}/release  every photo in: send it, read it now
-    GET  /gauge/batches?flight_id=  this laptop's batches for a flight
-    GET  /gauge/batches/{id}        the batch: sent yet, progress, readings
-    GET  /gauge/batches/{id}/photos/{pid}/annotated  the read picture (PNG)
-    GET  /gauge/owed                landed flights still owing gauge photos
-    POST /gauge/owed/{flight}/decline  {reason} — no photos, audited (409 signed out)
-                                    — all in ../pipeline/gauge.md
-    GET  /health/flights/{flight}   the flight's stored fault verdict: {health: row|null}
-    POST /health/flights/{flight}/run[?force=true]  run the model now: computed, or
-                                    waiting + what for (409 signed out, 503 offline)
-                                    — ../pipeline/health.md
+`backend/agent/dronedeck/api/rest.py` has the full list with every field. Only `/health`
+and `/status` work without the token.
 
-  REMOVED 2026-11-15 (the drone carries no camera): GET /camera, GET
-  /camera/frame, /camera/recording[/frames|/frame/N], POST /camera/capture,
-  POST /session/capture, GET /history/sessions/{id}/frames[/{n}], and
-  GET/PUT/DELETE /camera/wifi with POST /camera/wifi/rejoin. Each is a 404.
+| Group | Addresses |
+|---|---|
+| Is it running | `GET /health`, `GET /status` |
+| Signing in | `POST /auth/sign-in`, `/auth/sign-out` |
+| The session | `GET /session`; `POST /session/start`, `/confirm`, `/mode`, `/retry`, `/reset-drone`, `/end` |
+| Flying | `POST /session/mission`, `/program` (the hover test), `/manual/arm`, `/manual/hold`, `/land`, `/emergency-stop`, `/health-test` (the battery and motor test) |
+| Why it can't fly | `GET /session/program/blockers`, `GET /missions/{id}/blockers` |
+| Arrow keys | `POST /controls/frame`, `/controls/operator` |
+| The connection | `POST /drone/connect`, `/drone/disconnect` |
+| Drone setup | `GET /setup`, `/setup/command`; `POST /setup/check` |
+| Base stations | `GET /station`, `/station/poses`, `/station/space`, `/basestations`; `POST /station/measure`, `/basestations/channel` |
+| Rooms | `GET /plan/limits`, `/rooms`, `/rooms/{id}`, `/rooms/{id}/coverage`; `POST /rooms`, `/rooms/{id}/delete`, `/rooms/{id}/coverage/forget` |
+| Walking a room | `POST /rooms/{id}/survey/start`, `/survey/stop`; `GET /survey` |
+| Missions | `GET /missions`, `/missions/{id}`, `/missions/{id}/from-drone`; `POST /missions`, `/missions/validate`, `/missions/fit`, `/missions/{id}/delete` |
+| History | `GET /history/sessions`, `/history/sessions/{id}`, `/history/sessions/{id}/samples`, `/history/flights`, `/history/flights/{id}/playback` |
+| Processing | `GET /flights/{id}/result`; `POST /flights/{id}/process`, `/session/processing` |
+| Gauge photos | `/gauge/batches` and `/gauge/owed`. See [Gauge photos](../pipeline/gauge.md) |
+| Fault verdict | `GET /health/flights/{id}`; `POST /health/flights/{id}/run`. See [Fault verdict](../pipeline/health.md) |
+| Upload now | `POST /sync/now` |
 
-  WS /ws/live
-    first message {"type":"auth","token":...}; then out: telemetry (10 Hz),
-    session, sync; in: {"type":"intent","keys":{...}} and heartbeats.
+The app no longer uses `/session/processing`, because every flight is processed.
 
+### The answers
 
-DECISIONS
+| Code | Meaning |
+|---|---|
+| 401 | The token is missing or wrong |
+| 404 | It doesn't exist |
+| 409 | Not possible right now, such as flying before the checks |
+| 400 or 422 | A plan, photo or value is wrong |
+| 503 | Supabase is needed and can't be reached |
 
-- One token per launch, generated by the Tauri shell and handed to the agent in
-  its environment, then to the window through the `agent_token` command. A page
-  on the internet cannot know it, so it cannot fly the drone.
-- The token goes in the FIRST WEBSOCKET MESSAGE, not the query string: a query
-  string ends up in access logs, and this one grants control of a drone.
-- CORS is decided per origin (LocalCORS, rest.py): the desktop window's
-  origins (tauri://localhost, http://tauri.localhost, the dev server) may GET
-  and POST; website origins may GET only, so the dashboard can see whether the
-  agent is running; anything else gets no CORS headers. Extend the website
-  list with DRONEDECK_ALLOWED_ORIGINS; never with "*". (Until 2026-09-25
-  this said "GET only" for everyone — it had drifted: GET-only broke every
-  button in the window, and the code had long since split it.)
-- EVERY REFUSED PREFLIGHT IS LOGGED — origin, method, path, reason — once per
-  origin and reason, capped at 50. A page whose preflight is refused sees only
-  "could not reach the agent", the same words as an agent that is not
-  running; the agent's log is the one place the difference is written down.
-- POST /flight/mission and /preflight were REMOVED. They flew a drone with no
-  authentication and bypassed the checks entirely.
-- Health log lines are capped at 10 repetitions (QuietHealthFilter) — the window
-  polls /health, and an endless identical log made the real events unreadable.
-  The status colour still reflects the live answer, not the last logged one.
+Refusals are written for the operator, and the app shows them as they are.
 
+### The live connection
 
-INVARIANTS
+`/ws/live` is a WebSocket that stays open while the app runs.
 
-- DRONEDECK_STANDBY=0 stops the agent holding the drone between sessions. The
-  API tests set it: a background radio loop would race every test.
+| Direction | Messages |
+|---|---|
+| First, from the app | `{"type": "auth", "token": …}`, within 5 seconds |
+| To the app | Readings 10 times a second, the session whenever it changes, and the upload status |
+| From the app | The keys held (`intent`), and a `heartbeat` |
 
-- NOTHING THAT TALKS TO THE RADIO MAY WAIT FOR EVER. cflib's
-  SyncCrazyflie.open_link() waits on an Event with no timeout
-  (syncCrazyflie.py: `self._connect_event.wait()`), so a radio unplugged
-  mid-handshake blocks its caller permanently. DroneLink runs it on its own
-  thread and gives up after CONNECT_TIMEOUT_S (20 s); a healthy connect
-  measured 0.7 s to scan and about 2 s for the TOCs. On 2026-09-22 the
-  un-timed version wedged the desktop app: the checks worker never returned
-  and every later action refused with "Something is already running".
-  A TIMED-OUT HANDSHAKE IS CLOSED, NOT ONLY ABANDONED (DroneLink._abandon,
-  2026-10-24). SyncCrazyflie.close_link does nothing until the handshake has
-  finished (it checks is_link_open), so the Crazyflie's own close_link is
-  called. Left open, the stalled link's radio thread kept polling the
-  Crazyradio and every later standby attempt shared the dongle with it:
-  measured that day, ten minutes of "Connected" at the radio and no setup,
-  the agent at 32 % CPU, drone on and dongle in. The message now says what
-  works first — switch the drone off and on.
+If the heartbeat stops during a flight, the drone lands. See
+[Manual control](manual-control.md#landing-and-losing-contact).
 
-- A BUSY MESSAGE MUST NAME WHAT IS BUSY. The session records the running
-  worker and when it started, so the refusal says which step is stuck, for how
-  long, and that End session is the way out. "Something is already running" is
-  true, unactionable, and indistinguishable from a bug.
+### Shutting down
 
-- Localhost does not keep websites out, and WebSockets are not covered by CORS.
-  The control token — not the bind address, not the origin — is what guards
-  every command.
-- /status must never scan the radio while a session is busy. Scanning every two
-  seconds wedged the agent with [Errno 19] No such device. The scan is cached,
-  locked, and skipped while busy.
-- --exit-with-parent exits when stdin closes. A one-file PyInstaller binary is
-  two processes; killing the child reaches only the bootloader, and the real
-  Python process keeps the radio. See ../desktop/desktop-app.md. The
-  verifier now proves it on every build, per OS — but only with no session
-  open, which is why it passed on the build below.
-- EVERY SHUTDOWN IS BOUNDED: 20 s (SHUTDOWN_DEADLINE_S), then os._exit(1)
-  whatever is still running. Noticing the parent is gone is half of it; the
-  exit must not wait on session.end. On 2026-09-30 the watchdog fired, then
-  session.end blocked on a Wi-Fi link to a drone silent for 3.7 h, and the
-  agent held the radio and port 8765 for 9 h — refusing SIGTERM, since the
-  lifespan shutdown calls the same session.end — until killed by hand; the
-  next launch and install.mjs both found it running. arm_exit_deadline covers
-  the watchdog and the lifespan (SIGTERM, Ctrl+C; armed only by `serve`, so a
-  TestClient never exits the test run). 20 s sits above the longest honest
-  landing (End session's 15 s wait) and below verify_sidecar's 30 s. uvicorn
-  gets timeout_graceful_shutdown=5 — its default waits forever on an open
-  WebSocket before the lifespan shutdown even starts.
-- Once the parent is gone, log to the file only. Handlers write to stderr
-  first (cli.py); with no reader a write there can block holding the handler
-  lock and freeze every thread that logs — the 9 h agent's log stopped four
-  minutes after the app closed. The watchdog detaches console handlers.
-- /health must stay unauthenticated and cheap. The window's no-cors probe
-  asks it whether ANYTHING is listening after a command got no answer, to
-  tell "not running" from "running but this request failed".
+When the app closes, or the agent is told to stop, it ends the session, which lands the
+drone. If that takes more than 20 seconds, the agent exits anyway.
 
+### Main files
 
-ROOMS, MISSIONS AND FLYING ONE (2026-09-28)
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/api/rest.py` | The addresses, who may call them, the live connection and shutting down |
+| `backend/agent/dronedeck/api/tokens.py` | The token |
+| `backend/agent/dronedeck/api/events.py` | Passes events to the live connection |
 
-  GET  /plan/limits                  the room's map and the editor's limits
-  GET  /rooms, /rooms/{id}           with problems and valid
-  POST /rooms, /rooms/{id}/delete    save; delete (409 while missions use it)
-  GET  /missions, /missions/{id}     with problems, valid, path length, time
-  POST /missions, /missions/{id}/delete   save (422 in words with no inspection
-                                     point, or before its room is saved)
-  POST /missions/validate            a draft {mission, room?} — the agent's check
-  GET  /missions/{id}/from-drone     the mission checked from the drone's own
-                                     position (its start), for ② Check —
-                                     {position | null, mission view}
-  POST /session/mission              {mission_id, ambient}: fly it, from where
-                                     the drone is; every refusal a 409,
-                                     before anything arms
+## Why it's built this way
 
-THE DATA PIPELINE (2026-09-29)
+**The token protects the drone, not the address.** Any web page that the operator has
+open can reach `127.0.0.1`, and WebSockets skip the browser's usual cross-site rules.
+Only the app knows the token.
 
-  POST /session/processing           {on}: the DPP switch for this session —
-                                     the app no longer calls it (2026-12-05)
-  GET  /flights/{id}/result          results/<id>/result.json and its job; a
-                                     404 in words while there is none yet
-  POST /flights/{id}/process         process a recorded flight now
+**The token goes in the first WebSocket message.** Web addresses end up in log files, so
+it must not be part of one.
 
-A flight id goes into a path and onto a command line: 1–64 of [A-Za-z0-9_-]
-(processing.FLIGHT_ID), anything else a 404.
+**Commands use POST, even for deleting.** The browser rules allow the app only GET and
+POST, and there was no reason to widen them.
 
-Writes are POST, not PUT or DELETE: LocalCORS allows the window GET and POST
-only, and widening that for a verb name is not worth it. A plan that cannot be
-read is a 422 in words; a missing one a 404.
+**Shutting down has a time limit.** An agent once waited on a drone that had stopped
+answering, and held the radio for 9 hours after the app had closed. Twenty seconds is
+longer than the slowest normal landing, and shorter than the 30 seconds that the build
+check allows.
 
-RELATED
+## Things to watch out for
 
-consumed-by       ../missions/floor-plans.md
-                  the plan routes; the token and the CORS method list shape them
-consumed-by       ../pipeline/data-pipeline.md
-                  the processing switch and the result routes
-consumed-by       ../desktop/desktop-app.md
-                  /health probe after a failed command; CORS for the window
-consumed-by       ../pipeline/gauge.md
-                  the /gauge/batches routes the Control page uploads through
+- **Nothing that uses the radio may wait forever.** cflib's own connect call has no time
+  limit, so the agent gives up after 20 seconds. A normal connection takes about 3.
+- **Close a connection that timed out.** Leaving it half open kept the radio busy, and
+  every later attempt failed for ten minutes. cflib's usual close does nothing at that
+  point, so `DroneLink._abandon` closes the lower level.
+- **When something is busy, say what it is, for how long, and how to stop it.**
+  "Something is already running" helped nobody.
+- **Keep `/health` quick and open.** The app uses it to tell "not running" from
+  "running, but this request failed". Only its first 10 requests are logged.
+- **A blocked web page can't tell why it was blocked.** The agent logs each refused site
+  and the reason once, so look there.
+- **After the app has closed, log only to the file.** Writing to a closed console can
+  freeze every part of the agent that logs.
+- **`--exit-with-parent` watches for the app closing.** The packaged agent runs as two
+  processes, and stopping only the first leaves the other holding the radio.
+- **Tests set `DRONEDECK_STANDBY=0` and `DRONEDECK_RESUME=0`.** Otherwise the agent
+  searches for a drone, and processes real flights left unfinished on the laptop.
 
+## Testing a change
 
-LAST VERIFIED  2026-09-30, the bounded shutdown only: tests/
-test_parent_watchdog.py (a session.end that never returns still exits, via
-the watchdog and via the lifespan; a finished shutdown is not cut short;
-console logging dropped, file kept), each shown failing with its arm removed.
-The incident itself read from ~/Library/Application Support/DroneDeck/logs/
-agent.log. Not yet: a real app quit with a hung link on the frozen build.
-LAST VERIFIED  2026-09-25, against rest.py (LocalCORS, /health) and
-tests/test_api.py — TestCors and TestCorsRefusalLog pass.
-consumed-by       ../pipeline/health.md
-                  GET and POST /health/flights/{flight}: read or run the fault verdict
+In `backend/agent`, `tests/test_api.py` covers the addresses, the token and the browser
+rules. `tests/test_parent_watchdog.py` covers shutting down. Quitting the installed app
+while its connection hangs hasn't been tested on a real build.
+
+## Related
+
+- [Sessions and modes](sessions-and-modes.md): what the session requests do.
+- [Manual control](manual-control.md): what happens to the held keys and heartbeats.
+- [Telemetry stream](telemetry-stream.md): the readings sent to the app.
+- [Session history](session-history.md): what the history addresses return.
+- [Running the agent from source](running-from-source.md): starting it from a terminal.
+- [Desktop app](../desktop/desktop-app.md): starts the agent and gives it the token.
+- [Floor plans](../missions/floor-plans.md): the rooms and missions.
+- [Data pipeline](../pipeline/data-pipeline.md): the results.
+- [Gauge photos](../pipeline/gauge.md) and [Fault verdict](../pipeline/health.md): their
+  own addresses.

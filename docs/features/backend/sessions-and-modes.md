@@ -1,276 +1,183 @@
+<!--
 This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the default mode back to Auto, and the app without a DPP switch.
 
 This file was modified on 11/20/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). The Hover test refuses a locked drone, and a completed one records
 no abort reason.
+-->
 
-SESSIONS AND MODES — who is flying, in which mode, and how it ends
-==================================================================
+# Sessions and modes
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code; nothing was flown)
 
-One state machine in the agent that owns everything an operation does: signing
-in, connecting to the drone, running the checks, taking the operator's
-confirmation, flying, and ending cleanly. The desktop window renders this state
-and nothing else — it never decides what is allowed.
+A session covers everything from connecting to the drone until the operator ends it.
+This doc explains the states a session goes through, the difference between Auto and
+Manual, and what happens when something goes wrong.
 
+All of this is decided in the agent. The desktop app shows the session and sends
+requests, but never decides what is allowed.
 
-WHERE IT LIVES
+## Status
 
-  backend/agent/dronedeck/session.py       the state machine
-  backend/agent/dronedeck/flight/link.py   DroneLink: the only radio chokepoint
-  backend/agent/dronedeck/api/rest.py      the commands that drive it
-  backend/agent/tests/test_session.py
+Working, and used on real flights. Reset drone was measured on the lab drone at 9.4
+seconds, from pressing the button to finished checks.
 
+## How it works
 
-THE STATES
+### The states
 
-  signed_out            -> sign_in
-  idle                  -> start           (signed in, no drone session)
-  starting              -> checks running
-  checks_failed         -> start again, or retry inside an open session
-                           (only: no telemetry, sys.canfly = 0, or motors held)
-  awaiting_confirmation -> confirm_area    (drone on the floor, area clear)
-  ready                 -> health_test / run_program / arm_manual
-                           or, when retry_required, only: retry
-  busy                  -> land / emergency_stop
-  ending                -> land if needed, close the flight, flush the upload
+| State | Meaning | What can happen next |
+|---|---|---|
+| `signed_out` | Nobody is signed in | Sign in |
+| `idle` | Signed in, no session | Start a session |
+| `starting` | Connecting and running the checks | Wait |
+| `checks_failed` | The drone didn't answer, or a check blocked it | Start again, or Retry if the session is open |
+| `awaiting_confirmation` | The checks are done | Confirm that the area is clear |
+| `ready` | The drone may fly | Fly, or run the battery and motor test |
+| `busy` | Flying or testing | Land, or emergency stop |
+| `ending` | Landing if needed, then saving | Wait |
 
-THE DPP SWITCH (2026-09-29) is part of the session: Snapshot.processing says
-whether the next flight will be processed (on by default in Auto and Manual
-alike since 2026-10-09 — the operator's choice wins, made before the session or
-during it, and lasts until the session ends), the
-recent jobs, and the last flight to land. See ../pipeline/data-pipeline.md.
-The app has had no switch since 2026-12-05, so every flight is processed.
+### Auto and Manual
 
-THE ARROW KEYS' FRAME (2026-09-30) is in the snapshot too: Snapshot.controls
-carries the operator's choice (away from them, or the room's directions), their
-marked spot, and — while flying — what the arrows mean right now (`live`). It
-is kept on the laptop, not per session; see manual-control.txt, "THE ARROWS
-FOLLOW YOU".
+| | Auto | Manual |
+|---|---|---|
+| What it flies | A mission, or the hover test | Held keys, or "Hover at" |
+| Needs a position | Yes | No |
+| Checks and confirmation | The same in both | The same in both |
 
-MODE is auto or manual, chosen in the desktop app's SIDEBAR, and DEFAULTS TO
-MANUAL (Snapshot.mode).
+The app opens in Auto. **A session keeps the mode it started in.** To change mode, end
+the session and start another one. In the meantime, the app shows a lock on the other
+mode's page, while Land, Emergency stop and End session always work.
 
-A SESSION BELONGS TO THE MODE IT STARTED IN (2026-10-01, the owner: "nothing
-should bleed between Manual and Auto"). Session.set_mode refuses a change
-while ANY session is open — starting, waiting for confirmation, ready, flying,
-ending, or open after failed checks — in words: "A Manual session is open. It
-stays Manual until it ends". End it, then start one in the other mode. Asking
-for the mode it is already in is harmless. It used to change whenever the
-drone was not flying, so one session could hold both modes; it was checked
-and confirmed under ONE mode's rules (Manual accepts an unassisted drone, Auto
-never does), which is why that was wrong. So while a session is open,
-Snapshot.mode IS that session's mode. History still reads sessions recorded
-in two modes before this date.
+If the checks find that the drone can't hold a position, the session is **unassisted**.
+Auto is refused, and Manual flies by the barometer once the operator has confirmed that
+separately. Someone flying without base stations should switch to Manual before starting
+the session. See [Flight safety](flight-safety.md#the-checks-before-a-flight).
 
-In the app the sidebar's switch then only chooses the PAGE you look at
-(desktop/src/lib/sessionMode.ts): the other mode's Control page is a lock
-(pages/control/ModeLock.tsx) that names the open session and offers "Go to
-<mode>". Land, Emergency stop and End session stay in the flight strip and
-rail as always — getting the drone down is never mode-locked. It also cannot
-change while busy: swapping controller mid-air would hand the drone to a
-different command source with no warning. (It sat in a
-top bar until 2026-09-22; the window is a sidebar and a flight strip now — see
-../desktop/pages-and-windows.md.)
+### Starting and ending
 
-The default was AUTO until 2026-09-23, and that was the wrong way round for this
-drone. Auto needs `assisted` — a position the drone can hold — and run_program
-refuses without it (flight-safety.txt). Until a room's Lighthouse geometry is
-measured every session comes back unassisted, so an Auto default opened the app
-in the one mode that could not fly, and filtered the history to the mode the
-operator was not using. Tests that exercise Auto now set the mode explicitly,
-which is what a test about Auto should do anyway.
+Start session is the only way to switch the drone on for flying, and End session the
+only way to switch it off. Ending a session:
 
-THE DEFAULT IS AUTO AGAIN since 2026-12-05 (redesign v3, at the owner's
-request): the app opens on the Auto tab, where missions and the hover test
-live. The trade-off above still holds — an unassisted session in Auto cannot
-run a program — so an operator flying without base stations switches to Manual
-before starting the session. The history views still count and offer what the
-toggle hides (../desktop/pages-and-windows.md, "Auto and Manual"). Tests
-now name the mode they are about, Manual included; none inherits the default.
+1. lands the drone if it's in the air
+2. closes the flight and the session records
+3. processes the session's own readings (see
+   [Session processing](../pipeline/session.md))
+4. closes the connection and starts an upload
 
-  auto    Hover test (rise, hold a steady height, land where it started) —
-          refused while the drone's motors are LOCKED, before anything arms
-          (2026-11-20; Session.program_blockers, GET
-          /session/program/blockers, the list run_program refuses on). A
-          completed one records NO abort reason: str(Reason.NONE) was saved
-          as "none", which every reader showed as "Aborted: none".
-  both    Battery & motor test (each motor on its own, then the battery under
-          all four — the firmware's two health tests)
-  manual  Start (props idle on the ground), then held keys fly it — or Hover,
-          which rises to a height and holds it without W being held. Unlike the
-          Auto hover test it needs no position estimate, so it works on the
-          barometer. See manual-control.txt
+Closing the app does the same.
 
-Both modes run the same checks and take the same confirmation. When the checks
-warn about positioning, the session is UNASSISTED (snapshot.assisted = False,
-with unassisted_reason): confirm_area needs accept_unassisted = True, Auto
-programs are refused, and Manual flies on barometer height hold (manual-control.txt).
+After a normal flight, the session goes back to `ready`. If the battery ran low, the
+session ends as well, because that battery shouldn't fly again.
 
-A MANUAL FLIGHT THAT COMES DOWN GIVES THE SESSION BACK. However it ended — Land,
-S to the floor, the heartbeat, a guard, Emergency stop — the watcher closes the
-flight record and returns the session to READY, so End session and the mode
-toggle work again. Before this a tumble left the app "busy" with no way out. A
-low-battery landing goes further and ends the session.
+### After a flight ends badly
 
-AN ABNORMAL END NEEDS A RETRY. A guard abort, a tumble or an emergency stop (and
-an Auto program that aborts or fails) sets retry_required. Nothing flies and no
-test runs until Retry, which runs the exact path a new session takes — open the
-link if it is closed, every check including the motors, then confirm the area
-again — inside the SAME session: same id, same history, same audit trail. A
-retry that fails leaves the session open in checks_failed with the link closed,
-so a power-cycled drone gets a fresh link on the next Retry; Start is refused
-while that session is open. A normal landing does not require a retry.
+If the guard ended the flight, or the operator used the emergency stop, nothing can fly
+until the drone has been checked again. There are two buttons for this, and both keep
+the same session, history and audit trail:
 
-RESET DRONE IS RETRY WITH A RESTART FIRST (2026-09-30, the owner's "hard switch
-to pull after a crash"). Session.reset_drone, POST /session/reset-drone: stop
-the motors on the spot (it is allowed mid-flight, like Emergency stop), let an
-Auto program's worker wind down, close the flight, restart the drone over the
-radio, reconnect as soon as it answers, run every check — and stand in
-awaiting_confirmation in the SAME session, retry_required cleared. A restart is
-the one thing that clears what a crash can leave inside the drone: a latched
-motor lock, and the AI deck's two chips (the aideck driver pulls their shared
-reset line at every boot). On the morning of 2026-10-24 restarts were followed
-by fewer deck memories (8 → 5 → 0) and this was read as the restart unpowering
-the decks; that evening 6 radio restarts on a charged battery kept all 8 each
-time — the morning's losses fit a deck stack that also lost contact on hand
-power-ons. (The AI deck is off the drone since 2026-11-15; the session no
-longer tracks it — `decks_lost` and capture sessions were removed.) Measured
-on the lab drone: 9.4 s from press to checked. No session open, it is restart_drone.
-Refused while checks run or the session ends. A restart the radio cannot do,
-or a drone that does not answer within RESET_RECONNECT_S (12 s) after the
-settle, leaves checks_failed with retry_required and says to switch it off and
-on by hand. The manual guard and the reset can both close the same flight;
-_finish_lock makes the second wait for the first, so the guard's closing
-"Motors stopped" can never land on top of a reset already under way.
+| Button | What it does | When to use it |
+|---|---|---|
+| **Retry** | Runs every check again | The drone looks fine |
+| **Reset drone** | Stops the motors, restarts the drone over the radio, then runs every check | After a crash, or when the motors are locked |
 
-STAYING SIGNED IN. Signing in saves the Supabase refresh token in the app data
-folder (session.json, mode 0600). At startup the agent restores it in the
-background; an expired or revoked token is deleted and the sign-in form shows.
-Signing out deletes it.
+Reset drone works at any time in a session, even in the air, where it stops the motors
+at once and the drone falls. It's refused while the checks are running or the session is
+ending. After the restart it waits 4 seconds, then tries to reconnect for 12 more. If
+the drone doesn't answer, the app says to switch it off and on by hand.
 
+With no session open, Reset drone only restarts the drone.
 
-TURNING IT ON AND OFF
+### Standby
 
-"Start session" is the single on switch for both modes; "End session" is the
-single off switch. Ending always lands first if the drone is in the air, then
-closes the flight row, writes the audit event and lets the upload finish.
-Closing the window does the same thing rather than vanishing mid-flight.
+When someone is signed in and no session is running, the agent stays connected to the
+drone so that the app can show live readings. This is called standby. It never starts
+the motors, runs no checks and saves nothing.
 
+| `radio.state` | Meaning |
+|---|---|
+| `off` | Nobody is signed in |
+| `searching` | No drone found yet. The message says why |
+| `connected` | Connected, motors off |
+| `paused` | The operator pressed Disconnect, so another program can use the radio |
+| `restarting` | The drone is restarting |
 
-STANDBY — THE DRONE CONNECTED WITH NO SESSION (2026-09-24)
+It looks for the drone at sign-in, 2 seconds after a connection closes, and every 15
+seconds until it finds one. A new session takes over the standby connection and still
+runs every check. Set `DRONEDECK_STANDBY=0` to turn standby off.
 
-Signed in and idle, the agent holds a link to the drone: vitals stream to every
-page before any session. (Until 2026-11-15 the AI deck's camera was also handed
-its Wi-Fi network here; the drone carries no camera now.)
+### Staying signed in
 
-  radio.state  off        signed out, or standby not started
-               searching  no drone found yet; `message` says why
-               connected  a link is open — vitals live, motors off
-               paused     the operator pressed Disconnect (radio free for a tool)
+After signing in, the agent saves a sign-in token in its data folder, in `session.json`,
+which only this user can read. It is used the next time the agent starts. Signing out
+deletes it, and so does a token that no longer works.
 
-It looks at sign-in and 2 s after any link closes (a session ending, the drone
-dropping), then every 15 s while nothing is found. Home carries Connect /
-Disconnect; POST /drone/connect and /drone/disconnect. DRONEDECK_STANDBY=0
-turns it off.
+### Main files
 
-RESTART OVER THE RADIO (restart_drone). Between sessions only, the agent can
-power-cycle the drone's electronics through its radio chip — what Reset drone
-does with no session open; standby waits 4 s (RESTART_SETTLE_S — a connect
-while it boots blocks for its full timeout) and reconnects. radio.state reads
-"restarting" meanwhile.
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/session.py` | The session, its states and everything it allows |
+| `backend/agent/dronedeck/flight/link.py` | The only code that talks to the radio |
+| `backend/agent/dronedeck/sync/auth_store.py` | Saves the sign-in |
+| `desktop/src/lib/sessionMode.ts` | Which page is locked while a session is open |
 
-A session TAKES OVER the standby link rather than opening a second one — and
-runs every check on it exactly as on a link it opened itself. When the session
-ends the link closes as before and standby reconnects.
+## Why it's built this way
 
+**The agent decides, not the app.** The app can crash or be reloaded, and whether the
+drone may fly must not depend on that.
 
-DECISIONS
+**A session can't change mode.** Its checks and its confirmation were made under one
+mode's rules. Manual accepts a drone that can't hold a position, and Auto never does.
 
-- The agent, not the UI, owns what is allowed. A window can be refreshed,
-  crashed or replaced; the drone's permission to fly must not depend on it.
-- Sign-in is required before anything arms, because a flight with no name on it
-  is not much of an audit trail (see audit-trail.txt).
-- A low battery mid-flight ends the operation in BOTH modes: the guard lands the
-  drone and the session ends itself, rather than returning to "ready" with a
-  battery that cannot fly again.
-- Endurance is reported at the start ("about N seconds of flying left") so the
-  operator plans the flight instead of discovering the limit in the air.
-- ONE KIND OF SESSION (2026-11-15). From 2026-10-24 a session had a purpose,
-  "flight" or "capture" (the Capture page, for the drone's camera, never
-  flying). The camera is gone, so is the purpose: every session runs every
-  check and can fly. Old sessions' meta.json may still say "capture";
-  history reads it, nothing acts on it.
+**Signing in comes first.** Every flight must have a name on it. See
+[Audit trail](audit-trail.md).
 
+**Reset drone restarts the drone, and doesn't only check it.** A crash can leave things
+inside the drone that only a restart clears, such as locked motors.
 
-INVARIANTS
+**Every finished flight gives the session back.** Once, a tumble left the app busy with
+no way to end the session.
 
-- STANDBY NEVER ARMS. It opens the link, reads the hardware id and publishes
-  telemetry. No flight command runs without a session;
-  can_fly stays false; a test pins that it does not even run the checks.
-- STANDBY RECORDS NOTHING. Telemetry reaches a file only through a session's
-  history, which exists only inside a session. Vitals before a session are
-  shown, never stored.
-- ONE LOCK OPENS AND CLOSES THE LINK (Session._link_lock), whoever does it —
-  standby, start, retry, end, sign-out. A session starting while standby is
-  mid-connect waits and inherits the link.
-- A STANDBY LINK THAT DROPS IS CLOSED OFF CFLIB'S THREAD. cflib reports the loss
-  on its own thread and closing the link inside that callback can deadlock it;
-  the close is handed to another thread. A link a SESSION owns is not closed on
-  loss — the flight guards own that — only the radio state is updated.
-- A LINK CLOSING TELLS EVERYONE WHO CLAIMED IT WAS UP: the window clears its
-  vitals. Measured 2026-09-24: with the battery flat, the sensor pages would
-  have kept saying "Live".
+## Things to watch out for
 
-- Every command carries the control token (X-Agent-Token). The agent binds
-  localhost, which keeps other machines out but not other programs or web pages
-  on this one — and its API arms a drone.
-- The radio scan is cached and never runs while busy. Scanning every 2 seconds
-  from /status wedged the agent with [Errno 19] No such device; the window polls
-  /health instead.
-- The drone is identified by hardware id (cpu.id0..2 as "cf-<hex>"), so sensor
-  and flight data tie to the machine that produced it even when two people fly
-  two drones on different days.
+- **Never search for the drone while a session is using it.** Searching every 2 seconds
+  once left the radio unusable, with "No such device". The app checks `/health` instead,
+  which doesn't touch the radio.
+- **Only one part of the agent opens or closes the connection at a time**, using
+  `Session._link_lock`. A session that starts while standby is connecting waits, and
+  takes over that connection.
+- **Don't close a lost connection from cflib's own thread.** It can block forever.
+  Standby hands the closing to another thread. During a session, the guard deals with a
+  lost connection.
+- **When a connection closes, the app has to clear its readings.** Otherwise a drone
+  with a flat battery still looks live.
+- **Two parts can try to finish the same flight.** `_finish_lock` makes the second wait,
+  so that "Motors stopped" can't appear on top of a reset that has already begun.
+- **Drones are identified by hardware id** (`cf-…`), so readings stay with the right
+  drone when there are several.
 
+## Testing a change
 
-AUTO: A MISSION (2026-09-28)
+`tests/test_session.py` in `backend/agent` covers the states, both modes, standby, Retry
+and Reset drone, using a stand-in for the drone. Tests set the mode they need instead of
+relying on the default.
 
-run_mission(mission_id, ambient) is Auto's second activity beside the hover
-demo ("mission"). Every refusal comes before anything arms — Auto, assisted,
-checks passed, the mission valid in its room, the battery budget, the drone
-within 0.30 m of home, and the mission controller built — then the manual
-flight system is armed with the room's fence as the guard's, and handed to the
-mission controller (../missions/mission-controller.md). The snapshot's
-`mission` carries its progress to the app.
+## Related
 
-
-LAST VERIFIED  2026-11-15 on feat/no-camera — the camera hooks, capture
-sessions and decks_lost removed; tests/test_session.py passing (standby,
-reset, retry). 2026-10-24 late, the restart and the decks: 6 radio restarts on
-the lab drone kept all 8 deck memories (flight-log.txt).
-2026-09-30, Reset drone only: tests/test_session.py
-TestResetDrone (7, the guard race pinned by a test that fails without
-_finish_lock), and Session.reset_drone run against the lab drone — 9.4 s to
-awaiting_confirmation, same session.
-
-RELATED
-
-consumed-by       ../missions/mission-controller.md
-                  run_mission arms the manual system and hands it over, from
-                  where the drone is (Mission.from_start)
-consumed-by       ../pipeline/data-pipeline.md
-                  the DPP switch: processing_on is read as each flight begins
-
-consumed-by       ../desktop/pages-and-windows.md
-                  Home's standby row, vitals with no session; the mode a
-                  session keeps — the sidebar switch and the lock page
-consumed-by       telemetry-stream.txt
-                  published on standby, recorded only in a session
-
-shares-data-with  ../desktop/setup.md
-                  pauses and resumes standby
-consumed-by       ../pipeline/session.md
-                  End session queues the session's own processing (DPP on)
-
+- [Flight safety](flight-safety.md): what the checks look at, and when the guard ends a
+  flight.
+- [Manual control](manual-control.md): flying in Manual mode.
+- [Mission controller](../missions/mission-controller.md): what happens after Start in
+  Auto.
+- [Agent API](agent-api.md): the requests that drive a session.
+- [Session history](session-history.md): what each session saves on the laptop.
+- [Audit trail](audit-trail.md): records each step under the operator's name.
+- [Telemetry stream](telemetry-stream.md): shown during standby, saved only in a
+  session.
+- [Data pipeline](../pipeline/data-pipeline.md): processes each flight after it lands.
+- [Session processing](../pipeline/session.md): processes a session's readings when it
+  ends.
+- [Pages and windows](../desktop/pages-and-windows.md): the mode switch, the lock and
+  the standby row on Home.
+- [Setting up a drone](../desktop/setup.md): pauses standby while it uses the radio.

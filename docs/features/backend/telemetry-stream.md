@@ -1,88 +1,97 @@
-TELEMETRY STREAM — one subscription, many readers
-=================================================
+# Telemetry stream
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code)
 
-A single persistent 10 Hz log subscription to the drone. The safety guards, the
-CSV writer, the desktop app's live windows, its Control-page console and the
-Supabase upload all read the same frames. One subscription, many readers — so
-what the operator sees on screen is exactly what the flight recorded.
+The telemetry stream is the agent's one source of live readings from the drone. It asks
+the drone for 42 values, 10 times a second, and every part of the system reads the same
+ones: the safety guard, the recordings, the live upload and the app. What the operator
+sees is exactly what the flight recorded.
 
-The console readers were added 2026-09-22 and added NO subscription of their
-own — they are the reason to say so here. The attitude indicator reads
-`stabilizer.roll/pitch/yaw` and `gyro.x/y/z`; the vitals tail reads the whole
-frame and downsamples it to 1 Hz; the 3D scene reads `stateEstimate.x/y`,
-`height_m` and `motor.m1..m4`. All of it was already being streamed and going
-unused on that page, because `ALL_VARIABLES` flattens every window group into
-one subscription. A new on-screen reading here costs no radio traffic — which
-is the whole point of the module and the reason it must stay that way.
-See ../desktop/pages-and-windows.md.
+## How it works
 
-It replaced a pattern that hurt the hover: the old Flight.position() built a
-brand-new log subscription on every call, four times a second during a hover,
-adding radio traffic at the moment the link matters most.
+| Group | What it holds |
+|---|---|
+| `flight` | Position, speed, tilt, thrust, and the state of the motors |
+| `power` | Battery voltage and state, whether the drone agrees to fly, and the four motors |
+| `environment` | Temperature and air pressure from the barometer |
+| `motion` | Acceleration and turning rates |
+| `control` | What the drone's own height controller is aiming for, and the barometer's height |
+| `positioning` | Which base stations are received and usable, the light on the deck's four sensors, and the drone's estimate of its error |
 
+The exact names are in `WINDOWS` in `stream.py`.
 
-WHERE IT LIVES
+The drone sends values in blocks of at most 26 bytes. `pack_blocks` fits the values into
+as few blocks as it can, using the size that the drone reports for each one. On
+2026-09-16 the lab drone sent 34 values in 5 blocks with none missing. Eight more have
+been added since, and the count hasn't been recorded again.
 
-  backend/agent/dronedeck/telemetry/stream.py   TelemetryStream, pack_blocks
-  backend/agent/dronedeck/telemetry/row.py      frame -> CSV row
-  backend/agent/dronedeck/telemetry/sinks.py    CSV and cloud sinks
-  backend/agent/tests/test_stream.py
+Code can use the stream in two ways: get each new reading as it arrives (`subscribe`),
+or ask for the latest one (`snapshot`).
 
+### What is saved
 
-THE WINDOWS (WINDOWS in stream.py; the desktop pages mirror them one-to-one)
+Readings are shown whenever the drone is connected, but saved only during a session:
 
-  flight       stateEstimate x/y/z, vx/vy/vz, stabilizer roll/pitch/yaw,
-               thrust, supervisor.info
-  power        pm.vbat, pm.state, sys.canfly, motor.m1..m4
-  environment  baro.temp, baro.pressure
-  motion       acc.x/y/z, gyro.x/y/z
-  positioning  lighthouse.bsReceive, bsActive, bsCalVal, bsGeoVal, bsAvailable,
-               kalman.varPX/varPY/varPZ
+| Recording | How often | When |
+|---|---|---|
+| Flight file (CSV) | 10 per second | During a flight |
+| `samples.csv` in the [session history](session-history.md) | 1 per second | The whole session |
+| [Flight trace](flight-tuning.md#the-flight-trace) | 10 per second | Manual flights and missions |
 
-Measured on the lab drone (2026-09-16): 34 variables, packed into 5 blocks,
-none missing.
+The flight file is written to the laptop first. The live upload sends the same rows in
+groups of 50, and can never slow down the flight. During a mission, each row also
+carries `point_id`, the inspection point where the drone was holding.
 
+### Main files
 
-DECISIONS
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/telemetry/stream.py` | Asks for the readings, and passes them on |
+| `backend/agent/dronedeck/telemetry/reader.py` | Turns readings into rows during a flight |
+| `backend/agent/dronedeck/telemetry/row.py` | The columns of a row |
+| `backend/agent/dronedeck/telemetry/sinks.py` | Writes rows to the file and to Supabase |
 
-- 10 Hz, not faster. It is enough for the guards (a fault is caught within
-  100 ms), enough for readable charts, and leaves radio headroom for the 50 Hz
-  manual setpoint stream.
-- Variables the firmware does not publish are collected in .missing rather than
-  failing the connection. The UI says "not available on this drone" instead of
-  showing a confident zero.
-- Readers subscribe (push) or snapshot (pull). The guards pull per sample; the
-  WebSocket pushes to the window.
+## Why it's built this way
 
+**One request serves everyone.** The agent used to ask the drone for its position
+separately, four times a second, which added radio traffic while the drone was hovering.
+Showing another existing value in the app costs no radio traffic at all.
 
-INVARIANTS
+**Ten readings a second is enough.** The guard can notice a fault within a tenth of a
+second, and it leaves room on the radio for the 50 commands a second that Manual mode
+sends.
 
-- PUBLISHED WHENEVER A LINK IS OPEN, RECORDED ONLY IN A SESSION. Standby links
-  (sessions-and-modes.txt) publish vitals to the window; only a session's
-  history writes them to disk.
+**A missing value isn't an error.** If the drone's firmware doesn't have one, the app
+says "not available on this drone" instead of showing zero.
 
-- A log block carries at most 26 bytes (cflib LogConfig.MAX_LEN). pack_blocks
-  packs by the byte width the DRONE reports for each variable, not by a width
-  assumed here. Over-fill and the block is silently rejected by the firmware.
-- The log TOC is keyed by GROUP, not by full name. `"baro.temp" in toc.toc` is
-  always False and cost real debugging time — it reported BarometerNotFound on a
-  drone that publishes baro.temp. Use has_log_variable(toc, "group.name").
-- Only ONE process may hold the radio. A second one gets [Errno 19] No such
-  device and can wedge the first. The agent is the only process that touches it.
-- z in a frame is already ground-relative (ground captured at takeoff). Do not
-  subtract the ground reference again downstream — the web dashboard did, and
-  showed heights that were wrong by the floor offset.
+## Things to watch out for
 
-- Every row carries point_id (TelemetryRow, since 2026-09-28): the inspection
-  point the mission controller was HOLDING when it was taken, empty otherwise.
-  The recorder asks the session on every row; a failure to ask records the row
-  without the tag, never drops it.
+- **Don't put more than 26 bytes in a block.** The firmware rejects the block without
+  saying so. Use the size that the drone reports, not one you expect.
+- **Search the drone's list of values by group.** `"baro.temp" in toc.toc` is always
+  false, which once looked like a drone with no barometer. Use `has_log_variable`.
+- **Blocks arrive separately**, so the first reading can be missing some values.
+- **Only one program can use the radio.** A second one gets "No such device", and can
+  block the first.
+- **The height in a flight row is already measured from the floor.** Don't subtract the
+  floor again. The web dashboard once did, and showed the wrong heights.
+- **If `point_id` can't be read, the row is saved without it.** A row is never dropped
+  for that.
 
-RELATED
+## Testing a change
 
-consumed-by       ../pipeline/data-pipeline.md
-                  the flight CSV is its input; point_id groups the readings
-depends-on        sessions-and-modes.txt
-                  published on standby, recorded only in a session
+`tests/test_stream.py`, `tests/test_recorder.py`, `tests/test_reader_toc.py` and
+`tests/test_sinks.py` in `backend/agent` cover the blocks, the rows and the files.
+
+## Related
+
+- [Flight safety](flight-safety.md): the guard that watches these readings.
+- [Sessions and modes](sessions-and-modes.md): when readings are only shown, and when
+  they are saved.
+- [Temperature correction](temperature-correction.md): turns the barometer's temperature
+  into the room's.
+- [Agent API](agent-api.md): sends the readings to the app.
+- [Offline sync](offline-sync.md): uploads the rows.
+- [Data pipeline](../pipeline/data-pipeline.md): uses the flight file, grouped by
+  `point_id`.
+- [Pages and windows](../desktop/pages-and-windows.md): the live readings on screen.

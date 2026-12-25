@@ -1,369 +1,267 @@
+<!--
 This file was modified on 11/4/2026 with the assistance of Claude Code in VS Code
 (Claude Opus 5.5, Anthropic, 2026). It records the new positioning readiness rule: an
 extra station in view but not yet measured no longer blocks a settled position.
+-->
 
-FLIGHT SAFETY — the checks before a flight and the guards during one
-====================================================================
+# Flight safety
 
-WHAT IT IS
+Last verified: 2026-12-24 (against the code; nothing was flown)
 
-Nothing arms until a stepwise check run passes, and nothing stays in the air
-once the drone's own data says it should not be. Both halves read the same
-10 Hz telemetry stream (see telemetry-stream.txt), so a guard and the flight
-recorder can never disagree about what happened.
+This doc covers the checks that run before a flight, the guard that watches during one,
+and how the base stations are measured. **Read it before changing anything that flies.**
 
-This exists because of a crash on 2026-09-16: the drone took off, flew right,
-and hit a wall. It had no position at all. See INVARIANTS below.
+The most important lesson behind it is a crash on 2026-09-16. The drone took off, flew
+sideways and hit a wall, because it had no idea where it was. The checks had passed by
+reading stored information about the base stations, while the drone was receiving no
+signal from any of them.
 
+## Status
 
-WHERE IT LIVES
+| Part | Status |
+|---|---|
+| Checks and guard | Working, and used on real flights |
+| Tilt and full-thrust limits | Tested by replaying 97 recorded flights |
+| Riding out a short signal gap | Working in tests. The 3.0 s and 2.0 s limits were reasoned out, not measured |
+| Low battery warning | Working, but the 3.40 V limit in flight is a first estimate from three short flights. No flight on record has run the battery down to it |
+| Two base stations | The team flies with two. The measurements in this doc were made with one, except where it says otherwise |
 
-  backend/agent/dronedeck/flight/checks.py      the pre-flight steps, the tests
-  backend/agent/dronedeck/flight/supervisor.py  motors held after a crash
-  backend/agent/dronedeck/safety/flight_guard.py the in-flight guards
-  backend/agent/dronedeck/flight/control.py     GuardedFlight, FlightAborted
-  backend/agent/dronedeck/flight/programs.py    HoverTest
-  backend/agent/dronedeck/flight/geometry.py    measuring the station poses
-  backend/agent/dronedeck/cli.py                stations, geometry
-  backend/agent/tests/test_checks.py, test_flight_guard.py, test_geometry.py
+## How it works
 
+### The checks before a flight
 
-THE CHECKS (in order, each yields a CheckResult the UI renders live)
+Starting a session runs these steps in order, in both Auto and Manual. The app shows
+each result as it arrives.
 
-  radio        the drone answered on the radio; its hardware id is read from
-               cpu.id0..2 as "cf-<hex>" and is how a flight ties to a drone
-  telemetry    the 10 Hz stream is flowing
-  motors       supervisor.info: crashed -> ask the firmware to recover and
-               wait for it; tumbled -> stand it up; locked -> restart it
-  battery      sys.canfly is the authority, not a voltage this code invented;
-               the voltage is shown for the operator, never used as the gate.
-               Read from a fresh sample, waited for: the stream lands in five
-               blocks, and the first sample can lack this one (2026-09-30)
-  deck         deck.bcLighthouse4. 0 is named as THE reason, alone — see
-               "NO DECK IS NOT NO STATIONS" below
-  positioning  enough USABLE base stations — received, calibrated and with
-               geometry — and the position uncertainty under 5 cm
-               (MAX_READY_VARIANCE_M2, the largest of x, y and z).
-               ONE is enough to fly (MIN_USABLE_STATIONS = 1); a room with two
-               insists on both with DRONEDECK_MIN_STATIONS=2. Zero is not a
-               looser setting — it is unassisted flight, offered by name.
-               A station received but not yet usable (no calibration or place)
-               blocks ONLY when too few stations are usable; otherwise the
-               5 cm check decides (2026-11-04, DECISIONS). The uncertainty is
-               shown rounded UP to 0.1 cm (flight_guard.uncertainty_cm), so a
-               refused reading never reads "5.0 cm".
-  still        the Kalman estimate has settled in x, y AND z
+| Check | What it looks at | If it isn't right |
+|---|---|---|
+| Drone identified | The drone answered, and gave its hardware id (`cf-…`) | The session can't start |
+| Live telemetry | Readings are arriving, 10 times a second | **Blocks** |
+| Motors unlocked | Whether the drone is holding its motors after a crash (`supervisor.info`). A crash is cleared by asking the drone to recover | **Blocks** if the drone won't release them |
+| Battery | Whether the drone's firmware agrees to fly (`sys.canfly`). The voltage and the estimated flying time are only shown | **Blocks** |
+| Positioning deck | Whether the Lighthouse deck is detected (`deck.bcLighthouse4`) | Warns |
+| Base stations | At least one usable station, and a position error under 5 cm | Warns |
+| Position settled | x, y and z have each stayed within 2 cm, for up to 15 s | Warns |
 
-On request, once the area is confirmed: the BATTERY & MOTOR TEST — the
-firmware's propeller test (each motor alone, health.motorPass) then its battery
-test (all four under load, health.batterySag / batteryPass). Both verdicts are
-the firmware's own; the agent records batTestPWMRatio beside the result.
+A warning in the last three means that the drone can't hold a position. The person
+standing next to it decides whether to fly anyway, and the session is then
+**unassisted**:
 
-Only three results BLOCK a session: no telemetry, the firmware refusing to
-arm (sys.canfly = 0), and motors the supervisor will not release. Deck, base stations and settling WARN instead — the person
-standing over the drone decides whether to fly (decided 2026-09-16). A warning
-returns the report with assisted = False, which means:
+- Auto is refused, because a mission or the hover test would fly blind.
+- Manual holds its height using the air pressure sensor (the barometer), and can't hold
+  its place. See [Manual control](manual-control.md#flying-without-base-stations).
+- The operator has to confirm separately that they're flying by eye.
+- The guards that need a position are off.
 
-  - no preset programs (Hover test is refused: it would fly blind)
-  - manual flight is UNASSISTED: W/S move the throttle, not a height
-  - the position guards are off (see below); tumble, battery, stale telemetry
-    and the heartbeat still run
-  - confirming needs a second, explicit acknowledgement
+A base station is **usable** when the drone is receiving it, has read its calibration,
+and has its place stored. All three are needed. One usable station is enough. To insist
+on two in a particular room, set `DRONEDECK_MIN_STATIONS=2` before starting the agent.
 
-Manual mode runs exactly the same checks as auto — the risk is identical.
+Once the area is confirmed, the operator can also run the **Battery & motor test**. The
+drone's firmware spins each motor alone, then all four together to see how far the
+battery drops. Both results come from the firmware.
 
+### The guard during a flight
 
-THE GUARDS (checked on every sample while flying)
+The guard checks every reading while the drone flies, in Auto and in Manual. It either
+lands the drone or stops the motors.
 
-  TUMBLED          supervisor bit 5            -> STOP
-  TUMBLED          tilt > 90°, or > 60° 0.3 s  -> STOP   (the agent's own)
-  THRUST_CEILING   thrust >= 65000 for 2.0 s   -> LAND
-  POSITION_LOST    usable stations < 2         -> STOP
-  RECEPTION_LOST   no reception past 0.5 s     -> LAND
-  BATTERY_LOW      pm.state == 3 (lowPower)    -> LAND
-  DRIFT            > 0.30 m from the target    -> LAND
-  HEIGHT_ERROR     > 0.25 m from commanded     -> LAND
-  OUTSIDE_FENCE    beyond the takeoff fence    -> LAND
-  TELEMETRY_STALE  the stream stopped          -> LAND
+| What went wrong | Limit | What it does |
+|---|---|---|
+| No readings from the drone | 2.0 s (0.5 s, plus 1.5 s of waiting) | Land |
+| The drone reports that it tumbled | at once | Stop |
+| Tilted too far | over 90° at once, or over 60° for 0.3 s | Stop |
+| Full thrust | 65,000 or more (of 65,535) for 2 s | Land |
+| Position lost | no position, moving faster than 2.0 m/s, more than 0.30 m below the floor or 0.50 m above the height limit, or an error over 50 cm | Stop |
+| No base station received | 0.5 s, or up to 3.0 s while the drone's own error estimate stays under 20 cm | Land |
+| Battery low | the firmware says so (`pm.state` 3 or 4), or under 3.10 V for 1 s | Land, and end the session |
+| Outside the fence | the room's boundary for a mission, otherwise a square 2.0 m each way from takeoff | Land |
+| Drifting (hover test only) | over 0.30 m from the target, or 0.25 m from the height, for 1 s | Land |
+| Motors not spinning | the drone is locked, or all four motors still read 0 after 1.5 s | End the flight |
 
-Unassisted (GuardContext.assisted = False) only TUMBLED, THRUST_CEILING,
-BATTERY_LOW and TELEMETRY_STALE apply. Every other guard reads a position, and without base
-stations that "position" is the accelerometer integrating — they would fire on
-noise and steer a landing by nothing.
+In an unassisted flight only the missing readings, tumble, tilt, thrust, battery and
+motor rules apply. The others read a position, and without base stations that position
+is noise.
 
-An abort raises FlightAborted(verdict); the reason is stored on the flight row
-(flights.abort_reason) and written to the audit trail.
+When the guard ends a flight, the reason is saved with the flight and in the
+[audit trail](audit-trail.md). The operator must then press Retry, which runs the checks
+again. See [Sessions and modes](sessions-and-modes.md#after-a-flight-ends-badly).
 
+### When the position can be trusted
 
-WATCHING THE BASE STATIONS FROM THE LAB
+Three limits use the drone's own estimate of its error. They get looser as the cost of
+stopping gets higher:
 
-  dronedeck stations          live, once a second, until Ctrl-C
+| Used for | Limit |
+|---|---|
+| Starting a flight | 5 cm |
+| Treating the reading as a real place: flying to it, showing the drone on the map, "I'm here" | 10 cm |
+| Continuing to fly without a signal | 20 cm |
 
-Prints what the DRONE reports — received, calibrated, geometry, its estimate
-and the verdict — while someone powers or re-aims a station. A station's own
-LED says it is running; it does not say the drone can see it, and the second
-station is the difference between a drone that holds position and one that
-hops sideways. Reads only: no arming, no motors.
+`flight_guard.position_trusted` applies the middle one. The rest of the agent asks for a
+position through `Session.position()`, which gives none when it isn't trusted.
 
-Stored geometry is not signal, again. A station can show under calibrated and
-geometry — it was seen once, from that position — while not being received at
-all. That was the lab's state on 2026-09-21: received 0, calibrated 0 and 1.
+### The low battery warning
 
+`safety/battery_monitor.py` warns the operator before the battery becomes a problem. It
+only reports, and never lands the drone.
 
-MEASURING WHERE THE STATIONS ARE
+| Motors | Warns under | Clears above |
+|---|---|---|
+| Off | 30% (3.57 V) | 35% |
+| On | 3.40 V | 3.45 V |
 
-  Set up › Measure the base station     the one-station walk, in the app
-                                        (../desktop/setup.md, step 3)
-  dronedeck geometry                  walks the steps and writes the result
-  dronedeck geometry --distance 1.25  the measured distance that sets scale
-  dronedeck geometry --dry-run        solve and print, write nothing
+The battery has to stay under the limit for 3 seconds. The percentage is a straight line
+from 3.30 V (0%) to 4.20 V (100%), which is only a rough guide for this kind of battery.
+It is read with the motors off and kept during the flight. The app shows one message
+when the battery becomes low.
 
-The drone finds its position by crossing the beams of two stations, so it has
-to know where each station IS. That is the geometry, and it is stored ON THE
-DRONE, surviving a power cycle. It goes stale the moment a station is nudged,
-re-aimed, or the drone is flown in another room.
+### Measuring the base stations
 
-Stale geometry does not fail loudly. The stations simply disagree and the
-estimate jumps between their answers, with every indicator still green.
-Measured on 2026-09-21 with both stations received 96 % of the time and the
-drone SITTING STILL on the floor: the position jumped 21 cm in a single 0.1 s
-step and wandered 33 cm in ten seconds. Nothing downstream can recover from
-that — the height hold, the geofence, the drift guard and the held spot in
-manual flight all read a position that is lying.
+The drone works out its position from the light of the base stations, so it has to know
+where each one is. That is called the geometry. It is stored on the drone and survives a
+power cycle.
 
-The procedure is Bitcraze's own (the cflib example
-lighthouse/multi_bs_geometry_estimation.py, which is what cfclient runs),
-driven from our CLI so a lab session needs no cfclient. The drone is CARRIED
-by hand for every sample and no motor ever spins:
+There are four ways to measure it. In all of them the drone sits on the floor or is
+carried by hand, and no motor spins.
 
-  1. at the ORIGIN        where (0, 0, 0) should be, facing "forward"
-  2. on the +X AXIS       a measured distance away — this sets the scale
-  3. 4x in the XY PLANE   spread around the floor, corners are good
-  4. 6x around the SPACE  including up in the air, where it actually flies
+| Method | When to use it |
+|---|---|
+| ② Position in the app | The normal way. One record, with the drone where it will start |
+| `dronedeck geometry --quick` | The same thing from a terminal |
+| `dronedeck geometry`, one station received | Two records: one at the origin, and one a measured distance forward (1 m, or `--distance`) |
+| `dronedeck geometry`, two stations received | Bitcraze's full method: the origin, a measured distance forward, four places on the floor, and six around the space, including up in the air. Every record needs both stations |
 
-Every position needs BOTH stations. One station reads fine and poisons the
-solution, so a single-station sample is refused by name rather than accepted.
+Add `--dry-run` to see the result without storing it, or `--countdown` when both hands
+are holding the drone. The spot where the drone sits for the first record becomes (0, 0,
+0), and the way it faces becomes the room's forward direction.
 
-WHEN THERE IS ONLY ONE STATION
+`dronedeck stations` shows what the drone receives, live, while someone moves or powers
+a station. A station's own light only says that the station is running, not that the
+drone can see it.
 
-Lighthouse V2 positions from a single station — one unit sweeps two angles and
-the deck's four sensors resolve a pose from them. Measured 2026-09-22 with one
-station and the drone at rest: position held to sub-millimetre, varPX 0.0001 m²
-(1 cm). So a room with one station is not a room with none.
+### Main files
 
-The solver above cannot do it: it works by crossing the views of station PAIRS,
-and one station is not a pair. `dronedeck geometry` notices what is actually
-being RECEIVED and switches to IPPE instead — the four photodiodes are a known
-planar target, and the angles fix where the station must be.
+| File | What it does |
+|---|---|
+| `backend/agent/dronedeck/flight/checks.py` | The checks, and the battery and motor test |
+| `backend/agent/dronedeck/flight/supervisor.py` | Reads whether the drone is locked or crashed, and asks it to recover |
+| `backend/agent/dronedeck/safety/flight_guard.py` | The guard, and when a position can be trusted |
+| `backend/agent/dronedeck/safety/battery_monitor.py` | The low battery warning |
+| `backend/agent/dronedeck/flight/control.py` | Ends a hover test when the guard says so |
+| `backend/agent/dronedeck/flight/geometry.py` | Measures where the base stations are |
 
-IPPE returns TWO poses for a planar target, and for one 3 cm across seen from
-metres away they reproject almost identically. The wrong one is a MIRROR: a
-room where forward is backward. Reprojection error alone picks it wrong often
-enough to matter, so the second sample, a measured distance forward, decides —
-only the true pose puts the station in the same place seen from both. They must
-agree within SINGLE_STATION_AGREEMENT_M (0.25 m) or the answer is refused.
+## Why it's built this way
 
-It costs redundancy that no tuning recovers. One viewpoint means an occluded
-deck has no second opinion, and this drone carries NO flow deck and NO
-rangefinder to coast on (measured: deck.bcFlow2 = 0, deck.bcZRanger2 = 0).
-Lose the one station and x and y are the accelerometer integrating — measured
-diverging at about 1 m/s the same day. So the checks still want two, and one
-is accepted only by asking, per room: DRONEDECK_MIN_STATIONS=1.
+**A missing position warns, and doesn't block.** The person standing over the drone can
+see things that the agent can't. What matters is that the drone is never told it can
+hold a position when it can't.
 
+**A lost position stops the motors, and most other faults land.** A landing steers by
+the position. Without one, there's nothing to steer by, and the drone could fly into
+something on the way down.
 
-DECISIONS
+**The firmware decides whether the battery can fly.** An earlier version refused below a
+guessed 3.70 V and turned away flights that the drone would have allowed. The agent's
+3.10 V limit is only a backstop for firmware that never reports a low battery. Lowering
+it would gain a few seconds at most, because the voltage falls fast below about 3.2 V
+and an unassisted landing takes about four seconds.
 
-- Lost position means STOP, not land. A landing steers by a position estimate;
-  with no position there is nothing to steer by, so cutting is the safer end.
-  Every other fault lands gracefully.
-- Battery low uses the firmware's own pm.state, not a voltage threshold. A
-  guessed 3.70 V refused flights the drone would have allowed. The firmware's
-  low point is pm.lowVoltage (Bitcraze default 3.2 V; critical 3.0 V). The
-  agent's own 3.10 V backstop, held past a 1 s grace, sits BELOW that — it only
-  catches a firmware that never reports. Lowering either buys seconds: under
-  hover load a 1S LiPo collapses fast below ~3.2 V, and the unassisted landing
-  needs about four. The juice that was actually lost went to the bang-bang
-  thrust: a full-throttle slam sagged 4.14 V to 3.57 V in 100 ms (2026-09-17).
-- An abnormal end requires a Retry that re-runs the checks (sessions-and-
-  modes.txt). The motors check is what makes the retry mean something.
-- "Cut motors" as an operator control was removed. The normal control is Land
-  (graceful); Emergency stop is hold-for-one-second and has no key binding.
-- The guard verdict is data (Action + Reason enums), not a callback. The same
-  verdict drives the abort, the audit event and the message on screen.
-- Geometry is re-measured, not adjusted. There is no way to tell a drifting
-  estimate from a moved station by watching the numbers, so the fix is to walk
-  the samples again rather than nudge a stored pose.
-- The geometry walk takes the samples through a caller-supplied callback, so
-  the order, the refusals and the wording are tested without a drone or a
-  person in the room.
-- An extra station in view does not block a settled position (2026-11-04).
-  Until then every RECEIVED station had to be calibrated and measured, so in a
-  two-station room with Ch 1 measured and settled under 5 cm, Ch 2 coming into
-  view (decoded, not yet measured) turned ② Position's Continue off — while the
-  stage row could read well under 5 cm — and only intermittently, as Ch 2 came
-  and went from view (reported by the team in the lab; the readings were not
-  recorded). The drone's estimator ignores a station it has
-  no calibration or place for, so such a station cannot make the position
-  worse; with enough usable stations the 5 cm check decides.
-  PositioningStatus.problems() and position_stages.first_blocker() apply the
-  same rule, so the stage note never contradicts the button, and the session
-  checks follow them. The 2 cm settle check at session start (checks.py) is
-  unchanged. Pinned by test_flight_guard.py TestPositioningReadiness and
-  TestUncertaintyCm, and test_position_stages.py.
+**There are two battery warnings because voltage drops under load.** A battery at 64–74%
+on the ground read 3.40–3.50 V while hovering, which the ground scale would call 11–22%.
+With a single 30% limit, the warning appeared four seconds after takeoff.
 
+**The guard measures the tilt itself.** On 2026-09-30 a drone flipped and lay on its
+side with its motors at full power for 24 seconds before the firmware reported a tumble.
+In 97 recorded flights, normal flying never went past 48.4°, and every flight that these
+limits would have stopped was a real crash.
 
-INVARIANTS
+**Full thrust lands the drone, but doesn't predict a crash.** Most flips go from level
+to past 60° within one reading, too fast for anything on this side of the radio. Two
+seconds at full thrust means that the drone can't hold itself up. Four of the 97 flights
+did that, and two of those later flipped.
 
-- A LINK OPENED BY STANDBY IS NOT A CHECKED LINK. Standby (sessions-and-modes.txt)
-  holds the drone with no session and never arms; a session that takes the
-  link over runs every check on it, exactly as on a link it opened.
+**A short loss of signal doesn't end a flight.** The drone can keep estimating its
+position from its motion sensors for a while, and it reports how sure it is. One flight
+was landed after half a second without a station, while it was holding its place to
+within 1.7 cm. The signal was back 0.2 seconds later. With one station, the drone's own
+tilt can block the light.
 
-- NO DECK IS NOT NO STATIONS. With deck.bcLighthouse4 = 0 the unassisted
-  reason used to be the positioning one — "no base station signal, check the
-  stations are on" — true, and useless: from 2026-09-23 to 09-30 every session
-  said it with both stations solid green, and the deck (not detected: only the
-  AI deck on the 1-wire bus) was the fault. checks.NO_LIGHTHOUSE_DECK now
-  says what to do: power off, press the deck down, power on.
-- Advisory is not the same as trusted. A positioning warning must always
-  return assisted = False. The 2026-09-16 crash was a blind drone told it could
-  hold a position; tests pin that the crash readings come back unassisted.
-- A POSITION IS ONLY A PLACE WHEN THE DRONE STANDS BEHIND IT
-  (flight_guard.position_trusted, 2026-10-05): a usable station AND the
-  Kalman x-y spread within MAX_HOLD_VARIANCE_M2 — the bound manual flight
-  already used for its commanded point (link.py _fix). Session.position()
-  returns None otherwise, so the plan that will fly, Start, "I'm here" and
-  frame tagging never take a drifting estimate for a place; telemetry
-  carries it as `positioned`, and the app draws the drone (D) only then.
-  Measured: a still drone, station received but never measured, read 92 m
-  from the mission's start and climbing in ② Check.
-- Lost position still outranks low battery in an assisted flight: landing steers
-  by the estimate, so with no estimate the motors stop instead.
-- Losing the DOWNLINK is not losing the drone. Telemetry going quiet means we
-  are BLIND, not that the drone is in danger: setpoints still go up at 50 Hz
-  and, if the uplink is alive, it is still flying them. A gap is ridden out to
-  STALE_TELEMETRY_S + STALE_TELEMETRY_GRACE_S (2.0 s) and the snapshot's own
-  AGE is the evidence, so a very old first sample lands at once rather than
-  starting a fresh grace period. While blind, no other guard speaks — a stale
-  snapshot cannot say anything true about now, so reading a tumble or a
-  position out of it would be inventing one. Before this there was no grace at
-  all: one late sample ended a flight on 2026-09-22.
+**Missing readings don't mean that the drone is in trouble.** The agent can't see the
+drone, but its commands may still be arriving. While it can't see, no other guard acts,
+because old readings say nothing about now.
 
-- A TOTAL RADIO LOSS DROPS THE DRONE and nothing here can change that. The
-  firmware detects a dead link at about 1 s and CUTS THE MOTORS at about 2 s;
-  it does not glide. What does help is that landing hands to the HIGH-LEVEL
-  COMMANDER, which runs the descent on the drone — so once that command
-  arrives, the landing finishes with no further radio. A lost downlink lands
-  gently; a lost uplink cannot be helped, because the command cannot arrive.
+**An extra station that isn't measured yet doesn't block a flight.** The drone ignores a
+station it has no place for, so it can't make the position worse. Before this rule, a
+second station coming in and out of view kept turning the Continue button off.
 
-- Losing the BEAMS is not losing the POSITION. The Kalman coasts on the IMU
-  and publishes how well it is coasting: its variance GROWS while it has no
-  measurement to correct with. So a blackout is ridden out for up to
-  RECEPTION_BLACKOUT_MAX_S (3.0 s) while the variance stays under
-  RECEPTION_COAST_VARIANCE_M2 (0.04 m², 20 cm), and ended inside
-  RECEPTION_LOST_GRACE_S (0.5 s) when it does not. A flat half-second landed
-  a drone on 2026-09-22 that was holding x and y to 1.7 cm, with the beams
-  back 0.2 s later. With ONE station a brief occlusion is ordinary — the
-  airframe's own tilt can break the line — so reception alone was never a
-  safe thing to abort on.
+**With one record, the station that stands upright is the right answer.** The deck's
+four sensors give two possible answers that are mirror images of each other. The wrong
+one makes a room where forward is backward, and puts the station upside down. If neither
+answer stands upright, the agent refuses and the two-record method is needed.
 
-- Re-measure the geometry after ANY station moves, and before trusting a held
-  position. Everything that reads a position inherits its error, silently.
-- Choose the method from what is RECEIVED, never from what is stored.
-  bsCalVal and bsGeoVal listed both stations on 2026-09-22 while only one was
-  reaching the drone: that is last session's memory, and picking the pair
-  solver on the strength of it would have hung waiting for a second station
-  that was not there.
-- lighthouse.bsAvailable is STORED geometry, not received signal. On the day of
-  the crash it read 4 stations while bsReceive read 0: the preflight passed on
-  stored data and the drone flew blind. Count only stations that are received
-  AND calibrated (bsCalVal) AND have geometry (bsGeoVal), and require at least
-  two. This one line is the whole reason the drone hit a wall.
-- Settle on x, y and z. The old check watched z alone, so a wandering horizontal
-  estimate passed as "still". Require the spread across the window under about
-  2 cm on all three.
-- Never sleep a fixed time after a Kalman reset. The estimate keeps converging
-  for seconds; sampling early put a ground reference 0.14 m wrong.
-- Lighthouse z = 0 is not the floor. Measured floor level ranged 0.85–1.40 m in
-  the same room across runs. Capture ground at takeoff; commanded height is
-  relative to it. The agent stores ground-relative z — do not subtract it again
-  when reading telemetry back.
-- Read sys.canfly before commanding flight. The supervisor refuses to arm below
-  roughly 3.75 V and reports this itself.
-- THE GUARD READS THE ATTITUDE ITSELF; the firmware's tumble bit is not
-  enough. 2026-09-30 (trace_079af354): the drone flipped (roll 158°), then sat
-  at pitch -38° to -85° with thrust pinned at 65535 for 24 s — the bit came as
-  the operator pressed Emergency stop. Tilt = acos(cos roll · cos pitch); STOP
-  past 90° on one sample, or past 60° held 0.3 s (PX4's FD_FAIL_R/P and
-  FD_FAIL_R_TTRI defaults). Replayed over all 97 traces on this laptop: normal
-  flight never leaned past 48.4°, every stop was a real crash, and that flight
-  would have stopped 24.2 s sooner.
-- THRUST AT THE CEILING IS NOT A CRASH PREDICTOR — a flip here usually goes
-  from level to past 60° inside one 0.1 s sample, too fast for anything this
-  side of the radio. It says the drone cannot hold itself up (hover is ~81 %
-  of full thrust on this airframe), so 2.0 s there lands. It fired on exactly
-  the 4 of 97 traces that sat there that long; two of those later flipped.
-- After a tumble the supervisor holds every motor at zero until told to
-  recover. On 2026-09-17 the flight after a tumble reported "flying" for 19 s
-  with thrust 0 and all four motors at 0. Never arm without reading
-  supervisor.info first; the checks do, and a retry runs the checks.
-- Call send_notify_setpoint_stop() before the high-level commander. Any earlier
-  low-level setpoint in the same power cycle holds priority and silently locks
-  the high-level commander out: takeoff() returns success with motors at 0.
+## Things to watch out for
 
-THE 30 % BATTERY REPORT (SPRINT 3, TASK 19 — Yordanos) — STARTER
+- **`lighthouse.bsAvailable` is stored information, not a signal.** On the day of the
+  crash it listed four stations while `bsReceive` listed none. Only count stations that
+  are received, calibrated and placed. For the same reason, choose how to measure from
+  what is received, never from what is stored.
+- **Measure again whenever a station is moved, nudged or turned, or the drone changes
+  room.** Old geometry gives no error. With both stations received and the drone sitting
+  still, the position jumped 21 cm in a tenth of a second and wandered 33 cm in ten
+  seconds. The hold, the fence and the guard all trust that position.
+- **Never wait a fixed time after resetting the position estimate.** It keeps moving for
+  seconds. Reading it too early once gave a floor height that was 0.14 m wrong. Wait
+  until it has settled in x, y **and** z. An older check looked only at height, and
+  missed a drone whose sideways position was wandering.
+- **Lighthouse height 0 isn't the floor.** The floor has measured anywhere from 0.85 to
+  1.40 m in the same room. The floor is recorded at takeoff, and heights are measured
+  from it.
+- **Losing the radio completely drops the drone.** The firmware notices after about 1
+  second and cuts the motors after about 2. Nothing in the agent can change that. If
+  only the readings are lost, the landing command still arrives, and the drone finishes
+  the landing on its own.
+- **Read `supervisor.info` before starting the motors.** After a tumble the drone holds
+  every motor at zero. One flight "flew" for 19 seconds without a single motor turning.
+- **Call `send_notify_setpoint_stop()` before using the high-level commander.**
+  Otherwise `takeoff()` reports success and the motors stay at 0.
+- **The first reading may not include the battery.** Readings arrive in several separate
+  groups, so the battery check waits for a fresh one.
+- **When the deck isn't detected, say only that.** "No base station signal" was true,
+  but for a week it sent people to check stations that were working. The message now
+  says to switch the drone off, press the deck down, and switch it on.
+- **This drone has nothing to fall back on.** There's no flow deck or distance sensor.
+  When its only station is hidden, the sideways position is a guess that has been
+  measured running away at about 1 m/s. A second station is the best improvement
+  available, and needs no code.
+- **A connection that's already open hasn't been checked.**
+  [Standby](sessions-and-modes.md#standby) keeps the drone connected between sessions. A
+  session that takes over the connection still runs every check.
 
-Requirement: "threshold should be <30 and drone should report when it hits
-threshold". safety/battery_monitor.py, fed every telemetry snapshot by the
-session:
+## Testing a change
 
-  - percent is checks.battery_percent (linear, 3.30 V = 0 %, 4.20 V = 100 %),
-    read with the MOTORS OFF and held in flight
-  - motors off: LOW after it stays under 30 % (3.57 V) for 3 s; cleared above 35 %
-  - motors on: LOW after it stays under 3.40 V for 3 s; cleared above 3.45 V.
-    WHY two: under thrust the cell sags. 2026-11-07, three lab flights: a
-    64-74 % battery hovered at 3.40-3.50 V (the ground map: 11-22 %), so the
-    first version, one 30 % line for both, said "low" 4 s after takeoff in
-    two of the three. Replayed with the two lines: none low. The third
-    flight's dips under 3.40 V (full thrust, before it tumbled) lasted under
-    a second each — a sag, not a flat battery. 3.40 V is a first estimate;
-    no flight has yet flown a battery down to it.
-  - every telemetry event carries {"battery": {percent, vbat, low,
-    threshold_percent}}; the moment it goes low the agent logs a warning and
-    emits ONE "battery_low" event with the message
-  - the desktop's vitals strip shows "Battery · NN%", turns critical and says
-    "Battery under 30%" (or "under 3.40 V under load") "— finish up and land soon"
+In `backend/agent`:
 
-IT REPORTS; IT DOES NOT LAND. BATTERY_LOW above (pm.state, and the 3.10 V
-floor) still ends the flight. Returning to base at the threshold is sprint 4
-(task 8, Yordanos; task 5, Hannah) and can act on `low`.
+- `tests/test_checks.py` and `tests/test_flight_guard.py` cover every rule here.
+  `TestCrashCutoff` covers the tilt and thrust limits.
+- `tests/test_battery_monitor.py`, `tests/test_geometry.py` and
+  `tests/test_position_stages.py` cover the warning and the measuring.
+- With a drone, `dronedeck check` runs every check and never spins a motor.
 
-NOT DONE: both lines measured against real flight time on this airframe
-(the linear map is a guess for a LiPo; 3.40 V from three short flights); the web live page; the audit trail.
+## Related
 
-
-A MISSION'S ROOM FENCE (2026-09-28)
-
-GuardContext.fence is an optional (x, y) → inside? test. A mission passes its
-room's closed geofence (mission/plan/geofence.py), and the guard lands the drone
-outside THAT polygon; Manual and the hover demo keep the ±2.0 m square. The
-square stays the default, so nothing Manual flies changed.
-
-LAST VERIFIED  2026-11-04, the positioning readiness rule only (DECISIONS,
-"An extra station in view"): ruff pass · mypy pass · pytest 1666 passed. No
-radio: the hardware gates were not run. The team has since flown many times
-with two stations (reported 2026-12-24; not in the flight log).
-Before that: 2026-09-30, the crash cut-off, the thrust ceiling and the deck
-reason only: tests/test_flight_guard.py TestCrashCutoff and test_checks.py;
-the new guard replayed over all 97 traces on the lab laptop; `dronedeck
-check` run against the lab drone (battery passes, deck named).
-
-RELATED
-
-consumed-by       ../desktop/setup.md
-                  Set up's step 3 runs the one-station geometry solve and is
-                  done when assess_positioning says ready
-consumed-by       ../desktop/auto-control.md
-                  position_trusted decides when the drone is drawn and when
-                  the plan is checked from it
-consumed-by       ../missions/mission-controller.md
-                  a mission's room fence becomes the guard's fence
+- [Sessions and modes](sessions-and-modes.md): when the checks run, and what happens
+  after the guard ends a flight.
+- [Manual control](manual-control.md): how the drone flies with and without a position.
+- [Telemetry stream](telemetry-stream.md): the readings that the checks and the guard
+  use.
+- [Flight status](flight-status.md): what has been proven on the real drone.
+- [Flight tuning](flight-tuning.md): the flight recordings that the tilt and thrust limits
+  were tested on.
+- [Audit trail](audit-trail.md): records each time the guard acts.
+- [Setting up a drone](../desktop/setup.md): the steps from a signal to a position.
+- [Auto mode](../desktop/auto-control.md): ② Position measures the stations, and the map
+  shows the drone only when its position is trusted.
+- [Mission controller](../missions/mission-controller.md): gives the guard the room's
+  boundary as its fence.
+- [Floor plans](../missions/floor-plans.md): how that boundary is drawn.
