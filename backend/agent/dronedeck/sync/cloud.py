@@ -57,8 +57,8 @@ def without_empty_point_id(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
     telemetry.point_id arrives with migration 20260928000012. A laptop agent
     can run before that migration reaches the database, and PostgREST refuses a
-    whole batch over one unknown column — so a flight with no mission (every
-    flight until the mission controller lands) uploads exactly as it did
+    whole batch over one unknown column — so a flight with no mission
+    uploads exactly as it did
     before. A batch that does carry an inspection point keeps the key on every
     row, since PostgREST also needs one set of keys across a batch.
     """

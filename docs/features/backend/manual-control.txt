@@ -445,7 +445,7 @@ that changed in manual.py — nothing the keys do.
 ANY HELD KEY CANCELS EVERY GOAL, at the top of the tick, before anything moves
 — one place decides, so no branch can let a goal steer an axis the operator is
 steering. fly_to is refused unassisted and on the ground. This is what the
-mission controller flies a mission with (../missions/mission-controller.txt).
+mission controller flies a mission with (../missions/mission-controller.md).
 Verified by test_manual.py TestFlyTo (13 tests, a drone that follows the
 point): arrival within 2 cm, never faster than the keys, no overshoot, right
 direction at any heading, keys cancel it, the leash holds, the dead-man lands.
@@ -455,7 +455,7 @@ RELATED
 consumed-by       ../desktop/pages-and-windows.txt
                   the FlightDeck's Arrows row: the frame, I'm here, and what the
                   arrows mean now (session `controls`)
-consumed-by       ../missions/mission-controller.txt
+consumed-by       ../missions/mission-controller.md
                   fly_to, hold_at, the leash and the dead-man fly every mission
 consumed-by       ../desktop/manual-room-map.txt
                   the keys' frame (keyframe.py resolve) drawn round the drone as

@@ -317,8 +317,8 @@ WHAT NEEDS IMPROVEMENT
 
 - ONE STATION HAS NO REDUNDANCY, and this drone has nothing to coast on —
   deck.bcFlow2 = 0 and deck.bcZRanger2 = 0, read off the drone. A second
-  station is still the single biggest robustness win available, and it costs
-  no code.
+  station is the single biggest robustness win, and it costs no code. The team
+  now flies with two (reported 2026-12-24; not in the flight log).
 - THE BLACKOUT CEILINGS (3.0 s for beams, 2.0 s for telemetry) ARE REASONED,
   NOT MEASURED. kalman.varPX and varPY are now in the trace so the next real
   dropout can be judged on data rather than argument.
@@ -495,7 +495,7 @@ This is why the architecture matters more than the symptom list. The
 commanded point is not a manual-flight trick: a mission flown by the mission
 controller IS the same machinery with a different source of intent. Manual
 moves the point with keys; the mission controller moves it along a plan, with
-fly_to() (built 2026-09-28 — ../missions/mission-controller.txt). Same seeding, same leash, same
+fly_to() (built 2026-09-28 — ../missions/mission-controller.md). Same seeding, same leash, same
 estimator gates, same guards, same trace.
 
 Two consequences worth holding on to:
@@ -567,7 +567,7 @@ WHAT NEEDS IMPROVEMENT
   deck.bcZRanger2 = 0, read off the drone). Lose sight of the station and x
   and y become the accelerometer integrating, measured diverging at about
   1 m/s to 18 m in seconds. A second station is the single biggest robustness
-  win available and costs no code.
+  win and costs no code. The team now flies with two (reported 2026-12-24).
 
 - THE BAROMETER LAW SHOULD BE HARDER TO REACH BY ACCIDENT. Today it was the
   default outcome of a stale binary. It should be a deliberate choice that

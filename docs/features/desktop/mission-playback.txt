@@ -207,7 +207,7 @@ depends-on        ../supabase/data-model.txt
 depends-on        auto-control.txt
                   RoomMap (2-D | 3-D), PlanCanvas and Room3D draw the playback;
                   `trail` is their one addition
-depends-on        ../missions/mission-controller.txt
+depends-on        ../missions/mission-controller.md
                   the mission report (review.py) and its clock
 shares-data-with  ../pipeline/data-pipeline.md
                   the same flight files, found the same way (pipeline/sources.py

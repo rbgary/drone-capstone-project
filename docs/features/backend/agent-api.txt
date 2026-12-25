@@ -208,7 +208,7 @@ read is a 422 in words; a missing one a 404.
 
 RELATED
 
-consumed-by       ../missions/floor-plans.txt
+consumed-by       ../missions/floor-plans.md
                   the plan routes; the token and the CORS method list shape them
 consumed-by       ../pipeline/data-pipeline.md
                   the processing switch and the result routes

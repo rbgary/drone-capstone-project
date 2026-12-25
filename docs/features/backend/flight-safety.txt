@@ -350,8 +350,8 @@ square stays the default, so nothing Manual flies changed.
 
 LAST VERIFIED  2026-11-04, the positioning readiness rule only (DECISIONS,
 "An extra station in view"): ruff pass · mypy pass · pytest 1666 passed. No
-radio: the hardware gates were not run, and the two-station case is not yet
-seen on the lab drone.
+radio: the hardware gates were not run. The team has since flown many times
+with two stations (reported 2026-12-24; not in the flight log).
 Before that: 2026-09-30, the crash cut-off, the thrust ceiling and the deck
 reason only: tests/test_flight_guard.py TestCrashCutoff and test_checks.py;
 the new guard replayed over all 97 traces on the lab laptop; `dronedeck
@@ -365,5 +365,5 @@ consumed-by       ../desktop/setup.txt
 consumed-by       ../desktop/auto-control.txt
                   position_trusted decides when the drone is drawn and when
                   the plan is checked from it
-consumed-by       ../missions/mission-controller.txt
+consumed-by       ../missions/mission-controller.md
                   a mission's room fence becomes the guard's fence

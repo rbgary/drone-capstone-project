@@ -1527,8 +1527,8 @@ class Session:
         Every refusal happens HERE, before anything arms: the checks and the
         confirmed area, Auto, a position estimate, a mission that validates in
         its room — and again FROM WHERE THE DRONE IS (Mission.from_start: the
-        drone's position is the start, the points stay put, points after an
-        end point are dropped) — a battery that covers that path, and a mission
+        drone's position is the start, the whole path moves with it, points
+        after an end point are dropped) — a battery that covers that path, and a mission
         controller that is built. Only then are the props started.
 
         What is armed and handed to the mission controller is that from-start

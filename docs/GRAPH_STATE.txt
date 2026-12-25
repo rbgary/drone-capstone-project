@@ -19,7 +19,7 @@ and commands.txt). UNMERGED BRANCH 2, both notes about this branch.
 Earlier: 2026-11-19 on docs/no-camera (main 540114c, after PR #5 landed the
 no-camera work and PR #6 the repo move) — 46 docs. DANGLING 0 · ONE-WAY 0 ·
 STALE 0 (was 16: every one re-read against the diff that set it off and
-re-dated; one drift fixed, floor-plans.txt's ~7 camera frames a hold).
+re-dated; one drift fixed, floor-plans.md's ~7 camera frames a hold).
 UNCOMMITTED 1 until the sweep's commit (portfolio.txt + the project seed).
 Earlier: 2026-11-15 on feat/no-camera, Phase 1 — 49 docs, STALE 12; live.txt,
 enhance.txt and scene.txt deleted with their edges, both halves.
@@ -125,8 +125,9 @@ WATCH  (5)
             + an arrow key in Manual flight moves the drone as well as the tab.
             Found while building playback (which uses no Tabs for this reason).
             Not changed: Tabs serves the Control console; the team's call.
-2026-10-10  APPROACHING SIZE: features/missions/mission-controller.txt 257
+2026-10-10  APPROACHING SIZE: features/missions/mission-controller.md 257
             lines after the integration. Split section 6 out when next edited.
+            DONE 2026-12-24: rewritten as Markdown, with section 6 merged in.
 2026-10-10  ml/upscaling-eval/ (#103) is outside every gate, like the other
             ml/ folders: score.py has 6 ruff findings as Kevin wrote it.
             espcn_steps.py and methods.py were touched and lint clean.

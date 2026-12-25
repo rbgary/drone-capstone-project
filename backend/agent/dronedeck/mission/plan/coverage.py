@@ -3,18 +3,19 @@
 The drone senses no walls (it carries no distance sensor). What the Lighthouse
 system establishes is where the drone KNOWS where it is: wherever enough base
 stations' sweeps reach its deck. That is the space a mission can fly in, and
-Room.coverage is its outline (floorplan.py; validate.py's outer bound).
+the plan that will fly is fitted into it (fit.py; Session._flyable picks which).
 
 TWO WAYS TO KNOW IT
 
   PREDICTED  from the base stations' poses (the geometry `dronedeck
              geometry` measures and stores on the drone) and their field of
              view: a point is covered when enough stations see it (stations_needed:
-             one by default, as the project flies). A
-             prediction — shown to guide the survey, never flown on.
+             one by default, as the project flies).
+             Flown on whenever the stations' poses are known: the green.
   MEASURED   the SURVEY: the operator carries the drone around the room while
              the agent keeps every position at which enough stations were
-             received. Their outline is Room.coverage. This is what flies.
+             received. Their outline is Room.coverage. Flown on only when there
+             is no prediction; no app screen starts a survey today.
 
 WHY AN OUTLINE AND A HEIGHT BAND IS ENOUGH. What one station sees is a
 pyramid (its field of view) — convex. Two stations' overlap, within a height

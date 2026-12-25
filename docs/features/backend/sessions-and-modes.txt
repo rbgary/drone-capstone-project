@@ -242,7 +242,7 @@ demo ("mission"). Every refusal comes before anything arms — Auto, assisted,
 checks passed, the mission valid in its room, the battery budget, the drone
 within 0.30 m of home, and the mission controller built — then the manual
 flight system is armed with the room's fence as the guard's, and handed to the
-mission controller (../missions/mission-controller.txt). The snapshot's
+mission controller (../missions/mission-controller.md). The snapshot's
 `mission` carries its progress to the app.
 
 
@@ -257,7 +257,7 @@ awaiting_confirmation, same session.
 
 RELATED
 
-consumed-by       ../missions/mission-controller.txt
+consumed-by       ../missions/mission-controller.md
                   run_mission arms the manual system and hands it over, from
                   where the drone is (Mission.from_start)
 consumed-by       ../pipeline/data-pipeline.md

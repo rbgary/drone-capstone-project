@@ -60,7 +60,7 @@ below (Settings still reads the fence and altitude limits from mission-plan.ts).
 KNOWN DIVERGENCE (2026-09-28)
 
 Autonomous missions are now planned and flown from the DESKTOP app
-(../missions/floor-plans.txt): rooms with closed geofences, inspection points
+(../missions/floor-plans.md): rooms with closed geofences, inspection points
 with stable ids, a new plan format. This planner still builds the OLD format
 (zone centres as waypoints) into Supabase `missions`, and nothing claims or
 flies those rows. Left as it is — not a bug to fix in isolation — until plans
@@ -68,6 +68,6 @@ sync to Supabase, when it is rebuilt on the new format.
 
 RELATED
 
-shares-data-with  ../missions/floor-plans.txt
+shares-data-with  ../missions/floor-plans.md
                   the same idea in the old format; see KNOWN DIVERGENCE
 

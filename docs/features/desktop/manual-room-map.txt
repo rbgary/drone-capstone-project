@@ -16,8 +16,8 @@ team removed the manual-control lock.
 MANUAL ROOM MAP — the room drawn from the two base stations, the drone in it,
 and where each arrow key moves it, on the Manual page
 Last verified: 2026-12-02 on redesign/desktop-v3 — ManualMap.tsx's caption shortened (two lines); the map, its dividers and ConsolePane untouched; harness measured, PASS. Before that, 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read after PR #10 and PR #9: ControlPage.tsx's changes are Auto's (the Hover demo off the rail); manual_space, MANUAL_SPACE_FLOOR_M, GET /station/space, SessionMeta.unassisted_reason, TestStationSpace and Look again as named. Before that, 2026-11-19 on docs/no-camera (main 540114c) — re-read against backend/agent/dronedeck/api/rest.py after 53186d2 (/station/space still served; the camera routes it never named are gone). Before that, 2026-10-24 against manual/room-map — agent tests, desktop build,
-harness screenshots. NOT yet flown: no manual flight with both stations heard
-has run on it.
+harness screenshots. The team has since flown many times with two stations
+(reported 2026-12-24); which of those were in Manual is not recorded.
 SOURCE: desktop/src/pages/control/ManualMap.tsx
 ================================================================================
 
@@ -31,8 +31,8 @@ STATUS  (Last verified: 2026-10-24)
              "Look again" before barometer flight
   NOT BUILT  enforcing the green as a fence — shown only (raised in design review;
              the recommendation was shown only until it has been flown)
-  NOT BUILT  flight tuning: no manual flight with both stations heard has been
-             read yet (manual-control.txt was locked until 2026-11-04)
+  NOT BUILT  flight tuning: no recording of a manual flight with both stations
+             heard has been studied for it yet
 
 --------------------------------------------------------------------------------
 1. WHAT IT IS

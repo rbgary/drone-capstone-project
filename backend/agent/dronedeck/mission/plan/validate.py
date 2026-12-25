@@ -80,10 +80,11 @@ def outer_bound(room: Room | None, *, default_half_extent_m: float) -> Geofence:
 
 
 def flyable_bound(room: Room | None, *, default_half_extent_m: float) -> Geofence:
-    """Where the drone may actually fly: the measured flyable space when there
-    is one, else the agent's default area. Read ONLY by the plan that will fly
-    (fit.py plan_to_fly), which fits a copy of the plan into it — the saved
-    plan is never changed."""
+    """Where the drone may actually fly when there is no prediction from the
+    base stations (Session._flyable uses that first): the measured flyable
+    space when there is one, else the agent's default area. Read ONLY by the
+    plan that will fly (fit.py plan_to_fly), which fits a copy of the plan into
+    it — the saved plan is never changed — and by `dronedeck mission`."""
     if room is not None and room.coverage is not None:
         return room.coverage
     return Geofence.square(default_half_extent_m)

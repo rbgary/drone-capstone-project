@@ -35,7 +35,8 @@ Last verified: 2026-11-26 on docs/stale-pass (main 48d41aa) — re-read against 
 editor on the agent, headless Chrome, 17 checks). 2026-10-24 for the tripods on the map (harness, both views and
 themes, screenshots; the layout at five widths 10 PASS) and ② Position's two stations only (every station from
 one press, per-station rows), against agent/two-base-stations — test_geometry.py,
-test_station_measure.py (53), pnpm build; NOT on the drone (its deck saw no light).
+test_station_measure.py (53), pnpm build; NOT on the drone that day (its deck saw no
+light), but the team has flown many times with two stations since (reported 2026-12-24).
 2026-10-11 for the room map's `trail` only (playback's path
 flown, drawn in PlanCanvas and Room3D; nothing else in the map changed), against
 desktop/mission-playback — pnpm build and the harness at the five widths.
@@ -369,7 +370,7 @@ desktop/src/lib/agent.ts                           the calls and types
   asks the agent for THE PLAN THAT WILL FLY every 2 s (GET /missions/{id}/
   from-drone; POST /missions/fit while an edit is unsaved) and ③ draws the
   path from it. Points never move with the drone — they mark equipment; only
-  points OUTSIDE the flyable space are moved in, each named (floor-plans.txt).
+  points OUTSIDE the flyable space are moved in, each named (floor-plans.md).
 • ② SHOWS TWO PLANS (2026-10-01, design-review ask). TOP: the plan as drawn over
   the flyable space (green: measured, or predicted with a dashed edge and a
   height slider in 2-D; a see-through volume with its outline at every height
@@ -382,7 +383,7 @@ desktop/src/lib/agent.ts                           the calls and types
   points stay in the plan, faded, "not flown". Making the LAST point the end is
   simply "not returning", so a point added later is still flown.
 • SPEED BETWEEN POINTS: Steady / Normal / Brisk (10 / 15 / 20 cm/s), one per
-  mission, under the start card (floor-plans.txt, ONE SPEED PER MISSION).
+  mission, under the start card (floor-plans.md, "Missions").
 • DIRECTION IS THE ORDER. Every leg carries an arrow; "Reverse direction"
   reverses the order — with an end point set, the drone approaches it from the
   other side. No stored direction field.
@@ -493,7 +494,7 @@ desktop/src/lib/agent.ts                           the calls and types
   stored (GET /station/poses; plan/stations.ts, every 5 s): its head turned
   the way it was measured, the edges of what it sweeps (Valve's 150° × 110°,
   0.7 m long), "Ch n" and (3-D) its height. Plan x/y ARE
-  Lighthouse metres (../missions/floor-plans.txt), so they line up with the
+  Lighthouse metres (../missions/floor-plans.md), so they line up with the
   plan. The 2-D view and the 3-D camera widen to take the tripods in; the
   room's own box is unchanged. Off in Playback (liveStations={false}):
   today's places would mislead about a past flight's.
@@ -530,10 +531,10 @@ desktop/src/lib/agent.ts                           the calls and types
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-depends-on        ../missions/floor-plans.txt
+depends-on        ../missions/floor-plans.md
                   rooms, missions, validation, the plan routes, the end point,
                   obstacle heights
-depends-on        ../missions/mission-controller.txt
+depends-on        ../missions/mission-controller.md
                   POST /session/mission; the session's `mission` progress;
                   GET /missions/{id}/from-drone
 depends-on        pages-and-windows.txt

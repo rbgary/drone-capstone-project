@@ -180,7 +180,7 @@ The tests and the sample flight are in `backend/agent/tests/pipeline/`.
 
 The docs for each part are listed at the top of this page. Outside the pipeline:
 
-- [Mission controller](../missions/mission-controller.txt): labels each reading
+- [Mission controller](../missions/mission-controller.md): labels each reading
   with the inspection point where it was taken.
 - [Telemetry stream](../backend/telemetry-stream.txt): defines the columns in a
   flight's recording.

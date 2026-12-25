@@ -1071,9 +1071,10 @@ def save_room(body: dict = Body(...)) -> dict:  # noqa: B008 — FastAPI's own i
 
 @app.get("/rooms/{room_id}/coverage", dependencies=[Command])
 def room_coverage(room_id: str) -> dict:
-    """Where the drone's position can be trusted in this room: MEASURED (the
-    survey — what flies) and PREDICTED (from the base stations' poses on the
-    drone — a guide, never flown on). Either may be null."""
+    """Where the drone's position can be trusted in this room: PREDICTED (from
+    the base stations' poses on the drone — what a mission is fitted to when
+    there is one) and MEASURED (a saved survey, used when there is no
+    prediction). Either may be null."""
     try:
         room = agent.session.plans.room(room_id)
         predicted = agent.session.predicted_coverage(room_id)
@@ -1237,7 +1238,7 @@ def mission_blockers(mission_id: str) -> dict:
 @app.get("/missions/{mission_id}/from-drone", dependencies=[Command])
 def mission_from_drone(mission_id: str) -> dict:
     """The mission checked FROM WHERE THE DRONE IS NOW — its position is the
-    start, the points stay where they are, points after an end point are
+    start, the whole path moves with it, points after an end point are
     dropped. What Start will be checked against (Session.run_mission), for the
     Check step to show first. `position` is null with no drone reporting one;
     the mission then comes back as saved."""

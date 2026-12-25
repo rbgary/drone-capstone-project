@@ -182,7 +182,7 @@ class TestRefusedBeforeAnythingArms:
 
 class TestStartsFromTheDrone:
     """The drone's position is the start: set down anywhere safe, it flies
-    from there — the points never move with it."""
+    from there — the whole path moves with it."""
 
     def fly(self, rig, mission_id="m1"):
         rig.session.run_mission(mission_id, ambient="22C")

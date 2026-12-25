@@ -53,10 +53,10 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 
 | Doc | What it covers |
 |---|---|
-| [features/missions/README.txt](features/missions/README.txt) | The index: what to fly, and how it is flown |
-| [features/missions/how-autonomous-flight-works.txt](features/missions/how-autonomous-flight-works.txt) | **The whole autonomous system in one page**: light → position → green → plan → plan that will fly → Start → flight |
-| [features/missions/floor-plans.txt](features/missions/floor-plans.txt) | Rooms (closed geofence, obstacles, the room's map), missions, inspection points, the agent's checks, saving |
-| [features/missions/mission-controller.txt](features/missions/mission-controller.txt) | How a mission flies: fly_to in the manual system, run_mission, point_id stamping; the simulated drone and the mission report |
+| [features/missions/README.md](features/missions/README.md) | The index of the mission docs. Start here |
+| [features/missions/how-autonomous-flight-works.md](features/missions/how-autonomous-flight-works.md) | **The whole autonomous system in one page**, from the base stations to the landing |
+| [features/missions/floor-plans.md](features/missions/floor-plans.md) | Rooms, obstacles and missions, the safety checks, the flyable space, and how a plan is adjusted before takeoff |
+| [features/missions/mission-controller.md](features/missions/mission-controller.md) | How a mission is started and flown, what stops it from starting, what is saved, and the mission report |
 | [features/missions/mission-controller-rules.md](features/missions/mission-controller-rules.md) | The numbered rules (`T8`, `E5`…) the mission controller follows, which the code and tests cite |
 | [features/missions/mission-lab-tests.md](features/missions/mission-lab-tests.md) | **Still to do**: the five real mission flights, and how to measure the controller's four guessed values |
 

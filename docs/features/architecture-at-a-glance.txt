@@ -95,10 +95,10 @@ THE RULES THAT MATTER MOST
 
 DESIGNED BUT NOT WIRED
 
-  Mission controller body  the interface, the goal (fly_to), the session and
-                          the Auto page are built; the controller that walks
-                          the points is Hannah's and refuses to fly until it
-                          lands (missions/mission-controller.txt)
+  Mission lab tests       the mission controller is built and has flown real
+                          missions. Not recorded as done: its five lab tests,
+                          which replace four guessed values with measured ones
+                          (missions/mission-lab-tests.md)
   Pipeline                all three stages are built and wired — clean
                           robust@1, classify blocks@1 (the sensors),
                           interpret findings@1 — processed once a flight has
@@ -123,7 +123,7 @@ DESIGNED BUT NOT WIRED
                           1280 of its 1291 inputs are an embedding of another
                           team's PHOTOGRAPHS, and the drone has no camera
 
-  Each of the three is broken for a reason that decides the work, not for want
+  Each of the last three is broken for a reason that decides the work, not for want
   of an afternoon. architecture.txt has them in full; do not re-derive them.
 
 
