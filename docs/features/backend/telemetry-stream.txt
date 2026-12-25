@@ -82,7 +82,7 @@ INVARIANTS
 
 RELATED
 
-consumed-by       ../pipeline/data-pipeline.txt
+consumed-by       ../pipeline/data-pipeline.md
                   the flight CSV is its input; point_id groups the readings
 depends-on        sessions-and-modes.txt
                   published on standby, recorded only in a session

@@ -23,7 +23,7 @@
  * or one for a Manual flight ("flight") — then the FINDINGS: each stretch of
  * the flight whose temperature or pressure departed from what was expected,
  * worst first, in the pipeline's own words (features/pipeline/
- * data-pipeline.txt). A version 1 result (before 2026-10-09) has none, and
+ * data-pipeline.md). A version 1 result (before 2026-10-09) has none, and
  * one from before the classifier existed reads "no classifier yet" — the panel
  * says so.
  */

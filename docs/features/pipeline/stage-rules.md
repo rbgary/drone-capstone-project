@@ -122,9 +122,9 @@ threshold.
 
 ## Related
 
-- [Data pipeline](data-pipeline.txt): the whole pipeline, when it runs and where
+- [Data pipeline](data-pipeline.md): the whole pipeline, when it runs and where
   results go.
-- [Clean](clean.txt), [Classify](classify.txt) and
+- [Clean](clean.md), [Classify](classify.txt) and
   [Interpret](interpret.txt): the stages in use today, which follow these
   rules.
 - [Session](session.txt): runs the same stages on the readings taken around the

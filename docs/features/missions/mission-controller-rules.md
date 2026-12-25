@@ -219,5 +219,5 @@ reliable:
   rules and measure the four values.
 - [Manual control](../backend/manual-control.txt): the flight system that
   carries out the controller's commands.
-- [Data pipeline](../pipeline/data-pipeline.txt): uses `current_point_id` to
+- [Data pipeline](../pipeline/data-pipeline.md): uses `current_point_id` to
   match readings to inspection points.

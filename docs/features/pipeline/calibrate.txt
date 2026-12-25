@@ -72,7 +72,7 @@ depends-on        classify.txt
                   blocks@1's minimums (MIN_EVENT_C) and its block-finding
 depends-on        interpret.txt
                   findings@1's severity factors
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   the stages and the flight source it re-runs
 consumed-by       health.txt
                   the flight's result, and the thresholds measured here, feed the fault verdict

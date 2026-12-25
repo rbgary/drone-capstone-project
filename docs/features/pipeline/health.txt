@@ -222,7 +222,7 @@ depends-on        gauge.txt
                   the pressure and system status gauge states, per photo (gauge_images rows)
 depends-on        lights.txt
                   detail.lights, per photo: both domes should be ON
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   the flight's FlightResult, which is where the findings come from
 depends-on        ../backend/agent-api.txt
                   GET and POST /health/flights/{flight}, behind the control token

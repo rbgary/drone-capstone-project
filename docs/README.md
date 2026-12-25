@@ -64,9 +64,9 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 
 | Doc | What it covers |
 |---|---|
-| [features/pipeline/data-pipeline.txt](features/pipeline/data-pipeline.txt) | **The index**: `dronedeck process` — clean → classify → interpret once over the flight after it lands, laptop-first, resumed when the app restarts; the DPP switch (top of Control, on by default); `process --all` |
+| [features/pipeline/data-pipeline.md](features/pipeline/data-pipeline.md) | **Start here for the pipeline**: how a recorded flight becomes a verdict for each inspection point, when that runs, the `dronedeck process` commands, and links to the doc for each part |
 | [features/pipeline/stage-rules.md](features/pipeline/stage-rules.md) | The rules every pipeline stage follows, and how to add a stage or a trained model |
-| [features/pipeline/clean.txt](features/pipeline/clean.txt) | robust@1: sensor faults flagged, never edited — scored against hampel@1 on 66 real flights |
+| [features/pipeline/clean.md](features/pipeline/clean.md) | Stage 1: how readings from a misbehaving sensor are found and flagged, never edited, and every limit it uses |
 | [features/pipeline/classify.txt](features/pipeline/classify.txt) | blocks@1: stretches where temperature or pressure departs from what was expected |
 | [features/pipeline/interpret.txt](features/pipeline/interpret.txt) | findings@1: each stretch judged and put into words, a verdict per point |
 | [features/pipeline/session.txt](features/pipeline/session.txt) | The session itself processed — its 1 Hz samples around the flights, judged on the ground (ground@1), Auto and Manual |

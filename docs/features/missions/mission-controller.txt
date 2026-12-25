@@ -166,7 +166,7 @@ depends-on        ../backend/flight-safety.txt
                   the in-flight guard, now with the room's polygon fence
 consumed-by       ../desktop/auto-control.txt
                   Start mission; progress from the session's `mission`
-consumed-by       ../pipeline/data-pipeline.txt
+consumed-by       ../pipeline/data-pipeline.md
                   point_id groups the readings; the plan flown names the points
 consumed-by       ../desktop/mission-playback.txt
                   the mission report (review.py) and its clock, shown beside a

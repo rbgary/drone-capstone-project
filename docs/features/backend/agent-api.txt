@@ -210,7 +210,7 @@ RELATED
 
 consumed-by       ../missions/floor-plans.txt
                   the plan routes; the token and the CORS method list shape them
-consumed-by       ../pipeline/data-pipeline.txt
+consumed-by       ../pipeline/data-pipeline.md
                   the processing switch and the result routes
 consumed-by       ../desktop/desktop-app.txt
                   /health probe after a failed command; CORS for the window

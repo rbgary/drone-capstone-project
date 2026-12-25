@@ -109,9 +109,9 @@ ml/session-eval/evaluate.py, MEASUREMENTS.txt
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   the contract (scope, period_s), the runner, the stages
-depends-on        clean.txt
+depends-on        clean.md
                   robust@1, at the session's own period
 depends-on        classify.txt
                   blocks@1's block-finding, with ground@1's Tuning

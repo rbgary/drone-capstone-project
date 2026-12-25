@@ -119,4 +119,6 @@ built first on branch heat-bias-correction); only two flights, one room.
 RELATED
 --------------------------------------------------------------------------------
   telemetry-stream.txt   where pm/baro values come from
+  ../pipeline/clean.md   checks the corrected temperature using the offset and
+                         thermal state recorded here
   ../../flight-log.txt   lab readings

@@ -18,5 +18,5 @@ Autonomous flight: what to fly, how it is flown, and how it is tested.
                            controller's four guessed values.
 
 The desktop page that plans and flies them: ../desktop/auto-control.txt.
-What the readings of a mission become: ../pipeline/data-pipeline.txt.
+What the readings of a mission become: ../pipeline/data-pipeline.md.
 The plan that built all of it: ../../plans/2026-09-28-missions-and-pipeline.txt.

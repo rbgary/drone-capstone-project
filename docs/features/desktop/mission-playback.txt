@@ -209,7 +209,7 @@ depends-on        auto-control.txt
                   `trail` is their one addition
 depends-on        ../missions/mission-controller.txt
                   the mission report (review.py) and its clock
-shares-data-with  ../pipeline/data-pipeline.txt
+shares-data-with  ../pipeline/data-pipeline.md
                   the same flight files, found the same way (pipeline/sources.py
                   LocalFlightSource)
 depends-on        pages-and-windows.txt

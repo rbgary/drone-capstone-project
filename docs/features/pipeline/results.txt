@@ -186,7 +186,7 @@ web/app/app/sessions/[id]/page.tsx, web/app/app/flights/[id]/page.tsx
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   result.json, written by `dronedeck process`
 depends-on        interpret.txt
                   the findings uploaded and notified

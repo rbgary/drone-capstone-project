@@ -21,7 +21,7 @@ STATUS  (Last verified: 2026-11-15)
             session on the ground (session.txt). Neither labels frames any
             more (contract v3, 2026-11-15: no camera, scene@1 removed)
   NOT BUILT minimums measured on a real heat source. The hand-warmer flights
-            meant to measure them will not be flown (data-pipeline.txt), so
+            meant to measure them will not be flown (data-pipeline.md), so
             the minimums stay provisional
   ELSEWHERE the image model (story 4.4, Reagan) classifies photos taken by
             hand, each on its own — not a stage of this pipeline (Phase 5 of
@@ -82,9 +82,9 @@ ml/anomaly-eval/evaluate.py, MEASUREMENTS.txt   the calibration and its table
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   the contract (Track, Segment, Event) and the runner
-depends-on        clean.txt
+depends-on        clean.md
                   only usable values are fitted
 consumed-by       interpret.txt
                   events become findings; the minimums ride in `features`

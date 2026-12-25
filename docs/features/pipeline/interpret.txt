@@ -85,7 +85,7 @@ desktop/src/lib/os-notify.ts                   the OS notification
 --------------------------------------------------------------------------------
 5. RELATED
 --------------------------------------------------------------------------------
-depends-on        data-pipeline.txt
+depends-on        data-pipeline.md
                   the contract (Finding, InterpretResult) and the runner
 depends-on        classify.txt
                   its events and the minimums in its features

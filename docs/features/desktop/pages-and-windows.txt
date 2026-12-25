@@ -54,7 +54,7 @@ as before, and each old page lives on inside a place):
                entry in the same list as Fly, Missions and Flights.
   Settings     the account, dark mode, the temperature unit. The DPP switch
                was here until 2026-12-05 and is gone: every flight is
-               processed once it lands (../pipeline/data-pipeline.txt).
+               processed once it lands (../pipeline/data-pipeline.md).
 
 FLY'S LAYOUT (the approved v3 design, 2026-12-02): the title, a status line
 and the four actions (ActionRail layout="row") in the header; LEFT — Get

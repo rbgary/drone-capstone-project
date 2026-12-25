@@ -66,7 +66,7 @@ None recorded.
 --------------------------------------------------------------------------------
 WARN  (2)
 --------------------------------------------------------------------------------
-2026-10-09  DRIFT FOUND AND FIXED: pipeline/data-pipeline.txt still said the
+2026-10-09  DRIFT FOUND AND FIXED: pipeline/data-pipeline.md still said the
             unit of work was one point and that results never left the
             laptop; desktop/camera.txt still said no whole frame had ever
             arrived (8 748 had). Both corrected and said as drift. The

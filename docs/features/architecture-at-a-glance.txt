@@ -104,7 +104,7 @@ DESIGNED BUT NOT WIRED
                           interpret findings@1 — processed once a flight has
                           landed (never in the air), resumed when the app
                           restarts, uploaded, shown on the web and notified
-                          (pipeline/data-pipeline.txt). NOT wired: the photo
+                          (pipeline/data-pipeline.md). NOT wired: the photo
                           classifier (story 4.4, over photos taken by hand).
                           The hosted database has every migration (through
                           0027, applied 2026-12-09; supabase/data-model.txt)

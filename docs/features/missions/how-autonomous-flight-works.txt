@@ -117,7 +117,7 @@ THE ONE RULE EVERYTHING FOLLOWS
 - The flight's readings are written to CSV on the laptop first, then uploaded
   (best effort, retried). The plan flown and its moves are kept beside it.
 - The data pipeline turns each point's tagged readings into a verdict, shown
-  under ⑤ Fly. [pipeline/data-pipeline.txt, backend/offline-sync.txt]
+  under ⑤ Fly. [pipeline/data-pipeline.md, backend/offline-sync.txt]
 
 ================================================================================
 HOW IT CONNECTS, IN ONE LINE EACH

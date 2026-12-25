@@ -411,7 +411,7 @@ desktop/src/lib/agent.ts                           the calls and types
   arrive as the page message.
 • THE DPP SWITCH is on the Settings page (redesign v3, 2026-12-02; it was at
   the top of Control from 2026-10-09, and on ② and ③ before), the same switch
-  with the same rules, on by default (../pipeline/data-pipeline.txt). The RESULTS panel under
+  with the same rules, on by default (../pipeline/data-pipeline.md). The RESULTS panel under
   Progress shows the last flight's verdicts, then its FINDINGS worst first
   (title, severity in a word, the agent's sentence), and
   "Process again". A result from before 2026-10-09 has no findings and may
@@ -539,7 +539,7 @@ depends-on        ../missions/mission-controller.txt
 depends-on        pages-and-windows.txt
                   FlightDeck, Checklist, RetryPanel, HealthTestPanel, Field,
                   ConsolePane and Tabs are Manual's, reused — not copied
-depends-on        ../pipeline/data-pipeline.txt
+depends-on        ../pipeline/data-pipeline.md
                   the DPP switch (Session.processing), POST /session/processing,
                   GET /flights/{id}/result
 depends-on        ../pipeline/gauge.txt

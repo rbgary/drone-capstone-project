@@ -1,7 +1,7 @@
 """The placeholder cleaner: flags nothing, so every reading is usable.
 
 Honest by construction — it claims no fault it did not look for. Replaced by
-the agent's cleaner (robust@1; docs/features/pipeline/clean.txt) with a one-line change in
+the agent's cleaner (robust@1; docs/features/pipeline/clean.md) with a one-line change in
 pipeline/compose.py.
 """
 

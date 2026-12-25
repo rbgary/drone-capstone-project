@@ -16,7 +16,7 @@ write first) — it is queued here.
 WHERE. `dronedeck process --flight <id>`, the same command a developer runs,
 started as a CHILD PROCESS at a lower priority. Never in the agent's own
 process: the pipeline's CPU work beside the 50 Hz flight loop would compete
-for Python's one interpreter lock (features/pipeline/data-pipeline.txt), and a
+for Python's one interpreter lock (features/pipeline/data-pipeline.md), and a
 stage that crashes or hangs must never take the radio with it. The frozen
 desktop agent is the whole CLI with freeze_support() first
 (packaging/sidecar.py), so the same command works there.

@@ -70,7 +70,7 @@ results in its top right corner (the pressure line above the system status
 line, each in its band's colour). The readings are stored on the photo's row,
 so the page reads them from the database.
 
-This is a SECOND pipeline beside the flight's (data-pipeline.txt): its unit of
+This is a SECOND pipeline beside the flight's (data-pipeline.md): its unit of
 work is an uploaded photo, not a recorded flight, and it has no stages to plug
 in. It came from five scripts the pipeline owner wrote
 (imageReticleTest, pressureReader, pressureReaderColor, systemStatusReader,

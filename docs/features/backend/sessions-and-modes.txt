@@ -41,7 +41,7 @@ THE DPP SWITCH (2026-09-29) is part of the session: Snapshot.processing says
 whether the next flight will be processed (on by default in Auto and Manual
 alike since 2026-10-09 — the operator's choice wins, made before the session or
 during it, and lasts until the session ends), the
-recent jobs, and the last flight to land. See ../pipeline/data-pipeline.txt.
+recent jobs, and the last flight to land. See ../pipeline/data-pipeline.md.
 The app has had no switch since 2026-12-05, so every flight is processed.
 
 THE ARROW KEYS' FRAME (2026-09-30) is in the snapshot too: Snapshot.controls
@@ -260,7 +260,7 @@ RELATED
 consumed-by       ../missions/mission-controller.txt
                   run_mission arms the manual system and hands it over, from
                   where the drone is (Mission.from_start)
-consumed-by       ../pipeline/data-pipeline.txt
+consumed-by       ../pipeline/data-pipeline.md
                   the DPP switch: processing_on is read as each flight begins
 
 consumed-by       ../desktop/pages-and-windows.txt

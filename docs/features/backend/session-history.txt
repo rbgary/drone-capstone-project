@@ -83,7 +83,7 @@ INVARIANTS
 
 RELATED
 
-shares-data-with  ../pipeline/data-pipeline.txt
+shares-data-with  ../pipeline/data-pipeline.md
                   meta.json names each session's flights; the pipeline finds a
                   flight's plan by it
 shares-data-with  ../pipeline/session.txt
