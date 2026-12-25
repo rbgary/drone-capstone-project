@@ -271,6 +271,6 @@ consumed-by       telemetry-stream.txt
 
 shares-data-with  ../desktop/setup.txt
                   pauses and resumes standby
-consumed-by       ../pipeline/session.txt
+consumed-by       ../pipeline/session.md
                   End session queues the session's own processing (DPP on)
 

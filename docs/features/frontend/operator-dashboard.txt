@@ -41,7 +41,7 @@ WHERE IT LIVES
   /app/settings      app/app/settings/page.tsx, components/agent-reachability.tsx
   /app/processed     app/app/processed/page.tsx (all anomalies, the sessions)
                      and [id]/page.tsx (one session's processed data) — see
-                     ../pipeline/results.txt; components/ui/hint.tsx (the
+                     ../pipeline/results.md; components/ui/hint.tsx (the
                      anomaly tooltip), raw-readings.tsx (rows tinted)
   /app/notifications app/app/notifications/page.tsx, actions.tsx;
                      components/operator/notifications.tsx (provider, bell);
@@ -204,10 +204,10 @@ INVARIANTS
 
 RELATED
 
-depends-on        ../pipeline/results.txt
+depends-on        ../pipeline/results.md
                   the session and flight pages, the bell and /app/notifications
                   read the pipeline's results, findings and notifications
 
 TEMPERATURE UNIT (2026-12-05): a °C/°F toggle in the header of every page
 with a temperature; the choice is a cookie, so the server draws the page in it.
-See ../pipeline/results.txt, IN THE READER'S UNIT.
+See ../pipeline/results.md, "Choosing °C or °F".

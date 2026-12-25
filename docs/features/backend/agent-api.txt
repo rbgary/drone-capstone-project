@@ -75,11 +75,11 @@ ENDPOINTS
     GET  /gauge/batches/{id}/photos/{pid}/annotated  the read picture (PNG)
     GET  /gauge/owed                landed flights still owing gauge photos
     POST /gauge/owed/{flight}/decline  {reason} — no photos, audited (409 signed out)
-                                    — all in ../pipeline/gauge.txt, 4b
+                                    — all in ../pipeline/gauge.md
     GET  /health/flights/{flight}   the flight's stored fault verdict: {health: row|null}
     POST /health/flights/{flight}/run[?force=true]  run the model now: computed, or
                                     waiting + what for (409 signed out, 503 offline)
-                                    — ../pipeline/health.txt
+                                    — ../pipeline/health.md
 
   REMOVED 2026-11-15 (the drone carries no camera): GET /camera, GET
   /camera/frame, /camera/recording[/frames|/frame/N], POST /camera/capture,
@@ -214,7 +214,7 @@ consumed-by       ../pipeline/data-pipeline.md
                   the processing switch and the result routes
 consumed-by       ../desktop/desktop-app.txt
                   /health probe after a failed command; CORS for the window
-consumed-by       ../pipeline/gauge.txt
+consumed-by       ../pipeline/gauge.md
                   the /gauge/batches routes the Control page uploads through
 
 
@@ -226,5 +226,5 @@ The incident itself read from ~/Library/Application Support/DroneDeck/logs/
 agent.log. Not yet: a real app quit with a hung link on the frozen build.
 LAST VERIFIED  2026-09-25, against rest.py (LocalCORS, /health) and
 tests/test_api.py — TestCors and TestCorsRefusalLog pass.
-consumed-by       ../pipeline/health.txt
+consumed-by       ../pipeline/health.md
                   GET and POST /health/flights/{flight}: read or run the fault verdict

@@ -86,7 +86,7 @@ RELATED
 shares-data-with  ../pipeline/data-pipeline.md
                   meta.json names each session's flights; the pipeline finds a
                   flight's plan by it
-shares-data-with  ../pipeline/session.txt
+shares-data-with  ../pipeline/session.md
                   samples.csv is the session's own pipeline input; meta.json
                   carries the session's processing state
 consumed-by       ../desktop/mission-playback.txt

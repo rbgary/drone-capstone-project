@@ -45,7 +45,7 @@ WHERE THE WORDS ARE MADE — fix at the source, not by filtering the screen
                                playback, review: "<thing> could not be read: a
                                value is missing or not valid" / "its file is
                                damaged"; the parser's message is logged.
-  Agent, gauge photos          pipeline/gauge.txt, OPERATOR TEXT IS PLAIN WORDS.
+  Agent, gauge photos          pipeline/gauge.md, "Things to watch out for".
   Shell                        lib.rs describe_exit: one plain sentence (the
                                port-in-use case keeps its own); exit_detail —
                                code and last error line — to the shell log.
@@ -95,7 +95,7 @@ a_crash_tells_the_operator_in_words_with_no_code_or_class.
 --------------------------------------------------------------------------------
 RELATED
 --------------------------------------------------------------------------------
-shares-data-with  ../features/pipeline/gauge.txt
+shares-data-with  ../features/pipeline/gauge.md
                   the gauge photo half of this rule
 consumed-by       ../features/desktop/pages-and-windows.txt
                   every page shows these words

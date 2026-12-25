@@ -37,7 +37,7 @@ THE EVENTS
   processing_run        a recorded flight processed by hand
   gauge_photos_uploaded a landed flight's gauge photos submitted (batch, count)
   gauge_photos_declined "No photos for this flight", with the operator's reason
-                        (../pipeline/gauge.txt, 4b)
+                        (../pipeline/gauge.md)
   land
   emergency_stop
   guard_abort           with the guard's reason (see flight-safety.txt)

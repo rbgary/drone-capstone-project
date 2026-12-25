@@ -110,10 +110,10 @@ DESIGNED BUT NOT WIRED
                           0027, applied 2026-12-09; supabase/data-model.txt)
 
   Fault verdict on web    the agent computes one verdict per flight from the
-                          sensors, gauges and lights (pipeline/health.txt) and the
+                          sensors, gauges and lights (pipeline/health.md) and the
                           desktop mission report shows it; no website page reads
                           flight_health yet (2026-12-09). The order to add it is in
-                          health.txt, STATUS.
+                          health.md, "Adding it to the website".
 
   Web-queued missions     queued_missions() / claim_mission() exist and are
                           never called; Auto runs from the desktop app only

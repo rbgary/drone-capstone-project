@@ -201,22 +201,22 @@ INVARIANTS
 
 RELATED
 
-shares-data-with  ../pipeline/gauge.txt
+shares-data-with  ../pipeline/gauge.md
                   gauge photos follow the same rule — saved on this laptop
                   first, sent on the gauge worker's pass, retried; not the outbox
-consumed-by       ../pipeline/results.txt
+consumed-by       ../pipeline/results.md
                   Kind.RESULTS: a processed flight's result and findings,
                   uploaded near the end of a pass
 consumed-by       ../desktop/mission-playback.txt
                   Kind.PLAYBACK: a flight's plan as flown and control trace,
                   last in a pass; queued at flight end and, for flights flown
                   before it existed, when the agent starts
-consumed-by       ../pipeline/session.txt
+consumed-by       ../pipeline/session.md
                   Kind.SESSION_RESULTS: a session's own result, after the
                   session's row, last in a pass
 shares-data-with  ../supabase/storage-and-backfill.txt
                   the flight's gzipped CSV in flight-logs and the frames in
                   flight-frames — one storage quota; when it refuses, the
                   files wait here and the rows go on
-consumed-by       ../pipeline/health.txt
+consumed-by       ../pipeline/health.md
                   Syncer.on_result_sent: once a flight's result is up, the fault model may run

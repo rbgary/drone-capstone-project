@@ -45,5 +45,5 @@ survives the conversation. Clear an entry when it is extracted.
 --------------------------------------------------------------------------------
 RELATED
 --------------------------------------------------------------------------------
-shares-data-with  ../features/pipeline/results.txt
+shares-data-with  ../features/pipeline/results.md
                   the readings table, the error table and the marks it shows

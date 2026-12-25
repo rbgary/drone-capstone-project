@@ -249,7 +249,7 @@ desktop/src/lib/agent.ts                           the calls and types
   session.
 • AFTER A MISSION, THE GAUGE PHOTOS ARE REQUIRED (2026-11-29). The
   required-photos dialog covers the app until they are uploaded or declined
-  with a reason (../pipeline/gauge.txt, 4b); under the result, the Gauge
+  with a reason (../pipeline/gauge.md); under the result, the Gauge
   photos panel keeps the recent batches' results.
 • END SESSION IS NOT THE NEXT STEP (owner, 2026-11-29: "confusing, especially
   when a flight runs from start to finish successfully"). It was the big
@@ -417,7 +417,7 @@ desktop/src/lib/agent.ts                           the calls and types
   "Process again". A result from before 2026-10-09 has no findings and may
   still read "no classifier yet" — the panel says so. When a job finishes
   while the app is open with a warning or worse, the OS is notified once
-  (desktop/src/lib/os-notify.ts; ../pipeline/interpret.txt).
+  (desktop/src/lib/os-notify.ts; ../pipeline/interpret.md).
 
 --------------------------------------------------------------------------------
 4. INVARIANTS
@@ -542,7 +542,7 @@ depends-on        pages-and-windows.txt
 depends-on        ../pipeline/data-pipeline.md
                   the DPP switch (Session.processing), POST /session/processing,
                   GET /flights/{id}/result
-depends-on        ../pipeline/gauge.txt
+depends-on        ../pipeline/gauge.md
                   the Gauge photos panel after landing; /gauge/batches;
                   Session.processing.last_flight_id is the flight they follow
 depends-on        desktop-app.txt

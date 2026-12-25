@@ -467,7 +467,7 @@ from Settings or from any °C/°F toggle — they all move together. It decides:
 FINDINGS TOO (pipeline version 5): a finding's sentence is written by the
 agent in the flight's own unit, and since 2026-12-05 also as
 sentence_template, its two temperatures left as {peak} and {delta}
-(../pipeline/interpret.txt). lib/tempUnit.ts findingSentence fills them in the
+(../pipeline/interpret.md). lib/tempUnit.ts findingSentence fills them in the
 window's unit — as DIFFERENCES, × 9/5 or × 5/9, never ± 32 — and a point's
 reasons, which quote the sentence, follow it. An older finding has no
 template: it is shown as written, with "Figures in °C, as recorded." beside
@@ -685,8 +685,7 @@ ground — GAUGE PHOTOS (GaugePhotos.tsx): the recent batches' results.
 
 THE REQUIRED-PHOTOS DIALOG (components/GaugePhotosRequired.tsx, mounted in
 App.tsx) covers every page after a mission or Manual flight lands, until its
-gauge photos are uploaded or declined with a reason (../pipeline/gauge.txt,
-4b). It is the only modal with no way to dismiss it.
+gauge photos are uploaded or declined with a reason (../pipeline/gauge.md). It is the only modal with no way to dismiss it.
 
 END SESSION IS NOT RED (2026-11-29), in the strip or the Actions rail: ending
 is how a good day finishes, not an emergency. Red is the Emergency stop's. (The DPP switch that once
@@ -717,7 +716,7 @@ depends-on        ../backend/manual-control.txt
                   the drone (keyframe.py), from the session's `controls`
 depends-on        ../../design/layout.txt
                   the standing rule: 720–1600 px, both themes, by container
-depends-on        ../pipeline/gauge.txt
+depends-on        ../pipeline/gauge.md
                   Manual's Gauge photos panel, shown on the ground after a landing
 depends-on        ../backend/sessions-and-modes.txt
                   Home's standby row, vitals with no session; the mode a session

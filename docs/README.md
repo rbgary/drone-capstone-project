@@ -67,14 +67,14 @@ Markdown (`.md`); older ones are plain `.txt` and are being rewritten as Markdow
 | [features/pipeline/data-pipeline.md](features/pipeline/data-pipeline.md) | **Start here for the pipeline**: how a recorded flight becomes a verdict for each inspection point, when that runs, the `dronedeck process` commands, and links to the doc for each part |
 | [features/pipeline/stage-rules.md](features/pipeline/stage-rules.md) | The rules every pipeline stage follows, and how to add a stage or a trained model |
 | [features/pipeline/clean.md](features/pipeline/clean.md) | Stage 1: how readings from a misbehaving sensor are found and flagged, never edited, and every limit it uses |
-| [features/pipeline/classify.txt](features/pipeline/classify.txt) | blocks@1: stretches where temperature or pressure departs from what was expected |
-| [features/pipeline/interpret.txt](features/pipeline/interpret.txt) | findings@1: each stretch judged and put into words, a verdict per point |
-| [features/pipeline/session.txt](features/pipeline/session.txt) | The session itself processed — its 1 Hz samples around the flights, judged on the ground (ground@1), Auto and Manual |
-| [features/pipeline/gauge.txt](features/pipeline/gauge.txt) | The gauge pipeline: a batch of photos uploaded on the web → a kPa reading and an annotated dial each, stored in Supabase (`gauge_batches`, `gauge_images`, bucket `gauge-photos`); the agent's worker reads them; the web's contract |
-| [features/pipeline/lights.txt](features/pipeline/lights.txt) | The two indicator lights in every photo: ON, off, unknown or not visible; read in colour, boxed on the picture, kept in `gauge_images.detail.lights` |
-| [features/pipeline/health.txt](features/pipeline/health.txt) | The fault verdict: temperature, pressure, the two gauges and the lights combined into ok / suspect / fault / insufficient data — rules, not a model; `pipeline/health.py`, not yet called by anything |
-| [features/pipeline/calibrate.txt](features/pipeline/calibrate.txt) | `dronedeck calibrate`: the hand-warmer flights measured, thresholds recommended — the lab procedure |
-| [features/pipeline/results.txt](features/pipeline/results.txt) | Results on the web: the Processed data page (`/app/processed`), anomalies highlighted in the readings and on the frames with their meaning, the session and flight pages, notified until read |
+| [features/pipeline/classify.md](features/pipeline/classify.md) | Stage 2: how unusual stretches of temperature or pressure are found in a flight, and the limits used |
+| [features/pipeline/interpret.md](features/pipeline/interpret.md) | Stage 3: how each unusual stretch gets a severity and a sentence, and how each inspection point gets its verdict |
+| [features/pipeline/session.md](features/pipeline/session.md) | How the readings from a whole session are checked while the drone is on the ground, before, between and after flights |
+| [features/pipeline/gauge.md](features/pipeline/gauge.md) | How inspection photos are uploaded after a flight, and how the pressure and system status gauges are read from them |
+| [features/pipeline/lights.md](features/pipeline/lights.md) | How the machine's two indicator lights are read from the same photos: green, red, mixed or not visible |
+| [features/pipeline/health.md](features/pipeline/health.md) | The fault verdict: how the sensor findings, gauges and lights are combined for each flight, the learned model beside it, and the plan for showing it on the website |
+| [features/pipeline/calibrate.md](features/pipeline/calibrate.md) | The `dronedeck calibrate` command, for checking the temperature limits against a real heat source. It has not been used on a real flight |
+| [features/pipeline/results.md](features/pipeline/results.md) | How results reach the website, the pages and highlights that show them, notifications, and the °C/°F choice |
 
 ## Frontend — the web app (`web/`)
 
