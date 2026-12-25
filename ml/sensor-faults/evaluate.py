@@ -1,6 +1,5 @@
 """Score a cleaner on real flights with planted faults — the acceptance numbers
-of docs/handoffs/sprint-1/undone/dpp-clean.txt, and the comparison that let
-robust@1 replace hampel@1 (MEASUREMENTS.txt).
+and the comparison that let robust@1 replace hampel@1 (MEASUREMENTS.txt).
 
 For each flight: plant faults (plant_faults.py), load the result the way the
 pipeline does (LocalFlightSource), clean it as one point, and report

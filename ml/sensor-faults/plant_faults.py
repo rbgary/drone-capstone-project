@@ -1,5 +1,5 @@
 """Plant known sensor faults into a real flight CSV, so the cleaner can be
-scored against a ground truth (docs/handoffs/sprint-1/undone/dpp-clean.txt, step 2).
+scored against a ground truth.
 
 Writes, for each input flight:
   <out>/flights/planted/flight_<id>_planted.csv  the flight with faults planted,
