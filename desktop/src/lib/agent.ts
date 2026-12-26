@@ -82,9 +82,9 @@ export type Session = {
   /** The mission being flown, or the last one flown this session; null when
    *  none has run. From the agent's session snapshot (session.py). */
   mission: MissionProgress | null;
-  /** The DPP switch (dronedeck/processing.py): whether the next flight is
-   *  processed when it lands, whether that is the operator's choice or still
-   *  the mode's default (on in Auto, off in Manual), and recent jobs. */
+  /** The data pipeline (dronedeck/processing.py): whether the next flight is
+   *  processed when it lands (on in either mode; nothing in the app turns it
+   *  off), whether that was chosen or is still the default, and recent jobs. */
   processing: Processing;
   /** Which way the arrow keys move the drone (dronedeck/flight/keyframe.py):
    *  the operator's choice, their marked spot, and — while flying — what the
@@ -851,7 +851,7 @@ export type FlightRecord = {
   ended_at: string | null;
   outcome: string | null;
   abort_reason: string | null;
-  /** The data pipeline for this flight: null when DPP was off as it began,
+  /** The data pipeline for this flight: null when processing was off as it began,
    *  "pending" until it lands, then queued / running / done / failed. */
   processing?: "pending" | ProcessingJob["state"] | null;
   processing_error?: string | null;
