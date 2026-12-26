@@ -608,7 +608,7 @@ def flight_playback(flight_id: str) -> dict:
 # ── the data pipeline's results ──────────────────────────────────────────
 #
 # results/<flight id>/result.json, written by `dronedeck process` — started
-# by the agent when a flight flown with DPP on lands (processing.py), or by
+# by the agent when a flight lands (processing.py), or by
 # hand. Token-gated: a verdict is about someone's equipment.
 
 
@@ -638,7 +638,7 @@ def flight_result(flight_id: str) -> dict:
 
 @app.post("/flights/{flight_id}/process", dependencies=[Command])
 def process_flight(flight_id: str) -> dict:
-    """Process a recorded flight now — one flown with DPP off, or again."""
+    """Process a recorded flight now: for the first time, or again."""
     try:
         return agent.session.process_flight(flight_id)
     except SessionError as e:
@@ -882,7 +882,8 @@ def run_flight_health(flight_id: str, force: bool = False) -> dict:
 
 @app.post("/session/processing", dependencies=[Command])
 def set_processing(request: ProcessingRequest) -> dict:
-    """The DPP switch: process this session's flights when they land."""
+    """Whether to process this session's flights when they land (on by default).
+    The app stopped calling this when its DPP switch was removed (2026-12-05)."""
     return _run(lambda: agent.session.set_processing(request.on))
 
 
