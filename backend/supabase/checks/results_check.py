@@ -10,7 +10,7 @@ user's role in SQL through the database container, since not even
 service_role may update profiles over the API here. Creates its own users and
 rows and deletes them after. Exit code 0 = every check held.
 
-    python backend/supabase/checks/pipeline_check.py
+    python backend/supabase/checks/results_check.py
 """
 import json
 import os
