@@ -4,7 +4,7 @@
 -- read by the pipeline (backend/agent/dronedeck/pipeline/gauge/), and its
 -- pressure reading comes back to the page and stays in the database.
 --
--- The pipeline runs on an agent (sync/gauge_batches.py), not here: it is
+-- The pipeline runs on an agent (gauge_worker.py), not here: it is
 -- OpenCV, which Edge Functions cannot run. The agent polls these tables the
 -- way it polls the mission queue — the browser and the agent never talk to
 -- each other, only to Supabase.
