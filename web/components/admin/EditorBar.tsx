@@ -9,8 +9,8 @@ import { Button } from "./ui";
  * and Save — pinned to the top so it is reachable without scrolling back.
  *
  * PARITY: web/components/admin/PageEditor.tsx — extracted from it, as the only
- * editor with a sticky header. The other five (ProjectEditor, AlbumEditor,
- * TeamManager, ProjectsManager, AlbumsManager) scrolled their Save button off
+ * editor with a sticky header. The others (ProjectEditor, TeamManager, and
+ * ProjectsManager) scrolled their Save button off
  * the screen, so a long page had to be scrolled to the top to save it.
  *
  * `max-lg:top-[3.8rem]` clears the operator shell's mobile bar (one row since
