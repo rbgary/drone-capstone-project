@@ -74,7 +74,7 @@ The app no longer uses `/session/processing`, because every flight is processed.
 | 401 | The token is missing or wrong |
 | 404 | It doesn't exist |
 | 409 | Not possible right now, such as flying before the checks |
-| 400 or 422 | A plan, photo or value is wrong |
+| 400, 413 or 422 | A plan, photo or value is wrong. 413 means a photo is over 25 MB |
 | 503 | Supabase is needed and can't be reached |
 
 Refusals are written for the operator, and the app shows them as they are.

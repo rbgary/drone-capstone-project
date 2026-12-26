@@ -40,8 +40,8 @@ A copy of `samples.csv` is uploaded for the web dashboard. The file stays on the
 
 ## Why it's built this way
 
-**The history is separate from the upload queue.** The queue deletes a record once it
-has been uploaded. The operator's own history shouldn't disappear because an upload
+**The history is separate from the upload queue.** The queue only tracks what still has
+to reach Supabase. The operator's own history shouldn't depend on whether an upload
 worked.
 
 **It is also separate from the flight recordings.** Those hold 10 readings a second, but

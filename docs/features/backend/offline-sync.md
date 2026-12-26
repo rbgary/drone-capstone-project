@@ -28,8 +28,9 @@ stand-ins only, because it has never happened for real.
 ### The outbox
 
 Records that are waiting to be uploaded sit in the **outbox**, a folder in the agent's
-data folder with one small file per record. A record is removed only after Supabase has
-it.
+data folder with one small file per record. Once Supabase has a record, an audit entry is
+removed. Every other record stays in the folder, marked as sent, because later uploads
+look things up in it.
 
 The agent uploads when someone signs in, when a flight or session ends, and every
 minute. The app shows what is still waiting, and says that everything is uploaded only
