@@ -2,15 +2,17 @@
  * Mission plans built from zones — shared by the planner UI and the server
  * action that queues them. Pure: no I/O, so both sides run the same checks.
  *
- * The plan is the agent's own format, `Mission.to_dict()` in
- * `backend/agent/dronedeck/flight/missions.py`. The agent re-validates every
- * plan against its geofence and occupancy map before arming; these checks exist
- * so an operator hears "altitude too high" while planning instead of reading
- * "failed" on a mission minutes later. They are never the safety gate.
+ * The planner was taken off the website on 2026-12-05
+ * (docs/features/frontend/mission-planner.md); only Settings still uses this
+ * file, for the limits below. The plan is an OLD format that the agent can no
+ * longer read: missions now have a room and inspection points
+ * (backend/agent/dronedeck/mission/plan/mission.py).
  *
- * Coordinates: x and y are **absolute Lighthouse metres** — `Flight.goto` sends
- * `go_to(wp.x, wp.y, ground_z + wp.z)`. Only z is relative to the ground
- * captured at takeoff. So a zone's centre, stored in Lighthouse metres, is a
+ * These checks were for an operator to hear "altitude too high" while planning.
+ * They are never the safety gate: an agent must check a plan again before flying.
+ *
+ * Coordinates: x and y are **absolute Lighthouse metres**. Only z is relative
+ * to the ground captured at takeoff. So a zone's centre, stored in Lighthouse metres, is a
  * waypoint as-is.
  */
 
@@ -27,8 +29,8 @@ export const NAME_MAX = 80;
 /**
  * ASSUMPTION: 0.5 m/s cruise.
  *
- * The agent flies every leg in one `leg_duration_s` and defines no speed limit.
- * Left at its 3 s default, a 4 m leg across the greenhouse is 1.3 m/s indoors.
+ * This old format flies every leg in one `leg_duration_s` and has no speed limit.
+ * Left at a 3 s default, a 4 m leg across the room is 1.3 m/s indoors.
  * The duration is sized from the longest leg at this speed instead.
  */
 const CRUISE_M_S = 0.5;
