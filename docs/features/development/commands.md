@@ -82,6 +82,10 @@ first.
 | `desktop` | `pnpm build` and `pnpm test` |
 | `desktop/src-tauri` | `cargo test` |
 
+`cargo test` may not run in a Claude Code cloud session, because the `gdk-3.0` system
+library was missing when last tried (2026-09-29). Run it on a computer set up with
+`node scripts/setup.mjs --dev`.
+
 To run only some of the agent's tests:
 
 | Command | What it runs |

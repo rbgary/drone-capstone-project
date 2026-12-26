@@ -109,7 +109,6 @@ Committed so a Claude Code cloud session starts where a local one stopped.
 | Doc | What it covers |
 |---|---|
 | [PROJECT_PROFILE.md](PROJECT_PROFILE.md) | A short reference: the parts of the repository, the conventions, and how a change reaches users |
-| [GRAPH_STATE.txt](GRAPH_STATE.txt) | Which docs can be trusted right now — `python3 docs/graph_check.py` regenerates the findings (`.txt` docs only) |
 | [design/PREFERENCES.md](design/PREFERENCES.md) | What the owner has asked for more than once, and the standing rules |
 | [design/components.md](design/components.md) | The website's shared parts to use before writing a new one, and the rules for highlight colours |
 | [design/layout.md](design/layout.md) | **Standing rule**: every page fits every screen size, in light and dark mode. The widths to check, and how |

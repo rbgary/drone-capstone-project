@@ -46,11 +46,9 @@ flight safety, belong in `CLAUDE.md`, which the skill follows.
 
 - **Plans and the flight log stay as `.txt` files.** They are records of past work, so
   they aren't rewritten.
-- **The docs checker only reads `.txt` files.** `docs/graph_check.py` looks for
-  broken links and out-of-date docs, but it skips Markdown docs, including
-  this one. When a `.txt` doc links to a Markdown one, it wrongly reports the
-  link as `ONE-WAY`; ignore that. The skill checks dates itself, so the checker
-  can be removed once every doc has been rewritten.
+- **Nothing checks the links between docs automatically.** The skill checks
+  whether a doc is out of date, but not whether its links work. When you rename
+  or move a doc, search the project for its old name.
 - **Older plans mention commands that no longer exist.** They are records of
   past work. Use `/feature` instead.
 - **You may have a leftover folder.** The old setup copied its scripts to
