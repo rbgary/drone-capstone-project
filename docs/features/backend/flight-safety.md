@@ -75,8 +75,8 @@ lands the drone or stops the motors.
 | Position lost | no position, moving faster than 2.0 m/s, more than 0.30 m below the floor or 0.50 m above the height limit, or an error over 50 cm | Stop |
 | No base station received | 0.5 s, or up to 3.0 s while the drone's own error estimate stays under 20 cm | Land |
 | Battery low | the firmware says so (`pm.state` 3 or 4), or under 3.10 V for 1 s | Land, and end the session |
-| Outside the fence | the room's boundary for a mission, otherwise a square 2.0 m each way from takeoff | Land |
-| Drifting (hover test only) | over 0.30 m from the target, or 0.25 m from the height, for 1 s | Land |
+| Outside the fence | the room's boundary for a mission, otherwise a square 2.0 m each way from the room's origin | Land |
+| Drifting (hover test only) | over 0.30 m from where it took off at once, or over 0.25 m from the target height for 1 s | Land |
 | Motors not spinning | the drone is locked, or all four motors still read 0 after 1.5 s | End the flight |
 
 In an unassisted flight only the missing readings, tumble, tilt, thrust, battery and
@@ -217,10 +217,10 @@ answer stands upright, the agent refuses and the two-record method is needed.
 - **Lighthouse height 0 isn't the floor.** The floor has measured anywhere from 0.85 to
   1.40 m in the same room. The floor is recorded at takeoff, and heights are measured
   from it.
-- **Losing the radio completely drops the drone.** The firmware notices after about 1
-  second and cuts the motors after about 2. Nothing in the agent can change that. If
-  only the readings are lost, the landing command still arrives, and the drone finishes
-  the landing on its own.
+- **Losing the radio completely drops the drone.** The firmware levels the drone
+  after half a second and cuts the motors after about 2. Nothing in the agent can change
+  that. If only the readings are lost, the landing command still arrives, and the drone
+  finishes the landing on its own.
 - **Read `supervisor.info` before starting the motors.** After a tumble the drone holds
   every motor at zero. One flight "flew" for 19 seconds without a single motor turning.
 - **Call `send_notify_setpoint_stop()` before using the high-level commander.**
