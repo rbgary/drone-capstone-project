@@ -11,9 +11,8 @@ each circled in the colour of its verdict with its needle drawn (the dials print
 their own names), and in the top
 right corner a panel with both results — the pressure's kPa and verdict, and
 the system status's value and verdict — each line in that verdict's colour.
-When the two indicator lights are in the photo they are boxed (green lit, red
-dark, grey when only the bottom edge shows) and a third line says which is on; when
-they are not, it says so.
+When the indicator lights are in the photo each is boxed in the colour it glows
+(green or red) and a third line says what they show; when they are not, it says so.
 (From pressureReaderColor.annotate and systemStatusReaderColor.annotate, which
 each drew their own picture.)
 """

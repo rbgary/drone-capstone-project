@@ -18,8 +18,8 @@
 
 A second, separate pipeline from the flight's (pipeline/runner.py): its unit of
 work is an uploaded photo, not a recorded flight, and it has no stages to plug
-in. Like the flight pipeline it imports nothing from flight, session, api,
-sync or camera (tests/pipeline/test_gauge.py holds that line).
+in. Like the flight pipeline it imports nothing from flight, session, api or
+sync (tests/pipeline/test_gauge.py holds that line).
 The Supabase side — claiming a batch, downloading, uploading the result — is
 gauge_worker.py.
 """

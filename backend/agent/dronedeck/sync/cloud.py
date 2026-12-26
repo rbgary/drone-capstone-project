@@ -122,7 +122,7 @@ def operator_words(e: BaseException) -> str:
 
     _why() above is for the LOG: "APIError 42501" is what found five days of
     401s (2026-11-29), and every caller still logs it. The screen gets one of
-    five reasons instead (redesign v3) — never a class name or a code:
+    five reasons instead (redesign v3) — never a class name or a code.
     """
     # The whole chain first, then the verdict: a sign-in renewal that failed
     # because the Wi-Fi dropped is a network problem, not an expired sign-in.
@@ -147,11 +147,11 @@ class CloudRefused(CloudError):
 
 
 class StorageError(CloudError):
-    """A file upload (a frame, an index, a flight log) failed — storage, not
-    the database. The syncer skips the rest of that pass's file uploads and
-    lets the database rows through: a full bucket used to stall every row
-    behind it (found 2026-11-08). `full` is True when it looked like the
-    project's storage quota rather than the network."""
+    """A flight log's file upload failed — storage, not the database. The
+    syncer skips the rest of that pass's file uploads and lets the database
+    rows through: a full bucket used to stall every row behind it (found
+    2026-11-08). `full` is True when it looked like the project's storage
+    quota rather than the network."""
 
     def __init__(self, message: str, *, full: bool = False) -> None:
         super().__init__(message)
@@ -595,7 +595,7 @@ class SupabaseCloud:
     # ── the flight log file ──────────────────────────────────────────────
 
     def upload_flight_csv(self, object_path: str, csv_path: Path) -> None:
-        """Upload the flight's CSV, compressed. ~150 KB for a full-battery flight."""
+        """Upload the flight's CSV, compressed. ~250 KB for a full-battery flight."""
         try:
             payload = gzip.compress(csv_path.read_bytes())
             self._signed_in_client().storage.from_(TELEMETRY_BUCKET).upload(
@@ -682,8 +682,9 @@ class SupabaseCloud:
     def request_backfill(self, flight_id: str, object_path: str) -> None:
         """Ask the server to fill any missing rows from the uploaded file.
 
-        Best-effort and deliberately not awaited: once the file is up, the
-        server can finish the import even if this laptop closes immediately.
+        Best-effort: a failure is only logged, because the laptop finishes the
+        upload itself. The function's code is not in this repository
+        (docs/features/supabase/storage-and-backfill.md).
         """
         try:
             self._signed_in_client().functions.invoke(
@@ -787,6 +788,7 @@ class SupabaseCloud:
         return out
 
     # ── missions queued on the web ───────────────────────────────────────
+    # Nothing calls these three yet (docs/features/frontend/mission-planner.md).
 
     def queued_missions(self) -> list[dict[str, Any]]:
         try:
@@ -819,7 +821,7 @@ class SupabaseCloud:
         except Exception as e:
             raise CloudError(f"could not update the mission: {_why(e)}") from e
 
-    # ── pressure-gauge photo batches (migration 20261123000022) ──────────
+    # ── gauge photo batches (migration 20261123000022) ───────────────────
 
     _GAUGE_HINT = " — apply migration 20261123000022_gauge_batches.sql"
 
@@ -838,7 +840,7 @@ class SupabaseCloud:
             raise self._gauge_error("requeue stale gauge photos", e) from e
 
     def gauge_pending(self, limit: int) -> list[dict[str, Any]]:
-        """The oldest photos waiting to be read, of batches the web has released."""
+        """The oldest photos waiting to be read, of batches that have been released."""
         try:
             response = (
                 self._table("gauge_images")

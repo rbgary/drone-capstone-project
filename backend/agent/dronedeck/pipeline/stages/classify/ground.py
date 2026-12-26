@@ -1,4 +1,4 @@
-"""The ground classifier — stage 3 for a SESSION: the stretches of a session
+"""The ground classifier — stage 2 for a SESSION: the stretches of a session
 when the drone sat on the ground (before, between and after its flights), at
 one reading a second.
 

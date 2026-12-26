@@ -7,7 +7,7 @@
     clean → classify → interpret      once, over the whole flight
     then:                             one FlightResult, saved by the sink
 
-The whole flight goes through each stage once (contract v2): a block of
+The whole flight goes through each stage once (since contract v2): a block of
 unusual readings can start in transit and end at a point, and only a stage
 that sees the whole flight can find it. The inspection points are a view —
 interpret gives each one its verdict, and the summary counts each one's

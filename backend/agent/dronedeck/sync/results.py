@@ -15,8 +15,8 @@ NO IMAGE COLUMNS. Results carry no frames since pipeline "4" (contract v3,
 no camera). pipeline_findings still has evidence_frames, image_support and
 image_note, retired: migration 20261118000020 made image_support optional, so
 a finding is sent without any of them — the database fills in its defaults —
-and an older result that had them does not carry them up. The columns are
-dropped by a later migration.
+and an older result that had them does not carry them up. No migration has
+dropped the columns.
 
 Re-processing a flight re-queues it: the result row is replaced (upsert on
 flight_id), every finding upserted on its id (a stretch keeps its id), and the

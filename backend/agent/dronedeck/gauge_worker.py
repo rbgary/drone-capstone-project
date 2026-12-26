@@ -6,18 +6,19 @@
 # (Claude Opus 5.5, Anthropic, 2026). Each pass first sends the photo batches uploaded on
 # Control (before_pass), and a lost connection while recording a failed photo releases it.
 
-"""Reads the pressure-gauge photos users upload on the web.
+"""Reads the inspection photos operators upload: both gauges and the two lights.
 
 THE FLOW (docs/features/pipeline/gauge.md)
 
-    browser ─ uploads photos, queues the batch ─▶ Supabase
+    desktop app ─ uploads through the agent (gauge_uploads.py) ─▶ Supabase
     this worker ─ polls ─▶ claims a photo ─▶ downloads it ─▶ reads it ─▶ uploads the
                                   annotated picture and writes the reading ─▶ Supabase
-    browser ─ watches the batch fill in (realtime) ─▶ shows each photo and its kPa
+    desktop app ─ asks the agent for the batch ─▶ shows each photo and its readings
 
-It runs inside the agent, signed in as the operator, exactly like the syncer:
-the browser and the agent never talk to each other, only to Supabase. A photo
-is read by the data pipeline (pipeline/gauge/photo.py) in a CHILD PROCESS —
+It runs inside the agent, signed in as the operator, exactly like the syncer. It
+reads every released batch in Supabase, wherever it was uploaded from: a website
+page could upload one without talking to the agent (none does yet). A photo is
+read by the gauge pipeline (pipeline/gauge/photo.py) in a CHILD PROCESS —
 `dronedeck gauge FILE --json` — at a lower priority, one at a time, for the
 same reasons the flight pipeline is (processing.py): OpenCV beside the 50 Hz
 flight loop competes for the interpreter lock, and a photo that crashes or
@@ -175,7 +176,7 @@ class GaugeWorker:
             self._thread = None
 
     def trigger(self) -> None:
-        """Look for work now — at sign-in, and when Control releases a batch."""
+        """Look for work now, not at the next poll: a batch was just released."""
         self._wake.set()
 
     def _run(self) -> None:

@@ -14,7 +14,7 @@ THREE STAGES, THE SENSORS ONLY (v3, 2026-11-15). clean → classify →
 interpret. The drone carries no camera (docs/features/architecture.md,
 "Why the drone has no camera"), so v2's frames, its enhance stage (clahe@1), the scene measure
 (scene@1) and every image field of a finding are gone. Photos taken by hand
-are classified on their own, outside this pipeline. A flight is processed once
+are read on their own, outside this pipeline (gauge/). A flight is processed once
 its data has arrived — there is no live run while it flies.
 
 THE UNIT OF WORK IS THE FLIGHT (v2, 2026-10-09). Clean and classify run once

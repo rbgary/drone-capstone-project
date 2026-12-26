@@ -1,4 +1,6 @@
-"""Set up a drone's software: the desktop's Set up page, step 2.
+"""Check and install a drone's software: `dronedeck setup`, and the Check button on
+the desktop's Set up page (step 2). Installing is only ever done from the terminal:
+the app has no install button or address (docs/features/desktop/setup.md).
 
 A new Crazyflie 2.1 runs stock firmware. Two pieces ship inside the agent
 (firmware_bundle/, with a checksummed manifest):
@@ -38,8 +40,9 @@ may still be stored on a drone; nothing reads them.)
 ORDER: main first (it reboots the drone), lighthouse straight after (main
 names the image it requires).
 
-The agent is the radio's only owner: standby is paused while this runs and
-resumed after. Refused during a session.
+The agent is the radio's only owner: its standby link is paused while a check
+runs and resumed after, and a check is refused during a session (api/rest.py). The
+command refuses to run while DroneDeck is open (setup_cli.py).
 """
 
 from __future__ import annotations
@@ -85,7 +88,8 @@ class SetupState:
     phase: str = "idle"
     message: str | None = None
     facts: dict[str, Any] | None = None
-    #: part -> "installed" | "needed" | "installing" | "done"
+    #: part -> "installed" | "needed" | "absent" (that deck is not fitted) |
+    #: "installing" | "done"
     parts: dict[str, str] = field(default_factory=dict)
     current: str | None = None
     progress: float = 0.0
@@ -229,8 +233,9 @@ def flash_part(part: str, path: Path, on_progress: Callable[[float], None]) -> b
 
 
 class DroneSetup:
-    """The Set up page's engine. Every step runs on one worker thread and every
-    change is published, so the page shows exactly where it is."""
+    """The engine behind the Set up page's check and `dronedeck setup`. Every step
+    runs on one worker thread and every change is published, so the page or the
+    terminal shows exactly where it is."""
 
     def __init__(
         self,

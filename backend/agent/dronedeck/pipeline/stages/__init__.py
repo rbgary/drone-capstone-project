@@ -1,2 +1,3 @@
-"""The four stages. Each folder holds a stub and, once its owner lands, the
-real implementation beside it; compose.py chooses which one runs."""
+"""The three stages: clean, classify, interpret. compose.py chooses which
+implementation of each one runs. The stubs in clean/ and classify/, and
+interpret/labels.py, are earlier or simpler ones that no longer run."""

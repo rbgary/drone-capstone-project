@@ -49,7 +49,8 @@ from dronedeck.pipeline.gauge.status import StatusReading
 
 Bgr = NDArray[Any]
 
-#: File types the web may upload (the bucket's allow-list says the same).
+#: File types `dronedeck gauge` and `dronedeck health` pick out of a folder. An upload
+#: may also be .heif (gauge_uploads.CONTENT_TYPES); the reader opens any image it can decode.
 EXTENSIONS = (".png", ".jpg", ".jpeg", ".heic")
 #: A greyscale image no longer than this is a frame from the camera the drone
 #: carried until 2026-11-15, not a photo that happens to be black and white.

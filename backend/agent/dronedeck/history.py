@@ -11,15 +11,16 @@ Every session leaves a folder the desktop app can read back, online or not:
                                         for the WHOLE session — not only while
                                         a flight is recording
 
-The outbox is the wrong place for this: it deletes records once Supabase has
-them, and the operator's own history should not disappear because the upload
+The outbox is the wrong place for this: it only tracks what still has to reach
+Supabase, and the operator's own history should not depend on whether an upload
 succeeded. The flight CSVs are the wrong place too: they cover flights only, and
 a session's checks, idling and aborted takeoffs happen outside them.
 
-**Auto and Manual are kept apart.** The mode can change between flights inside
-one session, so it is recorded on every sample, not just on the session: a
-filter on "Manual" then shows manual readings only, even from a session that
-started in Auto. `modes` lists every mode a session used.
+**Auto and Manual are kept apart.** A session keeps the mode it started in, but
+until 2026-10-01 the mode could change between flights. So it is recorded on
+every sample, not just on the session: a filter on "Manual" then shows manual
+readings only, even from an older session that started in Auto. `modes` lists
+every mode a session used.
 
 One sample a second keeps a long session small (about 1 MB an hour) while still
 answering "what did the battery do between 14:02 and 14:09". The flight CSVs

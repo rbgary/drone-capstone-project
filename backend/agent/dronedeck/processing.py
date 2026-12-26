@@ -25,10 +25,14 @@ AFTER THE DATA HAS ARRIVED, NEVER IN FLIGHT (2026-11-15). A flight is queued
 once it has landed and its CSV is closed; nothing is judged while the drone is
 in the air (story 4.9's live verdicts were removed with the camera).
 
-WHAT COMES OUT. results/<flight id>/result.json, written by the pipeline. This
-module only tracks each job — queued, running, done, failed with a reason — and
-reports every change to its listener (the session: the app, and the flight's
-line in the session history). Nothing here reads or judges a verdict.
+A SESSION TOO. When a session ends, its own readings around the flights are
+queued here in the same way (`dronedeck process --session <id>`).
+
+WHAT COMES OUT. results/<flight id>/result.json, or results/sessions/<session
+id>/result.json, written by the pipeline. This module only tracks each job —
+queued, running, done, failed with a reason — and reports every change to its
+listener (the session: the app, and the flight's line in the session history).
+Nothing here reads or judges a verdict.
 """
 
 from __future__ import annotations
@@ -50,8 +54,8 @@ log = logging.getLogger(__name__)
 
 #: A flight's id goes into a path (results/<id>/) and onto a command line.
 FLIGHT_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
-#: Longest a single flight may take. The stubs finish in well under a second;
-#: the real stages will be slower, but a job still running after this is stuck.
+#: Longest a single job may take. Far longer than any flight or session needs: a
+#: job still running after this is stuck.
 TIMEOUT_S = 15 * 60
 #: How many recent jobs the app is shown.
 KEEP_JOBS = 20
@@ -184,8 +188,9 @@ class ProcessingQueue:
 
     def close(self) -> None:
         """Stop taking work, end the flight being processed, and start nothing
-        that is still waiting. Called when the agent shuts down; a flight not
-        finished is simply processed again the next time someone asks.
+        that is still waiting. Called when the agent shuts down; whatever was
+        not finished is queued again when it next starts
+        (Session.resume_processing).
 
         NOTHING WAITING STARTS AFTER THIS (2026-11-16). A job started now
         would outlive the agent — its child process is not the agent's to

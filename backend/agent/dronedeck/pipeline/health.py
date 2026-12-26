@@ -26,9 +26,9 @@ or missing. The verdict is then, in this order:
 A pure function: no Supabase, no radio, no flight code. It takes what the two
 pipelines already produced, so it adds no threshold of its own for a reading —
 the gauges' bands (dial.py, status.py) and the findings' severities
-(interpret/findings.py) are the stages' measured ones. The only numbers here
-are in how they combine, and they are PROVISIONAL: tried on test flights with
-a fault created on the test machine, but their accuracy has not been measured
+(interpret/findings.py) are their own. The only numbers here are in how they
+combine, and they are PROVISIONAL: tried on test flights with a fault created on
+the test machine, but their accuracy has not been measured
 (docs/features/pipeline/health.md, "Status").
 """
 

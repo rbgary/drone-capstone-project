@@ -5,13 +5,14 @@
 """Getting local records to Supabase, eventually and exactly once.
 
 The laptop is the one that must push: no server can reach into it, the same
-constraint as the radio. So this runs whenever it can — during a flight, when a
-flight ends, at sign-in, and every minute while anything is unsent — and the
-desktop app stays in the tray until it reports nothing pending.
+constraint as the radio. So this runs whenever it can: at sign-in, when a flight
+or a session ends, when a result is ready, and every minute, during a flight too.
+The desktop app shows what is still waiting.
 
-Order matters, because records reference each other: drones, then sessions,
-then flights, then each flight's telemetry and log file. Audit events have no
-foreign keys precisely so they can go first and never wait for anything.
+Order matters, because records reference each other: drones, then sessions, then
+flights (each one's telemetry, then its log file), then session samples, results
+and playback. Audit events have no foreign keys precisely so they can go first
+and never wait for anything.
 
 Nothing is ever sent twice into a duplicate: ids are generated on the laptop,
 records upsert on their id, and telemetry upserts on ``(flight_id, index)``

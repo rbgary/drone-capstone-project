@@ -1,7 +1,7 @@
-"""The classifier — stage 3, story 4.6: find the BLOCKS of a flight where the
+"""The classifier — stage 2, story 4.6: find the BLOCKS of a flight where the
 temperature or the pressure departs from what was expected, and say so in
-numbers. The telemetry is the evidence. (Photos are classified on their own,
-outside the pipeline — story 4.4.)
+numbers. The telemetry is the evidence. (Photos are read on their own, outside
+these stages: pipeline/gauge.)
 
 WHAT "EXPECTED" MEANS, AND WHY (ml/anomaly-eval/MEASUREMENTS.txt)
 

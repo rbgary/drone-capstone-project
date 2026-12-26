@@ -1,14 +1,18 @@
-"""Write drone firmware to the Crazyflie's STM32, over the radio.
+"""Write firmware to the drone over the radio: its STM32, or its Lighthouse deck.
+
+`dronedeck setup` (drone_setup.py) calls both functions below. Run by hand, this
+writes only the STM32, for trying a build that is not in the bundle yet:
 
     python -m dronedeck.flash_firmware firmware/drone-wifi/build/cf2.bin
 
 WHAT IS FLASHED. Stock Crazyflie firmware, the same release the drone already
-runs, plus the drone_wifi app (firmware/drone-wifi) that lets the laptop tell
-the AI deck which Wi-Fi network to join. Build it with firmware/drone-wifi/build.sh.
+runs, plus the drone_wifi app (firmware/drone-wifi). The app was written to pass
+Wi-Fi details to the AI deck; it is kept for its version marker, cwsetup.fw
+(docs/features/desktop/drone-wifi.md). Build it with firmware/drone-wifi/build.sh.
 
-ONLY THE STM32 IS WRITTEN. The nRF51 (radio chip) and both AI-deck chips are
-left alone: the target list names `cf2 / stm32` and nothing else, so a .bin
-cannot land anywhere it was not meant for.
+flash() WRITES ONLY THE STM32. The nRF51 (radio chip) and every deck are left
+alone: the target list names `cf2 / stm32` and nothing else, so a .bin cannot
+land anywhere it was not meant for. flash_lighthouse_deck() writes only that deck.
 
 RECOVERY. The bootloader lives in its own protected flash and is never
 written. If a flash is interrupted, hold the power button for ~3 s until the
@@ -31,7 +35,7 @@ TARGET = "stm32"
 
 def flash(path: Path, uri: str = "radio://0/80/2M",
           on_progress: Callable[[float], None] | None = None) -> int:
-    """0 on success. `on_progress` gets 0..1 as it writes (the Set up page)."""
+    """0 on success. `on_progress` gets 0..1 as it writes (drone_setup.py)."""
     import cflib.crtp
     from cflib.bootloader import Bootloader, Target
 

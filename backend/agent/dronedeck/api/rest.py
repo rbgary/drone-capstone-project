@@ -225,9 +225,9 @@ class Agent:
         #: Gauge photos uploaded on Control: saved here first, then sent to
         #: Supabase at the start of each gauge worker pass (gauge_uploads.py).
         self.gauge_uploads = GaugeUploads(data_dir() / "gauge")
-        #: Reads the pressure-gauge photos uploaded on the web or on Control
-        #: (gauge_worker.py). Started in the lifespan, with the syncer; idle
-        #: while no one is signed in.
+        #: Reads the photos of every released batch in Supabase: today, the ones
+        #: uploaded in the desktop app (gauge_worker.py). Started in the lifespan,
+        #: with the syncer; idle while no one is signed in.
         self.gauge = GaugeWorker(
             lambda: self.cloud if self.cloud.operator is not None else None,
             before_pass=lambda: self.gauge_uploads.push(
@@ -239,7 +239,8 @@ class Agent:
             publish=self.hub.publish,
         )
         self.session.on_flight_landed = self.flight_landed
-        #: The Set up page: installs the drone's software.
+        #: The Set up page's Check: reads what software the drone has. The agent
+        #: never installs it (see NO INSTALL ROUTE below).
         self.setup = DroneSetup(
             pause_radio=self._hold_radio, resume_radio=self._release_radio,
             publish=lambda state: self.hub.publish("setup", state),
@@ -257,7 +258,7 @@ class Agent:
                                   landed_at=str(flight.get("landed_at")))
 
     def _hold_radio(self) -> None:
-        """Set up flashes over the radio: standby lets go of it first."""
+        """Set up's check opens a link of its own: standby lets go of the radio first."""
         with contextlib.suppress(SessionError):
             self.session.disconnect_drone()
 
@@ -445,8 +446,9 @@ def _run(action) -> dict:
 
 @app.get("/health")
 def health() -> dict:
-    """Liveness. No radio, no token: the setup page polls this to decide
-    whether to show Download or Start."""
+    """Liveness. No radio, no token: the website asks it whether the agent is
+    running on this computer, the desktop app asks it why a command got no
+    answer, and `dronedeck setup` asks it whether DroneDeck is open."""
     return {"ok": True, "service": "dronedeck-agent", "version": "0.2.0"}
 
 
@@ -1308,7 +1310,7 @@ def drone_disconnect() -> dict:
 
 @app.get("/setup", dependencies=[Command])
 def setup_state() -> dict:
-    """Where Set up is: what the drone has, what is installing, how far."""
+    """Where Set up's check is, and what software the drone has."""
     return agent.setup.state()
 
 
@@ -1414,10 +1416,10 @@ async def live(websocket: WebSocket) -> None:
 
 
 class QuietHealthFilter(logging.Filter):
-    """Log the first few /health polls, then stop.
+    """Log the first few /health requests, then stop.
 
-    The app polls /health every 2 s; without this the agent log is nothing but
-    those lines, and the flight messages that matter scroll away.
+    Anything may ask /health, as often as it likes; the app once polled it every
+    2 s, and the flight messages that matter scrolled away behind those lines.
     """
 
     def __init__(self, keep: int = 10) -> None:
