@@ -20,8 +20,8 @@ steady, and no tuning will. See
 
 | Flights | Setting | Change |
 |---|---|---|
-| All | `stabilizer.controller` | Set to 1 (PID), and restarted |
-| All | `posCtlPid.thrustBase` | Set to 48,500 |
+| Manual flights and missions | `stabilizer.controller` | Set to 1 (PID), and restarted |
+| Manual flights and missions | `posCtlPid.thrustBase` | Set to 48,500 |
 | Without base stations | `velCtlPid.vzKp` | 40% of the drone's own value |
 | Without base stations | `velCtlPid.vzKi` | 30% |
 | Without base stations | `posCtlPid.zKp` | 75% |
@@ -29,7 +29,8 @@ steady, and no tuning will. See
 
 The percentages are taken from whatever the drone reports, so newer firmware never gets
 a number that was meant for an older one. After the flight the original values are
-written back, **except the controller, which stays on PID**. All of this is in the
+written back, **except the controller, which stays on PID**. The hover test uses none of
+these settings. All of this is in the
 drone's temporary memory, so switching it off also restores the defaults.
 
 ### Restarting the controller
@@ -66,11 +67,13 @@ first eight characters of the flight's id. Each row holds:
 
 ## Why it's built this way
 
-**The controller is always set to PID.** The lab drone was once found running Mellinger,
-a controller that needs an excellent position and ignores every gain listed here. All
-the tuning before that had changed nothing. At first the agent put the old controller
-back after each flight, which meant that every flight handed the drone back to
-Mellinger. Nobody had chosen it, so there's nothing to restore.
+**Manual flights and missions always use PID.** The lab drone was once found running
+Mellinger, a controller that needs an excellent position and ignores every gain listed
+here. All the tuning before that had changed nothing. The agent selects Mellinger itself
+each time it connects (`_configure` in `flight/core.py`), because it followed a target
+height better in early tests. At first the agent also put the old controller back after
+each flight, which meant that every flight handed the drone back to Mellinger. Now PID
+stays on until the next connection.
 
 **The base thrust is 48,500.** The firmware assumes that a drone hovers at 36,000. Ours
 averaged about 49,000, and the controller overshot while it searched for the difference.
@@ -101,6 +104,10 @@ stations, or a Flow deck v2, which measures height with a laser.
 
 ## Things to watch out for
 
+- **The hover test normally flies on Mellinger, not PID.** Connecting selects Mellinger,
+  and the hover test doesn't change it. If a manual flight or a mission has already flown
+  on the same connection, the hover test uses PID instead. Keep this in mind when
+  comparing a hover test with other flights.
 - **Setting the controller to the type it already has does nothing.** It has to change
   to another type and back.
 - **Always confirm the controller after restarting it.** The other type used is
