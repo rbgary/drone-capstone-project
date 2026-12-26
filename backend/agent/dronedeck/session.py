@@ -171,7 +171,7 @@ class State(StrEnum):
     CHECKS_FAILED = "checks_failed"
     AWAITING_CONFIRMATION = "awaiting_confirmation"
     READY = "ready"                             # confirmed; may fly
-    BUSY = "busy"                               # prop test, program or manual
+    BUSY = "busy"                               # battery & motor test, or any flight
     ENDING = "ending"
 
 
@@ -617,10 +617,11 @@ class Session:
         return job.to_dict()
 
     def resume_processing(self) -> list[str]:
-        """Process again every flight whose processing the last run of the
-        app left unfinished (history.interrupted_flights) — in the background,
-        one at a time, at low priority, like any flight that lands. Called once
-        as the agent starts. Returns the flights queued."""
+        """Process again every flight and session whose processing the last run
+        of the app left unfinished (history.interrupted_flights and
+        interrupted_sessions) — in the background, one at a time, at low
+        priority, like any flight that lands. Called once as the agent starts.
+        Returns the ids queued."""
         try:
             flights = interrupted_flights()
             sessions = interrupted_sessions()
@@ -1046,9 +1047,10 @@ class Session:
         itself, that they are taking the height and the position on themselves.
 
         The second acknowledgement is not paperwork. Without a position
-        estimate the drone holds nothing, the drift and altitude guards cannot
-        run, and Land is a throttle ramp rather than a descent. Whoever is
-        standing over the drone gets to decide that, having been told it.
+        estimate the drone holds only a height, from the barometer: it drifts
+        sideways, and the fence and the other guards that read a position cannot
+        run. Whoever is standing over the drone gets to decide that, having been
+        told it.
         """
         _, audit = self._require_operator()
         with self._lock:
@@ -1209,17 +1211,17 @@ class Session:
 
     @property
     def fence_half_extent_m(self) -> float:
-        """The agent's default flying area — a room's outer bound until its
-        coverage is measured (mission/plan/validate.py flyable_bound)."""
+        """Half the side of the agent's default flying area. A plan as drawn is
+        always checked against that area (mission/plan/validate.py outer_bound);
+        only the plan that will fly is held to the stations' coverage (_flyable)."""
         return self._fence
 
     def mission_from_drone(self, mission_id: str) -> tuple[Mission, Room,
                                                            tuple[float, float] | None]:
-        """A saved mission as it would fly from where the drone is right now —
-        what the Check step shows before Start. Returns the mission (from the
-        drone's position when one is reported, else as saved), its room, and
-        the position used. The same from_start run_mission applies, so the
-        page shows exactly what Start will be checked against."""
+        """The plan that will fly, without its fence: flying_plan's mission (from
+        the drone's position when one is reported, else as saved), its room, and
+        the position used. Only a test calls this; the Check step's route
+        (api/rest.py) calls flying_plan itself."""
         plan, here = self.flying_plan(mission_id)
         return plan.mission, plan.room, here
 
@@ -1527,18 +1529,20 @@ class Session:
 
         Every refusal happens HERE, before anything arms: the checks and the
         confirmed area, Auto, a position estimate, a mission that validates in
-        its room — and again FROM WHERE THE DRONE IS (Mission.from_start: the
-        drone's position is the start, the whole path moves with it, points
-        after an end point are dropped) — a battery that covers that path, and a mission
-        controller that is built. Only then are the props started.
+        its room as THE PLAN THAT WILL FLY (flying_plan: the drone's position is
+        the start, the whole path moves with it, points after an end point are
+        dropped, and points outside the space the drone can fly in are moved
+        into it) — a battery that covers that path, and a mission controller
+        that is built. Only then are the props started.
 
-        What is armed and handed to the mission controller is that from-start
-        mission, so the controller, the plan kept with the flight and the
-        pipeline all see exactly what was flown.
+        What is armed and handed to the mission controller is that plan, so the
+        controller, the plan kept with the flight and the pipeline all see
+        exactly what was flown.
 
         The mission is flown by the mission controller through the manual
         flight system — the same 50 Hz loop, leash, guards and dead-man as
-        Manual — with the room's own geofence as the guard's fence.
+        Manual — with that space (the room's fence, clipped to where the
+        position can be trusted) as the guard's fence.
         """
         found = self._mission_blockers(mission_id)
         if found:
@@ -1782,12 +1786,11 @@ class Session:
         This is NOT the Auto hover test. That one is a preset program that
         flies itself and needs a position estimate to fly to (run_program
         refuses without one). This asks the manual controller for the same
-        climb the W key asks for, and then stops asking — so it works
-        unassisted, on the barometer, which is the state this drone is
-        usually in.
+        climb the W key asks for, and then stops asking — so it also works
+        unassisted, on the barometer.
 
-        The operator stays in the loop throughout: W and S cancel it on the
-        next tick, Land still lands, and every guard and the heartbeat
+        The operator stays in the loop throughout: any held key cancels it on
+        the next tick, Land still lands, and every guard and the heartbeat
         dead-man are untouched.
         """
         controller = self.manual
@@ -1913,8 +1916,8 @@ class Session:
         """Manual flight is watched too — the operator steers, the guard still
         ends the flight on low battery, lost positioning or the geofence.
 
-        A mission passes its room's geofence as `fence`; Manual keeps the
-        square of the agent's default fence."""
+        A mission passes the fence of the plan that will fly as `fence`; Manual
+        keeps the square of the agent's default fence."""
         link, report = self._require_link(), self._require_report()
         guard = link.manual_guard(
             report, fence_half_extent_m=self._fence, max_height_m=self._max_height,
