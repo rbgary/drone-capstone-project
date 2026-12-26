@@ -8,7 +8,7 @@ import { ADMIN } from "@/lib/routes";
 /**
  * The error state for every admin page.
  *
- * PARITY: app/app/error.tsx — same boundary, adapted for the editors.
+ * PARITY: web/app/app/error.tsx — same boundary, adapted for the editors.
  *
  * Admin reads throw on failure by design (lib/queries.ts), and every editor
  * calls router.refresh() after a save, which re-runs them. Without this file a

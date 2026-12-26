@@ -8,7 +8,7 @@ import { HOME } from "@/lib/routes";
 /**
  * The error state for the visitor site.
  *
- * PARITY: app/app/error.tsx — same boundary, wording for a visitor rather than
+ * PARITY: web/app/app/error.tsx — same boundary, wording for a visitor rather than
  * an operator: nothing here is theirs to fix, so it offers a retry and a way
  * home instead of an explanation of the database.
  */
