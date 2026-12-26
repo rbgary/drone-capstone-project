@@ -51,7 +51,7 @@ class Action(StrEnum):
     LAND = "land"
     EMERGENCY_STOP = "emergency_stop"
     GUARD_ABORT = "guard_abort"
-    PROCESSING_SET = "processing_set"       # the DPP switch, on or off
+    PROCESSING_SET = "processing_set"       # processing on or off, through the API
     PROCESSING_RUN = "processing_run"       # a flight asked for by hand
     GAUGE_PHOTOS_UPLOADED = "gauge_photos_uploaded"   # a landed flight's gauge photos
     GAUGE_PHOTOS_DECLINED = "gauge_photos_declined"   # "No photos for this flight", with why
