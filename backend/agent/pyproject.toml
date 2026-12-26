@@ -11,12 +11,11 @@ dependencies = [
     "pydantic>=2.9",
     "supabase>=2.9",
     "python-dotenv>=1.0",
-    # The data pipeline's cleaner (pipeline/stages/clean/hampel.py). Already
-    # installed through cflib (numpy~=2.2); declared so the stage does not
-    # depend on another package's choice.
+    # The data pipeline (pipeline/): cleaning, classifying, the fault model and
+    # the gauge readers. Already installed through cflib (numpy~=2.2); declared
+    # so the pipeline does not depend on another package's choice.
     "numpy>=2.2",
-    # Image work: the camera's capture rule (camera/capture.py, removed in the
-    # no-camera work) and the photo classifier that replaces it (story 4.4).
+    # Reading the gauges and lights in uploaded photos (pipeline/gauge/).
     # Headless — the agent opens no window.
     "opencv-python-headless>=4.10,<6",
     # The pressure-gauge pipeline (pipeline/gauge/photo.py): decodes the photos
