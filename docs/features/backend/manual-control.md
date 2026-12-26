@@ -210,8 +210,7 @@ flying by hand steadier. Tests check that these numbers don't change missions.
   setup. Reversing the keys would have hidden the fault, and missions would have
   inherited it.
 - **`PITCH_SIGN = -1` is correct.** It was checked against the firmware's code and
-  against recorded flights. The note beside it in `manual.py` that says to verify it is
-  out of date.
+  against recorded flights.
 - **Mark the operator's spot again after measuring the base stations.** The room's
   origin moves, so the old spot is somewhere else.
 - **Time the loop against a deadline.** Sleeping for a fixed 1/50 s after each step gave
