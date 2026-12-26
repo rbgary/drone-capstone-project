@@ -14,20 +14,23 @@ For the lab and for diagnostics. The desktop app is what an operator uses; this
 is what you reach for when a drone will not connect and there is no window to
 click in.
 
+    dronedeck setup --check               # what software the drone has
     dronedeck check                       # every gate, no motors
+    dronedeck stations                    # which base stations the drone sees
+    dronedeck geometry                    # measure where the base stations are
     dronedeck proptest                    # the firmware's motor test
     dronedeck hover --height 0.3 --secs 10 --ambient 74F
     dronedeck mission --id <mission id> --dry-run
     dronedeck process --flight <flight id>   # the data pipeline
-    dronedeck gauge photo.jpg --out readings # read the pressure gauge in photos
+    dronedeck gauge photo.jpg --out readings # read the gauges and lights in photos
     dronedeck health --photos photos/ --flight <id>   # is the machine faulty?
     dronedeck mission-report --flight <flight id> [--json]
     dronedeck serve                       # the local API for the desktop app
     dronedeck thermal-test --minutes 10 --ambient 74F   # sensors only, no motors
 
 Every flight here goes through the same :class:`DroneLink` the app uses, so the
-checks and the in-flight guards are identical. Nothing prompts, and nothing has
-to be edited between flights.
+checks and the in-flight guards are identical. A command that spins the motors
+asks for confirmation first, and nothing has to be edited between flights.
 """
 
 from __future__ import annotations
@@ -489,12 +492,14 @@ def cmd_hover(args: argparse.Namespace) -> int:
 def cmd_mission(args: argparse.Namespace) -> int:
     """Check a saved mission, and fly it the way the app does.
 
-    The same path as Session.run_mission: validate in its room, the checks, the
-    battery budget, the mission checked again from where the drone is (its
-    position is the start), a confirmation — then the manual flight
-    system armed, the mission controller giving it goals, and the guard watching
-    with the room's own geofence. This terminal is the operator's window: it
-    keeps the heartbeat going, and Ctrl-C lands.
+    Nearly the same path as Session.run_mission: validate in its room, the
+    checks, the battery budget, the mission checked again from where the drone is
+    (its position is the start), a confirmation — then the manual flight system
+    armed, the mission controller giving it goals, and the guard watching. One
+    step of the app's is missing: the mission is not fitted to the space the base
+    stations cover (mission/plan/fit.py), so no point is moved, and the guard's
+    fence is the room's own. This terminal is the operator's window: it keeps the
+    heartbeat going, and Ctrl-C lands.
     """
     store = PlanStore()
     try:
@@ -750,8 +755,9 @@ def cmd_health(args: argparse.Namespace) -> int:
 
 
 def cmd_gauge(args: argparse.Namespace) -> int:
-    """The pressure-gauge pipeline over photos on disk (pipeline/gauge). The web's
-    batches are read by the agent's gauge worker, which runs this per photo."""
+    """The gauge pipeline over photos on disk (pipeline/gauge): both gauges and the
+    lights. Uploaded photos are read by the agent's gauge worker, which runs this
+    command once per photo."""
     import csv
 
     from dronedeck.pipeline.gauge import EXTENSIONS, UnreadableImage, read_photo
@@ -902,9 +908,9 @@ def _result_version(folder: Path) -> str | None:
 
 
 def cmd_calibrate(args: argparse.Namespace) -> int:
-    """The hand-warmer flights → the anomaly thresholds, measured
-    (pipeline/calibrate.py). Prints the measurements and a recommendation, and
-    saves the report under <data folder>/calibration/."""
+    """Flights with a known heat source → the anomaly thresholds, measured
+    (pipeline/calibrate.py; none have been flown). Prints the measurements and a
+    recommendation, and saves the report under <data folder>/calibration/."""
     import tempfile
 
     from dronedeck.pipeline.calibrate import Marked, measure, save
