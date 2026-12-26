@@ -8,9 +8,10 @@ import { EMPTY_INTENT, useManualStore, type Intent } from "@/lib/store";
 /**
  * Manual control from the browser, over the agent's WebSocket.
  *
- * A platform port of `desktop/src/main.ts`. The contract is the agent's, from
- * `backend/agent/dronedeck/api/rest.py::manual_socket`, and is identical in
- * both clients:
+ * THIS CANNOT CONNECT. It was written for the agent's old `/ws/manual` socket;
+ * the agent now serves only `/ws/live`, with a different contract
+ * (`backend/agent/dronedeck/api/rest.py`). The page has redirected to Live since
+ * 2026-12-09 (next.config.ts). Manual flight is in the desktop app. The old contract:
  *
  *   → {type:"intent", keys:{up,down,forward,back,left,right,yaw_left,yaw_right}}
  *   → {type:"heartbeat"}      ~10 Hz
