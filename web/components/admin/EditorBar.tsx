@@ -8,7 +8,7 @@ import { Button } from "./ui";
  * The bar every admin editor wears: where you are, what state the work is in,
  * and Save — pinned to the top so it is reachable without scrolling back.
  *
- * PARITY: extracted from components/admin/PageEditor.tsx, which was the only
+ * PARITY: web/components/admin/PageEditor.tsx — extracted from it, as the only
  * editor with a sticky header. The other five (ProjectEditor, AlbumEditor,
  * TeamManager, ProjectsManager, AlbumsManager) scrolled their Save button off
  * the screen, so a long page had to be scrolled to the top to save it.
