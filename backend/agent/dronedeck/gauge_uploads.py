@@ -64,7 +64,7 @@ from dronedeck.sync.cloud import CloudError, operator_words
 
 log = logging.getLogger(__name__)
 
-#: What a phone or the drone camera produces, and what the gauge-photos
+#: What a phone or a camera produces, and what the gauge-photos
 #: bucket accepts (migration 20261123000022, allowed_mime_types).
 CONTENT_TYPES: dict[str, str] = {
     ".png": "image/png",
