@@ -5,7 +5,8 @@
 
 The layers nest, and each is checked against the one outside it:
 
-    Lighthouse coverage   where the position can be trusted (measured)
+    outer bound           the agent's default area for a plan as drawn; where
+                          the position can be trusted for the plan that will fly
       └ geofence          the room's hard boundary
           └ obstacles     what the drone must keep clear of
           └ home, the inspection points, and every LEG between them
@@ -21,8 +22,9 @@ said out loud and do not.
 
 THE EDITOR KEEPS NO COPY of these checks: it posts every draft to
 /missions/validate and shows what comes back. This is the one authority — it
-runs as the plan is edited, when it is saved, at the Check step from the
-drone's own position, and again before anything arms.
+runs as the plan is edited, again on the saved plan (a plan with problems can
+still be saved — store.py), at the Check step from the drone's own position, and
+once more before anything arms.
 
 WHAT IS FLOWN IS WHAT IS CHECKED: the points up to the end point (if one is
 set) and the legs between them. Points after the end point are kept in the

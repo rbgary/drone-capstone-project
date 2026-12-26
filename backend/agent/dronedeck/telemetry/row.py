@@ -63,8 +63,9 @@ class TelemetryRow:
     battery_v: float
     thrust: int
 
-    # Position, metres. Relative to the ground reference captured at takeoff —
-    # NOT raw lighthouse z, whose origin is wherever the rig was calibrated.
+    # Position, metres. x and y are the room's Lighthouse coordinates. z is
+    # height above the ground reference captured by the checks — NOT raw
+    # lighthouse z, whose origin is wherever the rig was calibrated.
     x_m: float
     y_m: float
     z_m: float
@@ -92,7 +93,7 @@ class TelemetryRow:
 
     # The inspection point being held when this row was taken, or None — set
     # only while the mission controller is HOLDING (story 3.5). What the data
-    # pipeline groups readings by. Empty in every manual flight and hover demo.
+    # pipeline groups readings by. Empty in every manual flight and hover test.
     point_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:

@@ -23,7 +23,7 @@ detected"). In order, because each needs the one before it:
   firmware   the deck's own firmware runs (its memory says no update is due)
   light      light reaches the deck's four sensors
   decoded    a station's sweeps are decoded into angles (bsReceive)
-  stored     every decoded station's place is stored (bsGeoVal)
+  stored     enough decoded stations have their place stored (bsGeoVal)
   settled    the position is tight enough to fly on
 
 Pure: the facts in, the first blocker out.

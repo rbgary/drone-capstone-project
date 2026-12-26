@@ -14,10 +14,11 @@ running, it enters TRANSITION and re-bases ambient more aggressively, but only
 after the temperature trend has settled.
 
 The tunable constants below are ported verbatim from the original capstone
-implementation (``lawnmower_flight.py`` ``ThermalEngine``). They were derived
-from flights against a reference thermometer — validated at 0.12 °F mean
-absolute error against a 72 °F reference — and cannot be re-derived from first
-principles. Change them only with new flight data to justify it.
+implementation (``lawnmower_flight.py`` ``ThermalEngine``), except
+``flight_cooling_tau_s``, which was added and fitted here. The ported ones were
+derived from flights against a reference thermometer — validated at 0.12 °F
+mean absolute error against a 72 °F reference — and cannot be re-derived from
+first principles. Change them only with new flight data to justify it.
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ class ThermalState(StrEnum):
 
 @dataclass(frozen=True)
 class CorrectionTuning:
-    """Tuned constants. Ported verbatim — see module docstring."""
+    """Tuned constants. All but the last ported verbatim — see module docstring."""
 
     # EMA smoothing factor on raw temperature.
     alpha: float = 0.12
@@ -209,8 +210,6 @@ class ThermalEngine:
         deviation_c = self._ema_c - expected_raw_c
         corrected_c = self._ema_c - self.idle_offset_c * scaling
 
-        # Only re-estimate while the motors are off. In flight, airflow makes
-        # the thermal model unreliable and the estimates would chase noise.
         bias_c = 0.0
         if self.heat_bias is not None:
             bias_c = self.heat_bias.update(now - self._started, thrust)
@@ -218,6 +217,8 @@ class ThermalEngine:
             deviation_c -= bias_c
             corrected_c -= bias_c
 
+        # Only re-estimate while the motors are off. In flight, airflow makes
+        # the thermal model unreliable and the estimates would chase noise.
         if thrust == 0:
             expected_raw_c, deviation_c = self._update_estimates(
                 roc, deviation_c, corrected_c, expected_raw_c

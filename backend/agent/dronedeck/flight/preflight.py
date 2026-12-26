@@ -67,6 +67,8 @@ def wait_for_stable_z(
 ) -> tuple[float | None, float]:
     """Return (ground_z, spread) once the estimate stops moving.
 
+    Nothing calls this today: the checks settle x, y and z together (checks.py).
+
     The Kalman estimate keeps converging for seconds after a reset, so a fixed
     sleep is not enough — it silently returns a mid-convergence value. Watch a
     sliding window instead and accept only once the spread is under tolerance.

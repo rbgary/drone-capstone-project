@@ -21,8 +21,8 @@ What changed from the first version, and why:
 - **Assisted, not raw thrust.** Up/down used to add 900 thrust per tick —
   about 45,000 a second, zero to full in one second — and releasing the keys
   bled thrust off so the drone sank. Keys now move a *target height* gently
-  (:data:`CLIMB_RATE_M_S`), sent as a hover setpoint, and the drone's own
-  position controller holds that height when nothing is pressed.
+  (:data:`CLIMB_RATE_M_S`), and the drone's own position controller holds that
+  height when nothing is pressed.
 - **Armed idle.** After Start, the props turn gently on the ground
   (:data:`IDLE_THRUST`, just above cflib's "10001 = next to no power") so the
   operator can see the drone is live before it lifts.
@@ -153,7 +153,7 @@ LAND_S = 3.0
 # (2026-09-17: motors slamming between 0 and full every 0.2–0.4 s). Every
 # command now eases toward what the keys ask for at a bounded rate.
 CLIMB_ACCEL_M_S2 = 0.30             # 0 → 0.15 m/s in 0.5 s; stops within ~4 cm
-MOVE_ACCEL_M_S2 = 0.40              # assisted arrows: 0 → 0.20 m/s in 0.5 s
+MOVE_ACCEL_M_S2 = 0.40              # arrows: 0 → 0.12 m/s in 0.3 s; missions: 0 → 0.20 in 0.5 s
 TILT_RATE_DEG_S = 8.0               # unassisted arrows: 0 → 2.5° in ~0.3 s
 YAW_ACCEL_DEG_S2 = 90.0             # 0 → 30 °/s in ~0.3 s
 
@@ -309,8 +309,8 @@ class ManualController:
         `ground_z` is the estimator z of the floor, captured by the checks.
         `land(z, duration_s)` is the high-level commander's landing.
         `assisted` is False when the drone has no usable position estimate: W
-        and S then drive the throttle directly and the operator holds the
-        height by eye, because there is no height for the drone to hold.
+        and S then move a target height that the drone holds on its barometer,
+        and the operator holds its place by eye.
         `heading()` is the drone's heading now, degrees (stabilizer.yaw) —
         reported with or without base stations; it is what turns the arrows
         into the drone's own frame when no position can carry them.
@@ -422,10 +422,11 @@ class ManualController:
 
     @property
     def drift_m(self) -> float:
-        """How far the drone has been pushed off the spot it is holding.
+        """How far the drone is from the commanded point, metres.
 
-        Zero while flying by key: there is no spot to be off. This is the
-        number that says whether holding a spot is working.
+        Measured while flying by key too, because the keys move that point. Zero
+        when no point is being commanded. This is the number that says whether
+        holding a spot is working.
         """
         with self._lock:
             return self._drift_m
@@ -511,7 +512,7 @@ class ManualController:
         whole reason the glide exists (see "Smooth movement" in manual-control.md) is
         that a step at either end made the motors hammer.
 
-        THE KEYS ALWAYS WIN. Any W or S cancels the goal on the next tick, so
+        THE KEYS ALWAYS WIN. Any held key cancels the goal on the next tick, so
         the operator can take over mid-climb without a mode to leave first.
         """
         with self._lock:
@@ -532,9 +533,10 @@ class ManualController:
         the floor, and hold it there.
 
         THIS ADDS NO CONTROL LAW, exactly like hold_at(). It sets a goal that the
-        EXISTING motion drives towards: the same eased speed and acceleration
-        the arrow keys produce (MOVE_SPEED_M_S, MOVE_ACCEL_M_S2), the same 30 cm
-        leash, the same estimator gates, the same guards, the same trace. The
+        EXISTING motion drives towards: the same easing as the arrow keys
+        (MOVE_ACCEL_M_S2), the same 30 cm leash, the same estimator gates, the
+        same guards, the same trace. Only the speed differs: up to
+        MOVE_SPEED_M_S, where the keys use the slower KEY_MOVE_SPEED_M_S. The
         mission controller flies a mission by calling this, one inspection
         point at a time — that is why autonomous flight inherits everything
         tuned into manual flight and nothing else.
@@ -911,7 +913,8 @@ class ManualController:
         place the drone already is. Measured in the lab on 2026-09-21 with
         stale base-station geometry — the estimate moved 21 cm in a single
         0.1 s step (2.1 m/s) while the drone sat still on the floor, with both
-        stations received 96 % of the time. The arrows command 0.20 m/s.
+        stations received 96 % of the time. The arrows command 0.12 m/s
+        and a mission at most 0.20.
 
         A rejected fix is not an error: the commanded point stays exactly
         where it was, and the drone keeps flying to it — which is the right

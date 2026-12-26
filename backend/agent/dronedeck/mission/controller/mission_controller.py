@@ -206,7 +206,7 @@ class MissionController:
     @property
     def current_point_id(self) -> str | None:
         """The inspection point being held, ONLY while HOLDING; None otherwise.
-        Read from other threads: it stamps every telemetry row and frame."""
+        Read from other threads: it stamps every telemetry row."""
         with self._lock:                                                            # C2
             return self._current_point_id
 

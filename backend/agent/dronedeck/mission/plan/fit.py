@@ -10,16 +10,18 @@ Session.run_mission use it — a preview computed anywhere else could show one
 thing while the drone flew another.
 
     1. from_start   the start is the drone (Mission.from_start, unchanged)
-    2. the space    the room's fence, clipped to the coverage (where the
-                    position can be trusted — coverage.py). Both are convex
-                    or the fence is clipped to a convex outline, so the
-                    result is one polygon.
+    2. the space    the room's fence, clipped to where the position can be
+                    trusted: the base stations' predicted reach, else a
+                    measured survey, else the agent's default area
+                    (coverage.py, Session._flyable). Both are
+                    convex or the fence is clipped to a convex outline, so
+                    the result is one polygon.
     3. the fit      every inspection point outside that space — or too close
                     to its edge or an obstacle, or outside the height band —
                     is MOVED to the nearest spot that is fine, and the move
-                    is recorded. Points already fine are NEVER touched: they
-                    mark equipment, and scaling the whole plan would move the
-                    good ones too (D1 in docs/plans/2026-10-01-…).
+                    is recorded. Points already fine are NEVER touched:
+                    scaling the whole plan would move the good ones too (D1 in
+                    docs/plans/2026-10-01-new-drone-and-missions.txt).
     4. validated    exactly as any mission (validate.py), against that space.
 
 What it cannot fix stays a problem in words: a start (the drone) outside the
@@ -78,9 +80,8 @@ class FlyingPlan:
 
 
 def flying_space(room: Room, outer: Geofence) -> Room:
-    """The room with its fence clipped to `outer` (the coverage, or the
-    agent's default area until coverage is measured). Unchanged when the
-    fence already lies inside it."""
+    """The room with its fence clipped to `outer` (what Session._flyable picks).
+    Unchanged when the fence already lies inside it."""
     if outer.contains_fence(room.geofence):
         return room
     clipped = clip_to_convex(room.geofence.vertices, outer.vertices)

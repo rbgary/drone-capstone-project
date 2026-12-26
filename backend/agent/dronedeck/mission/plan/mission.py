@@ -20,11 +20,12 @@
     return_to_start    fly back over the start before landing (ignored when an
                        end point is set: the flight lands at the end point)
 
-An INSPECTION POINT is one place the drone must hold and record: x and y in
-absolute Lighthouse metres, a height above the floor captured at takeoff
-(CLAUDE.md invariant 4), how long to hold, and a stable id. The id is what every
-reading taken while holding there is stamped with (story 3.5), so it
-never changes once the mission is saved, and it is unique within the mission.
+An INSPECTION POINT is one place the drone must hold and record: x and y in the
+room's Lighthouse metres as drawn (the whole path moves with the real start,
+see from_start), a height above the floor captured at takeoff (CLAUDE.md
+invariant 4), how long to hold, and a stable id. The id is what every reading
+taken while holding there is stamped with (story 3.5), so it never changes once
+the mission is saved, and it is unique within the mission.
 
 A mission is DATA. Nothing here flies: the mission controller
 (mission/controller/) takes a saved, validated mission and flies it through

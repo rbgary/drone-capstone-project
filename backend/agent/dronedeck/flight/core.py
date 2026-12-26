@@ -1,10 +1,12 @@
 """Opening and closing a link to a Crazyflie.
 
-The connection primitives. Everything that *flies* goes through
-:class:`dronedeck.flight.link.DroneLink`, which owns the checks, the telemetry
-stream and the in-flight guards — there is deliberately no flight object here
-any more, because the one that lived here slept through its waits without
-watching anything and flew a drone into a wall.
+The connection primitives. What the agent uses today is the default radio
+address, `_configure` and `_cut_motors`; nothing calls `scan`, `connect` or
+`Waypoint` any more, because the link opens the drone itself. Everything that
+*flies* goes through :class:`dronedeck.flight.link.DroneLink`, which owns the
+checks, the telemetry stream and the in-flight guards — there is deliberately
+no flight object here any more, because the one that lived here slept through
+its waits without watching anything and flew a drone into a wall.
 
 This exists because the previous implementation had no such layer: parameters
 reached the flight scripts by writing text into their ``input()`` prompts over
@@ -83,6 +85,11 @@ def _configure(cf) -> None:
     # Mellinger tracks a position setpoint noticeably better than the default
     # PID, which overshoots and keeps climbing. Measured: PID overshot a 0.15 m
     # target by 53%; Mellinger settled within 8 cm of 0.5 m.
+    #
+    # This runs on EVERY connect, and only the hover test stays on it: a manual
+    # flight or a mission switches to PID first and leaves it there
+    # (tuning.py), so a hover test after one, on the same connection, flies on
+    # PID instead.
     try:
         cf.param.set_value("stabilizer.controller", "2")
     except Exception:

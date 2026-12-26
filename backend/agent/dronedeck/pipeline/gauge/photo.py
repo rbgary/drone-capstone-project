@@ -51,8 +51,8 @@ Bgr = NDArray[Any]
 
 #: File types the web may upload (the bucket's allow-list says the same).
 EXTENSIONS = (".png", ".jpg", ".jpeg", ".heic")
-#: A greyscale image no longer than this is the drone camera's own frame, not a
-#: photo that happens to be black and white.
+#: A greyscale image no longer than this is a frame from the camera the drone
+#: carried until 2026-11-15, not a photo that happens to be black and white.
 SENSOR_FRAME_MAX_SIDE = 1600
 #: How far apart a pixel's colour channels may be, on average, to be "grey".
 GREY_TOLERANCE = 2.0

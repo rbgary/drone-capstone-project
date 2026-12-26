@@ -22,10 +22,11 @@ and both are closed here:
 **A positioning problem warns; it does not refuse.** A base station that is off
 is a recommendation, because the person standing over the drone can see it and
 decide. What a warning changes is what the drone is trusted to do: the report
-comes back ``assisted=False``, which costs the height hold, the preset programs
-and every guard that reads a position. Only the two things the drone itself
-refuses — no telemetry, ``sys.canfly``, and a supervisor holding the motors
-after a crash — still stop a session outright.
+comes back ``assisted=False``, which costs the position hold, the hover test,
+missions and every guard that reads a position. The height is still held, on the
+barometer. Only four things still stop a session outright: a drone that does not
+identify itself, no telemetry, ``sys.canfly``, and a supervisor holding the
+motors after a crash.
 
 The governing rule is unchanged: where the drone publishes its own verdict
 (``sys.canfly``), read it; never re-derive it from an invented threshold.
@@ -136,13 +137,13 @@ class ReadyReport:
     takeoff_xy: tuple[float, float]
     estimate_spread_m: float
     positioning: PositioningStatus
-    #: Whether the drone can hold a position and a height by itself.
+    #: Whether the drone can hold a position by itself.
     #:
     #: False means the base stations are not reaching it, or its estimate never
     #: settled. Flying is still allowed — the operator standing over the drone
-    #: makes that call — but the drone cannot hold height, cannot return to a
-    #: point, and the guards that watch drift and altitude cannot run. Only
-    #: unassisted manual flight is offered in that state.
+    #: makes that call — but the drone holds its height on the barometer only,
+    #: cannot hold or return to a point, and the guards that read a position
+    #: cannot run. Only unassisted manual flight is offered in that state.
     assisted: bool = True
     #: Whether the drone detected its Lighthouse deck (deck.bcLighthouse4).
     #: False outranks every other reason: with no deck, no base station can
@@ -339,7 +340,7 @@ def run_checks(
     # 4. Battery — the firmware's verdict, plus endurance for information.
     #
     # Read afresh, and waited for. `snap` above is the FIRST sample that
-    # arrived, and the stream comes in five log blocks that land separately: it
+    # arrived, and the stream comes in several log blocks that land separately: it
     # can hold one block and not the one carrying pm.vbat and sys.canfly.
     # Measured 2026-09-30 — `dronedeck check` failed "Battery readings are
     # not available" against a drone reporting 3.80 V a second later.

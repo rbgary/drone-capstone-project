@@ -1,7 +1,8 @@
 """Flying with the guards watching.
 
-:class:`GuardedFlight` is the only way the agent moves a drone autonomously.
-Every command that takes time — takeoff, hold, landing — waits in
+:class:`GuardedFlight` flies the hover test. Missions do not use it: they fly
+through the manual controller (manual.py), with the same guard. Every command
+that takes time — takeoff, hold, landing — waits in
 :meth:`GuardedFlight.watch`, which checks each telemetry sample with the
 :class:`FlightGuard` and acts on its verdict at once:
 
@@ -128,8 +129,9 @@ class GuardedFlight:
     def goto(self, wp: Any, duration_s: float = 3.0) -> None:
         """Fly to a waypoint. x/y are absolute Lighthouse metres; z is above ground.
 
-        ``Flight.goto`` sent ``go_to(wp.x, wp.y, ground_z + wp.z)`` and the
-        planner depends on that frame — see docs/frontend mission planner.
+        The website's removed planner made its plans in that frame
+        (docs/features/frontend/mission-planner.md). Nothing calls this now:
+        missions fly through manual control (mission/controller/).
         """
         if not self.airborne:
             raise RuntimeError("goto before takeoff")
@@ -147,7 +149,7 @@ class GuardedFlight:
         )
 
     def voltage_critical(self) -> bool:
-        """For mission code. The guard already lands on low battery mid-wait."""
+        """Nothing calls this today. The guard already lands on low battery mid-wait."""
         vbat = self._snapshot().get("pm.vbat")
         return vbat is not None and vbat < CRITICAL_VBAT
 

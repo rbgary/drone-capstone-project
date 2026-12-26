@@ -7,7 +7,9 @@
     geofence    the closed boundary the drone may never leave
     obstacles   what is inside it that the drone must keep clear of
     coverage    where the Lighthouse position is trustworthy, MEASURED by
-                carrying the drone around the room. None until measured.
+                carrying the drone around the room. None until measured. Used
+                only when the base stations' reach cannot be predicted
+                (coverage.py)
     clearance   how far every point and every leg keeps from an obstacle and
                 from the fence's own edge
 

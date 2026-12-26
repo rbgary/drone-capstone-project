@@ -108,8 +108,7 @@ def lights_colour(lights: LightsReading) -> Colour:
 def annotate(bgr: Bgr, pressure: DialReading, system: DialReading, label: str = "",
              lights: LightsReading | None = None) -> Bgr:
     """One picture: the crop holding both dials and any lights, each marked, and the
-    results in the top right corner. `bgr` stays in colour: only the lights' reading
-    was made on a greyscale copy."""
+    results in the top right corner. `bgr` stays in colour."""
     x0, y0, x1, y1 = _crop_box(bgr.shape, [pressure, system], lights)
     crop = bgr[y0:y1, x0:x1]
     k = LONG_SIDE_PX / max(crop.shape[:2])

@@ -6,8 +6,9 @@ threshold". This module REPORTS only — it changes nothing about flying:
   * The drone's own verdicts still decide. The firmware's pm.state and
     sys.canfly, and the guard's 3.10 V floor (flight_guard._battery_verdict),
     are what end a flight. Invariant 1 in CLAUDE.md: no invented voltage gate.
-  * Returning to base on low battery is sprint 4 (task 8, Yordanos; task 5,
-    Hannah). That work can act on `BatteryStatus.low`.
+  * Nothing returns to base on low battery, in Manual or in a mission: at the
+    guard's limit the drone lands where it is. A return could act on
+    `BatteryStatus.low`.
 
 THE PERCENTAGE is the same linear estimate the checks show
 (checks.battery_percent: 3.30 V = 0 %, 4.20 V = 100 %). It is only read with

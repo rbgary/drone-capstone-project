@@ -13,8 +13,8 @@ anything. Now there is one path:
       .checks()                 the live preflight checklist → ReadyReport
       .prop_test()              the firmware's propeller test
       .health_test()            propellers, then the battery under load
-      .guarded_flight(report)   autonomous flight, every wait watched
-      .manual(report)           the assisted manual controller
+      .guarded_flight(report)   the hover test, every wait watched
+      .manual(report)           the manual controller: Manual mode and missions
     DroneLink.close()           stop the stream, stop the motors, close the link
 
 The desktop session and the CLI both use it, so the safety behaviour exercised
@@ -499,9 +499,10 @@ class DroneLink:
         )
 
     def restore_estimator(self) -> None:
-        """Put the drone back as the flight found it: the flight tuning's exact
-        original values, and the Kalman estimator so the next checks see the
-        base stations. Called after every manual flight, assisted or not."""
+        """Put the drone back as the flight found it: the flight tuning's
+        original values (except the controller, which stays on PID), and the
+        Kalman estimator so the next checks see the base stations. Called after
+        every manual flight and mission, assisted or not."""
         if self._tuning is not None:
             self._tuning.restore()
             self._tuning = None

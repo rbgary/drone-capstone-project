@@ -1,8 +1,9 @@
 """Remove the viewer's crosshair from a sensor frame (was imageReticleTest.py).
 
-The drone camera's frames carry a thin crosshair at the centre. remove_reticle()
-inpaints its arms and touches nothing else, so the image keeps its size. The
-constants are the source's, for a frame 828 px wide (scaled for other sizes).
+The drone has no camera now (2026-11-15). Frames from the one it carried have a
+thin crosshair at the centre. remove_reticle() inpaints its arms and touches
+nothing else, so the image keeps its size. The constants are the source's, for a
+frame 828 px wide (scaled for other sizes).
 """
 
 from __future__ import annotations
