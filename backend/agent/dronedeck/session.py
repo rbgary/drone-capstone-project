@@ -263,11 +263,11 @@ class Snapshot:
     #: name, revision, the mission controller's state, the point being held,
     #: the points completed, and the last event. None when no mission has run.
     mission: dict[str, Any] | None = None
-    #: The DPP switch and the flights being processed (processing.py). `on` is
-    #: what the next flight will get; `chosen` is False while it is still the
-    #: default (on, in either mode); `jobs` newest first;
-    #: `last_flight_id` the session's most recent flight to land, so a flight
-    #: flown with DPP off can still be processed from the page.
+    #: The flights being processed (processing.py). `on` is what the next
+    #: flight will get: True unless POST /session/processing turned it off,
+    #: which nothing in the app does; `chosen` is False while it is still that
+    #: default; `jobs` newest first; `last_flight_id` the session's most recent
+    #: flight to land, so the page can process it again, or for the first time.
     processing: dict[str, Any] = field(default_factory=lambda: {
         "on": True, "chosen": False, "jobs": [], "last_flight_id": None})
     #: Which way the arrow keys move the drone (flight/keyframe.py): the
@@ -319,11 +319,12 @@ class Session:
         self._controls_live: dict[str, Any] | None = None
         #: Flights waiting for the data pipeline, run in a process of their own.
         self.processing = processing or ProcessingQueue()
-        #: The operator's DPP choice for this session, or None for the mode's
-        #: default. Reset when a session ends: the choice is per session.
+        #: Whether to process this session's flights, if POST /session/processing
+        #: has said, or None for the default (on, in either mode). Reset when a
+        #: session ends: the choice is per session.
         self._processing_choice: bool | None = None
         #: Whether the flight recording now is to be processed when it ends —
-        #: read as it began, so a switch flipped mid-flight is for the next one.
+        #: read as it began, so a change made mid-flight is for the next one.
         self._flight_process = False
         #: The session's most recent flight to land (Snapshot.processing).
         self._last_flight_id: str | None = None
@@ -576,12 +577,11 @@ class Session:
             State.STARTING, State.AWAITING_CONFIRMATION, State.READY, State.BUSY,
             State.ENDING)
 
-    # ── the data pipeline (the DPP switch) ───────────────────────────────
+    # ── the data pipeline ────────────────────────────────────────────────
 
     def processing_on(self) -> bool:
-        """Whether the next flight is processed: the operator's choice, kept
-        until the session ends, else on — in Auto and in Manual alike (the
-        owner, 2026-10-09: "by default the DPP toggle should be on")."""
+        """Whether the next flight is processed: on, in Auto and in Manual
+        alike, unless set_processing turned it off for this session."""
         if self._processing_choice is not None:
             return self._processing_choice
         return True
@@ -593,8 +593,9 @@ class Session:
                               "last_flight_id": self._last_flight_id})
 
     def set_processing(self, on: bool) -> None:
-        """Turn the DPP on or off for this session. Takes effect from the next
-        flight to begin; a flight in the air keeps what it began with."""
+        """Turn processing on or off for this session. Takes effect from the
+        next flight to begin; a flight in the air keeps what it began with.
+        Only the API calls this: the app's switch was removed on 2026-12-05."""
         _, audit = self._require_operator()
         self._processing_choice = bool(on)
         self._refresh_processing()
@@ -602,8 +603,8 @@ class Session:
                      detail={"on": bool(on), "mode": str(self._snapshot.mode)})
 
     def process_flight(self, flight_id: str) -> dict[str, Any]:
-        """Process one recorded flight now, whatever the switch said when it
-        flew — "Process this flight" on a flight recorded with DPP off."""
+        """Process one recorded flight now, even one recorded with processing
+        off — the app's "Process this flight" and "Process again"."""
         _, audit = self._require_operator()
         if self._flight_id == flight_id:
             raise SessionError("That flight is still recording. Process it once it lands.")
@@ -2085,7 +2086,7 @@ class Session:
         if self._flight_id is not None:
             self._finish_flight(status="completed", outcome="ended_with_session")
         # The session itself is processed too — its samples around the flights,
-        # in Auto and Manual alike — when the DPP switch is on as it ends (the
+        # in Auto and Manual alike — unless processing is off as it ends (the
         # owner, 2026-10-09: "as long as a session is started we process
         # whatever data comes"). Queued below, once its samples are closed.
         process_session: str | None = None

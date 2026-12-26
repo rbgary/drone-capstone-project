@@ -3,15 +3,15 @@
 # platform check, so mypy passes when checking for Windows.
 
 """Processing recorded flights through the data pipeline, one at a time, in a
-process of its own — the DPP switch on the Control page.
+process of its own.
 
-WHEN. On by default in Auto and in Manual alike (the owner, 2026-10-09; Manual
-was off by default until then), and the operator can turn it off — before a
-session starts or during one. The choice lasts until the session ends. It is
-read when a flight BEGINS and recorded on it, so switching mid-flight never
-leaves a flight half-decided. When a flight marked for
-processing ends — its CSV already closed and on disk (CLAUDE.md invariant 6:
-write first) — it is queued here.
+WHEN. Every flight, in Auto and in Manual alike. The app had a switch to turn
+this off (the DPP switch) until 2026-12-05; the API can still turn it off for
+one session (POST /session/processing), but nothing in the app does. The choice
+is read when a flight BEGINS and recorded on it, so a change mid-flight never
+leaves a flight half-decided. When a flight marked for processing ends — its
+CSV already closed and on disk (CLAUDE.md invariant 6: write first) — it is
+queued here.
 
 WHERE. `dronedeck process --flight <id>`, the same command a developer runs,
 started as a CHILD PROCESS at a lower priority. Never in the agent's own
