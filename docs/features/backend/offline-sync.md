@@ -67,9 +67,10 @@ the same readings are also sent live. After the flight, the agent asks Supabase 
 last reading it has, and sends the rest.
 
 The whole file is also compressed and uploaded to the `flight-logs` storage. The server
-is then asked to fill in anything missing from the file, so the upload can finish even
-if the laptop is closed. A flight on a full battery makes a file of about 470 KB, or 250
-KB compressed. See [Storage and backfill](../supabase/storage-and-backfill.md).
+is then asked to fill in anything missing from the file, which would let the upload
+finish even if the laptop is closed. Nobody has confirmed that the server can do this:
+see [Storage and backfill](../supabase/storage-and-backfill.md). A flight on a full
+battery makes a file of about 470 KB, or 250 KB compressed.
 
 ### When file storage is full
 
@@ -77,9 +78,9 @@ Files and database rows have separate limits in Supabase. If storage refuses a f
 agent skips the other files until the next pass, and still sends every row. The flight
 stays in the outbox until its file is up.
 
-Home shows that files aren't uploading. The app says that storage is full when the error
-mentions a quota or has the code 402. That is a guess, because Supabase doesn't document
-the message.
+Before a session starts, the Fly page shows that files aren't uploading. The app says
+that storage is full when the error mentions a quota or has the code 402. That is a
+guess, because Supabase doesn't document the message.
 
 ### Main files
 
