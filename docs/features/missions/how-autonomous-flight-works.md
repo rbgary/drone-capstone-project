@@ -133,8 +133,10 @@ A mission goes like this:
 
 While it flies:
 
-- **The operator can always take over.** Pressing any flight key ends the mission and
-  hands over control. `L` lands the drone.
+- **The operator can always stop it.** `L` or **Land** lands the drone, and **Emergency
+  stop** cuts the motors. Pressing a movement key is meant to end the mission and hand
+  over control. The agent supports this, but the desktop app doesn't send those keys
+  during a mission yet: see [Pages and windows](../desktop/pages-and-windows.md#status).
 - **A safety guard watches throughout.** It lands the drone if it leaves the room's
   boundary or the battery is low, and stops the motors if the position is lost.
 - **The desktop app must stay open.** If the agent stops hearing from it, the drone
