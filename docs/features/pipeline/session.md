@@ -126,6 +126,7 @@ they were added to.
 - [Data pipeline](data-pipeline.md): the stages, and when processing runs.
 - [Clean](clean.md), [classify](classify.md) and [interpret](interpret.md): the
   stages this reuses.
+- [Stage rules](stage-rules.md): the rules every stage follows.
 - [Results on the website](results.md): uploads and shows the session's result.
 - [Session history](../backend/session-history.md): creates `samples.csv` and
   `meta.json`.

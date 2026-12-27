@@ -190,6 +190,9 @@ pytest tests/pipeline/test_health.py tests/pipeline/test_faultml.py tests/test_f
   readings.
 - [Calibration](calibrate.md): could check the temperature limits this relies on.
 - [Data pipeline](data-pipeline.md): processes the flight first.
+- [Stage rules](stage-rules.md): how to add a trained model, and the rule about new
+  dependencies.
+- [Results on the website](results.md): the pages where the verdict could be shown.
 - [Playback](../desktop/mission-playback.md): describes the flight page that
   holds the report.
 - [Agent API](../backend/agent-api.md): the routes.

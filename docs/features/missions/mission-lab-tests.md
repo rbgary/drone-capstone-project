@@ -87,6 +87,8 @@ command. It is currently a guess of 0.5 seconds.
 
 ## Related
 
+- [How autonomous flight works](how-autonomous-flight-works.md): the whole system in one
+  page.
 - [Mission controller rules](mission-controller-rules.md): what the controller
   should do in each of these tests.
 - [Mission controller](mission-controller.md): how missions are started, and

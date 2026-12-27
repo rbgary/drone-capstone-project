@@ -115,5 +115,6 @@ Every inspection point gets one verdict:
 - [Calibration](calibrate.md): could check the severity levels against a real heat
   source.
 - [Fault verdict](health.md): uses the severity of each finding.
+- [Stage rules](stage-rules.md): the rules every stage follows.
 - [Auto mode](../desktop/auto-control.md): where operators see findings after a
   mission.
