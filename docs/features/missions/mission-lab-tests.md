@@ -15,7 +15,8 @@ missions are on record:
 - **2026-10-05:** a 1 m square, flown from the app in 62 seconds (flight
   `0fca5fb4`).
 - **2026-11-20:** a mission that landed normally and confirmed the fix for the
-  drone locking itself after landing (mission `a9ac115d`).
+  drone locking itself after landing (mission `a9ac115d`). The flight log has no entry
+  for it.
 
 Neither is recorded as one of the five tests below, and there is no mission
 report on record for either. The four values are still guesses.
@@ -23,8 +24,8 @@ report on record for either. The four values are still guesses.
 ## Before each session
 
 1. Fit a charged battery and clear the area.
-2. Measure where the base stations are, either in the app's Set up page or with
-   `dronedeck geometry --distance 1.0`.
+2. Measure where the base stations are, either in ② Position on the app's Fly page or
+   with `dronedeck geometry --distance 1.0`.
 3. Run `dronedeck check` and make sure it passes.
 4. Create each mission in the desktop app, and **fly it from the app**. A
    mission flown from the terminal doesn't save the files the report needs.
@@ -41,6 +42,9 @@ Do them in order, and only move on when the one before has passed.
 | 3 | A 1 m square with four points | It completes all four in order, and the report shows the drift during each hold |
 | 4 | The same square, returning to the start | It lands within 10 cm of where it took off |
 | 5 | Press an arrow key while it is flying between points | The mission ends as interrupted, and the drone holds its position under manual control |
+
+**Test 5 can't pass from the app yet.** The app doesn't send movement keys during a
+mission: see [Pages and windows](../desktop/pages-and-windows.md#status). Fix that first.
 
 After every flight, run the mission report:
 
