@@ -15,7 +15,8 @@ the repository is public; only the pipeline fixture flight is committed.
   Re-run on any folder of flights:
     cd backend/agent && .venv/bin/python ../../ml/sensor-faults/evaluate.py \
         --quiet --cleaner robust --seeds 0-4 "<data folder>/flights"
-    (--cleaner hampel scores hampel@1, read from the commit that last held it)
+    (--cleaner hampel scored hampel@1, read from the commit that last held it.
+    It has failed since the package was renamed: see hampel_v1.py)
 
 
 THE COMPARISON  (66 flights × seeds 0–4, identical plants)

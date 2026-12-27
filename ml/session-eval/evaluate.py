@@ -89,7 +89,7 @@ def timing(root: Path) -> None:
 
 def prepare(source: LocalSessionSource, sid: str, rows_override: Path | None = None):
     """Clean and fit every ground stretch of a session: (signal, residual,
-    sigma, runs, indexes) per stretch, plus the stretches themselves."""
+    sigma, runs, indexes, stretch length) per stretch, plus the stretches themselves."""
     src = LocalSessionSource(rows_override) if rows_override else source
     s = src.load(sid)
     ctx = FlightContext(sid, sid, "C", None, s.started_at, Path(tempfile.gettempdir()),

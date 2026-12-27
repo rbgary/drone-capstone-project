@@ -5,7 +5,9 @@ For each flight: plant faults (plant_faults.py), load the result the way the
 pipeline does (LocalFlightSource), clean it as one point, and report
 
   caught        planted faults flagged with the right column AND kind (want 100 %)
-  false flags   unplanted values flagged, over every checked value (want <= 1 %)
+  false flags   unplanted values flagged, over every checked value (the ticket
+                asked for <= 1 %, which the tests hold; MEASUREMENTS.txt aims
+                for <= 0.05 %)
                 — temperature and pressure only, the columns both cleaners check.
                 A gap the recording itself proves (a skipped index, lost time)
                 is not false: it is there.
@@ -48,7 +50,9 @@ from dronedeck.pipeline.contracts import Cleaner, FlightContext, ReadingFlag  # 
 from dronedeck.pipeline.sources import LocalFlightSource  # noqa: E402
 from dronedeck.pipeline.stages.clean.robust import SENSOR_COLUMNS, RobustCleaner  # noqa: E402
 
-#: The planting needs this many rows (plant_faults.plant raises below it).
+#: A flight shorter than this is skipped. What the planting needs varies a little
+#: with the seed (287 for seed 0, 289 for seed 1): plant_faults.plant raises when
+#: a flight is too short for one, and main counts that run as too short.
 MIN_ROWS = 287
 
 
@@ -58,6 +62,7 @@ def cleaner_named(name: str) -> Cleaner:
     if name == "hampel":
         # hampel@1 left the agent when robust@1 replaced it (2026-10-09); it is
         # scored from the commit that last held it, for the comparison only.
+        # This fails at the moment: see hampel_v1.py.
         from hampel_v1 import HampelCleaner
         return HampelCleaner()
     raise SystemExit(f"unknown cleaner {name!r}: robust or hampel")

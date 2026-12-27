@@ -10,9 +10,9 @@ measurement that justifies it.
 
 STATUS (2026-10-09): measured on the lab laptop's sessions — 179 sessions with
 samples.csv, 141 with at least 30 samples. PROVISIONAL like the flight
-classifier until a real heat source is measured (the hand-warmer flights,
-`dronedeck calibrate`). The sessions stay on that laptop — the repository is
-public.
+classifier: no real heat source was measured, and the flights that would have
+done it (`dronedeck calibrate`) will not be flown (decided 2026-12-05). The
+sessions stay on that laptop — the repository is public.
 
     cd backend/agent && .venv/bin/python ../../ml/session-eval/evaluate.py \
         "<data folder>" [--grid]

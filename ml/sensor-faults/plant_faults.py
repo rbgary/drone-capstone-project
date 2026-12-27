@@ -171,7 +171,7 @@ def plant_extras(rows: list[dict[str, str]], seed: int = 0) -> Planted:
     jumpable = [p for p in free if abs(p - first) >= 4
                 and (float(rows[p - 1]["battery_v"]) - 1.1 >= 2.6
                      or float(rows[p - 1]["battery_v"]) + 1.1 <= 4.3)]
-    if jumpable:          # a flight held at 3.4–3.5 V throughout has no such row
+    if jumpable:          # a flight between about 3.2 and 3.7 V throughout has none
         second = rng.choice(jumpable)
         before = float(rows[second - 1]["battery_v"])
         rows[second]["battery_v"] = repr(before - 1.1 if before - 1.1 >= 2.6 else before + 1.1)
