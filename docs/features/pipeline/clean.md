@@ -126,8 +126,11 @@ flags in Fahrenheit as in Celsius.
 
 To compare cleaners on a folder of recorded flights, use
 `ml/sensor-faults/evaluate.py`; the command is at the top of
-`MEASUREMENTS.txt`. It adds known faults with `plant_faults.py`, and can run the
-earlier cleaner too (`hampel_v1.py`, which loads it from Git).
+`MEASUREMENTS.txt`. It adds known faults with `plant_faults.py`.
+
+Its `--cleaner hampel` option, which runs the earlier cleaner, doesn't work at the
+moment. `hampel_v1.py` loads that cleaner from an old Git commit, but looks for it
+under the agent's current package name instead of the name it had then.
 
 ## Related
 
