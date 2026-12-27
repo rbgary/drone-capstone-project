@@ -32,6 +32,11 @@ Open http://127.0.0.1:8765/health to see whether it answers. Changes to the code
 used the next time the agent starts, with no reinstall. The other requests need the
 [control token](agent-api.md#who-may-call-it).
 
+To sign in or upload, the agent also needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The
+desktop app passes them to its own copy, but an agent started from a terminal has none
+until you set them there. It doesn't read a `.env` file. `backend/agent/.env.example`
+describes both.
+
 Run the tests with `pytest`, or only the guard's with `pytest -k guard`. They don't need
 a drone.
 
