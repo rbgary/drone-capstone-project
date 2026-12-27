@@ -37,11 +37,16 @@ the screen, the keyboard, and the rules for changing the layout.
 
 ## Status
 
-Everything described here is built and in use.
+Everything described here is built and in use. Two problems are open:
 
-One problem is open: the tabs in `Tabs.tsx` move with the arrow keys, but don't stop
-those keys from also reaching the flight controls. In Manual, pressing an arrow key on a
-tab could move the drone.
+- **Movement keys don't take over from a mission.** The agent ends a mission and hands
+  over control when it hears a movement key, and the keys card says so. But `App.tsx`
+  only sends movement keys during a Manual flight, so pressing one during a mission does
+  nothing. Use `L`, **Land** or **Emergency stop** instead.
+- **Arrow keys can do two things at once.** The dividers between panes (`SplitPane.tsx`)
+  and the mission editor's tabs (`Tabs.tsx`) move with the arrow keys, but don't stop
+  those keys from also reaching the flight controls. In a Manual flight, pressing an
+  arrow key on a selected divider also moves the drone.
 
 ## How it works
 
@@ -112,8 +117,8 @@ how the drone is tilted and where it's pointing.
 
 **The keys** light up while the agent is being told that they're held. In Manual, this
 card also has the height for **Hover**, and the setting for which way the arrow keys
-move the drone. In Auto the keys are dimmed until a mission flies. Then any movement key
-takes over.
+move the drone. In Auto the keys are dimmed until a mission flies. Then the card says that
+any movement key takes over, which doesn't work yet (see [Status](#status)).
 
 **The command log** lists what the window asked for and what the agent answered, in
 order. It starts when the window opens and is lost when it closes. It isn't the

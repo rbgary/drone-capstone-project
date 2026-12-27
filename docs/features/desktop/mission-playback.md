@@ -62,7 +62,7 @@ it has been uploaded, or "In Supabase". It shows up to 300 of the newest flights
 - **The temperature and pressure chart** covers the whole flight, with the time at each
   point shaded.
 
-Full screen keeps all of these.
+Full screen keeps all of these except the chart.
 
 ### Where the data comes from
 

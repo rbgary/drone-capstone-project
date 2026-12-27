@@ -121,8 +121,11 @@ Both are in the `logs` folder inside the agent's data folder.
 | `.github/workflows/desktop-install.yml` | Runs the install on both kinds of Mac, Windows and Linux |
 
 `desktop/scripts/hold-test.mjs` builds a separate macOS-only app called "DroneDeck Hold
-Test". It has copies of the saved missions with 2-second holds and its own data folder.
-It is a local experiment and isn't part of the product.
+Test". It is a local experiment and isn't part of the product. It is meant to have
+copies of the saved missions with 2-second holds and its own data folder, but it hasn't
+worked that way since the project was renamed: it still uses the old CropWatcher folder
+and setting names. It finds no missions to copy, and its agent uses the normal data
+folder. Fix the script before using it.
 
 ## Why it's built this way
 

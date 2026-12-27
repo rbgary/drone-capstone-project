@@ -107,7 +107,8 @@ While the mission flies:
 - the right side shows the mission's progress, the live readings and the keys
 - the clock says "elapsed of about" the estimate. The agent doesn't report the time
   left, and a long hold would make a countdown wrong
-- any movement key takes over from the mission, and L lands
+- `L` lands. Any movement key is meant to take over from the mission, but the app doesn't
+  send those keys yet: see [Pages and windows](pages-and-windows.md#status)
 
 After landing, the page shows only the outcome, the results and the photos, and asks
 **What next?**:
