@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       // The project write-ups (user stories, owners, sprint status) were class
       // planning, not the product, and out of date; retired 2026-12-09. Their code
       // (app/(public)/projects/[slug]) and /admin/projects remain; with more time to
-      // test, delete them together with this redirect's target pages.
+      // test, delete them together. This redirect sends the old addresses home.
       // Page names only (no dot), so the cover photos in public/projects/ still load.
       { source: "/projects/:slug([a-z0-9-]+)", destination: "/", permanent: false },
       // The Team page was removed on 2026-12-09 (members have had no page of their
@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },
-      // Poster frames for video albums (lib/video.ts youtubeThumb).
+      // Video poster frames for the gallery, removed 2026-12-05. Nothing uses this now.
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
