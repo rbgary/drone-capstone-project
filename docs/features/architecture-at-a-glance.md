@@ -46,7 +46,7 @@ page can ask whether the agent is running on the same computer.
 | The guard checks a flight | At least every 0.1 seconds |
 | The drone lands if the app goes quiet | After 0.5 seconds |
 | Uploads | Every 60 seconds, and after a flight |
-| How far it may fly | The room's boundary in a mission, otherwise 2 m each way from takeoff |
+| How far it may fly | The room's boundary in a mission, otherwise 2 m each way from the room's origin |
 | The highest point in a mission | 1 m |
 
 ## The most important rules
