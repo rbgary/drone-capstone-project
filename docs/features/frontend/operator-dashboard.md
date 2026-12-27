@@ -143,7 +143,8 @@ page does.
   `/ws/manual`, but the agent only has `/ws/live`. `web/components/manual-control.tsx`
   is kept, and `/app/manual` now goes to Live.
 - **The flight limits in Settings are a copy**, in `web/lib/mission-plan.ts`. They don't
-  change when the agent's limits do.
+  change when the agent's limits do. The highest altitude there already differs: the page
+  says 2.00 m, but the agent's limit is 1.00 m.
 
 ## Related
 
