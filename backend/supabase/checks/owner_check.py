@@ -11,6 +11,11 @@ Runs against the LOCAL stack (`cd backend && supabase start`): it cleans up
 as the database owner through the database container. Creates its own users
 and rows and deletes them after. Exit code 0 = every check held.
 
+user() below still asks for the operator role over the API, which the local
+stack refuses (results_check.py sets it in SQL instead). New accounts are
+viewers since migration 0027, so expect this script to fail until it does the
+same.
+
     python backend/supabase/checks/owner_check.py
 """
 import json
@@ -46,9 +51,9 @@ DB_CONTAINER = os.environ.get("SUPABASE_DB_CONTAINER", "supabase_db_backend")
 
 def sql(statement):
     """Run SQL as the database owner in the local stack's container. Cleanup
-    goes this way: this project revokes the platform's default privileges, so
-    service_role cannot delete rows over the API — a cleanup through the API
-    silently leaves them behind."""
+    goes this way: the local stack gives service_role no rights on the tables
+    and no migration adds any, so it cannot delete rows over the API — a
+    cleanup through the API silently leaves them behind."""
     import subprocess
     return subprocess.run(["docker", "exec", DB_CONTAINER, "psql", "-U", "postgres", "-d",
                            "postgres", "-v", "ON_ERROR_STOP=1", "-qtAc", statement],

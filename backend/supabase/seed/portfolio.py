@@ -1,7 +1,10 @@
 # This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A departed team member was removed from TEAM, along with
 # the required headshot-photo option and the photo-upload code only it used.
-"""Fill the public portfolio: the team, their photos, and starter projects.
+"""Fill the portfolio tables: the team and starter projects.
+
+The public pages that showed them were removed on 2026-12-09. There is no reason
+to run this again: docs/features/frontend/portfolio.md says why.
 
 Run once against a project that has migration 0007:
 

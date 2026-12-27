@@ -1,7 +1,10 @@
 # This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A departed team member's profile and the docstring
 # sentence about his website were removed, and two over-long lines were wrapped (no logic change).
-"""Give every team member a page: /team/<slug>.
+"""Fill in every team member's profile, once shown at /team/<slug>.
+
+Those pages were removed on 2026-12-09. There is no reason to run this again:
+docs/features/frontend/portfolio.md says why.
 
 Run against a project that has migration 0010, after portfolio.py has created
 the people:
@@ -16,15 +19,14 @@ else.
 
 WHAT IS REAL AND WHAT IS DUMMY CONTENT
 
-**Everything below is placeholder writing, to be replaced by each person at
-/admin/team.** It exists so the pages can be built, reviewed and shown before
-five people have written their own, and it is written to read like a finished
-page rather than like lorem ipsum.
+**Everything below is placeholder writing.** It existed so the pages could be
+built, reviewed and shown before each person had written their own, and it is
+written to read like a finished page rather than like lorem ipsum.
 
 What is true is the description of each part of CropWatcher — mission planning,
 sensing, safety, data, the apps — because those come from this repository's own
-docs. Who is assigned to which part, and every hobby, is placeholder: swap the
-roles around in the admin so they match who actually did what. Deliberately NOT
+docs. Who is assigned to which part, and every hobby, is placeholder.
+Deliberately NOT
 invented, because they would be
 claims about a real person that outlive this seed: employers, schools,
 qualifications, locations, email addresses, and links to accounts that might
@@ -36,7 +38,7 @@ the portfolio-images bucket rather than hot-linked — the site then keeps one
 image host (next.config.ts allows that one) and a page cannot break because
 somebody else's CDN changed.
 
-`--only <name>` seeds one person, for trying a change before it goes to five.
+`--only <name>` seeds one person, for trying a change before it goes to everyone.
 """
 
 from __future__ import annotations
@@ -254,8 +256,8 @@ def main() -> None:
     if not people:
         sys.exit(f"No seeded person called {args.only!r}.")
 
-    # Uploaded once and shared by every profile that uses them: five copies of
-    # the same stock photo would be five copies to delete later. Only the ones
+    # Uploaded once and shared by every profile that uses them: several copies of
+    # the same stock photo would be several copies to delete later. Only the ones
     # the selected people actually reference are fetched.
     wanted = sorted({key for p in people
                      for key in [k for _, _, k in p["hobbies"]] + [k for k, _ in p["photos"]]})
@@ -270,7 +272,7 @@ def main() -> None:
                   "(run portfolio.py first)")
             continue
         profile = profile_for(person, images)
-        # An edited slug is somebody's live URL. Never move it.
+        # An edited slug was somebody's address. Never move it.
         if found[0].get("slug"):
             profile.pop("slug")
         api.request("PATCH", f"/rest/v1/team_members?id=eq.{found[0]['id']}", profile)

@@ -52,7 +52,11 @@ values (
 )
 on conflict (provider, provider_id) do nothing;
 
--- The signup trigger normally creates this; seeded users bypass it.
+-- The signup trigger (migration 0001) also fires for the insert above, so the
+-- profile already exists and this insert changes nothing. Its role is therefore
+-- the column's default, 'viewer' since migration 0027. To test operator screens,
+-- make this account an operator: see "Creating an operator" in
+-- docs/features/supabase/accounts-and-roles.md.
 insert into public.profiles (id, email, full_name, role)
 values (
   '11111111-1111-1111-1111-111111111111',
@@ -76,7 +80,8 @@ on conflict (id) do nothing;
 
 
 -- ── a 4x3 zone grid over a 4 x 3 m flight area ──────────────────────────
--- Metres relative to the takeoff point, matching the telemetry frame.
+-- Room (Lighthouse) metres, matching telemetry's x and y. Only heights are
+-- measured from the takeoff point.
 
 insert into public.zones (label, x_min, x_max, y_min, y_max)
 select
@@ -169,8 +174,8 @@ lateral (
 ) as pts
 on conflict (flight_id, index) do nothing;
 
--- One prediction per zone, so the zone map and Compare have values to colour.
--- health_score is 0–1 — the range the dashboard's sequential ramp assumes. See
+-- One prediction per zone. No page shows them since the zones page was removed
+-- (2026-12-05). health_score is 0–1, the range its map assumed. See
 -- docs/features/frontend/mission-planner.md.
 insert into public.predictions (
   flight_id, zone_id, health_score, disease_risk, label, model, sample_count, notes
@@ -188,7 +193,7 @@ from public.zones z
 on conflict do nothing;
 
 
--- ── one queued mission, so the agent poller has something to find ───────
+-- ── one queued mission: sample data only, the agent no longer polls ─────
 
 insert into public.missions (name, type, plan, created_by, status)
 values (
