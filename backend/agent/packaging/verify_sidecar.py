@@ -28,11 +28,11 @@ processes, and killing the first leaves the second holding the radio
 (rest.py, exit_when_parent_closes). It is proven here on every OS CI builds,
 not only on the Mac it was first measured on.
 
-Slow machines are expected, not failures: a one-file binary unpacks ~40 MB
-before Python starts, and an older Intel Mac took longer than the 20 s this
-used to allow. The limits are generous, and the wait ends early — with the
-agent's own output — the moment the process dies, so a crash is never
-reported as a timeout.
+Slow machines are expected, not failures: a one-file binary (about 80 MB on
+Linux) unpacks itself before Python starts, and an older Intel Mac took longer
+than the 20 s this used to allow. The limits are generous, and the wait ends
+early — with the agent's own output — the moment the process dies, so a crash
+is never reported as a timeout.
 
 Run through `build_sidecar.py`, which runs it on every build, or directly:
 
