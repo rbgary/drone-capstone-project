@@ -62,7 +62,7 @@ from dronedeck.pipeline.stages.classify.pelt import pelt
 FloatArray = NDArray[np.float64]
 
 #: Readings after takeoff left out: the correction engine and the board's
-#: first gust of air (MEASUREMENTS.txt, "Settle").
+#: first gust of air (MEASUREMENTS.txt, "Takeoff").
 SETTLE_S = 3.0
 #: Fewer airborne readings than this (3 s) and nothing is fitted.
 MIN_READINGS = 30
