@@ -36,7 +36,9 @@ What operators can write depends on the table:
 | Drones, flights | Add and update, but not delete |
 | Telemetry | Add only |
 | Results, findings, gauge photos and fault verdicts | Add and update anyone's. Findings and gauge photos can also be deleted |
-| Website content | Everything |
+| Website content, zones | Everything |
+| Missions from the website | Add their own, and update anyone's. Never delete |
+| Predictions | Add only |
 
 Everyone can read only their own profile and their own notifications. The only change
 they can make to a notification is to mark it as read.
