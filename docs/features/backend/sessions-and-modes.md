@@ -179,5 +179,5 @@ relying on the default.
 - [Session processing](../pipeline/session.md): processes a session's readings when it
   ends.
 - [Pages and windows](../desktop/pages-and-windows.md): the mode switch, the lock and
-  the standby row on Home.
+  the Fly page, which shows standby before a session.
 - [Setting up a drone](../desktop/setup.md): pauses standby while it uses the radio.

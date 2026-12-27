@@ -23,9 +23,9 @@ done or failed. See [Data pipeline](../pipeline/data-pipeline.md).
 If the drone had no position, `meta.json` keeps the reason, so a flight on the barometer
 can still be explained later.
 
-The app shows the history as recent sessions on the Control page, on the Sessions page,
-and in a log under each group of readings. It reads it through `/history/sessions` and
-`/history/flights`, and asks for up to 5,000 readings at a time.
+The app shows the history on the Flights page, and in a log for each group of readings on
+the Live sensors page. It reads it through `/history/sessions` and `/history/flights`,
+and asks for up to 5,000 readings at a time.
 
 A copy of `samples.csv` is uploaded for the web dashboard. The file stays on the laptop.
 
@@ -36,7 +36,7 @@ A copy of `samples.csv` is uploaded for the web dashboard. The file stays on the
 | `backend/agent/dronedeck/history.py` | Writes and reads the records |
 | `backend/agent/dronedeck/session.py` | Opens a record when a session starts, and closes it when it ends |
 | `backend/agent/dronedeck/sync/samples.py` | Uploads the copy of `samples.csv` |
-| `desktop/src/pages/sessions/` | The Sessions page, the recent sessions and the logs |
+| `desktop/src/pages/sessions/` | The list of sessions on the Flights page, and the logs |
 
 ## Why it's built this way
 

@@ -72,7 +72,7 @@ recorded flight → clean → classify → interpret → result.json → website
 When a session ends, the agent also processes the readings taken between flights.
 
 The desktop app shows results on the flight's page and after a flight on the
-Control page. If a flight wasn't processed, or processing failed, you can start
+Fly page. If a flight wasn't processed, or processing failed, you can start
 it again from there.
 
 ### Where results are saved
