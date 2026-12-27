@@ -86,7 +86,8 @@ same.
 ## Testing a change
 
 Each script signs in as test users and checks both what's allowed and what's refused.
-They clean up after themselves, and every check must pass.
+Every check must pass. They delete the rows they made, except that `rls_check.py` can
+leave its own behind (see below).
 
 | Script, in `backend/supabase/checks/` | What it covers |
 |---|---|
@@ -110,8 +111,23 @@ CHECK_EMAIL=<operator email> CHECK_PASSWORD=<password> \
 python backend/supabase/checks/rls_check.py
 ```
 
-It was last run on a live project on 2026-09-16, when all 15 checks passed. That was
-before the database moved to its current project.
+`rls_check.py` asks the API to delete its rows but doesn't check that it worked. A local
+database refuses, so the rows stay there. After running it on the live project, look for
+a drone called "test drone" and remove what's left in the dashboard.
+
+**Two scripts still assume that new accounts are operators.** Migration 0027 made them
+viewers:
+
+- `rls_check.py` signs in as the sample account unless you name another. Make that
+  account an operator first, as described in
+  [Accounts and roles](accounts-and-roles.md#creating-an-operator).
+- `owner_check.py` tries to make its own users operators in a way that the local database
+  refuses. Expect it to fail until it sets the role in SQL, as `results_check.py` does.
+
+Both points come from reading the code, and haven't been confirmed by running the scripts.
+
+`rls_check.py` was last run on a live project on 2026-09-16, when all 15 checks passed.
+That was before the database moved to its current project.
 
 ## Related
 
