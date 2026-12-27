@@ -304,8 +304,8 @@ def test_S2_with_tick_s_zero_there_is_no_thread_the_caller_ticks():
 
 
 def test_a_takeoff_the_flight_refuses_fails_the_mission_and_says_so():
-    """Not in THE SPEC: hold_at() raising (nothing armed). Recorded in the
-    feature doc as an experiment decision."""
+    """Not in THE SPEC: hold_at() raising (nothing armed). Recorded in
+    mission-controller-rules.md with the other cases the rules left open."""
     flight = ScriptedFlight()
     flight.fail_on = "hold_at"
     h = Harness(flight=flight)

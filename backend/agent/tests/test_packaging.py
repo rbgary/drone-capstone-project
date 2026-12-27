@@ -1,6 +1,6 @@
 """The sidecar build and its verification (packaging/).
 
-These are what stand between a broken frozen agent and an installer, so their
+These are what stand between a broken frozen agent and the desktop app, so their
 failure paths are tested, not just the pass: a crash must be reported as a
 crash (not a timeout), and an agent that survives its window must fail the
 build, because in the app it would keep the radio.

@@ -1100,7 +1100,7 @@ class TestWhatIsRunning:
 
 @pytest.fixture
 def standby(tmp_path, monkeypatch):
-    """A session whose link opens count, and whose Wi-Fi hand-off is recorded.
+    """A session whose link opens are counted and whose events are kept.
 
     The loop thread is never started: `_standby_tick` is driven directly, so
     each test says exactly when the agent looks for the drone.
@@ -1228,7 +1228,8 @@ class TestStandby:
 
 
 class TestRestartDrone:
-    """The one supported way to make the deck rejoin and say its address."""
+    """Restarting the drone over the radio, between sessions only: what Reset
+    drone does when no session is open."""
 
     def make(self, tmp_path, monkeypatch):
         monkeypatch.setenv("DRONEDECK_DATA_DIR", str(tmp_path))

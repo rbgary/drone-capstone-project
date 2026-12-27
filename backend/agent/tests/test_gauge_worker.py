@@ -2,7 +2,7 @@
 # (Claude Opus 5.5, Anthropic, 2026). The real reader's not-an-image failure is asserted in plain
 # words.
 
-"""The gauge worker: batches the web queued → readings in the database.
+"""The gauge worker: released photo batches → readings in the database.
 
 A fake store plays Supabase (claims are atomic like the real update), and a
 fake reader plays the pipeline; one test runs the real child process end to end.

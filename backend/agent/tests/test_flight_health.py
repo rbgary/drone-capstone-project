@@ -37,7 +37,7 @@ def lights(left: bool | None, right: bool | None) -> dict[str, Any]:
 
 
 def reader(data: bytes, filename: str) -> Outcome:
-    """The photo's bytes say what it shows: b"ok", b"dark" (a light off) or b"danger"."""
+    """The photo's bytes say what it shows: b"ok", b"dark" (a red light) or b"danger"."""
     kind = data.decode()
     values: dict[str, Any] = {
         "kpa": 150.0, "state": "ok", "system_value": 20.0, "system_state": "ok",

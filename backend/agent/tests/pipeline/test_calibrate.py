@@ -1,4 +1,5 @@
-"""`dronedeck calibrate` — the hand-warmer flights measured (story 4.6).
+"""`dronedeck calibrate` — measuring a known heat source (story 4.6). No such
+flight has been flown, and none is planned, so one is made here.
 
 The fixture flight, with a heat source planted at P1 while the drone holds
 there: what the sensor saw, whether today's settings find it, and what the

@@ -112,7 +112,7 @@ def test_the_worst_photo_stands():
 
 @pytest.mark.parametrize("bad", [
     {"left": None, "right": None},      # only the domes' bottoms show: unknown
-    {"left": True, "right": None},      # one dome unknown: cannot say both are on
+    {"left": True, "right": None},      # one dome unknown: cannot say both are green
 ])
 def test_unknown_lights_are_missing_not_fine(bad):
     verdict = assess([], [photo(**bad)])

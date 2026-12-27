@@ -5,11 +5,11 @@ in tests/pipeline/test_conformance.py then runs against it on the fixture — a
 real flight's readings — plus an empty point.
 
 These are the automatically tested rules in docs/features/pipeline/stage-rules.md:
-  1  self-contained (no flight, session, api, sync or camera imports)
+  1  self-contained (no flight, session, api or sync imports)
   3  the input is never changed (a cleaner only flags)
   5  the same input gives the same output
   6  an empty point is a result, not an exception
-  (Rules 2 and 4 were about frames; contract v3 has none.)
+  (Rules 2 and 4 were mostly about camera frames, which the drone no longer takes.)
 """
 
 from __future__ import annotations

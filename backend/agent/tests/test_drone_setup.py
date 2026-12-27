@@ -1,4 +1,5 @@
-"""The Set up page's engine, against a fake drone — no radio, no flashing.
+"""The engine behind `dronedeck setup` and the Set up page's Check button, against
+a fake drone — no radio, no flashing.
 
 Two parts since 2026-11-15: the drone firmware (main) and the positioning deck
 (lighthouse). The AI deck's camera and Wi-Fi are gone with the camera, and a
