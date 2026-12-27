@@ -3,7 +3,7 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * The Control page of the mode the open session does NOT belong to.
+ * The Fly page of the mode the open session does NOT belong to.
  *
  * A session stays in the mode it started in (lib/sessionMode.ts; the agent
  * refuses a change). So instead of the other mode's controls — which would

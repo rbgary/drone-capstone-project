@@ -17,11 +17,9 @@
  *   where a battery voltage belongs reads as "fine" to an operator about to fly.
  * - **Status ships icon + words.** Colour never carries the meaning alone.
  *
- * DELIBERATE DIVERGENCES from the web file (2026-09-22), NOT propagated back:
- * every corner is square (see --radius-* in styles.css), the padding is tighter
- * because a desktop window is denser than a web page, and PageHeader is set in
- * Inter rather than Fraunces. The rules above, and the colour tokens, are
- * shared and should stay shared.
+ * One deliberate difference from the web file: the padding is tighter, because
+ * a desktop window is denser than a web page. The rules above, the corners, the
+ * title font and the colour tokens are shared and should stay shared.
  */
 
 import type { ReactNode } from "react";
@@ -101,9 +99,9 @@ export function Stat({
  * A row of always-on status, as one strip rather than a row of cards.
  *
  * `Stat` is a card because on a sensor window one figure per card IS the
- * content. Home's five status values are not that: they are a masthead an
- * operator glances at, and five bordered boxes spend a third of the page
- * saying what one line can.
+ * content. A few status values at the top of a page are not that: they are
+ * glanced at, and a row of bordered boxes spends a third of the page saying
+ * what one line can. Nothing uses this since Home was folded into Fly.
  *
  * The rules come with it, unchanged from `Stat`: the label is muted, the
  * FIGURE NEVER IS, and a missing value says so rather than rendering blank.
@@ -148,10 +146,8 @@ export function StatusBar({ items }: {
  * Every page carries one, in the same place and the same colour, so the window
  * always answers "where am I" without the operator reading the nav back.
  *
- * Set in Inter, not Fraunces. The display serif stays on the sidebar's brand
- * mark — one place, so the app still reads as the same product as the website —
- * but a serif title sitting above a terminal and an attitude indicator reads as
- * a marketing page, not an instrument panel.
+ * Set in Inter, like the website's titles. Only the brand mark has a face of
+ * its own (Wordmark.tsx).
  */
 export function PageHeader({ title, eyebrow, children }: {
   title: string;
@@ -322,7 +318,8 @@ export function Spinner({ label }: { label: string }) {
 
 /**
  * Two to five choices that swap what one page shows — Flights' Sessions and
- * All flights, Drone's Set up & health and Live sensors (redesign v3).
+ * All flights, one flight's Report and Replay, Live sensors' choice of sensor
+ * (redesign v3).
  * A group of pressed buttons, not tabs with panels: each choice is a view of
  * the same page, and the page owns what it renders.
  */

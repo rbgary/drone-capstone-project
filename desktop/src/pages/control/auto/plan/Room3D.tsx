@@ -9,9 +9,10 @@
  * height, the path at the heights it is flown, and the drone — orbitable,
  * selectable and editable.
  *
- * THREE.JS, LOADED ONLY WHEN THIS OPENS. SceneView.tsx drew its scene by hand
- * to keep three.js (~170 KB gzipped) out of the window, and said to reach for
- * it "if this ever needs an orbitable camera". This is that: orbiting, picking
+ * THREE.JS, LOADED ONLY WHEN THIS OPENS. An earlier view (SceneView.tsx, since
+ * removed) drew its scene by hand to keep three.js (~170 KB gzipped) out of the
+ * window, and said to reach for it "if this ever needs an orbitable camera". This
+ * is that: orbiting, picking
  * an object with the mouse, and dragging its sides. RoomMap imports this file
  * with React.lazy, so the library is a separate chunk fetched the first time
  * 3-D is opened — the window starts exactly as fast as before.
@@ -32,7 +33,8 @@
  * RENDERED ON DEMAND: a frame is drawn only when something changes — a drag,
  * an orbit, a 10 Hz telemetry frame — never 60 times a second beside the
  * flight loop. The window's own content policy is unchanged: no fonts or
- * workers are fetched (labels are HTML, not a downloaded font).
+ * workers are fetched (labels are drawn on a small canvas, not with a downloaded
+ * font).
  */
 
 import {
@@ -1029,13 +1031,6 @@ function KeyArrows3D({ at, z, arrows, scale, palette }: {
 
 // ── labels ───────────────────────────────────────────────────────────────
 
-/**
- * A label that always faces the camera and stays the same size on screen: a
- * sprite drawn from a small canvas in the theme's own colours. Not drei's
- * <Html> — that mounts a React root per label (a dozen here) and React 19
- * warns about unmounting them mid-render — and not <Text>, which downloads
- * a font the window's content policy would refuse.
- */
 // ── the base stations and the room's own frame (2026-10-24) ──────────────
 
 /** How far each station's facing is drawn, in metres. */
@@ -1044,8 +1039,7 @@ const FACING_M = 0.7;
 /**
  * One base station as it stands: a tripod from the floor to its head, the
  * head turned the way the drone measured it, the edges of what it sweeps
- * (its 150° × 110° field of view, FACING_M long), L and R as seen standing
- * behind it, and its channel. Where it stands is the drone's stored geometry:
+ * (its 150° × 110° field of view, FACING_M long), and its channel. Where it stands is the drone's stored geometry:
  * as right as the last measurement, not tracked.
  */
 function BaseStation({ station: st, palette }: { station: StationMarker; palette: Palette }) {
@@ -1089,6 +1083,13 @@ function BaseStation({ station: st, palette }: { station: StationMarker; palette
   );
 }
 
+/**
+ * A label that always faces the camera and stays the same size on screen: a
+ * sprite drawn from a small canvas in the theme's own colours. Not drei's
+ * <Html> — that mounts a React root per label (a dozen here) and React 19
+ * warns about unmounting them mid-render — and not <Text>, which downloads
+ * a font the window's content policy would refuse.
+ */
 function TextLabel({ text, position, palette, strong = false, quiet = false, ring, opacity = 1, place }: {
   text: string;
   position: [number, number, number];
@@ -1187,7 +1188,8 @@ function useMarker(at: V3, r: number) {
   }, [registry]);
 }
 
-/** Lines a point label should keep off: the path's legs. */
+/** Lines a point label should keep off: the path's legs, the room map's and the
+ *  geofence's edges, and Manual's key arrows. */
 function useSegments(ends: [V3, V3][]) {
   const registry = useContext(LabelsContext);
   const entry = useRef<SegmentEntry>({ ends });
@@ -1204,8 +1206,8 @@ function useSegments(ends: [V3, V3][]) {
  * land depends on where the camera is — on the side of their point that covers
  * the fewest other labels, markers and legs (labels.ts), and moved there by the
  * sprite's own anchor (sprite.center): nothing in the scene moves. Labels that
- * are not points' (the D, the stations, Forward, an obstacle's name) stay where
- * they are and are avoided. A label keeps its side while it is no worse, so it
+ * are not placed (the D, an obstacle's name) stay where they are and are avoided;
+ * the stations' names are placed after the points'. A label keeps its side while it is no worse, so it
  * does not hop as the view turns.
  *
  * Runs at useFrame's default priority, so R3F still renders (a priority above

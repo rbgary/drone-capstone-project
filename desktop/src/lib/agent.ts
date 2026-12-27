@@ -233,12 +233,13 @@ export type Obstacle = {
   points: XY[];
   radius?: number;
   /** Height above the floor, for the room map; null = floor to ceiling. The
-   *  agent's checks treat every obstacle as floor to ceiling regardless. */
+   *  agent lets a plan pass over one with a height, the clearance above it, and
+   *  never over one without (obstacles.py overflight_height). */
   height_m?: number | null;
 };
 
-/** The largest area anything in a room may occupy: its measured Lighthouse
- *  coverage, or the agent's default area until that is measured. */
+/** The largest area anything in a room may occupy: always the agent's default
+ *  flying area (validate.py outer_bound), so `measured` is false for every room. */
 export type OuterBound = { vertices: XY[]; measured: boolean };
 
 /** A point the fit moved into the flyable space (mission/plan/fit.py). */
@@ -261,7 +262,6 @@ export type SurveyStatus =
   | { active: false }
   | { active: true; room_id: string; seen: number; kept: number; spots: number; outline: XY[] };
 
-/** The base station as the drone sees it (Auto › ② Position, Set up step 3). */
 /** GET /station/space — where the measured stations' light reaches, with no
  *  room: Manual's map. `predicted` null: no drone, or no station measured. */
 export type StationSpace = {
@@ -270,6 +270,7 @@ export type StationSpace = {
   fence_half_extent_m: number;
 };
 
+/** The base station as the drone sees it (Auto › ② Position, Set up step 3). */
 export type StationStatus =
   | { connected: false; measuring: boolean }
   | {
@@ -697,13 +698,13 @@ export const api = {
   /** Measure every station the drone receives, from where it sits. `cleared`:
    *  stations stored before and not seen this time — their place is gone. */
   measureStation: () => command<{ message: string; stations?: number[]; cleared?: number[] }>("/station/measure"),
-  /** Every reason Start would refuse this mission now, with what to do —
-   *  the same list Start refuses on (agent Session.mission_blockers). */
   /** Why the drone itself would refuse the Hover test now — its motor lock —
    *  with what to do (agent Session.program_blockers, the list run_program
    *  refuses on). */
   programBlockers: () =>
     command<{ blockers: MissionBlocker[] }>("/session/program/blockers", undefined, "GET"),
+  /** Every reason Start would refuse this mission now, with what to do —
+   *  the same list Start refuses on (agent Session.mission_blockers). */
   missionBlockers: (missionId: string) =>
     command<{ blockers: MissionBlocker[] }>(`/missions/${encodeURIComponent(missionId)}/blockers`, undefined, "GET"),
   /** Which way the arrow keys move the drone. Works in the air. */
@@ -864,7 +865,8 @@ export type SessionRecord = {
   operator_name: string | null;
   drone_hardware_id: string | null;
   mode: string;
-  /** Every mode the session used; a session can switch between flights. */
+  /** Every mode the session used. One, since 2026-10-01: a session keeps the
+   *  mode it started in. Older sessions could switch between flights. */
   modes: string[];
   assisted: boolean;
   started_at: string;
@@ -989,7 +991,7 @@ export type FlightPlayback = {
   truncated: boolean;
   /** Each a sentence for the operator: what is missing, and why. */
   notes: string[];
-  /** The room's map, or the default area for a flight that kept no room. */
+  /** The map's outer bound: the agent's default flying area. */
   outer: OuterBound;
   room: RoomView | null;
   /** The plan AS FLOWN — a mission flight from the app only. */
@@ -1002,7 +1004,7 @@ export type FlightPlayback = {
   events: PlaybackEvent[];
 };
 
-/** Set up: installing the drone's software (drone_setup.py). */
+/** Set up: the two parts of the drone's software it checks (drone_setup.py). */
 export type SetupPart = "main" | "lighthouse";
 /** GET /setup/command — the exact line for this machine, ready to paste. */
 export type SetupCommand = { command: string; check: string };
@@ -1022,7 +1024,7 @@ export type SetupState = {
 
 export type LiveHandlers = {
   onSession: (session: Session) => void;
-  /** The agent answered but refused this window — see `onError` callers. */
+  /** The agent answered but refused this window: the message to show in its place. */
   onRefused: (message: string) => void;
   onSync: (status: SyncStatus) => void;
   onTelemetry: (telemetry: Telemetry) => void;
@@ -1078,8 +1080,9 @@ export class LiveConnection {
     const dropped = () => {
       this.stopHeartbeat();
       this.handlers.onConnection(false);
-      // The agent is a child of this app, so a dropped socket means it is
-      // restarting rather than gone. Keep trying quietly.
+      // Usually the agent is still starting, or one connection was lost. The
+      // app never restarts an agent that has stopped (that is reported by
+      // watchAgentExit), so trying again is harmless. Keep trying quietly.
       if (!this.closed && this.retry === null) {
         this.retry = window.setTimeout(() => {
           this.retry = null;

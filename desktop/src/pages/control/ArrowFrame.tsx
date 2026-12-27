@@ -4,7 +4,7 @@
 /**
  * Which way the arrow keys move the drone — chosen here, said here.
  *
- * Sits in the FlightDeck under the keys, so it is on screen whenever the keys
+ * Sits in the Keys card under the keys, so it is on screen whenever the keys
  * are: the frame can be switched in the air, and what the arrows mean right
  * now (a fallback near you, or with no position) is read with the same glance
  * as the keys themselves. The words come from lib/arrows.ts; the decision is

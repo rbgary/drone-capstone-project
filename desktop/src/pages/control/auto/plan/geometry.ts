@@ -9,10 +9,11 @@
  * could disagree. This file only draws and clamps.
  *
  * THE ROOM'S MAP bounds everything. The drone and its Lighthouse deck do not see
- * walls — this drone has no distance sensor — so the map is where the drone's
- * position can be trusted: the room's measured coverage, or the agent's default
- * area until that is measured (OuterBound). Every dimension typed or dragged is
- * clamped to it, so no shape can be made bigger than the space the drone can fly.
+ * walls — this drone has no distance sensor — so the map is not measured: it is
+ * always the agent's default flying area (OuterBound, validate.py outer_bound).
+ * Every dimension typed or dragged is clamped to it. Where the drone's position
+ * can be trusted is a separate thing, the green (space.ts), and never limits what
+ * is drawn.
  *
  * THE WORDS, fixed to the axes so they never swap when a shape is resized:
  *

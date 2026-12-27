@@ -24,11 +24,11 @@
  * (--check) — this machine's exact command from GET /setup/command. DroneDeck
  * is quit first: the radio has one owner, and while the app is open its agent
  * holds it. The engine reads what the drone already has (never assumes) and
- * writes the drone firmware, then the positioning deck. The page's one
- * button, Read what is installed, changes nothing.
+ * writes the drone firmware, then the positioning deck. Step 2's Check
+ * button reads what is installed and changes nothing.
  *
- * Step 2 leads the list only while reading, after a failed read, or with parts
- * missing; its button opens it any time.
+ * Step 2 stays open while anything is missing or unknown, and never takes the
+ * list's place; once nothing is missing, its Commands button opens it.
  *
  * Step 1 says why the drone cannot be reached in the agent's words, with the
  * three fixes in the order they work; standby keeps trying by itself.
@@ -40,7 +40,7 @@
  * once the drone decodes angles.
  *
  * Measuring where the base station stands is NOT here: it is part of flying,
- * Control › Auto › ② Position, where the operator already is (2026-10-05 —
+ * Fly › Auto › ② Position, where the operator already is (2026-10-05 —
  * it sat here as step 4 and could not be found).
  *
  * THE AI DECK IS GONE (2026-11-15): the drone carries no camera. Step 2 no
@@ -60,7 +60,7 @@ import { Button, Message, PageHeader, Spinner, StatusDot, type Tone } from "@/co
 type Step = "connect" | "install" | "channels" | "session";
 
 export function SetupPage({ session, setup, run, onGo, embedded = false }: {
-  /** Inside Drone › Set up & health (redesign v3 page 16): the tab is the
+  /** On Set up & health (redesign v3 page 16): that page has the
    *  title, so no heading of its own. */
   embedded?: boolean;
   session: Session | null;

@@ -106,9 +106,9 @@ const CHECK_KIND: Record<Check["status"], LogKind> = {
  *
  *   › Start session
  *   — idle → starting
- *   ✓ Radio: The drone answered over the radio
- *   ✓ Battery: 3.82 V — the drone reports it can fly
- *   ✗ Positioning: only 0 of 4 base stations are being received
+ *   ✓ Radio: passed — The drone answered over the radio
+ *   ✓ …one line for each check, with its own result
+ *   ✗ …and the one that failed, with the agent's reason after the dash
  *   — starting → checks_failed
  *
  * which is the thing that was missing: a failed pre-flight you can read in

@@ -9,14 +9,14 @@
 /**
  * The strip across the top of the window.
  *
- * It exists so that **Land and Emergency stop are always visible** while a
- * session is running. That is a safety decision recorded in
+ * It exists so that **Land and Emergency stop are always visible** while the
+ * drone is flying. That is a safety decision recorded in
  * docs/features/desktop/pages-and-windows.md, and it is the reason the
  * navigation moved to a sidebar but these did not: a nav rail scrolls, and an
  * abort control that can be scrolled out of reach is not an abort control.
  *
  * Everything here is *state and stopping*. Everything that starts something is
- * on the Control page.
+ * on the page itself, most of it on Fly.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";

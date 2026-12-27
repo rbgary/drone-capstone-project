@@ -1,5 +1,6 @@
 /**
- * The path a recorded flight actually flew, for the room map (playback).
+ * The path a recorded flight actually flew, for the room map (playback). Manual's
+ * live trail is the same shape, built from the telemetry (ManualMap.tsx).
  *
  * RUNS, NOT ONE LINE. A run ends wherever the recording has a gap — samples
  * lost on the link — so no line is drawn across time nobody saw; and wherever

@@ -4,15 +4,16 @@
 /**
  * A scrolling area that says when there is more below — and only then.
  *
- * The controls column runs past the bottom of the window often enough that
- * people miss the Checks panel under it, but a permanent "scroll" label is
+ * NOTHING USES THIS TODAY. It was written for the old Control page, whose
+ * controls column ran past the bottom of the window often enough that
+ * people missed the Checks panel under it, but a permanent "scroll" label is
  * noise the moment you know. This watches the actual scroll extent and shows
  * the hint only while it is TRUE: it appears when content overflows, and goes
  * as soon as the end is reached.
  *
  * The fade is the real affordance and the words are the fallback — a gradient
  * alone is invisible to a screen reader and to anyone who has turned contrast
- * up, so the count of what is hidden is said in text too.
+ * up, so it is said in text too.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";

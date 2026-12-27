@@ -9,23 +9,22 @@
 // having moved to Fly's Live card.
 
 /**
- * The left half of the Control page: what the drone is telling us.
+ * The room map over the command log (Manual), or the log alone (Auto).
  *
- *   Vitals   how it is sitting (the attitude indicator), what we asked it to
- *            do (the command log), and what it is reporting (the vitals tail)
- *            — in Manual, the room in place of the tail (ManualMap.tsx)
+ * WHAT THE APP SHOWS is the `attitude={false}` form: both users, ControlPage and
+ * AutoControl, pass it. A draggable divider sits between the room and the log,
+ * and each has its own Full screen.
  *
- * One view, still under its strip: the strip carries the stream's status and
- * Full screen. There were two more behind tabs. Scene (the drone in a declared
+ * THE FULL FORM BELOW IT IS NOT USED TODAY. It is the console from before
+ * redesign v3: the attitude indicator, the command log and the vitals tail
+ * (VitalsTail.tsx) under a strip with the stream's status and Full screen. The
+ * dial and the readings are now in Fly's Live card (ControlPage.tsx LiveCard).
+ *
+ * There were once two more views behind tabs. Scene (the drone in a declared
  * 4 m box) went 2026-10-24 — Manual's room answers it from the base stations
  * (design review: "it's of no use"). Camera went 2026-11-15 with the AI deck: the
  * drone carries no camera (docs/features/architecture.md,
  * "Why the drone has no camera").
- *
- * TWO THINGS THE OPERATOR OWNS. A draggable divider between the attitude
- * indicator and the log — drag it up mid-flight to read more of the log, down
- * to watch the horizon — and the whole console opens full screen, because a
- * room or a horizon in part of a split column is a thumbnail.
  */
 
 import { useState, type ReactNode } from "react";
@@ -53,11 +52,11 @@ export function ConsolePane({
    *  so the console is the room over the log (or the log alone). The room/log
    *  divider still folds the log right over the map. */
   attitude?: boolean;
-  /** Manual: the room map, between the attitude indicator and the command
-   *  log, in place of the vitals tail (ManualMap.tsx — 2026-10-24, design review:
+  /** Manual: the room map, above the command log (ManualMap.tsx — 2026-10-24,
+   *  design review:
    *  "remove that vitals, and the bottom should just be the command log …
    *  the 3D, 2D editor should sit right below the gyro display"). The vitals
-   *  are in the strip on the right (VitalsNow), so nothing is lost. */
+   *  are in the Live card on the right (VitalsNow), so nothing is lost. */
   map?: ReactNode;
   telemetry: Telemetry | null;
   history: History;

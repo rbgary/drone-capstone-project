@@ -16,10 +16,12 @@
  * (point_id), so nothing new is asked of the agent:
  *
  *   TempPressureChart   the whole flight, the time at each point shaded, the
- *                       replay's position marked. Under the replay map.
+ *                       replay's position marked. Under the replay map, and
+ *                       in the mission report.
  *   PointReadings       each point's readings — count, range, a small chart
- *                       and the table — opened one at a time. On the flight's
- *                       Results.
+ *                       and the table — opened one at a time. OnePoint is one
+ *                       of them, which the flight's Report opens from a point's
+ *                       count.
  *
  * Temperature is RECORDED in the flight's own unit (temp_unit) and SHOWN in the
  * chosen one (lib/tempUnit.ts), with a °C/°F toggle in each chart's key
@@ -139,7 +141,8 @@ export function TempPressureChart({ samples: recorded, t, unit, marks, note }: {
   );
 }
 
-/** On the flight's Results: each inspection point's readings, opened one at a time. */
+/** Each inspection point's readings, opened one at a time — for a flight's Report
+ *  with no live session (FlightPage.tsx, the test page). */
 export function PointReadings({ samples: recorded, unit }: { samples: PlaybackSample[]; unit: string | null }) {
   const samples = useShownSamples(recorded, unit);
   const [shown] = useTempUnit();
@@ -187,7 +190,7 @@ export function PointReadings({ samples: recorded, unit }: { samples: PlaybackSa
 }
 
 /** One point's readings — a small chart and the table (the flight page opens it
- *  from the point's reading count in Results). */
+ *  from the point's reading count in Report). */
 export function OnePoint({ list: recorded, unit }: { list: PlaybackSample[]; unit: string | null }) {
   const list = useShownSamples(recorded, unit);
   const [shown] = useTempUnit();

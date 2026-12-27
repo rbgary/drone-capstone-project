@@ -23,9 +23,9 @@
  * Auto it always flew the defaults.
  *
  * A hover test still needs a session: the agent runs it only once the checks
- * have passed and the area is confirmed (Session.run_program). In Auto a
- * session otherwise starts at ⑤ Fly, which needs a mission, so this panel walks
- * the operator through the same steps with the Control page's own panels
+ * have passed and the area is confirmed (Session.run_program). In Auto the
+ * steps to get there are otherwise in ⑤ Fly, which needs a mission, so this panel
+ * walks the operator through them with the Fly page's own panels
  * (Checklist, RetryPanel, HealthTestPanel) — the ones CheckStep uses — and the
  * agent's state decides what is shown, never this page.
  */

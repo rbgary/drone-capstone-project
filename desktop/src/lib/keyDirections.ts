@@ -5,7 +5,7 @@
  * Which way ↑ moves the drone right now, for drawing — Manual's map.
  *
  * A MIRROR, NOT A SECOND DECISION. The agent decides the arrows' frame every
- * tick (backend flight/keyframe.py resolve(), locked 2026-09-30) and tells the
+ * tick (backend flight/keyframe.py resolve()) and tells the
  * app as the session's `controls.live` — but only when the MEANING changes:
  * "away from you" turns continuously as the drone circles and the agent does
  * not send that (manual-control.md, "Which way the arrows go"). So the direction
@@ -21,8 +21,7 @@
  *                            from it has no direction yet); with no position,
  *                            the nose — takeoff fixes ↑ to the nose then
  *
- * Read-only: this commands nothing and is not in the lock's file list
- * (lib/arrows.ts and ArrowFrame.tsx are; they are only read).
+ * Read-only: this commands nothing.
  */
 
 import type { Controls, XY } from "@/lib/agent";

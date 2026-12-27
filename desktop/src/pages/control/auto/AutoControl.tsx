@@ -12,27 +12,29 @@
 // through here: the test moved to step ① with its own settings.
 
 /**
- * The Control page in Auto: the mission on the left, the monitor on the right.
+ * The Fly page in Auto: the mission on the left, the monitor on the right.
  *
  *   left    the Mission flow — ① Plan → ② Position → ③ Flyable space →
  *           ④ Auto-correct → ⑤ Fly. In Auto this is
  *           where the operator works, so it takes the larger share.
- *   right   the monitor: FlightDeck (the vitals, the keys and the action rail —
- *           never behind a tab, pages-and-windows.md) above the console's
- *           Vitals. The Scene moved into ③ Fly, where the mission it now
- *           draws lives.
+ *   right   the monitor: the live readings and the keys (FlightDeck — never
+ *           behind a tab, pages-and-windows.md) above the command log. The
+ *           action buttons are in the page's header row (ControlPage.tsx).
+ *
+ * In the air the left is ⑤ Fly's map over the log, and the right is the
+ * mission's progress, the live readings and the keys.
  *
  * The divider is the same draggable, keyboard-operable window splitter as
  * Manual's, with ITS OWN saved position (dronedeck.split.control.auto):
  * dragging in one mode must not move the other.
  *
- * BELOW 1280 px THE COLUMNS STACK — the vitals and actions first, then the
- * flow, then the console — for the same reason Manual puts its controls first.
+ * BELOW 1280 px THE COLUMNS STACK — the live readings and keys first, then the
+ * flow, then the log — for the same reason Manual puts its readings first.
  * (It was `lg`, 1024 px; at 1024 the monitor was 294 px wide and its tabs,
  * keys and readouts ran into each other — measured 2026-09-29.) Side by side,
  * the divider cannot squeeze the monitor below 30 % of the row.
  *
- * FULL SCREEN: the whole left section — the step bar and the step — can fill
+ * FULL SCREEN: the whole left section — the list of steps with the open one — can fill
  * the window, for planning with room to see. It is the SAME flow, restyled in
  * place (not a copy in an overlay), so the step, the chosen mission and an
  * unsaved plan survive going in and out. Escape leaves it. Land and Emergency
@@ -75,7 +77,8 @@ export function AutoControl({
   height: string;
   ambient: string;
   setAmbient: (value: string) => void;
-  /** Harness only: open on a given step. Never set by the app. */
+  /** Open on a given step: from Missions (②, its mission chosen), from Set up &
+   *  health (①, the Hover test), and from the layout harness. */
   start?: FlowStart;
 }) {
   const ready = session.state === "ready" && !session.retry_required;
@@ -188,8 +191,8 @@ export function AutoControl({
       className="min-h-[calc(100vh-9.5rem)] gap-0"
       first={<div className="flex min-w-0 flex-1 flex-col pr-3">{flow}</div>}
       second={
-        // A fixed window height, like Manual's console, so the console's own
-        // dividers keep their range and the log scrolls inside it.
+        // A fixed window height, like Manual's room and log, so the log
+        // scrolls inside it.
         <div className="flex h-[calc(100vh-9.5rem)] min-w-0 flex-1 flex-col gap-3 self-start pl-3">
           {deck}
           <ConsolePane telemetry={telemetry} history={history} logLines={logLines}

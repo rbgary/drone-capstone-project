@@ -6,15 +6,15 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * PLAYBACK — its own page, in the sidebar (2026-10-11, design review: "make it have
- * its own page … put it at the sidebar … click there, see all the flights,
- * select one and play it back").
+ * PLAYBACK — Flights › All flights (FlightsPage.tsx). It was its own page in the
+ * sidebar until redesign v3 (2026-10-11, design review: "click there, see all the
+ * flights, select one and play it back").
  *
  * The list is every flight that can be played back — this laptop's and
  * everyone's in Supabase, each once (AllFlights, GET /history/flights);
  * choosing one opens the player (FlightPlaybackView) on this page, and Back
  * returns to the list. A session's own flights also open the same player from
- * Sessions — one player, two ways in.
+ * their Replay tab (FlightPage.tsx) — one player, two ways in.
  */
 
 import { useState } from "react";

@@ -8,7 +8,7 @@
  *
  * The same flow Manual runs — start the session, the checks, confirm the area,
  * Retry after an abnormal end — moved here in Auto, because the right column is
- * now the monitor. The panels are the Control page's own (Checklist, RetryPanel,
+ * now the monitor. The panels are the Fly page's own (Checklist, RetryPanel,
  * HealthTestPanel), not copies, so the two modes cannot drift apart.
  *
  * The step is complete when the AGENT says so (state "ready", no retry owed),

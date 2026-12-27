@@ -7,7 +7,8 @@
 
 /**
  * The base station as the drone sees it — shared by Set up (step 3, channels)
- * and Auto › ② Position, so both say the same thing in the same words.
+ * Auto › ② Position and Manual's room map, so all three say the same thing in
+ * the same words.
  *
  * One row per stage between the station's light and a position, in the order
  * the drone needs them: the first row that is not ✓ is the one to fix

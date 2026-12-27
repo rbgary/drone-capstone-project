@@ -9,18 +9,16 @@
 // Hover test (renamed from Hover demo).
 
 /**
- * Home: what the operator sees when the app opens.
+ * Fly's getting-started block: what the operator sees before a session starts.
  *
- * Two questions, answered before anything else is offered:
+ * It was the Home page until redesign v3. It answers **what do I do next?** —
+ * the drone's connection, the steps with one highlighted, and the safety notes.
  *
- *   1. **Is everything ready?** — the agent, the account, the drone, the data.
- *   2. **What do I do next?** — one highlighted step, not a menu of eight pages.
- *
- * The steps mirror the agent's own state machine (`session.py`), so this page
+ * The steps mirror the agent's own state machine (`session.py`), so this block
  * cannot get out of step with what the agent will actually allow: it reads the
  * state it is already being sent rather than tracking progress of its own.
  *
- * WRITTEN SHORT, DELIBERATELY. This page used to carry 151 words of prose in
+ * WRITTEN SHORT, DELIBERATELY. The page used to carry 151 words of prose in
  * five blocks — a paragraph under every step, plus "Before you fly" and
  * "Stopping it" spelled out in full. That is onboarding: read once, then in the
  * way forever, above the thing the operator actually opens the app for. The
@@ -58,7 +56,7 @@ const PROGRESS: Record<Session["state"], number> = {
 };
 
 /** Step titles only. The detail that used to sit under each one is in the
- *  reference disclosure at the foot, or on Control where it is acted on. */
+ *  reference disclosure at the foot, or on Fly where it is acted on. */
 function steps(mode: Mode): string[] {
   return [
     "Sign in",
@@ -105,7 +103,7 @@ function RadioRow({ session, run }: { session: Session; run: Run }) {
 
 /**
  * Redesign v3: Home is no longer a page. This is its body, shown at the top of
- * Fly before a session starts — the status strip, the drone's connection, the
+ * Fly before a session starts — the drone's connection, the
  * steps and the safety notes. Fly's own header replaces the greeting and the
  * "Open Control" button, and Control's sign-in form replaces the one here.
  */

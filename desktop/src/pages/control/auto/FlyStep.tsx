@@ -41,9 +41,9 @@
  * room, its obstacles, THE AUTO-CORRECTED PLAN the agent will fly (GET
  * …/from-drone: the whole path moved to start at the drone, fitted into the
  * green; kept as it was at takeoff while flying), each point done,
- * current or ahead, the drone live at its height and heading — and the mission
- * controller's progress. While the mission flies the start stays where it took
- * off. The flow is locked here while it flies: a plan cannot be edited in the
+ * current or ahead, the drone live at its height and heading. In the air the
+ * step is that map alone, and the mission controller's progress is a card in the
+ * right column (MissionProgressCard). The start stays where it took off. The flow is locked here while it flies: a plan cannot be edited in the
  * air. Land and Emergency stop stay in the strip at the top, as always.
  *
  * GAUGE PHOTOS: once the mission has landed, the panel under its outcome asks
@@ -86,8 +86,6 @@ export function progressOf(mission: MissionView, progress: MissionProgress | nul
   ]));
 }
 
-/** The mission as it will fly from `start` — Mission.from_start, drawn: the
- *  start moved, the points kept, the end point applied. */
 /** The plan as it will be flown from `start` — the whole path moves with it,
  *  as the agent's Mission.from_start does (2026-10-05). Shown only until the
  *  agent's own auto-corrected plan arrives. */
@@ -227,7 +225,7 @@ export function FlyStep({ session, run, telemetry, mission, ambient, setAmbient,
     <div className="grid gap-3">
       {/* Landed (redesign v3 page 7): what just happened comes first — the
           outcome and the two choices, beside this flight's results — then the
-          photos, then the card to fly again, the map and the progress. */}
+          photos. */}
       {finished && progress && (
         <div className="@container">
           <div className="grid items-start gap-3 @3xl:grid-cols-2">

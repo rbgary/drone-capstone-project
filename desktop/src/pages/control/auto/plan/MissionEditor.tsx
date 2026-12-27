@@ -17,14 +17,14 @@
  * ONE MAP, TWO VIEWS (RoomMap): the plan from above, or the room in 3-D. The
  * selection is the page's: click the room's walls or an obstacle — on the map,
  * or its panel in the form — and that one thing is highlighted in both views,
- * its numbers appear over the map, and everything else fades.
+ * its numbers appear under the map, and everything else fades.
  *
  * EVERY SHAPE HAS ITS DIMENSIONS AS NUMBERS, in plain words: LENGTH (left to
  * right), WIDTH (front to back), HEIGHT (up), and where it is FROM LEFT and
  * FROM FRONT (geometry.ts). Drag it, or type it — the drawing follows the
  * numbers exactly, and the numbers follow the drawing. Every value is held
- * inside the room's map (the measured coverage, or the default area until it
- * is measured): nothing can be made bigger than the space the drone can fly.
+ * inside the room's map, which is always the agent's default flying area
+ * (outerOf): nothing can be drawn outside it.
  *
  * THE PATH: the planned start (S), the points in flying order with an arrow on
  * every leg, and an END POINT — right-click a point (or its menu key, or "End
@@ -134,7 +134,7 @@ export function blankMission(room: Room, limits: PlanLimits, drone: XY | null = 
 }
 
 export function MissionEditor({ draft, limits, run, drone, missionsInRoom, onSaved, onCancel, heightClass, onDraft, space }: {
-  /** Every change to the draft, unsaved — the Check step's second map follows it. */
+  /** Every change to the draft, unsaved — ④ Auto-correct's second map follows it. */
   onDraft?: (mission: Mission, room: Room) => void;
   /** The flyable space, drawn on the editor's map (space.ts). */
   space?: SpaceLayer | null;
@@ -164,7 +164,7 @@ export function MissionEditor({ draft, limits, run, drone, missionsInRoom, onSav
   const [leaving, setLeaving] = useState(false);
 
   const dirty = room !== draft.room || mission !== draft.mission;
-  /** Close / ← All missions: straight back to the list, or ask first when
+  /** Cancel / ← Missions: straight back to the list, or ask first when
    *  there are unsaved changes. */
   const leave = () => (dirty ? setLeaving(true) : onCancel());
   const layout = useRef<HTMLDivElement>(null);
@@ -358,8 +358,8 @@ export function MissionEditor({ draft, limits, run, drone, missionsInRoom, onSav
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          {/* Back to the saved missions, and New mission — the same guarded
-              leave as Close: unsaved changes are asked about first. */}
+          {/* Back to the saved missions — the same guarded leave as Cancel:
+              unsaved changes are asked about first. */}
           {/* One row (redesign v3 page 11): back, then what is being edited. */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <SmallButton onClick={leave} title="Back to the list of saved missions">← Missions</SmallButton>
@@ -490,7 +490,7 @@ function readiness(room: Room, mission: Mission, problems: Problem[], checkError
   ];
 }
 
-/** The selected thing's numbers, over the map. */
+/** The selected thing's numbers, under the map. */
 function Inspector({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <section aria-label={`Selected: ${title}`} className="grid gap-2 p-2.5">

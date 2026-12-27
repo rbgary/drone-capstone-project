@@ -5,7 +5,7 @@
 /**
  * ALL FLIGHTS — every flight that can be played back: this laptop's and
  * everyone's in Supabase, each once (GET /history/flights, agent
- * playback.list_flights). Sessions › All flights.
+ * playback.list_flights). Flights › All flights.
  *
  * A flight on this laptop plays from here — instant, complete, offline — and
  * says how far its upload has got; every other one plays from Supabase:
@@ -107,7 +107,7 @@ export function AllFlights({ refreshKey, mode, onPlay }: {
   mode: Mode;
   onPlay: (f: FlightListItem) => void;
 }) {
-  // Kept while the window is open, not per visit: leaving for Control and
+  // Kept while the window is open, not per visit: leaving for Fly and
   // coming back must not reset them (lib/windowState.ts).
   const [allModes, setAllModes] = useWindowState("playback.allModes", false);
   const [person, setPerson] = useWindowState("playback.person", "");

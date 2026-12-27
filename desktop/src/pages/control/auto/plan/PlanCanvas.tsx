@@ -6,8 +6,8 @@
 /**
  * The floor plan, drawn to scale: an SVG whose units ARE metres.
  *
- * The viewBox is the room's map (the measured coverage, or the agent's default
- * area) plus a little margin, so one SVG unit is one metre and no pixel
+ * The viewBox is the room's map (the agent's default flying area), widened to
+ * take in the base stations, plus a little margin, so one SVG unit is one metre and no pixel
  * conversion exists to get wrong. y is negated on the way in and out — the room
  * frame has y pointing up, SVG has it pointing down — and that is the only
  * transform. The bottom of the plan is the FRONT (geometry.ts, the words).
@@ -74,7 +74,8 @@ export function isRoomObject(h: Handle | null): h is { kind: "fence" } | { kind:
   return h !== null && (h.kind === "fence" || h.kind === "obstacle" || h.kind === "vertex");
 }
 
-/** How a point stands while a mission flies (the Fly step). */
+/** How a point stands while a mission flies (⑤ Fly), or at a moment of a
+ *  recorded one (playback). */
 export type PointState = "done" | "current" | "pending";
 
 const MARGIN_M = 0.3;
@@ -285,7 +286,7 @@ export function PlanCanvas({
         // outside-the-space ring, or the dot itself.
         gap: Math.max(p.id === lastStop ? POINT_R * 1.9 : POINT_R, ringed.has(p.id) ? OUTSIDE_R : 0) + 0.03,
       })),
-    // Then each station's name, off its tripod and its own L and R.
+    // Then each station's name, off its own mark.
     ...stations.map((st) => ({
       id: `station:${stationLabel(st)}`, at: [st.origin[0], st.origin[1]] as const,
       w: textWidth(stationLabel(st), STATION_SIZE, 800) + 2 * LABEL_PAD, h: STATION_SIZE * 1.25, gap: 0.12,
@@ -522,8 +523,7 @@ export function PlanCanvas({
 
 /**
  * A base station from above: where it stands, a wedge the way it faces (the
- * forward axis projected on the floor), L and R as seen standing behind it,
- * and its channel. Words carry the meaning; the colour only groups.
+ * forward axis projected on the floor), and its channel. Words carry the meaning; the colour only groups.
  */
 function StationMark({ station: st }: { station: StationMarker }) {
   const thin = { vectorEffect: "non-scaling-stroke" as const };
@@ -544,7 +544,7 @@ function StationMark({ station: st }: { station: StationMarker }) {
     <g role="img" aria-label={`Base station ${stationLabel(st)}, at x ${x.toFixed(2)} and y ${y.toFixed(2)} m, ${st.origin[2].toFixed(2)} m up`}>
       <polygon points={`${x},${-y} ${ax},${-ay} ${bx},${-by}`} {...thin}
                style={{ fill: "var(--primary)", fillOpacity: 0.12, stroke: "var(--primary)", strokeWidth: 1.2 }} />
-      {/* A tripod's three feet, seen from above. */}
+      {/* Where it stands, seen from above. */}
       <circle cx={x} cy={-y} r={0.09} {...thin}
               style={{ fill: "var(--surface)", stroke: "var(--foreground)", strokeWidth: 2.4 }} />
       {/* Its name is placed with the point labels (labels.ts), off whatever is round it. */}
@@ -601,9 +601,6 @@ function Arrow({ a, b, colour }: { a: XY; b: XY; colour: string }) {
   );
 }
 
-/** The flyable space from above: shaded where the drone's position can be
- *  trusted, a dashed edge, the predicted outline at the chosen height, and a
- *  red ring round any point of the plan outside it. */
 /** The outline drawn: the predicted slice nearest the chosen height, else the space's own. */
 function spaceOutline(space: SpaceLayer, sliceZ: number | null): XY[] {
   const slice = sliceZ === null || !space.slices?.length ? null
@@ -619,6 +616,9 @@ export function outsideSpace(space: SpaceLayer | null, sliceZ: number | null, pa
     .map((p) => p.id));
 }
 
+/** The flyable space from above: shaded where the drone's position can be
+ *  trusted, a dashed edge, the predicted outline at the chosen height, and a
+ *  red ring round any point of the plan outside it. */
 function SpaceArea({ space, sliceZ, path }: { space: SpaceLayer; sliceZ: number | null; path: PathSource | null }) {
   const thin = { vectorEffect: "non-scaling-stroke" as const };
   const polygon = (vertices: XY[]) => vertices.map(([x, y]) => `${x},${-y}`).join(" ");

@@ -10,7 +10,8 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * The data pipeline on the Control page: the result of the last flight.
+ * The data pipeline's result: the last flight's on Fly, and a chosen flight's on
+ * its own page (FlightPage.tsx).
  *
  * EVERY FLIGHT IS PROCESSED once it lands. The DPP switch that could turn this
  * off (Settings, before that the top of Control) was removed on 2026-12-05 at

@@ -13,8 +13,8 @@
  *   3D   Room3D: the room's flying space, obstacles at their height, the path
  *        at its heights and the drone; orbit, pick, drag sides and tops
  *
- * Everywhere Auto draws a room — ① the mission, ① the editor, ③ Fly — it draws
- * it through here, so the switch is always in the same place and the choice
+ * Every room in the app is drawn through here — Auto's steps ① (the mission and
+ * the editor), ③, ④ and ⑤, Manual's map and playback — so the switch is always in the same place and the choice
  * (remembered per machine) carries across them. V toggles it while the map has
  * focus. The selection belongs to the page, not the view: switching keeps it.
  *

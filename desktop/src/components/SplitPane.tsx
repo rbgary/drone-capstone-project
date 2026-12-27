@@ -1,10 +1,11 @@
 /**
  * Two panes with a divider you can drag, and that stays where it is left.
  *
- * Used twice on Control: the console against the controls (a vertical divider
- * you drag sideways), and inside the console the attitude indicator against the
- * command log (a horizontal one you drag up and down). One component, because
- * the second was going to be a copy of the first with the axis swapped.
+ * Used on Fly for the room against the live readings (a vertical divider you
+ * drag sideways) and, in Manual, the room map against the command log (a
+ * horizontal one you drag up and down); in Auto for the mission against the
+ * monitor; and in the mission editor for the map against the form. One
+ * component, because each was going to be a copy of the first.
  *
  * IT IS A REAL SEPARATOR, not a draggable div. WAI-ARIA's window splitter
  * pattern: role="separator", an orientation, a value with bounds, in the tab
@@ -23,12 +24,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 /** How much of the container the FIRST pane may take, at the extremes.
  *
- * Per instance, because the two splitters want different room. The console's
- * inner divider has to fold the attitude indicator almost away — that is the
- * whole point of dragging it up to read the log — while the outer one should
- * never let either column become a sliver. A single 20 % floor made the inner
- * one feel broken: it stopped a fifth of the way down with nothing to explain
- * why.
+ * These are the defaults, and each splitter can set its own, because they want
+ * different room. The divider between the room map and the log has to fold
+ * either one almost away — that is the whole point of dragging it — while the
+ * one between two columns should never let either become a sliver. A single
+ * 20 % floor made the inner one feel broken: it stopped a fifth of the way down
+ * with nothing to explain why.
  *
  * NEVER 0. A pane dragged to nothing takes the divider to the frame edge with
  * it, and there is no handle left to bring it back. */
@@ -66,7 +67,7 @@ export function SplitPane({
   defaultFraction: number;
   first: ReactNode;
   second: ReactNode;
-  /** Names the divider for a screen reader — "Console and controls". */
+  /** Names the divider for a screen reader — "Room and live readings". */
   label: string;
   className?: string;
   /** How small the first pane may get. Below DEFAULT_MIN for a pane that is

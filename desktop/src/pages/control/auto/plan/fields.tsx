@@ -145,7 +145,7 @@ export function TextField({ label, value, onChange, placeholder, width = "w-full
   );
 }
 
-/** A small secondary action inside a panel: 32 px, like the action rail's. */
+/** A small secondary action inside a panel: 36 px, less than the shared Button's 44. */
 export function SmallButton({ children, onClick, disabled, pressed, title, tone = "normal" }: {
   children: React.ReactNode;
   onClick: () => void;

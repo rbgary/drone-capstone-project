@@ -6,14 +6,14 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * What the arrow keys do, in words — the one place the Control page gets
+ * What the arrow keys do, in words — the one place the Fly page gets
  * them from (dronedeck/flight/keyframe.py decides; this only says it).
  *
  * The arrows never follow the drone's nose (the owner, 2026-09-30):
  *   From you   ↑ away from you, ↓ back, ← → round you — right even when the
  *              drone is behind you and you turn to face it.
  *   Room       the room's own directions; ↑ is the forward chosen when the
- *              base stations were set up (`dronedeck geometry`).
+ *              base stations were measured.
  * and they fall back, said here, when the drone is close to you (room
  * directions), when there is no position (the way the nose pointed at takeoff,
  * kept however it turns) or no heading at all (the nose). Holding Shift

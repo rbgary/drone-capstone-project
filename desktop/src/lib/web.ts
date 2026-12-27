@@ -6,7 +6,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
  * This laptop holds the whole flight history for the sessions it ran, but the
  * dashboard holds every flight from every laptop, with charts and comparisons
  * this window does not try to repeat. Compiled in beside the Supabase project
- * (src-tauri/src/lib.rs) and overridable for a preview deployment.
+ * (src-tauri/src/lib.rs): to use another address, change it here and rebuild.
  */
 export const WEB_APP_URL = "https://drone-capstone-project.vercel.app";
 

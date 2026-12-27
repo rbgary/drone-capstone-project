@@ -22,18 +22,17 @@
  *   hover              collapsed in the LAYOUT, expanded OVER the page
  *
  * The hover state expands as an overlay rather than by widening, so crossing
- * the rail with the pointer never reflows the Control page's two columns. The
+ * the rail with the pointer never reflows the Fly page's two columns. The
  * layout footprint is always the locked width; only the painted aside grows.
  *
- * HOVER IS SUPPRESSED WHILE FLYING. Expanded, the rail covers the left console
- * — the command log and the vitals tail — which is exactly what an operator is
+ * HOVER IS SUPPRESSED WHILE FLYING. Expanded, the rail covers the left of
+ * the Fly page — the room map and the command log — which is exactly what an operator is
  * watching while the drone is in the air. A rail that opens itself over live
  * telemetry is a hazard, so while a flight is running only the locked states
  * apply and the pin still works.
  *
  * What the desktop forces to change from the web original:
  *
- * - **Square.** Every radius is 0 here (see --radius-* in styles.css).
  * - **The Auto/Manual toggle lives here**, under the brand. It is a mode, not
  *   an action, so it belongs with navigation.
  * - **Flight actions do NOT live here.** Land and Emergency stop are in
@@ -56,14 +55,6 @@ type Locked = "expanded" | "collapsed";
 const STORE_KEY = "dronedeck.sidebar";
 
 /**
- * The pinned state, remembered per machine.
- *
- * localStorage is the right home for this and the wrong home for anything else:
- * it is a per-viewer convenience, it never leaves this browser profile, and a
- * private window or cleared site data can make it throw or come back empty.
- * Every read and write is guarded and the default is a usable state.
- */
-/**
  * A narrow window folds the rail to icons by itself (below 960 px: at the
  * window's 720 px minimum the expanded rail took a third of the width). The
  * saved choice is kept and comes back when the window widens; while narrow,
@@ -78,6 +69,14 @@ const subscribeNarrow = (onChange: () => void) => {
 };
 const isNarrow = () => window.matchMedia(NARROW).matches;
 
+/**
+ * The pinned state, remembered per machine.
+ *
+ * localStorage is the right home for this and the wrong home for anything else:
+ * it is a per-viewer convenience, it never leaves this browser profile, and a
+ * private window or cleared site data can make it throw or come back empty.
+ * Every read and write is guarded and the default is a usable state.
+ */
 function loadLocked(): Locked {
   try {
     return localStorage.getItem(STORE_KEY) === "collapsed" ? "collapsed" : "expanded";
@@ -91,7 +90,7 @@ export function Sidebar({
 }: {
   /** The drone's battery, for the status card at the foot: live, else the agent's last reading. */
   battery?: number | null;
-  /** A status dot beside an item — Drone Wi-Fi's join state, for one. */
+  /** A status dot beside an item. Nothing passes one today. */
   badges?: Partial<Record<Page, { tone: Tone; label: string }>>;
   page: Page;
   onNavigate: (page: Page) => void;
@@ -119,7 +118,7 @@ export function Sidebar({
   }, [saved]);
 
   // A flight starting while the rail is hovered open must close it, or it sits
-  // over the console for as long as the pointer happens to rest there.
+  // over the page for as long as the pointer happens to rest there.
   useEffect(() => {
     if (flying) setHovered(false);
   }, [flying]);
@@ -164,7 +163,7 @@ export function Sidebar({
           transition: "width 120ms ease",
         }}
       >
-        {/* Brand + the pin. The wordmark's face lives here and nowhere else. */}
+        {/* Brand + the pin. */}
         <div className="flex items-center gap-2 px-2 py-3">
           <button
             type="button"
@@ -243,9 +242,9 @@ export function Sidebar({
 
         <div className="grid gap-1 border-t border-[var(--border)] p-2">
           {/* What the drone is doing, in one line — the same words wherever
-              you are. "Open the dashboard" and dark mode moved to Settings. */}
+              you are. Dark mode is in Settings. */}
           <DroneCard session={session} battery={battery} expanded={expanded} />
-          {/* The web dashboard (2026-12-05: moved here from Settings — it is a
+          {/* The web dashboard (2026-12-05: moved back here from Settings — it is a
               place to go, not a preference). It opens the browser, so it is
               marked ↗ and sits apart from the pages above. */}
           <DashboardButton expanded={expanded} />

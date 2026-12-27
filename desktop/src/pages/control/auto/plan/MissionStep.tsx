@@ -24,13 +24,14 @@
  *   edit     the room and the path (MissionEditor) — a new mission and a saved
  *            one open the same editor
  *
- * THE LIST IS HOME (2026-09-29, the owner's ask). Leaving the editor — "← All
- * missions", Close, or Save — always comes back to the list, never to one
+ * THE LIST IS HOME (2026-09-29, the owner's ask). Leaving the editor — "←
+ * Missions", Cancel, or Save — always comes back to the list, never to one
  * mission's page: Save lands on the list with "Saved …" and the mission
  * highlighted, so the next thing (New mission, Edit another) is one click.
  * Leaving with unsaved changes asks first, in the editor.
  *
- * "Use this mission" is what completes the step; the flow then moves to ②.
+ * "Use this mission" is what completes the step; the flow then moves to ②. On
+ * Fly, saving in the editor chooses that mission too (`chooseSaved`).
  * Every list has its four states: loading, empty, an error with a retry, and
  * content (desktop design rule, and pages-and-windows.md).
  */
