@@ -144,7 +144,9 @@ aiming for, with the same limits, and slows down before a point so it doesn't
 overshoot.
 
 **The operator's keys always win.** Any flight key ends the mission as interrupted and
-hands over control. The drone isn't landed, because the operator is now flying it.
+hands over control. The drone isn't landed, because the operator is now flying it. The
+desktop app doesn't send movement keys during a mission yet, though: see
+[Pages and windows](../desktop/pages-and-windows.md#status).
 
 **The app must stay connected.** The controller never sends the signal that shows the
 app is still open. If that signal stops, the drone lands, even during a mission.
