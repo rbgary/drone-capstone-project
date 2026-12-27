@@ -108,7 +108,8 @@ The agent can also be given a goal, and the same movement code flies to it:
 Both slow down before they arrive. Without that, climbing overshot by 2.6 cm.
 
 **Any held key cancels every goal.** This is checked in one place, before anything
-moves. The operator can always take over.
+moves, so the operator can take over. The desktop app doesn't send movement keys during
+a mission yet, though: see [Pages and windows](../desktop/pages-and-windows.md#status).
 
 ### Flying without base stations
 
