@@ -69,7 +69,9 @@ path is drawn only from readings where the drone knew its position.
 
 If no reading arrives for 2 seconds, the page says that the feed has gone quiet.
 Otherwise, a number that has stopped changing looks just like a drone that's holding
-still. The page keeps the last 3,000 readings, which is about five minutes.
+still. The agent uploads readings in groups of 50, about every 5 seconds, so this notice
+can also appear between groups while a flight is going normally. The page keeps the last
+3,000 readings, which is about five minutes.
 
 ### Charts
 
