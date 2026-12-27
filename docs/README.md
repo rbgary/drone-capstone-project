@@ -140,11 +140,11 @@ removed on 2026-12-24; Git history still has it.
 
 [plans/2026-10-09-data-pipeline-v2.txt](plans/2026-10-09-data-pipeline-v2.txt) — the plan for the pipeline built whole: clean, enhance, classify, interpret, results on the web, notifications and owners. What shipped is in features/pipeline/.
 
-[plans/2026-10-09-pipeline-completion.txt](plans/2026-10-09-pipeline-completion.txt) — the pipeline completed: the session processed too, the camera's part (scene@1), live verdicts, calibration, the marks and the error table — and what is still owed.
+[plans/2026-10-09-pipeline-completion.txt](plans/2026-10-09-pipeline-completion.txt) — the pipeline completed: the session processed too, the camera's part (scene@1), live verdicts, calibration, the marks and the error table, and what was still left to do at the time.
 
-[plans/2026-11-04-flight-stability-two-stations.txt](plans/2026-11-04-flight-stability-two-stations.txt) — not yet a plan: the open needs the code and docs record for stable flight, take-off, turns and landing with two base stations, which are locked, hardware or buildable now.
+[plans/2026-11-04-flight-stability-two-stations.txt](plans/2026-11-04-flight-stability-two-stations.txt) — a survey, not a plan: what stable flight, take-off, turns and landing with two base stations still needed at the time, and which of those needs were about hardware.
 
-[plans/2026-11-16-no-camera-phases-5-7.txt](plans/2026-11-16-no-camera-phases-5-7.txt) — **what is next for the no-camera work**: where Phases 0–4 stand on feat/no-camera, what Reagan hands over before Phase 5 (the photo classifier), then photos in the desktop app (5), on the web (6) and the docs sweep (7).
+[plans/2026-11-16-no-camera-phases-5-7.txt](plans/2026-11-16-no-camera-phases-5-7.txt) — the plan for the work after the camera was removed: a photo classifier, photos in the desktop app, then photos on the website. Photos in the desktop app shipped: see [features/pipeline/gauge.md](features/pipeline/gauge.md). The classifier isn't finished, and the website doesn't show photos yet.
 
 [ROADMAP.md](ROADMAP.md) — the original 100-step checklist, kept as a record. It understates what is built, so use the feature docs above instead.
 
