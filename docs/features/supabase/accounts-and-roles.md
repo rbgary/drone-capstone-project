@@ -52,6 +52,10 @@ update public.profiles set role = 'operator' where email = '<their email>';
 
 Nobody can change their own role, because the database refuses it.
 
+The sample account in a local database, `operator@dronedeck.local`, is a viewer too,
+despite its name. To test operator screens locally, run the same command for it in the
+local database.
+
 ### Signing in on the desktop
 
 The desktop app needs internet to sign in, but not to fly afterwards. The agent keeps
