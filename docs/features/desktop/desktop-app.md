@@ -3,9 +3,9 @@
 Last verified: 2026-12-24 (against the code; no installer was built)
 
 The desktop app is a Tauri v2 window written in React, with the flight agent packed
-inside it. An operator installs one thing and never has to see Python. It isn't a second
-copy of the website: it is the only screen that can command the drone, because it runs
-on the laptop that the radio is plugged into.
+inside it. Building the app needs Python, but an operator using it never has to start or
+see it. It isn't a second copy of the website: it is the only screen that can command the
+drone, because it runs on the laptop that the radio is plugged into.
 
 This doc covers the app's shell, how the agent is bundled, and how the app is built and
 installed. For what's on the screen, see [Pages and windows](pages-and-windows.md).
