@@ -6,8 +6,8 @@ import type { Database } from "@/types/database";
 const PLACEHOLDER_URL = "https://your-project-ref.supabase.co";
 
 /**
- * Whether Supabase is actually configured, as opposed to still holding the
- * values from `.env.example`.
+ * Whether Supabase is actually configured, as opposed to missing or still
+ * holding the placeholder URL above.
  *
  * Checked rather than assumed so the public showcase still renders on a fresh
  * clone: a missing key should degrade the operator area, not blank the site.

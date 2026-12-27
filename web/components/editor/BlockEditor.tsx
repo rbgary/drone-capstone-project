@@ -10,9 +10,9 @@ import { uploadFileForEditor } from "@/lib/upload";
 import type { Json } from "@/types/database";
 
 /**
- * The write-up editor. Copied from ../doctor-portfolio. That site has a theme
- * toggle; this one follows the system, so the editor reads the same media query
- * the tokens do.
+ * The write-up editor. Copied from ../doctor-portfolio. The editor follows
+ * the system's light or dark setting only: it does not read this site's own
+ * theme toggle (lib/theme.ts), so the two can differ.
  *
  * PASTED IMAGES ARE UPLOADED, NOT EMBEDDED. Dragging a file in has always gone
  * through uploadFile; pasting from a word processor does not — the image
@@ -88,7 +88,7 @@ export default function BlockEditor({
         setFailed(null);
       } catch (error) {
         // Left inline rather than dropped: the operator can still see their
-        // image, and the save guard below explains why it will not go through.
+        // image, and the save guard (lib/save.ts) explains why it will not go through.
         setFailed(error instanceof Error ? error.message : "That image could not be uploaded.");
       } finally {
         busy.current.delete(id);

@@ -9,9 +9,9 @@ import type { TelemetryRow } from "@/lib/queries";
 /**
  * Subscribe to telemetry as the agent writes it.
  *
- * This is the one place a Supabase client is created outside `lib/queries.ts`,
- * and it is deliberate: Realtime is a long-lived socket owned by a component's
- * lifecycle, not a request-scoped read.
+ * It uses its own Supabase client (`lib/realtime.ts`) instead of going through
+ * `lib/queries.ts`, and that is deliberate: Realtime is a long-lived socket
+ * owned by a component's lifecycle, not a request-scoped read.
  *
  * Authorization is unchanged — the socket carries the user's session and the
  * same RLS policy that guards a `select` guards this stream. A signed-out

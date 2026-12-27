@@ -2,7 +2,7 @@ import type { PredictionRow, ZoneRow } from "@/lib/queries";
 
 /**
  * The flight area, top-down, each zone shaded by its latest health estimate.
- * Plain SVG rectangles.
+ * Plain SVG rectangles. Unused since the zones page was removed (2026-12-05).
  *
  * Magnitude, so a sequential ramp: one hue, light → dark, never a rainbow and
  * never the status colours. Status colours mean "act on this"; a health score

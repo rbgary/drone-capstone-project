@@ -32,10 +32,10 @@ function figures(f: FindingRow, shown: TempUnit | undefined) {
  * agent (stages/interpret/findings.py) — worst first.
  *
  * THE READINGS ARE THE EVIDENCE. There is no camera (2026-11-15): the frames
- * once shown beside a finding, and its camera note, are gone; photos taken by
- * hand will have a section of their own on the session page.
+ * once shown beside a finding, and its camera note, are gone. Photos taken by
+ * hand are not shown on the website.
  *
- * WITH AN EXCERPT (the Processed data pages), the card also carries the
+ * WITH AN EXCERPT (every page that passes `excerpts`), the card also carries the
  * stretch's own readings — the value stored, what the pipeline measured after
  * any correction, what it expected, and the difference — so the evidence and
  * its meaning sit in one place.

@@ -18,7 +18,11 @@
 
 import type { ZoneRow } from "@/lib/queries";
 
-/** Mirrors `Geofence` defaults and the agent's `--fence 2.0` default. */
+/**
+ * Copies of the agent's defaults, except the highest height: the agent's is
+ * 1.0 m (DEFAULT_MAX_HEIGHT_M in backend/agent/dronedeck/flight/link.py, and
+ * DEFAULT_Z_MAX_M in mission/plan/geofence.py), not the 2.0 m here.
+ */
 export const FENCE_HALF_EXTENT_M = 2.0;
 export const ALTITUDE_MIN_M = 0.1;
 export const ALTITUDE_MAX_M = 2.0;

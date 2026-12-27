@@ -10,7 +10,7 @@ import { text } from "@/lib/site-content";
 
 /**
  * The visitor site. Signed in or not, this is what you see here — the operator
- * screens open from Dashboard, and their "Visitor site" link comes back.
+ * screens open from Dashboard, and their "View site" link comes back.
  */
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [profile, site] = await Promise.all([getCurrentProfile(), getPageContent("site")]);

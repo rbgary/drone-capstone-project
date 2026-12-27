@@ -13,11 +13,8 @@ import { ErrorState } from "@/components/ui/states";
 import { PasswordInput } from "@/components/ui/password-input";
 
 /**
- * Email/password and Google, side by side.
- *
- * Both are offered because they solve different problems: email/password works
- * with no external configuration, and Google saves the group another password.
- * They produce the same session, so everything downstream is identical.
+ * Email and password sign-in, which works with no external configuration. The
+ * note further down says why there is no Google button.
  */
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();

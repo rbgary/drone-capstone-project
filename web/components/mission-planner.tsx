@@ -19,6 +19,8 @@ import {
  * The order zones are clicked is the order they are flown, and the map numbers
  * them so the route can be checked by eye before anything is queued. Every zone
  * is also a real button in a list, so the whole planner works from a keyboard.
+ *
+ * Unused since the planner page was removed (2026-12-05): see app/app/plan/page.tsx.
  */
 
 const SIZE_W = 560;

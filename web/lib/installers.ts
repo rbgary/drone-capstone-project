@@ -14,9 +14,9 @@ import "server-only";
  *
  *   { "version": "0.1.0", "commit": "abc1234", "built_at": "2026-09-17T…Z" }
  *
- * Everything degrades: no manifest → the buttons still work, without the
- * version; no file → "coming soon" rather than a link to a 404. A build that
- * has never run must not produce a broken download.
+ * No product lists a download today, so no button is drawn and nothing calls
+ * manifest(). If one is listed again: no file → "coming soon" rather than a
+ * link to a 404. A build that has never run must not produce a broken download.
  *
  * Which products exist, and which platforms each has, is lib/products.ts.
  */

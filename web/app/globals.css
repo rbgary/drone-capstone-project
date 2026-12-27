@@ -111,7 +111,7 @@
     --on-primary: #0b0b0b;
     --ring: #3987e555;
 
-    /* Same eight hues, stepped for the dark surface — not an automatic flip. */
+    /* Same four hues, stepped for the dark surface — not an automatic flip. */
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;

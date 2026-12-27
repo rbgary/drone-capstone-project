@@ -8,9 +8,9 @@ import { OPERATOR_HOME } from "@/lib/routes";
 /**
  * Removed 2026-12-05 (Yordi): a mission queued here was never flown, even with
  * the radio connected — the desktop app plans and flies missions (rooms and
- * inspection points, missions/floor-plans.md). The old page is in git history;
- * its components (mission-planner.tsx, mission-queue.tsx) are kept unused for
- * when plans sync to Supabase. An old link lands on the dashboard.
+ * inspection points, docs/features/missions/floor-plans.md). The old page is in
+ * git history; its map (components/ui/zone-map.tsx) is kept unused. An old link
+ * lands on the dashboard.
  */
 export default function Removed(): never {
   redirect(OPERATOR_HOME);

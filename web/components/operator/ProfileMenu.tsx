@@ -7,7 +7,8 @@ export type OperatorAccount = { email: string; name: string | null; role: string
 
 /**
  * The account button: an initial, opening to the full email, role and Sign out.
- * `placement` is "up" at the foot of the sidebar and "down" in the phone bar.
+ * `placement` is "up" at the foot of the sidebar and of the phone drawer. Nothing
+ * uses "down" or `compact` now.
  */
 export function ProfileMenu({ account, placement = "up", compact = false }: {
   account: OperatorAccount;

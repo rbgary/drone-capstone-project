@@ -23,7 +23,7 @@ export async function OperatorShell({ children, wide = false }: { children: Reac
 
   const shell = (
     <div className="min-h-screen bg-[var(--background)]">
-      {/* z-40: the notifications panel opens out of the sidebar over the page;
+      {/* z-40: the account menu opens out of the sidebar over the page;
           the page's own stacking contexts (overflow tables) must not cover it. */}
       <div className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
         <OperatorSidebar account={account} isOperator={isOperator} />

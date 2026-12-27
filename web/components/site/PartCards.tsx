@@ -6,9 +6,9 @@ import { text, type ContentObject } from "@/lib/site-content";
 
 /**
  * The six parts of DroneDeck as cards: photo, status tag, title, text, and a
- * link to the part's write-up. One source — the home page's "Part cards"
- * field (/admin/pages/home) — drawn on the home page and on /projects, so the
- * two can never list different parts.
+ * link to the part's write-up. The content is the home page's "Part cards" field
+ * (/admin/pages/home). Unused since the cards and the project pages were removed
+ * on 2026-12-09.
  */
 export function PartCards({ parts, className = "" }: { parts: ContentObject[]; className?: string }) {
   return (

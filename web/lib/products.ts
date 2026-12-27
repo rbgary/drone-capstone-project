@@ -2,7 +2,7 @@
 // This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code (Claude Opus 5.5, Anthropic, 2026). The Apps and Gallery pages were removed.
 
 /**
- * What this capstone ships, as things you can set up and download.
+ * What this capstone ships, as things you can set up.
  *
  * Two pieces, because the radio is a USB dongle (see the repo's CLAUDE.md): the
  * desktop app on the laptop that holds it, and the website that reads what it
@@ -13,10 +13,10 @@
  * flies the drone ever sets it up; running it from source is developer work,
  * documented in docs/features/backend/running-from-source.md.
  *
- * This list is code, not a database row, because every field describes an
- * artifact CI produces — an object path in the bucket is only meaningful next
- * to the workflow that writes it. The *wording* of each setup guide is
- * editable at /admin/pages; what the guide is about is not.
+ * This list is code, not a database row, because it describes what is in this
+ * repository. `platforms` would hold installers, but CI no longer publishes any
+ * (lib/installers.ts). The *wording* of each setup guide is editable at
+ * /admin/pages; what the guide is about is not.
  *
  * No server-only import: the nav, the cards and the pages all read it.
  */

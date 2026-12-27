@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/setup/[slug]">): 
  * that go wrong alongside.
  *
  * This is the page /setup used to be, now once per product — the steps for the
- * desktop app are not the steps for the agent, and one page that tried to be
+ * desktop app are not the steps for the dashboard, and one page that tried to be
  * both would start every step with "if you are installing the app…". Every word
  * is edited at /admin/pages/<the product's page key>.
  */

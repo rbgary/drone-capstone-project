@@ -5,9 +5,8 @@ import type { ReactNode } from "react";
 /**
  * The heading block every operator page opens with.
  *
- * Extracted once six pages needed it rather than on the second — the dashboard
- * wrote it inline first, and that copy stays as it is because it carries a
- * date subtitle none of the others do.
+ * Extracted once six pages needed it rather than on the second. The dashboard
+ * uses it too.
  *
  * The action sits top-right on every page, so the primary control is in the
  * same place whichever surface you are on.
