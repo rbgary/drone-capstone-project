@@ -55,7 +55,8 @@ dev = [
 packaging = [
     "pyinstaller>=6.10",
 ]
-# The GUI planner and analysis notebooks are not needed to fly.
+# For looking at recorded flights by hand. Nothing in the agent imports these; the
+# tools in ml/fault-demo have their own requirements.txt.
 analysis = [
     "pandas>=2.2",
     "matplotlib>=3.9",
