@@ -104,10 +104,11 @@ restarting the app doesn't clear the request.
 
 After uploading, the window shows each photo as it is read. If it is closed early,
 a notice appears when reading finishes. The notice takes the colour of the worst
-result, and waits until the drone is on the ground. A computer notification is
-also sent if DroneDeck isn't the window in front.
+gauge result, and waits until the drone is on the ground. A red indicator light doesn't
+change its colour yet. A computer notification is also sent if DroneDeck isn't the
+window in front.
 
-The results are on the flight's page in the desktop app. The Control page also
+The results are on the flight's page in the desktop app. The Fly page also
 shows the three most recent uploads.
 
 ### How a photo is read
@@ -187,7 +188,7 @@ Paths are in `backend/agent/dronedeck/` unless they say otherwise.
 | `gauge_uploads.py` | Saves uploads on the laptop, sends them, and tracks which flights need photos |
 | `api/rest.py` | The `/gauge/...` routes |
 | `desktop/src/components/GaugePhotosRequired.tsx` | The required-photos window |
-| `desktop/src/pages/control/GaugePhotos.tsx` | The upload and results shown on the Control page |
+| `desktop/src/pages/control/GaugePhotos.tsx` | The upload and results shown on the Fly page |
 
 ## Why it's built this way
 
@@ -196,8 +197,8 @@ Paths are in `backend/agent/dronedeck/` unless they say otherwise.
 - **Photos are saved on the laptop before they are sent.** The operator may have
   left the equipment by the time an upload fails, so a photo must never be lost.
   Sending is retried until it works.
-- **The window can't be put off until later.** The first version was a panel on the
-  Control page. An operator flew a mission, ended the session 7 seconds after
+- **The window can't be put off until later.** The first version was only a panel on the
+  Fly page. An operator flew a mission, ended the session 7 seconds after
   landing, and never saw it.
 - **A batch isn't formally linked to its flight in the database.** It stores the
   flight's ID, but photos can arrive before the flight's own record. A strict link
