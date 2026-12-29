@@ -9,7 +9,7 @@ linear computational cost", JASA 107(500). Minimises
     Σ over blocks of Σ (y − the block's mean)²  +  penalty × (number of changes)
 
 exactly, pruning split points that can never be optimal again. Written here in
-numpy — the pipeline's only runtime dependency — and checked against the
+numpy — the three stages' only runtime dependency — and checked against the
 `ruptures` package (Pelt, model "l2") in
 tests/pipeline/test_classify.py, which agrees breakpoint for breakpoint.
 """

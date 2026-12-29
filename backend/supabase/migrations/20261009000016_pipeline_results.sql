@@ -17,7 +17,7 @@
 --
 -- Read by every signed-in user, like flights and telemetry. Written by
 -- operators only. anon: nothing. Explicit grants — "a policy without a grant
--- is a 403" (docs/features/supabase/rls-and-grants.txt).
+-- is a 403" (docs/features/supabase/rls-and-grants.md).
 
 create table if not exists public.pipeline_results (
   flight_id         uuid primary key references public.flights (id) on delete cascade,

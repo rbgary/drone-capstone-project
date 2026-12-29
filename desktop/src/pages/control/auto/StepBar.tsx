@@ -10,8 +10,11 @@
 // step's content under its row; StepBar's rules unchanged.
 
 /**
- * The Auto flow's step bar: ① Plan ─ ② Position ─ ③ Flyable space ─
+ * The Auto flow's steps: ① Plan ─ ② Position ─ ③ Flyable space ─
  * ④ Auto-correct ─ ⑤ Fly.
+ *
+ * THE APP SHOWS StepList, further down. StepBar, the horizontal bar it replaced
+ * in redesign v3, is not used today; its rules are the ones StepList follows:
  *
  * Adapted from the Zoomaa booking flow's stepper (booking_flow_screen.dart,
  * "An animated, tappable stepper"): each step is a real button, completed steps
@@ -21,7 +24,7 @@
  *
  * aria-current="step" marks where the operator is (WAI-ARIA 1.2).
  *
- * NEVER SQUEEZED (2026-10-05, design review): every label is shown whole. Wide, the
+ * THE BAR IS NEVER SQUEEZED (2026-10-05, design review): every label is shown whole. Wide, the
  * steps share the width; narrow, the bar scrolls sideways instead of
  * squashing — the list is never narrower than its own content (min-w-max).
  */

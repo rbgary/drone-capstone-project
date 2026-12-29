@@ -7,8 +7,9 @@
 Everything the agent needs to remember is written here **before** any network
 call: the drone it met, the session, each flight, and every audit event. A
 laptop with no internet flies exactly as well as one with internet; the records
-sit in this folder until a sync succeeds, and are removed only once the server
-has them.
+wait in this folder until a sync succeeds. Once the server has it, an audit event
+is removed; every other record stays, marked `_sent`, because later uploads look
+it up (a flight's drone id, whether its rows are up).
 
 One file per record, named by its id, written atomically (temp file + rename),
 so a crash mid-write cannot leave a half-record — the same reason the CSV is

@@ -4,10 +4,12 @@ laptop.
     <data folder>/results/<flight id>/result.json    the verdicts
     <data folder>/results/<flight id>/work/          the stages' own files
 
+A session's own result goes under results/sessions/<session id>/ in the same way.
+
 Running the pipeline again on the same flight REPLACES result.json (atomic:
-a temporary file, then a rename) — one flight, one current result. Uploading
-results to Supabase is a later adapter; this one is the record that exists
-first, like every CSV (CLAUDE.md invariant 6).
+a temporary file, then a rename) — one flight, one current result. This is the
+record that exists first, like every CSV (CLAUDE.md invariant 6). The upload to
+Supabase is not a sink: the syncer reads this file afterwards (sync/results.py).
 """
 
 from __future__ import annotations

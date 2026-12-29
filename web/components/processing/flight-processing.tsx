@@ -108,7 +108,7 @@ export function FlightProcessing({
     <div className="space-y-6">
       <p className="text-sm text-[var(--muted)]">
         {/* The pipeline's version and stage names are for the log, not the operator
-            (design/operator-text.txt); they stay in the stored result. */}
+            (design/operator-text.md); they stay in the stored result. */}
         Checked <LocalTime iso={result.created_at} format="short" />{void stages}
       </p>
 

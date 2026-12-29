@@ -1,15 +1,15 @@
 """The flight trace: what the controller asked for next to what the drone did.
 
-Written for every manual flight at the stream rate (10 Hz), beside the flight
-CSV as `trace_<flight id>.csv`. The flight CSV records the environment; this
-records control — which keys were held, the eased height target and climb speed
-the agent commanded, the point it was told to be at, the firmware's own height
-target and barometer estimate, thrust, attitude, the four motors and the tuning
-in force.
+Written for every manual flight and mission at the stream rate (10 Hz), beside
+the flight CSV as `trace_<first 8 of the flight id>.csv`. The flight CSV
+records the environment; this records control — which keys were held, the eased
+height target and climb speed the agent commanded, the point it was told to be
+at, the firmware's own height target and barometer estimate, thrust, attitude,
+the four motors and the tuning in force.
 
-`supervisor.info` and `pm.state` were added after the same day's dead flight —
-thrust 0 for 19 s after a tumble — could only be *inferred* to be the firmware
-holding the motors. With them in the trace it can be read.
+`supervisor.info` and `pm.state` were added after the dead flight of 2026-09-17
+— thrust 0 for 19 s after a tumble — could only be *inferred* to be the
+firmware holding the motors. With them in the trace it can be read.
 
 It exists because the bounce of 2026-09-17 could only be diagnosed after the
 fact from thrust and motor columns; the keys held and the target commanded were
@@ -49,7 +49,7 @@ STREAM_COLUMNS = (
 
 
 class FlightTrace:
-    """Appends one row per telemetry sample while a manual flight runs."""
+    """Appends one row per telemetry sample while a manual flight or mission runs."""
 
     def __init__(self, path: Path, controller: Any, *, tuning: str = "") -> None:
         self.path = path

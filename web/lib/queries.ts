@@ -54,8 +54,9 @@ export class QueryError extends Error {
  * the same token, the second is told it was already used, and a page that was
  * working a second ago throws.
  *
- * Either way the answer is the same, so it is taken here: send them to sign in
- * and bring them back. Anything they had typed is still in the browser, and
+ * Either way the answer is the same, so it is taken here: send them to sign in.
+ * They land on the dashboard afterwards, because the page they were on is not
+ * passed along. Anything they had typed is still in the browser, and
  * the editor offers it on return (components/admin/useDraft.ts).
  */
 function signInAgain(cause: { message?: string; code?: string }, what: string): never {
@@ -76,7 +77,7 @@ function isExpiredSession(cause: { message?: string; code?: string }): boolean {
   );
 }
 
-/** Every admin read ends here: sign in again, or say the read failed. */
+/** Where a failed read ends: sign in again, or say the read failed. */
 function failed(cause: { message: string; code?: string }, what: string): never {
   if (isExpiredSession(cause)) signInAgain(cause, what);
   throw new QueryError(what, cause);
@@ -453,9 +454,9 @@ export const getRunningFlight = cache(async (): Promise<FlightRow | null> => {
  * The most recent health estimate for each zone, keyed by zone id.
  *
  * "Most recent" per zone, not "from the most recent flight": a flight that
- * covered only half the greenhouse must not blank the other half's estimates.
+ * covered only half the area must not blank the other half's estimates.
  * Bounded, newest first, reduced here — a zone missing from the result has no
- * estimate in that window, and the map says so.
+ * estimate in that window. Unused since the zones page was removed (2026-12-05).
  */
 export const getLatestZoneHealth = cache(
   async (limit = 1000): Promise<Map<string, PredictionRow>> => {
@@ -476,7 +477,7 @@ export const getLatestZoneHealth = cache(
   },
 );
 
-/** Dashboard summary. One call, so the landing view is a single round trip. */
+/** Dashboard summary: one function for the landing view, several queries inside. */
 export const getDashboardSummary = cache(async () => {
   const [flights, zones, missions] = await Promise.all([
     getRecentFlights(5),
@@ -546,7 +547,7 @@ export const getTeamMembers = cache(async (): Promise<TeamMemberRow[]> => {
   return data;
 });
 
-/** One person, by the slug in their URL. */
+/** One person, by slug. Unused since the team pages were removed (2026-12-09). */
 export const getTeamMemberBySlug = cache(
   async (slug: string): Promise<TeamMemberRow | null> => {
     const supabase = await createClient();
@@ -566,7 +567,8 @@ export const getTeamMemberBySlug = cache(
 /**
  * The published projects a person worked on, in the order they are listed on
  * each project. A draft is filtered out here as well as by RLS: an operator
- * reading a public page should see the public page.
+ * reading a public page should see the public page. Unused since the team pages
+ * were removed (2026-12-09).
  */
 export const getProjectsForMember = cache(async (memberId: string): Promise<ProjectCard[]> => {
   const supabase = await createClient();

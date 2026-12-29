@@ -13,7 +13,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
  *
  * FIXED, not absolute: the readings table scrolls inside its own box, which
  * would clip a bubble positioned inside it. It follows its anchor when the page
- * or the box scrolls (focusing a thumbnail scrolls it into view), and closes
+ * or the box scrolls (focusing a mark scrolls it into view), and closes
  * once the anchor has left the screen.
  */
 

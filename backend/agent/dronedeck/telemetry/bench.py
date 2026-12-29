@@ -2,10 +2,11 @@
 
 Matthew's flight_sensor_test_with_recovery_and_geofencing.py tested the
 temperature correction INSIDE a flight: take off, fly a serpentine scan at two
-heights, land, with SensorLogger running alongside. To judge the sensor and
-the correction on their own, this is the same ThermalEngine with the flight
-taken out: the drone sits still, nothing arms, and every reading is recorded
-next to a reference thermometer the operator types in.
+heights, land, with SensorLogger running alongside. To judge the sensor and the
+correction on their own, this is the same ThermalEngine (with the CPU warm-up
+correction added unless --no-warmup is given) with the flight taken out: the
+drone sits still, nothing arms, and every reading is recorded next to a
+reference thermometer the operator types in.
 
     dronedeck thermal-test --minutes 10 --ambient 74F
     dronedeck thermal-test --minutes 30 --ambient 22C --reference 22.4C
@@ -19,7 +20,8 @@ What it gives:
 A sample with any motor turning is NOT a bench sample: it is kept in the CSV
 with motors_on=1, left out of the summary, and the summary says so.
 
-STARTER CODE. Recorded at 2 Hz (Matthew's rate); not yet run on the drone.
+Recorded at 2 Hz (Matthew's rate). Run once on the drone, on 2026-11-07; that
+run is what BENCH_CPU_WARMUP (heat_bias.py) was fitted from.
 """
 
 from __future__ import annotations
@@ -34,7 +36,7 @@ from dronedeck.telemetry.correction import CorrectionResult, ThermalEngine
 
 #: Matthew's sensor logging rate (LOG_PERIOD_MS = 500).
 SAMPLE_PERIOD_S = 0.5
-#: Minutes at each end compared for drift.
+#: Seconds at each end compared for drift.
 DRIFT_WINDOW_S = 60.0
 
 COLUMNS = (

@@ -1,7 +1,14 @@
 /**
  * drone_wifi — tell the AI deck which Wi-Fi network to join, over the radio.
  *
- * WHY THIS EXISTS. The deck's ESP32 joins a network only when it is sent three
+ * STATUS: THE WI-FI PART IS UNUSED. The camera and AI deck were removed from
+ * the drone on 2026-11-15 and the agent sends this app nothing, so its loop
+ * only waits. It is still installed for one reason: its version parameter,
+ * cwsetup.fw, is how the agent knows the drone runs this project's firmware
+ * (docs/features/desktop/drone-wifi.md). The rest of this comment describes
+ * how the Wi-Fi part works, not something the project does today.
+ *
+ * WHY IT WAS WRITTEN. The deck's ESP32 joins a network only when it is sent three
  * CPX commands: set SSID, set key, connect. Stock firmware sends them once at
  * boot, from credentials COMPILED IN (Kconfig), and nothing on the ground can
  * reach the ESP32 over the Crazyradio — cflib's CPX-over-CRTP transport is a
@@ -18,9 +25,11 @@
  *     0x02 off  bytes...   key chunk at offset `off`
  *     0x03 ssid_len key_len   apply: join that network
  *     0x04                 status
+ *     0x05                 report: have the deck say its address again
  *
  *   drone -> ground        [0x80 | cmd, code, applied]
- *     code 0 OK · 1 BAD_REQUEST · 2 ALREADY_APPLIED · 3 TOO_EARLY
+ *     code 0 OK · 1 BAD_REQUEST · 2 ALREADY_APPLIED · 3 TOO_EARLY ·
+ *          4 UNSUPPORTED
  *
  * RULES THIS APP ENFORCES, and the failures they prevent
  *
@@ -32,7 +41,8 @@
  *   station interface every time it is told to connect; a second creation
  *   fails an assert and reboots the ESP32 (aideck-esp-firmware main/wifi.c,
  *   wifi_init_sta). A deck carrying bundle REAPPLY_MIN_BUNDLE or later runs
- *   firmware/aideck-esp/wifi-recovery.patch, which creates it once and REJOINS
+ *   wifi-recovery.patch (removed from this repo with the rest of the AI deck's
+ *   code; Git history has it), which creates the interface once and REJOINS
  *   on a second connect — so there a re-apply is allowed (v4, 2026-10-24) and
  *   the deck can be put back on the network without restarting the drone.
  *
@@ -83,7 +93,7 @@
 #define WIFI_SET_KEY_CMD    0x11
 #define WIFI_CONNECT_CMD    0x20
 #define WIFI_CONNECT_AS_STA 0x00
-#define WIFI_REPORT_CMD     0x2E  // firmware/aideck-esp/wifi-recovery.patch
+#define WIFI_REPORT_CMD     0x2E  // added by wifi-recovery.patch (see the top)
 
 /* The first deck bundle whose ESP32 can rejoin and report (bundle 2). */
 #define REAPPLY_MIN_BUNDLE 2
@@ -99,7 +109,9 @@ static bool applied = false;
 
 static CPXPacket_t cpxTx;
 
-/* What the desktop's Set up page reads to decide what to install.
+/* What is installed, readable over the radio. The agent (drone_setup.py) reads
+ * only cwsetup.fw; the other two described the AI deck and nothing reads or
+ * writes them now.
  *   cwsetup.fw    this app's version — its presence means drone_wifi is on
  *   cwsetup.deck  the camera-software bundle last installed on the AI deck,
  *                 written by the desktop after a VERIFIED install and kept

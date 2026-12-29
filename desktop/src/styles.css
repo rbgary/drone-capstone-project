@@ -67,7 +67,7 @@
   --status-warning: #fab219;
   --status-serious: #ec835a;
   --status-critical: #d03b3b;
-  --on-critical: #ffffff;  /* 4.80:1 on --status-critical, measured — the Cut motors button */
+  --on-critical: #ffffff;  /* 4.80:1 on --status-critical, measured — the Emergency stop button */
 
   /* Sequential (zone health magnitude): one hue, light → dark. */
   --seq-100: #cde2fb;
@@ -95,8 +95,8 @@
   --console-dim: #5a5a55;
   --console-line: #dededa;
 
-  /* The window's left rail, in its two locked widths. One token pair so the
-     shell, the overlay and the Control page's height maths all agree. */
+  /* The window's left rail, in its two locked widths. One token pair, so the space
+     it holds in the layout and the rail drawn over the page agree (Sidebar.tsx). */
   --sidebar-w: 15rem;
   --sidebar-w-collapsed: 3.25rem;
 
@@ -127,7 +127,7 @@
     --on-primary: #0b0b0b;
     --ring: #3987e555;
 
-    /* Same eight hues, stepped for the dark surface — not an automatic flip. */
+    /* The same series hues, stepped for the dark surface — not an automatic flip. */
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;
@@ -223,9 +223,8 @@
      `rounded-full` is a static utility in v4 and is NOT affected — which is
      what we want: the spinner and the account avatar are circles, not corners.
 
-     This is a deliberate divergence from web/app/globals.css, which these
-     tokens were otherwise copied from verbatim. A desktop instrument panel is
-     square; the marketing site is not. */
+     web/app/globals.css has the same values, and the two should stay the same:
+     change both. */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -235,9 +234,9 @@
   --radius-3xl: 20px;
   --radius-4xl: 24px;
 
-  /* Fraunces for page titles, Inter for everything else — the pairing the
-     project's portfolio site uses, so the desktop app and the website read as
-     one product. Bundled with the app (@fontsource), never fetched: the window
+  /* Inter for everything, page titles included, so the desktop app and the
+     website read as one product. Fraunces is still declared, but only
+     .font-display uses it and nothing in the app uses that class. Bundled with the app (@fontsource), never fetched: the window
      allows no remote fonts, and a lab laptop may be offline. */
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;
@@ -272,7 +271,7 @@ body {
   letter-spacing: -0.035em;
 }
 
-/* Section eyebrows: small, spaced capitals above a title. */
+/* The small label above or beside a value or a group of controls. */
 .eyebrow {
   /* Redesign v3 page 11: a small sentence-case label, not an all-caps
      eyebrow — "Room temp", not "ROOM TEMP". One rule, every label. */

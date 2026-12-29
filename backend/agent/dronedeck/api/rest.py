@@ -225,9 +225,9 @@ class Agent:
         #: Gauge photos uploaded on Control: saved here first, then sent to
         #: Supabase at the start of each gauge worker pass (gauge_uploads.py).
         self.gauge_uploads = GaugeUploads(data_dir() / "gauge")
-        #: Reads the pressure-gauge photos uploaded on the web or on Control
-        #: (gauge_worker.py). Started in the lifespan, with the syncer; idle
-        #: while no one is signed in.
+        #: Reads the photos of every released batch in Supabase: today, the ones
+        #: uploaded in the desktop app (gauge_worker.py). Started in the lifespan,
+        #: with the syncer; idle while no one is signed in.
         self.gauge = GaugeWorker(
             lambda: self.cloud if self.cloud.operator is not None else None,
             before_pass=lambda: self.gauge_uploads.push(
@@ -239,7 +239,8 @@ class Agent:
             publish=self.hub.publish,
         )
         self.session.on_flight_landed = self.flight_landed
-        #: The Set up page: installs the drone's software.
+        #: The Set up page's Check: reads what software the drone has. The agent
+        #: never installs it (see NO INSTALL ROUTE below).
         self.setup = DroneSetup(
             pause_radio=self._hold_radio, resume_radio=self._release_radio,
             publish=lambda state: self.hub.publish("setup", state),
@@ -257,7 +258,7 @@ class Agent:
                                   landed_at=str(flight.get("landed_at")))
 
     def _hold_radio(self) -> None:
-        """Set up flashes over the radio: standby lets go of it first."""
+        """Set up's check opens a link of its own: standby lets go of the radio first."""
         with contextlib.suppress(SessionError):
             self.session.disconnect_drone()
 
@@ -445,8 +446,9 @@ def _run(action) -> dict:
 
 @app.get("/health")
 def health() -> dict:
-    """Liveness. No radio, no token: the setup page polls this to decide
-    whether to show Download or Start."""
+    """Liveness. No radio, no token: the website asks it whether the agent is
+    running on this computer, the desktop app asks it why a command got no
+    answer, and `dronedeck setup` asks it whether DroneDeck is open."""
     return {"ok": True, "service": "dronedeck-agent", "version": "0.2.0"}
 
 
@@ -608,7 +610,7 @@ def flight_playback(flight_id: str) -> dict:
 # ── the data pipeline's results ──────────────────────────────────────────
 #
 # results/<flight id>/result.json, written by `dronedeck process` — started
-# by the agent when a flight flown with DPP on lands (processing.py), or by
+# by the agent when a flight lands (processing.py), or by
 # hand. Token-gated: a verdict is about someone's equipment.
 
 
@@ -638,7 +640,7 @@ def flight_result(flight_id: str) -> dict:
 
 @app.post("/flights/{flight_id}/process", dependencies=[Command])
 def process_flight(flight_id: str) -> dict:
-    """Process a recorded flight now — one flown with DPP off, or again."""
+    """Process a recorded flight now: for the first time, or again."""
     try:
         return agent.session.process_flight(flight_id)
     except SessionError as e:
@@ -650,7 +652,7 @@ def process_flight(flight_id: str) -> dict:
 # After a flight lands, Control asks the operator to photograph the gauges
 # they inspected and upload them. Each photo is saved on this laptop first,
 # then sent to Supabase for the gauge worker to read; the page polls a batch
-# for its progress and readings (docs/features/pipeline/gauge.txt). One
+# for its progress and readings (docs/features/pipeline/gauge.md). One
 # photo per request, as raw bytes: no multipart parser to bundle, and the
 # page can show each file's upload as it goes.
 
@@ -844,7 +846,7 @@ def gauge_annotated(batch_id: str, photo_id: str) -> Response:
 # The agent runs the model by itself once a flight's data is up and its photos
 # are read; these let a page ask for it now, or read what it said. The verdict
 # is also a table, public.flight_health, which a page can read straight from
-# Supabase (docs/features/pipeline/health.txt).
+# Supabase (docs/features/pipeline/health.md).
 
 
 def _health_cloud() -> SupabaseCloud:
@@ -882,7 +884,8 @@ def run_flight_health(flight_id: str, force: bool = False) -> dict:
 
 @app.post("/session/processing", dependencies=[Command])
 def set_processing(request: ProcessingRequest) -> dict:
-    """The DPP switch: process this session's flights when they land."""
+    """Whether to process this session's flights when they land (on by default).
+    The app stopped calling this when its DPP switch was removed (2026-12-05)."""
     return _run(lambda: agent.session.set_processing(request.on))
 
 
@@ -1071,9 +1074,10 @@ def save_room(body: dict = Body(...)) -> dict:  # noqa: B008 — FastAPI's own i
 
 @app.get("/rooms/{room_id}/coverage", dependencies=[Command])
 def room_coverage(room_id: str) -> dict:
-    """Where the drone's position can be trusted in this room: MEASURED (the
-    survey — what flies) and PREDICTED (from the base stations' poses on the
-    drone — a guide, never flown on). Either may be null."""
+    """Where the drone's position can be trusted in this room: PREDICTED (from
+    the base stations' poses on the drone — what a mission is fitted to when
+    there is one) and MEASURED (a saved survey, used when there is no
+    prediction). Either may be null."""
     try:
         room = agent.session.plans.room(room_id)
         predicted = agent.session.predicted_coverage(room_id)
@@ -1237,7 +1241,7 @@ def mission_blockers(mission_id: str) -> dict:
 @app.get("/missions/{mission_id}/from-drone", dependencies=[Command])
 def mission_from_drone(mission_id: str) -> dict:
     """The mission checked FROM WHERE THE DRONE IS NOW — its position is the
-    start, the points stay where they are, points after an end point are
+    start, the whole path moves with it, points after an end point are
     dropped. What Start will be checked against (Session.run_mission), for the
     Check step to show first. `position` is null with no drone reporting one;
     the mission then comes back as saved."""
@@ -1306,7 +1310,7 @@ def drone_disconnect() -> dict:
 
 @app.get("/setup", dependencies=[Command])
 def setup_state() -> dict:
-    """Where Set up is: what the drone has, what is installing, how far."""
+    """Where Set up's check is, and what software the drone has."""
     return agent.setup.state()
 
 
@@ -1412,10 +1416,10 @@ async def live(websocket: WebSocket) -> None:
 
 
 class QuietHealthFilter(logging.Filter):
-    """Log the first few /health polls, then stop.
+    """Log the first few /health requests, then stop.
 
-    The app polls /health every 2 s; without this the agent log is nothing but
-    those lines, and the flight messages that matter scroll away.
+    Anything may ask /health, as often as it likes; the app once polled it every
+    2 s, and the flight messages that matter scrolled away behind those lines.
     """
 
     def __init__(self, keep: int = 10) -> None:

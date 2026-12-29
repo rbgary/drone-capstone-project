@@ -97,7 +97,6 @@ export default async function ProcessedPage() {
         <PageHeader title="Processed data" description="What the data pipeline made of each flight." />
         <EmptyState
           title="No flight has been processed yet"
-          hint="Leave Process flights (DPP) on at the top of the desktop app's Control page: each flight is processed after it lands and the result uploads here."
         />
         <WhatCounts unit={unit} />
       </div>

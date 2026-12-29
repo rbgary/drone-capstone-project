@@ -6,7 +6,7 @@
 -- into ONE verdict. The agent computes it when the last piece arrives — the
 -- flight's result uploaded and every photo batch of the flight read — and
 -- again whenever either changes; the web and the desktop app only read it.
--- docs/features/pipeline/health.txt.
+-- docs/features/pipeline/health.md.
 --
 --   state      ok | suspect | fault | insufficient_data
 --   evidence   [{source, level, reason}] — one per reading: temperature,
@@ -16,7 +16,7 @@
 -- ONE ROW PER FLIGHT. Computing it again REPLACES the row (it is derived data,
 -- always rebuildable from the tables above). Read by every signed-in user, like
 -- pipeline_results; written by operators only. anon: nothing. Explicit grants —
--- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.txt).
+-- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.md).
 --
 -- The rules are PROVISIONAL: the project has no labelled fault runs, so no
 -- verdict here has been checked against a real fault.

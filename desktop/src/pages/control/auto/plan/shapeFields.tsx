@@ -1,6 +1,6 @@
 /**
  * The numbers of each thing in a room, in the editor's words — used in the
- * form beside the map AND in the panel over the map for whatever is selected,
+ * form beside the map AND in the panel under the map for whatever is selected,
  * so the two can never describe the same object differently.
  *
  *   LENGTH left→right · WIDTH front→back · HEIGHT up from the floor
@@ -31,7 +31,7 @@ export function FenceFields({ fence, box, limits, setFence, compact = false, loc
   box: Box;
   limits: PlanLimits;
   setFence: (fence: Geofence) => void;
-  /** Over the map: the shape's numbers only, no corner list. */
+  /** In the panel under the map: the shape's numbers only, no corner list. */
   compact?: boolean;
 }) {
   const band = { z_min: fence.z_min, z_max: fence.z_max };

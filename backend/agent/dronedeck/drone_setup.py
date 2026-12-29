@@ -1,4 +1,6 @@
-"""Set up a drone's software: the desktop's Set up page, step 2.
+"""Check and install a drone's software: `dronedeck setup`, and the Check button on
+the desktop's Set up page (step 2). Installing is only ever done from the terminal:
+the app has no install button or address (docs/features/desktop/setup.md).
 
 A new Crazyflie 2.1 runs stock firmware. Two pieces ship inside the agent
 (firmware_bundle/, with a checksummed manifest):
@@ -8,7 +10,7 @@ A new Crazyflie 2.1 runs stock firmware. Two pieces ship inside the agent
                 SAME 2025.12.1 release (lighthouse-fpga V6)
 
 NO AI DECK (2026-11-15). The drone carries no camera (docs/features/
-architecture.txt, DECISIONS), so the AI deck's two chips — the GAP8 streamer
+architecture.md, "Why the drone has no camera"), so the AI deck's two chips — the GAP8 streamer
 and the patched ESP32 — are no longer installed, and a drone without the deck
 is set up like any other. (Until then a drone with no AI deck was REFUSED,
 before main or the positioning deck were written.)
@@ -19,7 +21,7 @@ it also holds cwsetup.fw, the one marker that says main is ours and current.
 Keeping the exact image already flown (flight-log.txt: v4) means no drone is
 reflashed for this change and a new drone gets a proven build. The cleanup
 that drops the custom build (Option C: Bitcraze's own cf2.bin, main detected
-by firmware.revision0) is written up in docs/features/desktop/drone-wifi.txt.
+by firmware.revision0) is written up in docs/features/desktop/drone-wifi.md.
 
 THE LIGHTHOUSE DECK (added 2026-10-01). A new deck can arrive without the image
 its drone's firmware asks for: it is detected, sits in its bootloader, and
@@ -38,8 +40,9 @@ may still be stored on a drone; nothing reads them.)
 ORDER: main first (it reboots the drone), lighthouse straight after (main
 names the image it requires).
 
-The agent is the radio's only owner: standby is paused while this runs and
-resumed after. Refused during a session.
+The agent is the radio's only owner: its standby link is paused while a check
+runs and resumed after, and a check is refused during a session (api/rest.py). The
+command refuses to run while DroneDeck is open (setup_cli.py).
 """
 
 from __future__ import annotations
@@ -85,7 +88,8 @@ class SetupState:
     phase: str = "idle"
     message: str | None = None
     facts: dict[str, Any] | None = None
-    #: part -> "installed" | "needed" | "installing" | "done"
+    #: part -> "installed" | "needed" | "absent" (that deck is not fitted) |
+    #: "installing" | "done"
     parts: dict[str, str] = field(default_factory=dict)
     current: str | None = None
     progress: float = 0.0
@@ -229,8 +233,9 @@ def flash_part(part: str, path: Path, on_progress: Callable[[float], None]) -> b
 
 
 class DroneSetup:
-    """The Set up page's engine. Every step runs on one worker thread and every
-    change is published, so the page shows exactly where it is."""
+    """The engine behind the Set up page's check and `dronedeck setup`. Every step
+    runs on one worker thread and every change is published, so the page or the
+    terminal shows exactly where it is."""
 
     def __init__(
         self,

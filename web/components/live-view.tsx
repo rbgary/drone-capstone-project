@@ -20,9 +20,13 @@ import { convertTempOrNull, tempSymbol, type TempUnit } from "@/lib/temperature"
 /**
  * How long without a reading before the page says the feed has gone quiet.
  *
- * The agent logs at 10 Hz. Two seconds is twenty missed rows — not jitter. A
- * number that stops changing looks exactly like a drone holding steady, so
+ * A number that stops changing looks exactly like a drone holding steady, so
  * staleness is announced rather than left for the operator to notice.
+ *
+ * The agent logs at 10 Hz but uploads in batches of 50 rows, about every 5 s
+ * (LiveUploadSink in backend/agent/dronedeck/telemetry/sinks.py). Two seconds is
+ * shorter than that gap, so the notice can show between batches of a normal
+ * flight.
  */
 const STALE_AFTER_S = 2;
 

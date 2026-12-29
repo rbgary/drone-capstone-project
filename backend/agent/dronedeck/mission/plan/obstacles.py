@@ -45,9 +45,9 @@ from typing import Any
 from dronedeck.mission.plan import shapes
 from dronedeck.mission.plan.shapes import Point
 
-#: The tallest obstacle height accepted: a room, not a warehouse.
 log = logging.getLogger(__name__)
 
+#: The tallest obstacle height accepted: a room, not a warehouse.
 MAX_HEIGHT_M = 10.0
 
 

@@ -8,7 +8,7 @@ import { ADMIN } from "@/lib/routes";
 /**
  * The error state for every admin page.
  *
- * PARITY: app/app/error.tsx — same boundary, adapted for the editors.
+ * PARITY: web/app/app/error.tsx — same boundary, adapted for the editors.
  *
  * Admin reads throw on failure by design (lib/queries.ts), and every editor
  * calls router.refresh() after a save, which re-runs them. Without this file a
@@ -19,7 +19,7 @@ import { ADMIN } from "@/lib/routes";
  *
  * Try again re-runs the failed render without a full page load, so a draft
  * held in the editor survives. What could not be recovered is offered from the
- * local draft instead (lib/use-draft.ts).
+ * local draft instead (components/admin/useDraft.ts).
  *
  * The raw message stays out of the UI: it can carry Postgres column names and
  * policy internals. It goes to the console, and the operator gets the

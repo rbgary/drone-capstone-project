@@ -2,6 +2,10 @@
 MEASUREMENTS.txt only. robust@1 replaced it on 2026-10-09; keeping a copy of
 the file here would be a second implementation to drift, so its source is read
 from git instead (`evaluate.py --cleaner hampel`).
+
+NOT WORKING since the package was renamed: at that commit the file was under
+backend/agent/cropwatcher/, not the dronedeck/ path in PATH below, so `git show`
+fails.
 """
 
 from __future__ import annotations

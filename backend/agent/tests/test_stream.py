@@ -1,7 +1,7 @@
 """The live telemetry stream: block packing, snapshots, subscribers.
 
-Block layouts are checked against the lab drone's real TOC, captured on
-2026-09-16: all 34 variables present, types as the drone reports them.
+Block layouts are checked with the types the lab drone reports. The first 34
+variables were captured from its TOC on 2026-09-16; the stream has grown since.
 """
 
 from __future__ import annotations

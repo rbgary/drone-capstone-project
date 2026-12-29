@@ -12,8 +12,8 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * MISSION PLAYBACK — one recorded flight, watched again (Sessions › a session
- * › a flight › Play back).
+ * MISSION PLAYBACK — one recorded flight, watched again (Flights › All
+ * flights › Play back, or Flights › Sessions › a session › a flight › Replay).
  *
  * The room map (RoomMap: 2-D or 3-D, the same map Auto plans and flies on)
  * with the plan AS FLOWN, the path the drone actually flew drawn behind it
@@ -22,8 +22,9 @@
  * it the readings at that moment — height, speed, drift, battery,
  * temperature, pressure, attitude, the loop's state and the keys held — the
  * events in words (each one a jump to its moment) and the mission report.
- * FULL SCREEN keeps all of it: the map large, the controls under it, the
- * readings and events beside it.
+ * FULL SCREEN keeps the map, large, the controls under it, and the readings and
+ * events beside it; the temperature and pressure chart and the mission report
+ * stay on the page.
  *
  * RECORDED, NEVER SIMULATED (agent playback.py). Where the recording has a
  * gap — samples lost on the link — the drone is not drawn: nothing was

@@ -1,13 +1,13 @@
 # This file was modified on 12/05/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). A finding keeps its peak, and a template to fill in a unit.
 
-"""Interpret — stage 4: the classifier's events → findings an inspector can act
+"""Interpret — stage 3: the classifier's events → findings an inspector can act
 on, and a verdict for every inspection point.
 
 THE TELEMETRY IS THE EVIDENCE (the owner, 2026-10-09). A finding is made from
 an event in the readings, and from nothing else. The drone carries no camera
-(contract v3); photos taken by hand are classified on their own and never
-change a finding.
+(contract v3); photos taken by hand are read on their own (pipeline/gauge) and
+never change a finding.
 
 SEVERITY is tied to the measurement, never invented (CLAUDE.md, invariant 1).
 The classifier only raises an event beyond the most a NORMAL flight's blocks
@@ -17,9 +17,10 @@ wander (blocks.MIN_EVENT_C / MIN_EVENT_HPA, measured on the lab's flights):
     warning    its peak at least WARNING_FACTOR × that minimum
     critical   its peak at least CRITICAL_FACTOR × that minimum
 
-PROVISIONAL until the hand-warmer flights (story 4.6) measure a real heat
-source (ml/anomaly-eval/MEASUREMENTS.txt). A pressure event whose height was
-not measured is at most info: a climb would look the same.
+PROVISIONAL: measured on normal flights only (ml/anomaly-eval/MEASUREMENTS.txt).
+No flights with a real heat source will be flown (decided 2026-12-05), so what
+one looks like to this sensor stays unmeasured. A pressure event whose height
+was not measured is at most info: a climb would look the same.
 
 WORDS come from fixed templates filled with the event's numbers — exact,
 testable, and nothing an operator reads was made up.

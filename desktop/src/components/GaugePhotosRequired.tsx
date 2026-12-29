@@ -31,12 +31,14 @@
  *     against the operator's name (owner, 2026-11-29);
  *   • it survives ending the session and restarting the app: what is owed is
  *     kept by the agent, not by this window;
- *   • NO OS notification (owner, 2026-11-29): the dialog alone enforces it —
+ *   • NO OS notification asks for them (owner, 2026-11-29): the dialog enforces it —
  *     the operator must come back to the window to do anything else — and the
  *     app should behave the same on every machine, without a permission ask.
+ *     (One is sent when a batch closed while still being read is finished and
+ *     DroneDeck is not in front: announcePhotosRead.)
  *
  * After the upload it stays open to show the photos being read (a bar, n of
- * N) and each photo's result, until Done. The same results stay on Control
+ * N) and each photo's result, until Done. The same results stay on Fly
  * (GaugePhotos.tsx, the panel).
  */
 

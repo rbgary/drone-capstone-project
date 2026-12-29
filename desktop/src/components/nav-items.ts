@@ -8,11 +8,10 @@
  * The window's navigation.
  *
  * Copy-adapted from `web/components/operator/nav-items.ts` — same shape (24×24
- * path data, groups with a label, the most-specific-match helper), the desktop
- * app's own pages. The two products navigate the same way on purpose.
+ * path data, groups with a label), the desktop app's own pages. The two products navigate the same way on purpose.
  *
  * `Page` is imported as a type only, so this does not create a cycle with
- * App.tsx — the same thing HomePage.tsx already does.
+ * App.tsx.
  */
 
 import type { Page } from "@/App";
@@ -22,9 +21,8 @@ export type NavGroup = { label: string; items: NavItem[] };
 
 /**
  * Redesign v3 (2026-12-02): places named for what the operator wants to do.
- * The pages under them are the same ones as before — Fly is Home and Control,
- * Missions is Auto's mission list and editor, Flights is Sessions and
- * Playback. Settings sits at the foot of the rail (Sidebar.tsx), not in this list.
+ * Older comments use the earlier names: Fly was Home and Control, Missions
+ * is Auto's mission list and editor, Flights was Sessions and Playback. Settings sits at the foot of the rail (Sidebar.tsx), not in this list.
  *
  * The drone's two pages are two entries of their own, in the same list
  * (2026-12-05): as one "Drone" entry with a toggle inside, Live sensors was

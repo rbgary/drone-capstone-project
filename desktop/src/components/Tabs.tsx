@@ -11,8 +11,9 @@
  *
  * NARROW, NOTHING IS SQUEEZED (2026-09-29): the strip wraps, so the action
  * (a live badge, a Full screen button) drops under the tabs instead of
- * crushing them — measured at a 1024 px window, the console's tab list was
- * 97 px wide holding 177 px of tabs, and Camera ran into "10 Hz". Tabs never
+ * crushing them — measured at a 1024 px window, when Fly's console had tabs,
+ * the list was 97 px wide holding 177 px of tabs, and one ran into the badge
+ * beside it. Tabs never
  * shrink; if even they do not fit, they scroll sideways.
  */
 
@@ -31,7 +32,7 @@ export function Tabs<K extends string>({
   tabs: readonly TabDef<K>[];
   active: K;
   onSelect: (key: K) => void;
-  /** Names the tab list for a screen reader — "Console view", not "Tabs". */
+  /** Names the tab list for a screen reader — "What to edit", not "Tabs". */
   label: string;
   /** Prefix for the tab and panel ids, so aria-controls can point at them. */
   id: string;

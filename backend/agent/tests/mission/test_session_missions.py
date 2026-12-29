@@ -2,7 +2,7 @@
 built controller is handed the armed manual flight system and the room's fence.
 
 The controller here is a stand-in with BUILT = True — the real body is
-Hannah's (docs/handoffs/sprint-1/done/mission-controller.txt). What is under test is the
+tested in test_controller.py. What is under test is the
 session's side of the contract.
 """
 
@@ -182,7 +182,7 @@ class TestRefusedBeforeAnythingArms:
 
 class TestStartsFromTheDrone:
     """The drone's position is the start: set down anywhere safe, it flies
-    from there — the points never move with it."""
+    from there — the whole path moves with it."""
 
     def fly(self, rig, mission_id="m1"):
         rig.session.run_mission(mission_id, ambient="22C")

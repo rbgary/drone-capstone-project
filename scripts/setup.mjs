@@ -16,7 +16,7 @@
 // Every check runs before anything is installed, and every problem is listed
 // at once with its fix, so a new machine is fixed in one pass rather than one
 // error per run. CI runs it, through scripts/install.mjs, on an Apple-silicon
-// Mac, an Intel Mac and Windows (.github/workflows/desktop-install.yml).
+// Mac, an Intel Mac, Windows and Linux (.github/workflows/desktop-install.yml).
 //
 // It checks, rather than assumes, three things that have each broken a build:
 //   - which Python actually runs. Windows' `python` can be a Microsoft Store

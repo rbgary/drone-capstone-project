@@ -14,9 +14,9 @@ import { createClient } from "@/lib/supabase/client";
  * not a quiet empty stream.
  *
  * Shared by the live telemetry view (lib/use-live-telemetry.ts) and the
- * notifications (components/operator/notifications.tsx) — Realtime is a
- * long-lived socket owned by a component, the one reason a client is made
- * outside lib/queries.ts.
+ * notifications (components/operator/notifications.tsx). Realtime is a
+ * long-lived socket owned by a component, so it cannot go through the
+ * per-request reads in lib/queries.ts.
  */
 export async function authedRealtimeClient() {
   const supabase = createClient();

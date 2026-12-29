@@ -17,11 +17,9 @@
  *   where a battery voltage belongs reads as "fine" to an operator about to fly.
  * - **Status ships icon + words.** Colour never carries the meaning alone.
  *
- * DELIBERATE DIVERGENCES from the web file (2026-09-22), NOT propagated back:
- * every corner is square (see --radius-* in styles.css), the padding is tighter
- * because a desktop window is denser than a web page, and PageHeader is set in
- * Inter rather than Fraunces. The rules above, and the colour tokens, are
- * shared and should stay shared.
+ * One deliberate difference from the web file: the padding is tighter, because
+ * a desktop window is denser than a web page. The rules above, the corners, the
+ * title font and the colour tokens are shared and should stay shared.
  */
 
 import type { ReactNode } from "react";
@@ -77,9 +75,8 @@ export function Stat({
       <p className="text-xs text-[var(--muted)]">{label}</p>
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
         <span
-          className={`min-w-0 font-semibold ${
-            isText ? (fit ? "wrap-anywhere text-[15px] leading-snug" : "text-base wrap-anywhere") : "tabular text-[24px] leading-none"
-          } ${missing ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
+          className={`min-w-0 font-semibold ${isText ? (fit ? "wrap-anywhere text-[15px] leading-snug" : "text-base wrap-anywhere") : "tabular text-[24px] leading-none"
+            } ${missing ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
         >
           {missing ? "—" : shown}
         </span>
@@ -102,9 +99,9 @@ export function Stat({
  * A row of always-on status, as one strip rather than a row of cards.
  *
  * `Stat` is a card because on a sensor window one figure per card IS the
- * content. Home's five status values are not that: they are a masthead an
- * operator glances at, and five bordered boxes spend a third of the page
- * saying what one line can.
+ * content. A few status values at the top of a page are not that: they are
+ * glanced at, and a row of bordered boxes spends a third of the page saying
+ * what one line can. Nothing uses this since Home was folded into Fly.
  *
  * The rules come with it, unchanged from `Stat`: the label is muted, the
  * FIGURE NEVER IS, and a missing value says so rather than rendering blank.
@@ -121,9 +118,8 @@ export function StatusBar({ items }: {
       {items.map((item, i) => (
         <div
           key={item.label}
-          className={`min-w-0 px-3 py-2 ${i > 0 ? "border-l border-[var(--border)]" : ""} ${
-            item.grow ? "flex-1" : ""
-          }`}
+          className={`min-w-0 px-3 py-2 ${i > 0 ? "border-l border-[var(--border)]" : ""} ${item.grow ? "flex-1" : ""
+            }`}
         >
           <p className="text-xs text-[var(--muted)]">{item.label}</p>
           <p className="mt-0.5 font-semibold wrap-anywhere">
@@ -150,10 +146,8 @@ export function StatusBar({ items }: {
  * Every page carries one, in the same place and the same colour, so the window
  * always answers "where am I" without the operator reading the nav back.
  *
- * Set in Inter, not Fraunces. The display serif stays on the sidebar's brand
- * mark — one place, so the app still reads as the same product as the website —
- * but a serif title sitting above a terminal and an attitude indicator reads as
- * a marketing page, not an instrument panel.
+ * Set in Inter, like the website's titles. Only the brand mark has a face of
+ * its own (Wordmark.tsx).
  */
 export function PageHeader({ title, eyebrow, children }: {
   title: string;
@@ -237,8 +231,7 @@ export function Button({
 
 /**
  * An on/off switch with its state in words beside it ("…: on"), so the state
- * never rests on the knob's colour alone. The DPP switch at the top of Control
- * is this (the camera's auto-capture switch was too, until 2026-11-15).
+ * never rests on the knob's colour alone.
  */
 export function Switch({ on, label, onClick, disabled, title, bare = false }: {
   /** Beside a row that already names it (Settings, v3 page 18): shows only
@@ -262,7 +255,7 @@ export function Switch({ on, label, onClick, disabled, title, bare = false }: {
       className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold disabled:opacity-40"
     >
       <span aria-hidden="true"
-            className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
+        className={`relative inline-block h-4 w-7 rounded-full border ${on ? "border-[var(--primary)] bg-[var(--primary)]" : "border-[var(--muted)] bg-[var(--surface-2)]"}`}>
         <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full ${on ? "left-3.5 bg-[var(--on-primary)]" : "left-0.5 bg-[var(--muted)]"}`} />
       </span>
       {bare ? (on ? "On" : "Off") : `${label}: ${on ? "on" : "off"}`}
@@ -325,7 +318,8 @@ export function Spinner({ label }: { label: string }) {
 
 /**
  * Two to five choices that swap what one page shows — Flights' Sessions and
- * All flights, Drone's Set up & health and Live sensors (redesign v3).
+ * All flights, one flight's Report and Replay, Live sensors' choice of sensor
+ * (redesign v3).
  * A group of pressed buttons, not tabs with panels: each choice is a view of
  * the same page, and the page owns what it renders.
  */
@@ -343,11 +337,10 @@ export function Segmented<K extends string>({ options, value, onChange, label }:
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`min-h-9 rounded-md px-3.5 text-sm font-medium ${
-            value === o.key
+          className={`min-h-9 rounded-md px-3.5 text-sm font-medium ${value === o.key
               ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
               : "text-[var(--muted)] hover:text-[var(--foreground)]"
-          }`}
+            }`}
         >
           {o.label}
         </button>

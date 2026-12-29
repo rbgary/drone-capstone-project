@@ -1,6 +1,6 @@
 -- ── flight_plans, flight_traces: what playback needs that telemetry lacks ──
 --
--- Mission playback (docs/features/desktop/mission-playback.txt) replays a
+-- Mission playback (docs/features/desktop/mission-playback.md) replays a
 -- recorded flight on the room map. public.telemetry already holds where the
 -- drone was and what it read, for every flight. Two things never left the
 -- laptop that flew, so another computer could not replay a mission:
@@ -74,7 +74,7 @@ create policy "operators write their own flight traces"
                 where f.id = flight_id and f.created_by = auth.uid())
   );
 
--- A policy without a grant is a 403 (20261008000014, rls-and-grants.txt):
+-- A policy without a grant is a 403 (20261008000014, rls-and-grants.md):
 -- this project revokes the platform's default privileges, so grant exactly
 -- what telemetry has — read and append for signed-in users, nothing more,
 -- nothing for anon. No update or delete: the record is append-only.

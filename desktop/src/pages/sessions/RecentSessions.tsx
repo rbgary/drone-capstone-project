@@ -2,7 +2,8 @@
 // (Claude Opus 5.5, Anthropic, 2026). Operator instructions name the pages as redesign v3 calls
 // them: Fly, and Drone › Set up & health.
 
-/** The last few sessions, on the Control page. */
+/** The last few sessions, as a panel. Nothing uses this today: redesign v3 moved
+ *  the sessions to Flights (SessionsPage.tsx). */
 
 import { useState } from "react";
 import type { Mode } from "@/lib/agent";

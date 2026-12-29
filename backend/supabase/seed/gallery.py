@@ -4,6 +4,9 @@
 # change).
 """Fill the public gallery with albums: the kit, the team, videos and placeholders.
 
+The gallery was removed from the website on 2026-12-05, so nothing shows these
+albums now: see docs/features/frontend/gallery.md.
+
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_SERVICE=<secret key> \\
     python backend/supabase/seed/gallery.py
 
@@ -18,8 +21,7 @@ What is real and what is a placeholder:
   - "Flight videos": real Crazyflie videos from Bitcraze's official channel,
     credited to Bitcraze.
   - Team, drones-in-flight and greenhouse photos: stock photos from Unsplash
-    (free to use under the Unsplash License), captioned as placeholders until
-    the team's own photos replace them in /admin.
+    (free to use under the Unsplash License), captioned as placeholders.
 """
 
 from __future__ import annotations

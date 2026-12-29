@@ -18,23 +18,25 @@ would do on the real machine. It is a demonstration, not a result.
 What the model sees (one row per flight) are the five readings of the product's
 fault verdict (backend/agent/dronedeck/pipeline/health.py):
 
-    temp_dev_c         the largest departure of a temperature EVENT from expected, C
+    temp_dev_c         the largest temperature EVENT's average departure from expected, C
     pressure_dev_hpa   the same for pressure, hPa
                        (0 when there was no event: the pipeline only reports a departure
                        past 0.8 C / 0.2 hPa, so a normal flight reads exactly 0)
     pressure_gauge_kpa the pressure gauge's needle, 0-600        (NaN: unreadable)
     system_gauge       the system status gauge's needle, 0-100   (NaN: unreadable)
-    lights_off         how many of the two lights are off, 0-2   (NaN: unknown or not seen)
+    lights_off         how many of the two lights show RED, 0-2  (NaN: unknown or not seen)
+                       (the name is from the old white lights, where off was the fault)
 
 A reading can be missing; the model handles that natively (it is a histogram
 gradient-boosted tree, which learns what to do with a NaN).
 
 The made-up numbers are anchored to the project's own measurements:
   * a normal flight's temperature blocks wander up to 0.78 C and its pressure up to
-    0.17 hPa (docs/features/pipeline/classify.txt);
+    0.17 hPa (docs/features/pipeline/classify.md);
   * the gauge bands (pressure ok <=200, warning <=400, danger above; system status
     ok <=30, warning <70, danger above);
-  * the light reader says "unknown" for about a third of photos (gauge/lights.txt);
+and one that is an assumption, not a measurement: the lights are unknown in about a
+third of flights (P_LIGHTS_UNKNOWN);
 and there are HARD cases on purpose: healthy flights with a mildly high reading, and
 faults that are only mild, so the two classes overlap and the task is not trivial.
 

@@ -83,7 +83,7 @@ export function SessionRow({ record, onOpen }: { record: SessionRecord; onOpen: 
         className="grid w-full gap-x-6 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]"
       >
         <span className="min-w-0">
-          {/* Times and durations are figures: monospace, so a column of rows
+          {/* Times and durations are figures: equal-width digits, so a column of rows
               lines up on the digits instead of drifting. */}
           <span className="tabular block text-sm font-semibold">{formatDateTime(record.started_at)}</span>
           <span className="tabular block text-xs text-[var(--muted)]">
@@ -199,10 +199,10 @@ export function Disclosure({ summary, summaryClassName, children, open = false }
   );
 }
 
-/** A time-stamped table of readings, fetched when its section is first opened. */
 /** Rows shown per session in a log. The rest are a click away in the dashboard. */
 export const READINGS_SHOWN = 25;
 
+/** A time-stamped table of readings, fetched when its section is first opened. */
 export function ReadingsTable({ sessionId, variables, mode, limit = READINGS_SHOWN }: {
   sessionId: string;
   variables: Variable[];

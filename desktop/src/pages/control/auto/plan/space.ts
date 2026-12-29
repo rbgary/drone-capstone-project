@@ -13,7 +13,8 @@
  *   predicted  where the measured base station reaches, over the whole map:
  *              what the plan that will fly is fitted into (2026-10-05)
  *   measured   a walked survey saved on the room (older rooms)
- *   survey     the outline growing while the drone is carried round
+ *   survey     the outline growing while the drone is carried round. Nothing in
+ *              the app starts a survey or makes this kind today
  */
 
 import type { RoomCoverage, XY } from "@/lib/agent";

@@ -6,15 +6,15 @@
 
 """The contract every pipeline stage builds against — version 3.
 
-The same types as docs/handoffs/sprint-1/done/dpp-contract.txt — this file is the
-authority. Change a type here and every stage owner's code is affected, so a
-change is agreed first and the contract doc updated in the same commit.
+This file is the authority on the types; docs/features/pipeline/stage-rules.md
+has the rules every stage follows. Change a type here and every stage's code is
+affected, so a change is agreed first and that doc updated in the same commit.
 
 THREE STAGES, THE SENSORS ONLY (v3, 2026-11-15). clean → classify →
-interpret. The drone carries no camera (docs/features/architecture.txt,
-DECISIONS), so v2's frames, its enhance stage (clahe@1), the scene measure
+interpret. The drone carries no camera (docs/features/architecture.md,
+"Why the drone has no camera"), so v2's frames, its enhance stage (clahe@1), the scene measure
 (scene@1) and every image field of a finding are gone. Photos taken by hand
-are classified on their own, outside this pipeline. A flight is processed once
+are read on their own, outside this pipeline (gauge/). A flight is processed once
 its data has arrived — there is no live run while it flies.
 
 THE UNIT OF WORK IS THE FLIGHT (v2, 2026-10-09). Clean and classify run once

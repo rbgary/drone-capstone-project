@@ -7,7 +7,7 @@
 
 /**
  * An OS notification when a flight finishes processing with a finding of
- * warning or worse — so an operator who is not looking at the Control page
+ * warning or worse — so an operator who is not looking at the Fly page
  * still hears about it. The web app keeps the same findings as persistent
  * notifications (web/components/operator/notifications.tsx); this one is the
  * laptop's own, and only for a job that finished while the app was open.

@@ -97,7 +97,8 @@ def missions_dir() -> Path:
 
 
 def results_dir() -> Path:
-    """The data pipeline's verdicts: results/<flight id>/result.json."""
+    """The data pipeline's results: results/<flight id>/result.json for a flight,
+    results/sessions/<session id>/result.json for a session."""
     path = data_dir() / "results"
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -117,7 +118,7 @@ def log_file() -> Path:
 
 
 def outbox_dir() -> Path:
-    """Records waiting to reach Supabase. Emptied by the sync as they land."""
+    """Records for Supabase (sync/outbox.py): removed or marked sent as they land."""
     path = data_dir() / "outbox"
     path.mkdir(parents=True, exist_ok=True)
     return path

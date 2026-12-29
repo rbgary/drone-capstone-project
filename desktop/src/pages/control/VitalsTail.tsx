@@ -4,6 +4,9 @@
 /**
  * The drone's vitals, now and for the last minute.
  *
+ * NOT ON SCREEN TODAY: only ConsolePane's full form shows it, and nothing uses
+ * that form since redesign v3. Fly's readings are VitalsNow.tsx.
+ *
  * Two parts: the current reading of each vital at the top, and beneath it a
  * one-line-per-second tail — the shape of a log an operator can watch out of
  * the corner of an eye while flying.

@@ -3,7 +3,7 @@
 On 2026-10-05 "N cm off the commanded point and still correcting" was written
 at the manual loop's 50 Hz and "not restarting the drone (…)" every 5 s for
 the length of a session: thousands of lines a minute in a log capped at
-2 MB × 3, so the lines that explain a flight were rotated out by the noise.
+2 MB × 4, so the lines that explain a flight were rotated out by the noise.
 Both come from code that must not change for this (flight/manual.py is
 locked), so the log itself keeps one of each per window and says how many it
 dropped.

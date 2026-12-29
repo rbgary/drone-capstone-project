@@ -58,7 +58,8 @@ function main(mode) {
     if (port.error || port.status !== 1) throw new Error('Could not check the flight agent port.');
     preparePlans(join(homedir(), 'Library/Application Support/CropWatcher'), data);
     console.log(`Test data: ${data}\nSign in again. Review the copied mission and confirm each Hold is 2 s.`);
-    // Direct execution guarantees the sidecar inherits the isolated data directory.
+    // Direct execution passes this setting on to the sidecar. But since the rename the
+    // agent reads DRONEDECK_DATA_DIR, so this name has no effect: it uses the normal folder.
     // The ordinary app must be quit first: both agents use the radio and port 8765.
     run(executable, [], { env: { ...process.env, CROPWATCHER_DATA_DIR: data } });
   } else {

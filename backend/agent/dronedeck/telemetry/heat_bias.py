@@ -14,19 +14,22 @@ follow:
                     cpu(t) = cpu_amp_c * (1 - exp(-t / cpu_tau_s))
 
   THRUST HEAT   The motors and their drivers heat the board in proportion to
-                how hard they work, and that heat arrives and leaves slowly. A
-                step table switches instantly. Modelled as thrust fraction
+                how hard they work, and that heat arrives and leaves slowly. The
+                table only eases in at takeoff (flight_cooling_tau_s), and
+                switches instantly after that. Modelled as thrust fraction
                 through a first-order lag:
                     d(heat)/dt = (thrust_gain_c * thrust/65535 - heat) / thrust_tau_s
 
 The correction subtracts how much each bias has GROWN since the engine started
 (the startup offset already contains whatever was there then).
 
-STARTER CODE. Every coefficient defaults to 0, so the model changes nothing
-until it is fitted from data — the existing constants were validated against a
-reference thermometer and are not touched. `fit_cpu_warmup` fits the CPU curve
-from a motors-off recording (task 8's sensor-only test makes one);
-fitting the thrust terms needs a recording with the motors running.
+OFF IN FLIGHT. Every coefficient defaults to 0, and a flight's engine is given
+no model, so nothing here changes a flight. Only the bench test uses it, with
+the CPU curve fitted from one run (BENCH_CPU_WARMUP). The existing constants
+were validated against a reference thermometer and are not touched.
+`fit_cpu_warmup` fits the CPU curve from a motors-off recording (task 8's
+sensor-only test makes one); the thrust terms are not fitted yet: that needs a
+recording with the motors running.
 """
 
 from __future__ import annotations

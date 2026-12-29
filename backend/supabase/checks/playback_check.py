@@ -2,7 +2,7 @@
 needs beyond telemetry) against a running database, beside results_check.py.
 
 Operators A and B, and a viewer V. A flies a flight. Checks BOTH directions —
-what must be allowed and what must be refused (rls-and-grants.txt: a test that
+what must be allowed and what must be refused (rls-and-grants.md: a test that
 only checks denial proves nothing):
 
   A uploads the plan as flown and trace rows for A's flight; a re-send is

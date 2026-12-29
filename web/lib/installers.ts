@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * What CI publishes, and what the site can say about it.
+ * The installers CI once published, and what the site can say about them.
  *
  * The files live in the public `installers` bucket (migration 0005) at stable
  * paths — `latest/DroneDeck-macos.dmg`. CI NO LONGER WRITES THEM (2026-09-25):
@@ -9,14 +9,14 @@ import "server-only";
  * Windows installer had outgrown the bucket's 50 MB upload limit. What is here
  * is the last build published (macOS 2026-09-24, Windows 2026-09-21).
  *
- * Beside them CI writes `latest/manifest.json`, so a page can say which version
+ * Beside them CI wrote `latest/manifest.json`, so a page can say which version
  * and when instead of offering unlabelled files:
  *
  *   { "version": "0.1.0", "commit": "abc1234", "built_at": "2026-09-17T…Z" }
  *
- * Everything degrades: no manifest → the buttons still work, without the
- * version; no file → "coming soon" rather than a link to a 404. A build that
- * has never run must not produce a broken download.
+ * No product lists a download today, so no button is drawn and nothing calls
+ * manifest(). If one is listed again: no file → "coming soon" rather than a
+ * link to a 404. A build that has never run must not produce a broken download.
  *
  * Which products exist, and which platforms each has, is lib/products.ts.
  */
@@ -37,8 +37,8 @@ export type Manifest = {
 const MANIFEST_OBJECT = "latest/manifest.json";
 /**
  * Five minutes. Long enough that visitors are not each HEADing the bucket,
- * short enough that a build published by CI shows up while the person who
- * pushed it is still looking — an hour made the page contradict the pipeline.
+ * short enough that a newly published build showed up while the person who
+ * pushed it was still looking (when CI still published them).
  */
 const REVALIDATE = 300;
 

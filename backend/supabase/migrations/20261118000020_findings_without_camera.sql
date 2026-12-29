@@ -1,7 +1,7 @@
 -- ── pipeline_findings without the camera ──────────────────────────────────
 --
--- The AI deck is off the drone (2026-11-15, docs/features/architecture.txt,
--- DECISIONS): a finding no longer has frames, so nothing can say whether an
+-- The AI deck is off the drone (2026-11-15, docs/features/architecture.md,
+-- "Why the drone has no camera"): a finding no longer has frames, so nothing can say whether an
 -- image backs it. Until now the agent sent every finding with neutral values
 -- — evidence_frames '{}', image_support 'cannot_tell', image_note '' — only
 -- because 20261009000016 made image_support NOT NULL with a check.

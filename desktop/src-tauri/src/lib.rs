@@ -42,7 +42,8 @@ const AGENT_PORT: u16 = 8765;
 ///
 /// The publishable key is public by design — every table is behind RLS and the
 /// agent signs in as a real operator account (`sync/cloud.py`). **The secret
-/// key must never appear here**: this binary ships inside an installer.
+/// key must never appear here**: this binary is on every computer that runs
+/// the app, and anyone who has it can read the strings inside.
 const SUPABASE_URL: &str = "https://tmswmgwomoabvftdreeb.supabase.co";
 const SUPABASE_ANON_KEY: &str = "sb_publishable_cD47iXvjPbhUYH8SiYF97g_SzjUcPGw";
 
@@ -168,7 +169,8 @@ fn agent_data_dir() -> Option<std::path::PathBuf> {
 /// said went nowhere, and on an Intel Mac (2026-09-25) the only report was "the
 /// icon is in the Dock and no window appears". This records what the window
 /// actually was at launch and on every Dock click, so the next report carries
-/// the answer. Capped: one launch's worth of lines, not a history.
+/// the answer. Launches are added one after another, and the file starts afresh
+/// once it is past SHELL_LOG_MAX_BYTES, so it can never fill the disk.
 fn shell_log(line: &str) {
     if let Some(dir) = agent_data_dir().map(|d| d.join("logs")) {
         if std::fs::create_dir_all(&dir).is_ok() {
@@ -254,7 +256,8 @@ fn new_token() -> String {
     Uuid::new_v4().simple().to_string()
 }
 
-/// A line of agent output, forwarded to the log panel.
+/// A line of agent output, sent to the window as an `agent-log` event. Nothing
+/// in the window listens for it today: the agent's own log file is the record.
 #[derive(Clone, serde::Serialize)]
 struct LogLine {
     stream: &'static str,
@@ -286,7 +289,8 @@ fn agent_log_path() -> Option<String> {
 /// Stop the motors, whatever is happening.
 ///
 /// Kept in Rust as a last resort: it reaches the agent's REST endpoint even if
-/// the window's own fetch layer is wedged. The normal path is the window's
+/// the window's own fetch layer is wedged. Nothing in the window calls it yet.
+/// The normal path is the window's
 /// hold-to-activate Emergency stop, which calls `/session/emergency-stop`.
 #[tauri::command]
 async fn stop_motors(token: State<'_, ControlToken>) -> Result<(), String> {
@@ -304,7 +308,8 @@ async fn stop_motors(token: State<'_, ControlToken>) -> Result<(), String> {
     Ok(())
 }
 
-/// Start the bundled agent and stream its output into the log panel.
+/// Start the bundled agent, watch its output for the reason it stops, and send
+/// each line to the window as an `agent-log` event.
 fn spawn_agent(app: &tauri::AppHandle) -> Result<(), String> {
     let token = app.state::<ControlToken>().0.clone();
     let (mut rx, child) = app

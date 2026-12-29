@@ -732,7 +732,7 @@ class TestManualFinishes:
         assert flights[-1]["status"] == "aborted"
         assert flights[-1]["abort_reason"] == "tumbled"
         # The session is free again — but it is still a Manual session
-        # (sessions-and-modes.txt): the mode changes only once it has ended.
+        # (sessions-and-modes.md): the mode changes only once it has ended.
         with pytest.raises(SessionError, match="A Manual session is open"):
             rig.session.set_mode(Mode.AUTO)
         rig.session.end()
@@ -1100,7 +1100,7 @@ class TestWhatIsRunning:
 
 @pytest.fixture
 def standby(tmp_path, monkeypatch):
-    """A session whose link opens count, and whose Wi-Fi hand-off is recorded.
+    """A session whose link opens are counted and whose events are kept.
 
     The loop thread is never started: `_standby_tick` is driven directly, so
     each test says exactly when the agent looks for the drone.
@@ -1228,7 +1228,8 @@ class TestStandby:
 
 
 class TestRestartDrone:
-    """The one supported way to make the deck rejoin and say its address."""
+    """Restarting the drone over the radio, between sessions only: what Reset
+    drone does when no session is open."""
 
     def make(self, tmp_path, monkeypatch):
         monkeypatch.setenv("DRONEDECK_DATA_DIR", str(tmp_path))

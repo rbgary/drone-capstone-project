@@ -16,9 +16,9 @@ import { NotificationBell } from "./notifications";
 /**
  * The phone and tablet version of the operator sidebar (below 1024 px).
  *
- * A bar — wordmark, theme switch, menu button — and the sidebar itself in a
+ * A bar — wordmark, alerts, theme switch, menu button — and the sidebar itself in a
  * drawer (components/ui/drawer.tsx), its groups as collapsible sections: the
- * group holding the current page opens, the others stay folded, so twelve
+ * group holding the current page opens, the others stay folded, so eight
  * links do not fill a phone screen. It replaced a sideways-scrolling row of
  * every page, which hid most of them past the edge (2026-09-28).
  */

@@ -14,7 +14,8 @@ classifier alone:
 
 Contract v3: it is handed the whole flight and gives each inspection point its
 verdict from the readings stamped with that point. It makes no
-findings — the finding interpreter does (stages/interpret/findings.py).
+findings — the finding interpreter does (stages/interpret/findings.py), and it
+is the one compose.py uses. Nothing runs this one today.
 """
 
 from __future__ import annotations

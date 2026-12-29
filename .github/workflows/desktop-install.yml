@@ -8,12 +8,12 @@
 # 2026-09-25):
 #
 #   git clone https://github.com/rbgary/drone-capstone-project.git
-#   cd drone-capstone
+#   cd drone-capstone-project
 #   node scripts/install.mjs
 #
 # So that exact command is what runs here, on the four kinds of machine
-# people have: an Apple-silicon Mac, an Intel Mac, a Windows PC and a Linux PC. It checks
-# the toolchain, installs the agent and the app's packages, freezes and
+# people have: an Apple-silicon Mac, an Intel Mac, a Windows PC and a Linux PC.
+# It checks the toolchain, installs the agent and the app's packages, freezes and
 # verifies the agent (verify_sidecar.py: USB, HTTP, WebSocket, and that
 # closing stdin stops it), builds the app and installs it. A green run means a
 # person on that machine gets an installed app from those three lines.
@@ -26,7 +26,7 @@
 # PyInstaller freezes for the CPU of the Python running it. macos-15-intel is
 # GitHub's Intel image for public repositories (checked 2026-09-25).
 #
-# The path filter keeps a docs-only or web-only change from spending three
+# The path filter keeps a docs-only or web-only change from spending four
 # runners on an install it cannot affect. Add to it, never remove it.
 
 name: desktop-install
@@ -72,10 +72,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Linux only: what a person installs first, exactly as setup.mjs prints
-      # it for Debian/Ubuntu — Tauri's prerequisites
-      # (https://v2.tauri.app/start/prerequisites/) plus the D-Bus headers the
-      # Wi-Fi password store needs. desktop-file-utils validates the menu entry.
+      # Linux only: what a person installs first. This is the list setup.mjs
+      # prints for Debian/Ubuntu: Tauri's prerequisites
+      # (https://v2.tauri.app/start/prerequisites/) plus the D-Bus headers that
+      # Tauri's window library needs. It leaves out xdg-utils, which only
+      # `pnpm app` needs, and adds desktop-file-utils to validate the menu entry.
       - name: Linux prerequisites
         if: runner.os == 'Linux'
         run: |

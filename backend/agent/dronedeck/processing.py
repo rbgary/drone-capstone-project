@@ -3,20 +3,20 @@
 # platform check, so mypy passes when checking for Windows.
 
 """Processing recorded flights through the data pipeline, one at a time, in a
-process of its own — the DPP switch on the Control page.
+process of its own.
 
-WHEN. On by default in Auto and in Manual alike (the owner, 2026-10-09; Manual
-was off by default until then), and the operator can turn it off — before a
-session starts or during one. The choice lasts until the session ends. It is
-read when a flight BEGINS and recorded on it, so switching mid-flight never
-leaves a flight half-decided. When a flight marked for
-processing ends — its CSV already closed and on disk (CLAUDE.md invariant 6:
-write first) — it is queued here.
+WHEN. Every flight, in Auto and in Manual alike. The app had a switch to turn
+this off (the DPP switch) until 2026-12-05; the API can still turn it off for
+one session (POST /session/processing), but nothing in the app does. The choice
+is read when a flight BEGINS and recorded on it, so a change mid-flight never
+leaves a flight half-decided. When a flight marked for processing ends — its
+CSV already closed and on disk (CLAUDE.md invariant 6: write first) — it is
+queued here.
 
 WHERE. `dronedeck process --flight <id>`, the same command a developer runs,
 started as a CHILD PROCESS at a lower priority. Never in the agent's own
 process: the pipeline's CPU work beside the 50 Hz flight loop would compete
-for Python's one interpreter lock (features/pipeline/data-pipeline.txt), and a
+for Python's one interpreter lock (features/pipeline/data-pipeline.md), and a
 stage that crashes or hangs must never take the radio with it. The frozen
 desktop agent is the whole CLI with freeze_support() first
 (packaging/sidecar.py), so the same command works there.
@@ -25,10 +25,14 @@ AFTER THE DATA HAS ARRIVED, NEVER IN FLIGHT (2026-11-15). A flight is queued
 once it has landed and its CSV is closed; nothing is judged while the drone is
 in the air (story 4.9's live verdicts were removed with the camera).
 
-WHAT COMES OUT. results/<flight id>/result.json, written by the pipeline. This
-module only tracks each job — queued, running, done, failed with a reason — and
-reports every change to its listener (the session: the app, and the flight's
-line in the session history). Nothing here reads or judges a verdict.
+A SESSION TOO. When a session ends, its own readings around the flights are
+queued here in the same way (`dronedeck process --session <id>`).
+
+WHAT COMES OUT. results/<flight id>/result.json, or results/sessions/<session
+id>/result.json, written by the pipeline. This module only tracks each job —
+queued, running, done, failed with a reason — and reports every change to its
+listener (the session: the app, and the flight's line in the session history).
+Nothing here reads or judges a verdict.
 """
 
 from __future__ import annotations
@@ -50,8 +54,8 @@ log = logging.getLogger(__name__)
 
 #: A flight's id goes into a path (results/<id>/) and onto a command line.
 FLIGHT_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
-#: Longest a single flight may take. The stubs finish in well under a second;
-#: the real stages will be slower, but a job still running after this is stuck.
+#: Longest a single job may take. Far longer than any flight or session needs: a
+#: job still running after this is stuck.
 TIMEOUT_S = 15 * 60
 #: How many recent jobs the app is shown.
 KEEP_JOBS = 20
@@ -184,8 +188,9 @@ class ProcessingQueue:
 
     def close(self) -> None:
         """Stop taking work, end the flight being processed, and start nothing
-        that is still waiting. Called when the agent shuts down; a flight not
-        finished is simply processed again the next time someone asks.
+        that is still waiting. Called when the agent shuts down; whatever was
+        not finished is queued again when it next starts
+        (Session.resume_processing).
 
         NOTHING WAITING STARTS AFTER THIS (2026-11-16). A job started now
         would outlive the agent — its child process is not the agent's to

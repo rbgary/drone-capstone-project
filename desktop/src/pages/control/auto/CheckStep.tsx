@@ -8,16 +8,13 @@
  *
  * The same flow Manual runs — start the session, the checks, confirm the area,
  * Retry after an abnormal end — moved here in Auto, because the right column is
- * now the monitor. The panels are the Control page's own (Checklist, RetryPanel,
+ * now the monitor. The panels are the Fly page's own (Checklist, RetryPanel,
  * HealthTestPanel), not copies, so the two modes cannot drift apart.
  *
  * The step is complete when the AGENT says so (state "ready", no retry owed),
  * never on this page's own judgement.
  *
  * The plans and the green space are steps ③ and ④ (FlightPlanCheck.tsx).
- *
- * The DPP switch sits here too, before the session starts (on by default in
- * Auto).
  */
 
 import type { Run } from "@/App";

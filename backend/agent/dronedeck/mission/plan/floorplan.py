@@ -7,7 +7,9 @@
     geofence    the closed boundary the drone may never leave
     obstacles   what is inside it that the drone must keep clear of
     coverage    where the Lighthouse position is trustworthy, MEASURED by
-                carrying the drone around the room. None until measured.
+                carrying the drone around the room. None until measured. Used
+                only when the base stations' reach cannot be predicted
+                (coverage.py)
     clearance   how far every point and every leg keeps from an obstacle and
                 from the fence's own edge
 
@@ -20,7 +22,7 @@ THE CLEARANCE, 0.25 m BY DEFAULT, IS DERIVED, NOT GUESSED:
               DRIFT_NOTICE_M): the drift it treats as ordinary before saying
               anything
     +0.05 m   the estimator's measured noise on one base station (1.3 cm
-              settled, with margin for motion — flight-status.txt)
+              settled, with margin for motion — flight-status.md)
 A point on the fence line itself would be landed by the in-flight guard on
 ordinary drift, which is why the fence edge gets the clearance too.
 """

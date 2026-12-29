@@ -6,13 +6,13 @@
 --
 -- After a mission lands, the desktop's Control page asks the operator to
 -- photograph the gauges they inspected and upload them (docs/features/
--- pipeline/gauge.txt, "FROM THE CONTROL PAGE"). The batch is created by the
+-- pipeline/gauge.md, "Photos are required after a flight"). The batch is created by the
 -- agent and now records the session and the flight it followed. Both are
 -- null for a batch uploaded on its own (the web's flow, or by hand).
 --
 -- NO FOREIGN KEYS, deliberately. A session's id is made on the laptop and
 -- its flight's row reaches Supabase later, from the agent's outbox
--- (docs/features/backend/offline-sync.txt). Photos uploaded straight after
+-- (docs/features/backend/offline-sync.md). Photos uploaded straight after
 -- landing can arrive BEFORE their flight row; a foreign key would refuse
 -- the batch, and the agent would retry it forever. The ids are matched on
 -- read instead.

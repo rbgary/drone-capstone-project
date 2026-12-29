@@ -22,7 +22,7 @@
 
 /**
  * Gauge photos: the pieces the REQUIRED-PHOTOS DIALOG (GaugePhotosRequired.tsx)
- * and the Control page's panel share.
+ * and the Fly page's panel share.
  *
  * THE ASK lives in the dialog: every mission and Manual flight that lands owes
  * its gauge photos (gauge_uploads.py) and the dialog will not go away until
@@ -32,7 +32,7 @@
  *
  * THE UPLOAD goes to the agent, one photo at a time, and is SAVED ON THIS
  * LAPTOP before anything else. The agent sends the batch to Supabase and the
- * gauge worker reads it (docs/features/pipeline/gauge.txt); a batch is polled
+ * gauge worker reads it (docs/features/pipeline/gauge.md); a batch is polled
  * every 2 s until every photo is read.
  *
  * THE STATES, each in words: saving to this laptop (photo n of N) → waiting
@@ -199,7 +199,7 @@ export function useBatch(initial: GaugeBatch | null): GaugeBatch | null {
 }
 
 /**
- * The Control page's panel: the most recent batches and their results, and
+ * The Fly page's panel: the most recent batches and their results, and
  * more photos for the last flight. The REQUIRED ask is the dialog's.
  */
 export function GaugePhotosPanel({ session, label }: {

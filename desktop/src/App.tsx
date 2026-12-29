@@ -21,8 +21,8 @@
  *
  * A left sidebar for navigation, a strip across the top for flight state and
  * stopping, then one page at a time (redesign v3, 2026-12-02): Fly (Home and
- * Control), Missions, Flights (Sessions and Playback), Drone (Set up and the
- * live sensor windows) and Settings. Fly opens first.
+ * Control), Missions, Flights (Sessions and All flights), Set up & health,
+ * Live sensors and Settings. Fly opens first.
  *
  * The shell is copy-adapted from the web app's operator view, so the two read
  * as one product. The split between the two surfaces is not cosmetic:
@@ -32,7 +32,7 @@
  *   state. A nav rail scrolls; an abort control must never be scrollable out
  *   of reach, which is why these two are separate surfaces.
  *
- * Two controls are always present while a session is running, because the
+ * Two controls are always present while the drone is flying, because the
  * moment you need them is the moment something is going wrong:
  *
  * - **Land** — the normal way to end a flight, and the keyboard's `L`.
@@ -354,7 +354,7 @@ export default function App() {
         session={session}
         starting={starting}
         // Hover-to-expand is suppressed while flying: expanded, the rail covers
-        // the Control page's console, which is what the operator is watching.
+        // the left of the Fly page, which is what the operator is watching.
         flying={Boolean(flying)}
         mode={viewMode}
         onSetMode={setMode}

@@ -35,7 +35,7 @@
  * here on 2026-12-05 (the owner) — it is flown, so it belongs on Fly.
  *
  * Adapted from the Zoomaa booking flow (booking_flow_screen.dart): one screen,
- * a step bar across the top, back always allowed, forward only once the step
+ * the steps in order (a list here, StepList), back always allowed, forward only once the step
  * before is satisfied — and here "satisfied" is read from the agent, never
  * decided by the page:
  *
@@ -81,8 +81,9 @@ function runKey(p: MissionProgress): string {
 
 const TERMINAL: MissionProgress["state"][] = ["done", "aborted", "interrupted", "failed"];
 
-/** Where the flow opens. The app never sets it (it opens on ①, or ③ while a
- *  mission flies); the layout harness does, to measure every step. */
+/** Where the flow opens. Without it, ① — or ⑤ while a mission flies. The app
+ *  sets it when Missions sends a mission to fly (②) and when Set up & health
+ *  opens the Hover test (①); the layout harness sets it to measure every step. */
 export type FlowStart = { step?: FlowStep; missionId?: string; view?: "edit"; full?: boolean };
 
 export function MissionFlow({ session, run, telemetry, history, ambient, setAmbient, start, full = false, onFullScreen, onEditing, heightClass }: {

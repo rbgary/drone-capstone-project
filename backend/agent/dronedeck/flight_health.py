@@ -5,7 +5,7 @@
 
 """Is the machine faulty? Runs the model once a flight's data is all in Supabase.
 
-THE FLOW (docs/features/pipeline/health.txt)
+THE FLOW (docs/features/pipeline/health.md)
 
     flight lands ─▶ its result is processed and uploaded (syncer)  ─┐ whichever
     photos taken ─▶ uploaded, read by the gauge worker             ─┘ comes LAST

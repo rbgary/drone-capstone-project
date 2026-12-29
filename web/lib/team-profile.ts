@@ -2,18 +2,21 @@
 // (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
 // from design-rationale notes (dates and reasons kept); no code change.
 /**
- * A team member's page content: the three jsonb lists, read safely.
+ * A team member's details: the three jsonb lists, read safely.
+ *
+ * The public team pages that showed them were removed on 2026-12-09. What is
+ * left is the admin form and the actions that save it.
  *
  * `hobbies`, `links` and `photos` are jsonb (migration 0010), so what comes
  * back is whatever is in the row — including from a version of the admin that
  * no longer exists, or a hand-edited row. Everything is therefore parsed here
- * rather than trusted: anything of the wrong shape is dropped, and the page
- * renders the sections that are left instead of failing.
+ * rather than trusted: anything of the wrong shape is dropped, and the form
+ * loads what is left instead of failing.
  *
  * The same functions are used when saving (lib/mutations.ts), so a row can only
  * ever hold what this file admits — one definition of the shape, both ways.
  *
- * Imported by both the server pages and the admin form: nothing server-only.
+ * Imported by both the server actions and the admin form: nothing server-only.
  */
 
 import type { Json } from "@/types/database";
@@ -54,7 +57,7 @@ export const EMPTY_MEMBER: MemberInput = {
   hobbies: [], links: [], photos: [],
 };
 
-/** How many of each a person may have. A page, not an archive. */
+/** How many of each a person may have. */
 export const LIMITS = { hobbies: 12, links: 10, photos: 24 } as const;
 
 function asArray(value: Json | null | undefined): Record<string, Json>[] {
@@ -120,7 +123,8 @@ export function hostOf(url: string): string {
 
 /**
  * Which glyph a link gets. Matched on the host, because the label is free text
- * and "my code" should still show the GitHub mark.
+ * and "my code" should still show the GitHub mark. Unused since the team pages
+ * were removed.
  */
 export type LinkKind = "github" | "linkedin" | "x" | "instagram" | "youtube" | "web";
 
@@ -139,7 +143,7 @@ export function linkKind(url: string): LinkKind {
   return "web";
 }
 
-/** Paragraphs from a textarea: blank lines separate, so the admin needs no editor. */
+/** Paragraphs from a textarea: blank lines separate, so the admin needs no editor. Unused now. */
 export function paragraphs(text: string): string[] {
   return text
     .split(/\n{2,}/)
@@ -148,9 +152,9 @@ export function paragraphs(text: string): string[] {
 }
 
 /**
- * A URL-safe slug from a name. Used to *propose* one in the admin — never to
- * derive a page's address at render time, which would move someone's page the
- * day they are renamed.
+ * A URL-safe slug from a name. Used to *propose* one, and to clean what was
+ * typed on save — never to derive an address at render time, which would move
+ * it the day the name changes.
  */
 export function slugify(name: string): string {
   return name

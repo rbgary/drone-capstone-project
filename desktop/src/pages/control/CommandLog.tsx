@@ -140,12 +140,12 @@ export function CommandLog({ lines, onClear, canExpand = true }: {
 /**
  * The log at the size of the window, for reading a session back.
  *
- * The inline pane is a handful of lines once the attitude indicator and the
- * vitals tail have taken their share — enough to watch, not enough to read a
+ * The inline pane is a handful of lines once the room map has taken
+ * its share — enough to watch, not enough to read a
  * failed pre-flight back through.
  *
- * The dialog behaviour itself lives in FullScreenOverlay, shared with the
- * console's own full-screen view.
+ * The dialog behaviour itself lives in FullScreenOverlay, shared with
+ * everything else that opens full screen.
  */
 function FullScreenLog({ lines, onClear, onClose }: {
   lines: LogLine[];

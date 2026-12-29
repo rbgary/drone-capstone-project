@@ -68,10 +68,10 @@ from dronedeck.mission.review import (
 )
 from dronedeck.pipeline.sources import FlightNotFound, LocalFlightSource
 
-#: An hour at 10 Hz, per file. Longer is cut, and says so: a page that has to
-#: hold a whole day of samples is a page that never opens.
 log = logging.getLogger(__name__)
 
+#: An hour at 10 Hz, per file. Longer is cut, and says so: a page that has to
+#: hold a whole day of samples is a page that never opens.
 MAX_ROWS = 36_000
 
 #: The loop's states (flight/manual.py ControlState), as the events say them.

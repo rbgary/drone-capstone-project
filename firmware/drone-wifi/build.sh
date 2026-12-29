@@ -41,8 +41,8 @@ git -C "$FW" fetch --tags --quiet
 git -C "$FW" checkout --quiet "$FW_TAG"
 git -C "$FW" submodule update --init --recursive --quiet
 
-# Kbuild cannot build a path containing a space, and this repo lives under
-# "current projects". So the app is built from a copy in the cache.
+# Kbuild cannot build a path containing a space, and a checkout's path may have
+# one. So the app is built from a copy in the cache.
 OOT="$CACHE/oot/drone-wifi"
 rm -rf "$OOT" && mkdir -p "$OOT"
 cp -R "$HERE/src" "$HERE/Kbuild" "$HERE/Makefile" "$HERE/app-config" "$OOT/"

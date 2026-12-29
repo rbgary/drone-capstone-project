@@ -16,10 +16,13 @@ export const metadata = { title: "Settings" };
 /**
  * What the system is actually configured to do.
  *
- * Deliberately read-only. The geofence the drone obeys is the agent's
- * `--fence` flag, and the drone URI is the agent's — a value edited and stored
- * in a browser would change nothing about how the drone flies, while looking
- * as if it had. Each setting says where it really lives and how to change it.
+ * Deliberately read-only. The limits the drone obeys are the agent's: a mission
+ * is held to its room's boundary, and other flights to a default square
+ * (backend/agent/dronedeck/flight/link.py). The numbers shown here are the
+ * copies in lib/mission-plan.ts, where the highest height differs from the
+ * agent's. The drone URI is the agent's too. A value edited and stored in a
+ * browser would change nothing about how the drone flies, while looking as if
+ * it had. Each setting says where it really lives and how to change it.
  */
 export default async function SettingsPage() {
   const drones = await getDrones();

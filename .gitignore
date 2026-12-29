@@ -46,7 +46,7 @@ mission_paths/
 !**/tests/**/*.csv
 
 # ── ML datasets ───────────────────────────────────────────
-# Datasets are never committed (dpp-contract.txt, MODEL FILES): the photos stay
+# Datasets are never committed (docs/features/pipeline/stage-rules.md): the photos stay
 # on the machine that has them, and a manifest CSV records what was used.
 ml/*/data/
 !ml/*/manifests/*.csv

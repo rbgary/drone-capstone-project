@@ -1,8 +1,9 @@
 """Where the base stations are, measured from the floor of this room.
 
-The drone works out its position by crossing the beams of two base stations.
-To do that it needs to know where each station IS — its position and the way
-it is pointing. That is the "geometry", and it is stored on the drone.
+The drone works out its position from the light of its base stations: one is
+enough, because the deck has four sensors, and two cross-check each other. To
+do that it needs to know where each station IS — its position and the way it is
+pointing. That is the "geometry", and it is stored on the drone.
 
 Geometry goes stale the moment a station is nudged, re-aimed, or moved to
 another room, and stale geometry does not fail loudly: the two stations simply
@@ -12,7 +13,15 @@ still on the floor: the position jumped 21 cm in a single 0.1 s step, wandering
 33 cm in ten seconds. Nothing else in the system can recover from that — the
 height hold, the guards and the geofence all read a position that is lying.
 
-So this measures it again. It is Bitcraze's own procedure (the cflib example
+So this measures it again, in one of three ways:
+
+    estimate_quick    one record, the drone where it sits — ② Position in the
+                      app, and `dronedeck geometry --quick`
+    estimate_single   one station received: two records, a measured distance
+                      apart
+    estimate          two stations received: the full method below
+
+The full method is Bitcraze's own procedure (the cflib example
 `lighthouse/multi_bs_geometry_estimation.py`, which is what cfclient runs),
 driven from our CLI so a lab session does not need cfclient installed:
 
@@ -26,8 +35,8 @@ driven from our CLI so a lab session does not need cfclient installed:
 Then the solver finds the station poses that best explain every sample, and
 the result is written to the drone, where it persists across a power cycle.
 
-Read-only until the final write, and no motors ever spin: the drone is carried
-by hand for every sample.
+Read-only until the final write, and no motors ever spin: between samples the
+drone is moved by hand.
 """
 
 from __future__ import annotations

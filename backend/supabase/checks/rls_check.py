@@ -6,7 +6,12 @@ have to hold — by setting the environment first:
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_ANON=... SUPABASE_SERVICE=... \\
     CHECK_EMAIL=you@example.com CHECK_PASSWORD=... python rls_check.py
 
-It creates and deletes its own rows, so it is safe to run against hosted.
+The account must be an operator. The local seeded one is a viewer since
+migration 0027, so make it an operator first (accounts-and-roles.md).
+
+It creates its own rows and asks the API to delete them with the service key,
+without checking that it worked. A local database refuses that (results_check.py
+says why), so the rows stay there. After a run on hosted, check for them.
 """
 import json, os, urllib.request, uuid
 

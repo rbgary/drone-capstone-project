@@ -1,7 +1,7 @@
 /**
  * The layout measurement the harness exists for.
  *
- * `pages-and-windows.txt` carries the rule: *measure the layout, do not eyeball
+ * `pages-and-windows.md` carries the rule: *measure the layout, do not eyeball
  * it*. This is the part that measures. Loading `harness.html?measure=1` walks
  * the rendered DOM and reports every element that crosses the viewport, into a
  * <pre> the page shows and a headless browser can read with --dump-dom:

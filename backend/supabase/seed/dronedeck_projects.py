@@ -4,7 +4,10 @@
 # from every project's members list and
 # the member-slug constants, every project's "location" is now "Team 18" (leadership was
 # shared), and the overview's staffing table and its text were removed (content only).
-"""Publish the DroneDeck project pages: an overview and one page per part.
+"""Write the DroneDeck project pages: an overview and one page per part.
+
+Visitors no longer see them: the public project pages were retired on
+2026-12-09. docs/features/frontend/portfolio.md says why not to run this again.
 
     SUPABASE_API=https://<ref>.supabase.co SUPABASE_SERVICE=<secret key> \\
     python backend/supabase/seed/dronedeck_projects.py            # show the plan

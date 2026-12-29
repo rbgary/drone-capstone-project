@@ -27,12 +27,14 @@ export type ActionResult =
   | { ok: false; error: string };
 
 /**
- * Queue a mission built in the planner.
+ * Queue a mission built in the planner. Unused since the planner was removed on
+ * 2026-12-05: only the unused components/mission-planner.tsx calls it, and the
+ * agent no longer looks for queued missions.
  *
  * Takes zone ids and settings, never waypoints. The plan is rebuilt here from
  * the zones table and validated with the same rules the planner shows, because
  * a Server Action is a public endpoint: whatever the browser claims to have
- * built, only what the server builds reaches the agent. RLS still decides
+ * built, only what the server builds is stored. RLS still decides
  * whether this user may insert at all.
  */
 export async function queuePlannedMission(raw: unknown): Promise<ActionResult & { problems?: string[] }> {
@@ -81,6 +83,7 @@ export async function queuePlannedMission(raw: unknown): Promise<ActionResult & 
   return { ok: true, id: data.id };
 }
 
+/** Cancel a queued mission. Unused, like queuePlannedMission above. */
 export async function cancelMission(missionId: string): Promise<ActionResult> {
   const supabase = await createClient();
 
@@ -93,7 +96,7 @@ export async function cancelMission(missionId: string): Promise<ActionResult> {
     .eq("status", "queued")
     // An update that matches nothing is not an error to Postgres — the agent
     // claimed it a moment ago, or RLS filtered it out. Without counting rows
-    // the operator is told "cancelled" about a mission that is about to fly.
+    // the operator is told "cancelled" about a mission that was not.
     .select("id");
 
   if (error) {
@@ -114,6 +117,10 @@ export async function cancelMission(missionId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+/**
+ * Unused, and it could not work as it is: signed-in users have no right to
+ * delete flights (migration 0004). A flight is removed in the Supabase dashboard.
+ */
 export async function deleteFlight(flightId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("flights").delete().eq("id", flightId);
@@ -228,6 +235,7 @@ function changedNothing(action: string): string {
     `still here.`;
 }
 
+/** The public /projects addresses redirect home since 2026-12-09; the admin pages are what this refreshes. */
 function revalidatePortfolio(slug?: string) {
   revalidatePath(PROJECTS);
   if (slug) revalidatePath(`${PROJECTS}/${slug}`);
@@ -373,12 +381,13 @@ function cleanMember(input: MemberInput): MemberInput | string {
   if (website && !/^https?:\/\//i.test(website)) return "The website must start with http:// or https://.";
   const email = input.email?.trim() || null;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "That email address does not look right.";
-  // The slug is this person's URL. Typed freely in the admin, so it is cleaned
-  // the same way here — the address bar must never see a space or a slash.
+  // The slug was this person's URL until the team pages were removed on
+  // 2026-12-09. It is typed freely in the admin, so it is still cleaned here:
+  // no spaces, no slashes.
   const slug = profile.slugify(input.slug || full_name);
   if (!slug) return "That name has no letters or numbers to make a web address from — set one by hand.";
-  // The three lists go through the same parser the pages read them with, so a
-  // row can only ever hold what a page can render (lib/team-profile.ts).
+  // The three lists go through the same parser the admin form reads them with,
+  // so a row can only ever hold what the form can load (lib/team-profile.ts).
   return {
     ...input,
     full_name,
@@ -397,7 +406,7 @@ function cleanMember(input: MemberInput): MemberInput | string {
   };
 }
 
-/** Postgres 23505: two people cannot share a web address. */
+/** Postgres 23505: two people cannot share a slug. */
 function slugTaken(error: { code?: string }): boolean {
   return error.code === "23505";
 }

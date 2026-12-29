@@ -9,8 +9,9 @@
  * checking: whether a leg is safe is still only ever the agent's answer.
  *
  *   start      the planned start ("home" in the data). The flight itself
- *              starts from wherever the drone is (Mission.from_start) — the
- *              Check step shows that path; the plan is drawn from here.
+ *              starts from wherever the drone is (Mission.from_start) —
+ *              ④ Auto-correct and ⑤ Fly show that path; the plan is drawn from
+ *              here.
  *   points     in flying order, up to the END POINT. Points after it stay in
  *              the plan, drawn faded, and are not flown.
  *   return     back over the start — only with no end point.

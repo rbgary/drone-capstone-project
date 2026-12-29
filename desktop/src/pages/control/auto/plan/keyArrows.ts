@@ -7,7 +7,7 @@
  * forward is … and where left and right are").
  *
  * THEY SHOW WHERE EACH KEY MOVES IT, NOT WHERE THE NOSE POINTS. The arrows are
- * never along the nose (backend flight/keyframe.py, locked 2026-09-30): ↑ is
+ * never along the nose (backend flight/keyframe.py): ↑ is
  * away from the operator, the room's forward, or the way the nose pointed at
  * takeoff. An F painted on the nose would be wrong the moment A or D turned
  * it, so the nose is drawn apart, as its own small tick.

@@ -36,11 +36,13 @@ class CsvSink:
 
     Path shape matches the original project so existing analysis still works::
 
-        <root>/<YYYY-MM-DD>/flight_<YYYY-MM-DD_HH-MM-SS>.csv
+        <root>/<YYYY-MM-DD>/<prefix>_<YYYY-MM-DD_HH-MM-SS>.csv
+
+    The agent's prefix is ``flight_<first 8 of the flight id>``.
 
     The header is taken from the first row written, so the schema is whatever
-    the correction engine actually produced rather than a list kept in sync by
-    hand.
+    the row builder (row.py) actually produced rather than a list kept in
+    sync by hand.
     """
 
     def __init__(self, root: Path | str = "organized_flights", prefix: str = "flight") -> None:

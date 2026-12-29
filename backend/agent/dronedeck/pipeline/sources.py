@@ -7,7 +7,9 @@ LocalFlightSource reads what the agent already wrote, and nothing else:
     sessions/<session id>/meta.json                        which session flew it
     sessions/<session id>/missions/<flight id>.json         the plan flown, if any
 
-THE WHOLE FLIGHT, TAGGED BY POINT (contract v2). Rows carry point_id while the
+LocalSessionSource, below it, reads a whole session's samples.csv instead.
+
+THE WHOLE FLIGHT, TAGGED BY POINT (since contract v2). Rows carry point_id while the
 mission controller was holding there (story 3.5); every Reading keeps it. The
 stages get the whole flight as one PointData ("flight") — transit included,
 since a block can start in transit — and `points` gives the per-point view:

@@ -42,7 +42,7 @@ import {
 export function SessionsPage({ refreshKey, mode, selectedId, onSelect, session = null, run = null, openFlightId = null }: {
   /** Open this flight of the selected session straight away (View results). */
   openFlightId?: string | null;
-  /** For a flight's Results (FlightPage): the live session and `run`. */
+  /** For a flight's Report (FlightPage): the live session and `run`. */
   session?: Session | null;
   run?: Run | null;
   refreshKey: unknown;
@@ -109,7 +109,7 @@ function SessionDetail({ id, mode, onBack, session, run, openFlightId }: {
     if (f) setPlaying(f);
   }, [state, openFlightId]);
 
-  // The flight opened from this session: its Results and Replay (redesign v3).
+  // The flight opened from this session: its Report and Replay (redesign v3).
   if (playing) {
     return <FlightPage flight={playing} title={flightLabel(playing, names)} sessionId={id}
                        operator={state.kind === "ready" ? state.data.operator_name ?? state.data.operator_email : null}

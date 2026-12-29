@@ -1,9 +1,9 @@
 """The mission controller's states and events — its contract with the rest of
 the system.
 
-The session publishes every event to the desktop app, and POINT_COMPLETE is
-what the data pipeline's live runner will listen for. Change a name here and
-both of those break, so these are fixed.
+The session publishes every event to the desktop app, which reads these names.
+Change one here and the app breaks, so these are fixed. The data pipeline does
+not listen: it runs on the saved files after the flight.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ class EventKind(StrEnum):
     TAKEOFF_DONE = "takeoff_done"
     POINT_ARRIVED = "point_arrived"
     HOLD_STARTED = "hold_started"
-    POINT_COMPLETE = "point_complete"    # the pipeline's live runner listens for this
+    POINT_COMPLETE = "point_complete"    # held for its full time
     RETURNING = "returning"
     LANDED = "landed"
     DONE = "done"

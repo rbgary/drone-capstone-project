@@ -45,7 +45,7 @@ a = Analysis(
     ["sidecar.py"],
     pathex=[".."],
     binaries=[],
-    # The drone firmware Set up installs on a drone (drone_setup.py).
+    # The drone firmware `dronedeck setup` installs on a drone (drone_setup.py).
     datas=[(os.path.join(SPECPATH, "..", "dronedeck", "firmware_bundle"),
             "dronedeck/firmware_bundle"),
            # The learned fault model and its MODELS.json (pipeline/faultml.py).

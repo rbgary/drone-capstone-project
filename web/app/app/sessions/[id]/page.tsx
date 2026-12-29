@@ -152,7 +152,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           title={<>Session · <LocalTime iso={session.started_at} /></>}
           description={
             <StatusBadge status={session.ended_at ? "good" : "warning"}
-                         label={session.ended_at ? `Ended${session.end_reason ? ` — ${session.end_reason}` : ""}` : "Open"} />
+              label={session.ended_at ? `Ended${session.end_reason ? ` — ${session.end_reason}` : ""}` : "Open"} />
           }
           action={<TempUnitToggle unit={unit} />}
         />
@@ -174,7 +174,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
         <Stat label="Drone" value={session.drone} />
         <Stat label="Mode at start" value={session.mode_at_start} />
         <Stat label="Positioned" value={rows.length ? `${Math.round((path.length / rows.length) * 100)}%` : null}
-              hint="of samples with a trusted position" />
+          hint="of samples with a trusted position" />
       </section>
 
       <section aria-labelledby="findings-heading" className="space-y-3">
@@ -192,8 +192,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
         ) : processed === 0 ? (
           <Note>
             None of this session&apos;s {flights.length} flight{flights.length === 1 ? " has" : "s have"} been
-            processed. Leave Process flights (DPP) on at the top of the desktop app&apos;s Control page, or
-            press Process this flight there; the result uploads here.
+            processed.
           </Note>
         ) : findings.rows.length === 0 ? (
           <Note>
@@ -234,7 +233,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           </h2>
           {flights.filter((f) => resultOf.has(f.id)).map((f) => (
             <section key={f.id} aria-label={`Flight ${flightNumber.get(f.id)}`}
-                     className="space-y-3 border-t border-[var(--border)] pt-4">
+              className="space-y-3 border-t border-[var(--border)] pt-4">
               <h3 className="text-base font-semibold">
                 <Link href={`${FLIGHTS}/${f.id}`} className="underline underline-offset-4">
                   Flight {flightNumber.get(f.id)}
@@ -244,8 +243,8 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
                 </span>
               </h3>
               <FlightProcessing result={resultOf.get(f.id)!} telemetry={telemetry[f.id] ?? []}
-                                findings={findings.rows.filter((x) => x.flight_id === f.id)}
-                                unit={f.temp_unit} shown={unit} />
+                findings={findings.rows.filter((x) => x.flight_id === f.id)}
+                unit={f.temp_unit} shown={unit} />
             </section>
           ))}
         </section>
@@ -261,7 +260,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
         </p>
         {noVitals ?? (
           <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel={sym}
-                      series={[{ key: "raw_temp", label: "Sensor", slot: 1, unit: sym }]} />
+            series={[{ key: "raw_temp", label: "Sensor", slot: 1, unit: sym }]} />
         )}
       </section>
 
@@ -273,7 +272,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
               Height above ground (m)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="m" digits={3}
-                        series={[{ key: "height_m", label: "Height", slot: 1, unit: "m" }]} />
+              series={[{ key: "height_m", label: "Height", slot: 1, unit: "m" }]} />
           </section>
 
           <section aria-labelledby="battery-heading" className="space-y-3">
@@ -281,7 +280,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
               Battery (V)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="V"
-                        series={[{ key: "battery_v", label: "Battery", slot: 1, unit: "V" }]} />
+              series={[{ key: "battery_v", label: "Battery", slot: 1, unit: "V" }]} />
           </section>
 
           <section aria-labelledby="pressure-heading" className="space-y-3">
@@ -289,7 +288,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
               Station pressure (hPa)
             </h2>
             <TimeSeries rows={series} xKey="t" xLabel="Time (s)" xFormat="seconds" yLabel="hPa"
-                        series={[{ key: "station_pressure_hpa", label: "Pressure", slot: 1, unit: "hPa" }]} />
+              series={[{ key: "station_pressure_hpa", label: "Pressure", slot: 1, unit: "hPa" }]} />
           </section>
 
           <section aria-labelledby="path-heading" className="space-y-3">
@@ -339,7 +338,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
                         if (!r.worst_severity) return <StatusBadge status="good" label="Nothing found" />;
                         const sev = SEVERITY[severityOf(r.worst_severity)];
                         return <StatusBadge status={sev.status}
-                                            label={`${r.findings_count} found · worst ${sev.label.toLowerCase()}`} />;
+                          label={`${r.findings_count} found · worst ${sev.label.toLowerCase()}`} />;
                       })()}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -361,7 +360,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           <Note>No events recorded for this session (operators see the audit trail).</Note>
         ) : (
           <div tabIndex={0} role="region" aria-label="Session events"
-               className="max-h-[28rem] overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            className="max-h-[28rem] overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <caption className="sr-only">Session events, in order</caption>
               <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]">
@@ -379,7 +378,7 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
                     <td className="px-4 py-2">{e.action.replaceAll("_", " ")}</td>
                     <td className="px-4 py-2">
                       <StatusBadge status={e.result === "ok" ? "good" : e.result === "refused" ? "warning" : "critical"}
-                                   label={e.result} />
+                        label={e.result} />
                     </td>
                     <td className="px-4 py-2">{e.actor_email ?? "—"}</td>
                   </tr>
@@ -397,15 +396,15 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
           <>
             {own.row && (
               <ErrorTable marks={sessionMarks} rows={shownSamples} indexKey="seq" table="session-readings"
-                          unit={unit} what="session" />
+                unit={unit} what="session" />
             )}
             <RawReadings rows={shownSamples} unit={unit} columns={SESSION_COLUMNS} what="session" indexKey="seq"
-                         marks={sessionMarks} id="session-readings" />
+              marks={sessionMarks} id="session-readings" />
           </>
         )}
         {flights.map((f) => (
           <details key={f.id} className="rounded-lg border border-[var(--border)] p-3"
-                   open={findings.rows.some((x) => x.flight_id === f.id)}>
+            open={findings.rows.some((x) => x.flight_id === f.id)}>
             <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">
               Flight {flightNumber.get(f.id)} — {(telemetry[f.id] ?? []).length.toLocaleString()} readings, ten a
               second
@@ -413,10 +412,10 @@ export default async function SessionPage(props: PageProps<"/app/sessions/[id]">
             <div className="mt-3 space-y-4">
               {resultOf.has(f.id) && (
                 <ErrorTable marks={flightMarks(f.id)} rows={shownFlight(f)}
-                            table={`flight-${f.id}-readings`} unit={unit} />
+                  table={`flight-${f.id}-readings`} unit={unit} />
               )}
               <RawReadings rows={shownFlight(f)} unit={unit} marks={flightMarks(f.id)}
-                           id={`flight-${f.id}-readings`} />
+                id={`flight-${f.id}-readings`} />
             </div>
           </details>
         ))}

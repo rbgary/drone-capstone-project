@@ -594,7 +594,7 @@ class TestGlide:
         _, roll, _, yaw, _ = rig.cmd.last("zdistance")
         assert 0 < roll < MAX_TILT_DEG
         assert 0 < yaw < YAW_RATE_DEG_S
-        rig.run(0.5, Intent(right=True, yaw_left=True))     # inside the 1 s push
+        rig.run(0.5, Intent(right=True, yaw_left=True))
         _, roll, _, yaw, _ = rig.cmd.last("zdistance")
         assert roll == pytest.approx(MAX_TILT_DEG) and yaw == pytest.approx(YAW_RATE_DEG_S)
         rig.run(0.1, Intent())
@@ -602,7 +602,7 @@ class TestGlide:
         assert 0 < roll < MAX_TILT_DEG                           # levelling, not snapped
 
     def test_assisted_arrows_ease_too(self):
-        rig = Rig(fix=None)                          # see the note above
+        rig = Rig(fix=None)                          # the velocity fallback: see TestMovement
         rig.fly_to(0.3)
         rig.run(0.1, Intent(forward=True))
         _, vx, _, _, _ = rig.cmd.last("hover")
@@ -961,7 +961,7 @@ class TestTheLeash:
     def test_the_point_never_gets_further_than_the_leash(self):
         rig = Rig()
         rig.fly_to(0.3)
-        rig.run(10.0, Intent(forward=True))          # 2 m of asking
+        rig.run(10.0, Intent(forward=True))          # 1.2 m of asking
         gap = math.hypot(rig.ctl.target.x - rig.fix.x, rig.ctl.target.y - rig.fix.y)
         assert gap == pytest.approx(LEASH_M, abs=0.01)
 
@@ -1360,8 +1360,8 @@ class TestFlyTo:
 
 class TestGentleArrows:
     """The owner, 2026-09-30: fly more steadily. One setting, no switch: the
-    arrows lean half as far as before and one press pushes for at most a
-    second. W / S and A / D are as they always were; so are missions."""
+    arrows lean half as far as before, for as long as they are held.
+    W / S and A / D are as they always were; so are missions."""
 
     def test_the_numbers(self):
         assert (MAX_TILT_DEG, TILT_RATE_DEG_S) == (2.5, 8.0)

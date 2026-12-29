@@ -5,7 +5,9 @@ The classifier's minimums (blocks.MIN_EVENT_C / MIN_EVENT_HPA) and the
 interpreter's severity factors (findings.WARNING_FACTOR / CRITICAL_FACTOR) are
 PROVISIONAL: they were measured on normal flights only — how much a flight
 wanders when nothing is there (ml/anomaly-eval/MEASUREMENTS.txt). What a real
-heat source does to this sensor has never been measured. This measures it:
+heat source does to this sensor has never been measured, and no such flights are
+planned (decided 2026-12-05): this is kept, tested but never used on a real
+heat source, for a team that flies them. It measures it like this:
 
   1. Fly a mission with a hand warmer (or any steady heat source) placed at one
      inspection point, at the height the drone holds there. Note the point.

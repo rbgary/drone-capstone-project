@@ -13,11 +13,8 @@ import { ErrorState } from "@/components/ui/states";
 import { PasswordInput } from "@/components/ui/password-input";
 
 /**
- * Email/password and Google, side by side.
- *
- * Both are offered because they solve different problems: email/password works
- * with no external configuration, and Google saves the group another password.
- * They produce the same session, so everything downstream is identical.
+ * Email and password sign-in, which works with no external configuration. The
+ * note further down says why there is no Google button.
  */
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -67,7 +64,7 @@ export function LoginForm({ next }: { next?: string }) {
   // Google sign-in was removed 2026-12-09: the provider is not enabled on the Supabase
   // project, so the button only ever showed an error. With more time to test, it can come
   // back once Google is switched on in Supabase and its redirect URL is registered
-  // (docs/features/supabase/accounts-and-roles.txt). It used signInWithOAuth({ provider:
+  // (docs/features/supabase/accounts-and-roles.md). It used signInWithOAuth({ provider:
   // "google" }) with redirectTo `${origin}/auth/callback?next=…`; app/auth/callback stays.
 
   return (

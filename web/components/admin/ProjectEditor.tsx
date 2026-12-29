@@ -19,7 +19,8 @@ type SaveState = { kind: "idle" | "saved" | "error"; message?: string };
 /**
  * Edit one project. Copied from ../doctor-portfolio's ProjectEditor; the
  * highlight toggle and media galleries were dropped, and a team picker was added
- * — the people ticked here appear beside the project on the public page.
+ * — the people ticked here are saved with the project. The public project pages
+ * were retired on 2026-12-09, so visitors see neither.
  */
 export function ProjectEditor({ project, allMembers }: { project: ProjectWithTeam; allMembers: TeamMemberRow[] }) {
   const router = useRouter();
@@ -44,8 +45,7 @@ export function ProjectEditor({ project, allMembers }: { project: ProjectWithTea
   const [state, setState] = useState<SaveState>({ kind: "idle" });
   const [pending, startTransition] = useTransition();
   // Every field the form holds, mirrored to this browser as it is typed. The
-  // write-up lives in a ref (BlockNote owns it), so it is read on each change
-  // rather than tracked in state.
+  // write-up is here as `content`, the state copy of contentRef above.
   const fields = { title, subtitle, summary, category, dateLabel, location, coverUrl, status, memberIds, content };
   const draft = useDraft(`project:${project.id}`, fields);
 

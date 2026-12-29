@@ -8,8 +8,7 @@
 - The manual flight system satisfies MissionFlight, the only surface the
   mission controller may use.
 - The mission controller is built, so the session arms a mission and hands the
-  real controller the armed manual flight system (the experiment branch: this was
-  "the skeleton refuses to start" until the body was built).
+  real controller the armed manual flight system.
 """
 
 from __future__ import annotations

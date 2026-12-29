@@ -30,18 +30,19 @@
 // panel no layout rendered is removed.
 
 /**
- * Control: sign in, run the checks, confirm the area, then fly.
+ * Fly: sign in, run the checks, confirm the area, then fly.
  *
- * TWO COLUMNS, above the `lg` breakpoint:
+ * A header row with the title, the session in one line and the action buttons,
+ * then TWO COLUMNS, above the `lg` breakpoint:
  *
- *   left   the console — how the drone is sitting, what we asked it to do, what
- *          it is reporting, what it can see, and where it is in the room
- *   right  the controls — the action rail, then whatever this step allows
+ *   left   what this step is about — signing in and getting started, then the
+ *          checks, then the room map over the command log
+ *   right  the live readings, the keys, the motor test's result, and the last
+ *          flight's results and photos
  *
- * Below `lg` they stack, controls first: at the window's 720 px minimum width
- * (tauri.conf.json) two halves would be about 230 px each, which is unusable.
- * The controls are first in the DOM for that reason and ordered back to the
- * right on wide screens.
+ * Below `lg` they stack, the live readings first: at the window's 720 px
+ * minimum width (tauri.conf.json) two halves would be about 230 px each, which
+ * is unusable.
  *
  * The order of the flow is deliberate and the agent enforces it too — this page
  * only shows what is possible at each step:
@@ -58,7 +59,7 @@
  *
  * AUTO HAS ITS OWN LAYOUT (auto/AutoControl.tsx, since 2026-09-28): the Mission
  * flow — ① Plan → ② Position → ③ Flyable space → ④ Auto-correct → ⑤ Fly — on the left, where the operator works,
- * and the monitor on the right. Everything below this comment is Manual's, and
+ * and the monitor on the right. The two columns above are Manual's, and
  * Auto reuses its panels (FlightDeck, Checklist, RetryPanel, HealthTestPanel,
  * Field) rather than copying them.
  */
@@ -86,7 +87,8 @@ import { AttitudeIndicator } from "./AttitudeIndicator";
 import { CommandLog } from "./CommandLog";
 
 type Props = {
-  /** Harness only: where the Auto flow opens (auto/MissionFlow.tsx). */
+  /** Where the Auto flow opens (auto/MissionFlow.tsx): set when Missions or
+   *  Set up & health sends the operator here, and by the layout harness. */
   autoStart?: FlowStart;
   session: Session | null;
   telemetry: Telemetry | null;
@@ -173,8 +175,8 @@ export function ControlPage({
 
   return (
     <div className="grid gap-5">
-      {/* Fly (redesign v3): the title, the session in one line, and the four
-          actions — the same ActionRail, laid out in a row. Sessions is
+      {/* Fly (redesign v3): the title, the session in one line, and the
+          actions (four in Manual, three in Auto) — the same ActionRail, laid out in a row. Sessions is
           under Flights. */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -281,6 +283,21 @@ function LastFlight({ session, run }: { session: Session; run: Run }) {
   );
 }
 
+/** Why a flight or the motor test cannot start now — the agent's own
+ *  constraints, in order; null when it can. Shared by Fly's header and the
+ *  Set up & health's motor test (redesign v3 page 16), so both give one reason. */
+export function flightBlocked(session: Session): string | null {
+  if (session.state === "signed_out") return "Sign in first — flights are recorded against a person.";
+  if (session.state === "idle") return "Start the session first.";
+  if (session.state === "starting") return "The checks are still running.";
+  if (session.state === "checks_failed") return "The checks did not pass.";
+  if (session.state === "awaiting_confirmation") return "Confirm the area is clear first.";
+  if (session.state === "ending") return "The session is ending.";
+  if (session.retry_required) return "Retry the checks — the last flight ended early.";
+  if (session.state === "busy") return "The drone is already flying. Land it first.";
+  return null;
+}
+
 /**
  * The things an operator presses (four in Manual, three in Auto), always in
  * the same order and the same place, whatever step the session is on.
@@ -296,21 +313,6 @@ function LastFlight({ session, run }: { session: Session; run: Run }) {
  * to step ① of the mission flow (auto/HoverTestPanel.tsx), beside its own
  * settings, and a slot that never acts in Auto would only be clutter.
  */
-/** Why a flight or the motor test cannot start now — the agent's own
- *  constraints, in order; null when it can. Shared by Fly's header and the
- *  Drone page's motor test (redesign v3 page 16), so both give one reason. */
-export function flightBlocked(session: Session): string | null {
-  if (session.state === "signed_out") return "Sign in first — flights are recorded against a person.";
-  if (session.state === "idle") return "Start the session first.";
-  if (session.state === "starting") return "The checks are still running.";
-  if (session.state === "checks_failed") return "The checks did not pass.";
-  if (session.state === "awaiting_confirmation") return "Confirm the area is clear first.";
-  if (session.state === "ending") return "The session is ending.";
-  if (session.retry_required) return "Retry the checks — the last flight ended early.";
-  if (session.state === "busy") return "The drone is already flying. Land it first.";
-  return null;
-}
-
 function ActionRail({ session, run, ready, height, ambient, layout = "column" }: {
   /** "row": Fly's header (redesign v3); "column": the old rail. Same buttons, same rules. */
   layout?: "row" | "column";
@@ -537,7 +539,7 @@ export function Checklist({ session, run }: { session: Session; run: Run }) {
         // NO TICK BOXES. The button IS the acknowledgement.
         //
         // The agent requires `accept_unassisted` and refuses confirm_area
-        // without it (session.py:545) — that requirement has not moved. What
+        // without it (Session.confirm_area) — that requirement has not moved. What
         // changed is how the window obtains it. Its own docstring says the
         // operator decides "having been told it", and a button whose LABEL
         // states what is being accepted, under the warning that states why, is
@@ -561,7 +563,7 @@ export function Checklist({ session, run }: { session: Session; run: Run }) {
           {session.mode === "auto" && (
             // A mission's heights are measured from where the drone takes off
             // (CLAUDE.md invariant 4). Set down on a bench since the flight
-            // now starts wherever the drone is (auto-control.txt), every point
+            // now starts wherever the drone is (auto-control.md), every point
             // — and the ceiling guard's idea of the ceiling — would ride up by
             // the bench's height, and no stored floor can catch it: the same
             // room's floor read 0.85–1.40 m across sessions.
@@ -840,20 +842,13 @@ function ManualControls({ session, run, ambient, setAmbient, height, setHeight }
 }
 
 /**
- * The vitals and the keys — the two things that must be on screen while the
- * drone is in the air, in the RIGHT column, above the scroll.
+ * The live readings and the keys — the two things that must be on screen while
+ * the drone is in the air. Auto's right column starts with this
+ * (auto/AutoControl.tsx); Manual's column uses the same two cards directly.
  *
- * IT SITS OUTSIDE THE SCROLLING AREA because scrolling counts as hidden. This
- * was a panel below the action rail, the checks and the mode controls, which
- * meant the bindings could be off screen at the moment the drone was flying;
- * then it was a full-width strip above both columns, which cost the console the
- * vertical room the command log needed. Here it is always visible and costs the
- * left column nothing.
- *
- * Laid out for a NARROW column: the vitals in three columns of two, the two key
- * clusters side by side beneath them, and Land beside those. At the widths this
- * column actually gets — roughly 400 px at a 1280 px window — a single row of
- * everything would wrap into nonsense.
+ * AT THE TOP OF THE COLUMN because scrolling counts as hidden. It was once a
+ * panel below the action buttons, the checks and the mode controls, which meant
+ * the bindings could be off screen at the moment the drone was flying.
  *
  * THE CAPS ARE NOT BUTTONS AND MUST NOT BECOME BUTTONS. The window reports which
  * keys are *held* and the agent runs the 50 Hz loop from that; a click has no
@@ -914,8 +909,8 @@ export function LiveCard({ telemetry, session, history }: {
 
 /**
  * The keys, lit while held, and how the arrows fly (redesign v3: its own card).
- * In Auto the movement keys reach nothing — shown dimmed and said so; L lands
- * in both modes. `children` is Manual's own controls (room temp; Hover to and Hover).
+ * In Auto with no mission in the air the movement keys do nothing — shown dimmed
+ * and said so; L lands in both modes. `children` is Manual's own controls (room temp; Hover to and Hover).
  */
 export function KeysCard({ intent, mode, session, run, children }: {
   intent: Intent;
@@ -926,9 +921,11 @@ export function KeysCard({ intent, mode, session, run, children }: {
 }) {
   const land = KEY_LABELS.find((b) => b.keys.every((k) => !k.field));
   const movementLive = mode === "manual";
-  // A mission in the air: any movement key takes the drone back (FlyStep's
-  // "interrupted" outcome). Saying "inactive" here was the opposite of what the
-  // drone does (redesign v3 page 5), so the keys read live while it flies.
+  // A mission in the air: the agent hands the drone back on any movement key
+  // (FlyStep's "interrupted" outcome), so the keys read live while it flies
+  // (redesign v3 page 5). BUT THIS WINDOW DOES NOT SEND THEM YET: App.tsx's key
+  // handler sends movement keys only while activity is "manual". Until that is
+  // fixed, L, Land and Emergency stop are what end a mission from here.
   const missionAir = mode === "auto" && session?.activity === "mission";
   return (
     <section aria-label="Keys" className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">

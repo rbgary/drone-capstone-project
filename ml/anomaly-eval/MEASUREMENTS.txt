@@ -8,9 +8,10 @@ measurement that justifies it.
 
 STATUS (2026-10-09): measured on the lab laptop's flights, cleaned by
 robust@1 — 115 flights with enough airborne readings, 30 of them a minute or
-more in the air (long enough to plant into). PROVISIONAL until the hand-warmer
-flights (story 4.6) measure what a real heat source does to this sensor. The
-flights stay on that laptop — the repository is public.
+more in the air (long enough to plant into). PROVISIONAL: what a real heat
+source does to this sensor was never measured, and the hand-warmer flights that
+would have (story 4.6) will not be flown (decided 2026-12-05). The flights stay
+on that laptop — the repository is public.
 
     cd backend/agent && .venv/bin/python ../../ml/anomaly-eval/evaluate.py \
         "<data folder>" [--grid]
@@ -108,4 +109,4 @@ SEVERITY  (stages/interpret/findings.py — PROVISIONAL)
     warning    peak ≥ WARNING_FACTOR (2) × the minimum: 1.6 °C, 0.4 hPa
     critical   peak ≥ CRITICAL_FACTOR (5) × the minimum: 4.0 °C, 1.0 hPa
   A pressure event without a measured height: at most info.
-  To be replaced by what the hand-warmer flights show a real heat source does.
+  Provisional for good unless someone flies a real heat source (see STATUS).

@@ -1,7 +1,7 @@
 """Freeze the agent into the single binary the desktop app ships.
 
 Run with the agent's own venv Python — `pnpm sidecar` in desktop/ does that
-for you (desktop/scripts/sidecar.mjs), on macOS and Windows alike.
+for you (desktop/scripts/sidecar.mjs), on macOS, Windows and Linux alike.
 
 This replaced build_sidecar.sh. pnpm runs package scripts through cmd.exe on
 Windows, which cannot run a bash script, so every Windows build failed at

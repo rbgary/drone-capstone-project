@@ -35,7 +35,10 @@ function toInput(m: TeamMemberRow): MemberInput {
   };
 }
 
-/** Add, edit, order and remove team members. The order here is the order on /team. */
+/**
+ * Add, edit, order and remove team members. The public Team page was removed on
+ * 2026-12-09, so visitors see neither the people nor their order.
+ */
 export function TeamManager({ initial }: { initial: TeamMemberRow[] }) {
   const router = useRouter();
   const [items, setItems] = useState(initial);

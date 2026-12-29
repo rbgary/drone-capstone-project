@@ -10,7 +10,7 @@ user's role in SQL through the database container, since not even
 service_role may update profiles over the API here. Creates its own users and
 rows and deletes them after. Exit code 0 = every check held.
 
-    python backend/supabase/checks/pipeline_check.py
+    python backend/supabase/checks/results_check.py
 """
 import json
 import os
@@ -41,9 +41,9 @@ def call(method, path, token, body=None, headers=None):
         return e.code, json.loads(e.read() or b"null")
 
 
-#: The local stack's database container. Roles are set in SQL: this project
-#: revokes the platform's default privileges, so not even service_role may
-#: update profiles over the API (20260916000004) — a role PATCH is refused.
+#: The local stack's database container. Roles are set in SQL: the
+#: local stack gives service_role no rights on the tables and no migration adds
+#: any (see 20260916000004), so a role PATCH over the API is refused.
 DB_CONTAINER = os.environ.get("SUPABASE_DB_CONTAINER", "supabase_db_backend")
 
 
@@ -61,9 +61,9 @@ def set_role(uid, role):
 
 def sql(statement):
     """Run SQL as the database owner in the local stack's container. Cleanup
-    goes this way: this project revokes the platform's default privileges, so
-    service_role can neither change profiles nor delete rows over the API —
-    a cleanup through the API silently leaves the rows behind."""
+    goes this way: the local stack gives service_role no rights on the tables
+    and no migration adds any, so it can neither change profiles nor delete
+    rows over the API — a cleanup through the API silently leaves the rows behind."""
     import subprocess
     return subprocess.run(["docker", "exec", DB_CONTAINER, "psql", "-U", "postgres", "-d",
                            "postgres", "-v", "ON_ERROR_STOP=1", "-qtAc", statement],

@@ -3,7 +3,7 @@
 
 /**
  * A session belongs to the mode it started in (2026-10-01; the agent's
- * Session.set_mode refuses a change while one is open — sessions-and-modes.txt).
+ * Session.set_mode refuses a change while one is open — sessions-and-modes.md).
  *
  * The sidebar's Auto/Manual switch therefore does two different things:
  *   - no session open: it sets the mode the next session opens in (the agent);

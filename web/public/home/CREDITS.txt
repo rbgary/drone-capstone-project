@@ -1,4 +1,5 @@
-Stock photos on the landing page.
+Stock photos made for the landing page. The site shows none of them now: the home
+page's photo is ../brand/drone-hero.webp.
 
 Free to use under the Unsplash Licence (https://unsplash.com/license), which
 allows commercial and non-commercial use without permission or attribution.
@@ -11,6 +12,5 @@ and replaced with the team's own photograph.
   safety.jpg             unsplash photo-1581091226033-d5c48150dbaa
   zones.jpg              unsplash photo-1615671524827-c1fe3973b648
 
-These are stand-ins for the project's own photographs. Replace them at
-/admin/pages/home — the page reads whatever is set there, so no code changes.
+These were stand-ins for the project's own photographs.
 The real hardware photographs are in ../hardware/, and are not stock.

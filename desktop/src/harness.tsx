@@ -136,7 +136,7 @@ const history: History = Array.from({ length: 120 }, (_, i) => ({
 
 const noop = async () => {};
 /**
- * The Control page's actions really run, against the fake fetch below — so
+ * The Fly page's actions really run, against the fake fetch below — so
  * Save in the mission editor saves and goes back to the list. Anything the
  * fake does not answer fails quietly, as a refused command would.
  */
@@ -356,7 +356,7 @@ const sampleOwed: GaugeOwed[] = [
 ];
 
 
-/** Redesign v3: three sessions on this computer, so Flights › Sessions, one
+/** Redesign v3: two sessions on this computer, so Flights › Sessions, one
  *  session and one flight are measured without an agent. Worst-case names. */
 const sampleSessions: SessionRecord[] = [
   { id: "s-2214d12f", operator_id: "u1", operator_email: "operator@example.com", operator_name: "Sample Operator",
@@ -544,12 +544,6 @@ const logLines: LogLine[] = [
 ];
 
 /**
- * Every page is measured inside the REAL shell now — sidebar, flight strip and
- * all. Measuring a page on its own was fine when the chrome was a single bar;
- * with a 15rem rail taken out of the width it would measure a window nobody
- * runs.
- */
-/**
  * `?only=<substring>` renders just the sections whose label matches.
  *
  * The harness stacks every page, so a screenshot captures whichever one happens
@@ -571,6 +565,12 @@ function Frame({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/**
+ * Every page is measured inside the REAL shell now — sidebar, flight strip and
+ * all. Measuring a page on its own was fine when the chrome was a single bar;
+ * with a 15rem rail taken out of the width it would measure a window nobody
+ * runs.
+ */
 function Shell({ label, page = "fly", children }: { label: string; page?: Page; children: React.ReactNode }) {
   if (only && !label.toLowerCase().includes(only)) return null;
   return (

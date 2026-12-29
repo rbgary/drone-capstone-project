@@ -5,16 +5,12 @@
 // (Claude Opus 5.5, Anthropic, 2026). Redesign v3: a 10-second trace beside each reading, and x, y.
 
 /**
- * The six numbers worth glancing at while flying.
+ * The numbers worth glancing at while flying.
  *
- * IT LIVES IN THE STRIP AT THE TOP, not in the console, and that is the point:
- * inside the Vitals tab these disappeared the moment the operator looked at the
- * camera or the scene. A battery reading that hides behind a tab is not a
- * battery reading. Up here they are on screen whatever the console is showing,
- * beside the keys they belong with.
- *
- * Moving them out also gave the command log its height back — it was sharing
- * the console with this grid, the tail and the attitude indicator.
+ * THEY ARE IN THE "LIVE FROM THE DRONE" CARD on Fly's right (ControlPage.tsx
+ * LiveCard), never behind a tab, and that is the point: a battery reading that
+ * hides behind a tab is not a battery reading. The card is on screen whatever
+ * the left side is showing, beside the keys it belongs with.
  *
  * The rules come from ui.tsx unchanged: the label is muted, THE FIGURE NEVER
  * IS, a missing value says so rather than rendering blank or zero, and a tone

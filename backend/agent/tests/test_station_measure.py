@@ -1,11 +1,14 @@
 # This file was modified on 12/09/2026 with the assistance of Claude Code in VS Code
 # (Claude Opus 5.5, Anthropic, 2026). Comments only: a departed team member's name was removed
 # from design-rationale notes (dates and reasons kept); no code change.
-"""Measuring the base station from the Set up page: two records, motors off.
+"""Measuring the base stations from the Set up page: one record from where the
+drone sits, motors off (estimate_quick; its solve is in tests/test_geometry.py).
+Also what is built on the result: the stations' reach, their status, and when a
+position counts as a place.
 
-The solve is estimate_single()'s (tests/test_geometry.py); what is tested here
-is the one-record-per-button walk around it, and the failure the lab hit on
-2026-10-05 — two records of an unmoved drone, reported as a "disagreement".
+TestNotMoved covers the two-record method, `dronedeck geometry`'s for one
+station: on 2026-10-05 two records of an unmoved drone were reported as a
+"disagreement".
 """
 
 from __future__ import annotations

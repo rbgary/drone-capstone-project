@@ -131,7 +131,7 @@ MANUAL_SPACE_FLOOR_M = 0.1
 
 #: How often a signed-in agent with no drone looks for one. NOT faster: polling
 #: the radio every 2 s (from /status) wedged the agent with [Errno 19] No such
-#: device — sessions-and-modes.txt. It never scans while a link is open.
+#: device — sessions-and-modes.md. It never scans while a link is open.
 STANDBY_RETRY_S = 15.0
 #: After a drone drops off or a session ends, look again this soon.
 STANDBY_SOON_S = 2.0
@@ -171,7 +171,7 @@ class State(StrEnum):
     CHECKS_FAILED = "checks_failed"
     AWAITING_CONFIRMATION = "awaiting_confirmation"
     READY = "ready"                             # confirmed; may fly
-    BUSY = "busy"                               # prop test, program or manual
+    BUSY = "busy"                               # battery & motor test, or any flight
     ENDING = "ending"
 
 
@@ -222,9 +222,9 @@ class Snapshot:
     # AUTO again since 2026-12-05 (redesign v3): the app opens on the Auto tab.
     # It was MANUAL from 2026-09-23, because Auto needs `assisted` — a position
     # the drone can hold — and a preset program is refused without it (see
-    # run_program below, and flight-safety.txt). An unassisted session in Auto
+    # run_program below, and flight-safety.md). An unassisted session in Auto
     # still cannot fly a program; the operator switches to Manual before
-    # starting a session. See sessions-and-modes.txt.
+    # starting a session. See sessions-and-modes.md.
     #
     # Tests set the mode they are about explicitly rather than inheriting it.
     mode: Mode = Mode.AUTO
@@ -263,11 +263,11 @@ class Snapshot:
     #: name, revision, the mission controller's state, the point being held,
     #: the points completed, and the last event. None when no mission has run.
     mission: dict[str, Any] | None = None
-    #: The DPP switch and the flights being processed (processing.py). `on` is
-    #: what the next flight will get; `chosen` is False while it is still the
-    #: default (on, in either mode); `jobs` newest first;
-    #: `last_flight_id` the session's most recent flight to land, so a flight
-    #: flown with DPP off can still be processed from the page.
+    #: The flights being processed (processing.py). `on` is what the next
+    #: flight will get: True unless POST /session/processing turned it off,
+    #: which nothing in the app does; `chosen` is False while it is still that
+    #: default; `jobs` newest first; `last_flight_id` the session's most recent
+    #: flight to land, so the page can process it again, or for the first time.
     processing: dict[str, Any] = field(default_factory=lambda: {
         "on": True, "chosen": False, "jobs": [], "last_flight_id": None})
     #: Which way the arrow keys move the drone (flight/keyframe.py): the
@@ -319,11 +319,12 @@ class Session:
         self._controls_live: dict[str, Any] | None = None
         #: Flights waiting for the data pipeline, run in a process of their own.
         self.processing = processing or ProcessingQueue()
-        #: The operator's DPP choice for this session, or None for the mode's
-        #: default. Reset when a session ends: the choice is per session.
+        #: Whether to process this session's flights, if POST /session/processing
+        #: has said, or None for the default (on, in either mode). Reset when a
+        #: session ends: the choice is per session.
         self._processing_choice: bool | None = None
         #: Whether the flight recording now is to be processed when it ends —
-        #: read as it began, so a switch flipped mid-flight is for the next one.
+        #: read as it began, so a change made mid-flight is for the next one.
         self._flight_process = False
         #: The session's most recent flight to land (Snapshot.processing).
         self._last_flight_id: str | None = None
@@ -576,12 +577,11 @@ class Session:
             State.STARTING, State.AWAITING_CONFIRMATION, State.READY, State.BUSY,
             State.ENDING)
 
-    # ── the data pipeline (the DPP switch) ───────────────────────────────
+    # ── the data pipeline ────────────────────────────────────────────────
 
     def processing_on(self) -> bool:
-        """Whether the next flight is processed: the operator's choice, kept
-        until the session ends, else on — in Auto and in Manual alike (the
-        owner, 2026-10-09: "by default the DPP toggle should be on")."""
+        """Whether the next flight is processed: on, in Auto and in Manual
+        alike, unless set_processing turned it off for this session."""
         if self._processing_choice is not None:
             return self._processing_choice
         return True
@@ -593,8 +593,9 @@ class Session:
                               "last_flight_id": self._last_flight_id})
 
     def set_processing(self, on: bool) -> None:
-        """Turn the DPP on or off for this session. Takes effect from the next
-        flight to begin; a flight in the air keeps what it began with."""
+        """Turn processing on or off for this session. Takes effect from the
+        next flight to begin; a flight in the air keeps what it began with.
+        Only the API calls this: the app's switch was removed on 2026-12-05."""
         _, audit = self._require_operator()
         self._processing_choice = bool(on)
         self._refresh_processing()
@@ -602,8 +603,8 @@ class Session:
                      detail={"on": bool(on), "mode": str(self._snapshot.mode)})
 
     def process_flight(self, flight_id: str) -> dict[str, Any]:
-        """Process one recorded flight now, whatever the switch said when it
-        flew — "Process this flight" on a flight recorded with DPP off."""
+        """Process one recorded flight now, even one recorded with processing
+        off — the app's "Process this flight" and "Process again"."""
         _, audit = self._require_operator()
         if self._flight_id == flight_id:
             raise SessionError("That flight is still recording. Process it once it lands.")
@@ -616,10 +617,11 @@ class Session:
         return job.to_dict()
 
     def resume_processing(self) -> list[str]:
-        """Process again every flight whose processing the last run of the
-        app left unfinished (history.interrupted_flights) — in the background,
-        one at a time, at low priority, like any flight that lands. Called once
-        as the agent starts. Returns the flights queued."""
+        """Process again every flight and session whose processing the last run
+        of the app left unfinished (history.interrupted_flights and
+        interrupted_sessions) — in the background, one at a time, at low
+        priority, like any flight that lands. Called once as the agent starts.
+        Returns the ids queued."""
         try:
             flights = interrupted_flights()
             sessions = interrupted_sessions()
@@ -1045,9 +1047,10 @@ class Session:
         itself, that they are taking the height and the position on themselves.
 
         The second acknowledgement is not paperwork. Without a position
-        estimate the drone holds nothing, the drift and altitude guards cannot
-        run, and Land is a throttle ramp rather than a descent. Whoever is
-        standing over the drone gets to decide that, having been told it.
+        estimate the drone holds only a height, from the barometer: it drifts
+        sideways, and the fence and the other guards that read a position cannot
+        run. Whoever is standing over the drone gets to decide that, having been
+        told it.
         """
         _, audit = self._require_operator()
         with self._lock:
@@ -1208,17 +1211,17 @@ class Session:
 
     @property
     def fence_half_extent_m(self) -> float:
-        """The agent's default flying area — a room's outer bound until its
-        coverage is measured (mission/plan/validate.py flyable_bound)."""
+        """Half the side of the agent's default flying area. A plan as drawn is
+        always checked against that area (mission/plan/validate.py outer_bound);
+        only the plan that will fly is held to the stations' coverage (_flyable)."""
         return self._fence
 
     def mission_from_drone(self, mission_id: str) -> tuple[Mission, Room,
                                                            tuple[float, float] | None]:
-        """A saved mission as it would fly from where the drone is right now —
-        what the Check step shows before Start. Returns the mission (from the
-        drone's position when one is reported, else as saved), its room, and
-        the position used. The same from_start run_mission applies, so the
-        page shows exactly what Start will be checked against."""
+        """The plan that will fly, without its fence: flying_plan's mission (from
+        the drone's position when one is reported, else as saved), its room, and
+        the position used. Only a test calls this; the Check step's route
+        (api/rest.py) calls flying_plan itself."""
         plan, here = self.flying_plan(mission_id)
         return plan.mission, plan.room, here
 
@@ -1526,18 +1529,20 @@ class Session:
 
         Every refusal happens HERE, before anything arms: the checks and the
         confirmed area, Auto, a position estimate, a mission that validates in
-        its room — and again FROM WHERE THE DRONE IS (Mission.from_start: the
-        drone's position is the start, the points stay put, points after an
-        end point are dropped) — a battery that covers that path, and a mission
-        controller that is built. Only then are the props started.
+        its room as THE PLAN THAT WILL FLY (flying_plan: the drone's position is
+        the start, the whole path moves with it, points after an end point are
+        dropped, and points outside the space the drone can fly in are moved
+        into it) — a battery that covers that path, and a mission controller
+        that is built. Only then are the props started.
 
-        What is armed and handed to the mission controller is that from-start
-        mission, so the controller, the plan kept with the flight and the
-        pipeline all see exactly what was flown.
+        What is armed and handed to the mission controller is that plan, so the
+        controller, the plan kept with the flight and the pipeline all see
+        exactly what was flown.
 
         The mission is flown by the mission controller through the manual
         flight system — the same 50 Hz loop, leash, guards and dead-man as
-        Manual — with the room's own geofence as the guard's fence.
+        Manual — with that space (the room's fence, clipped to where the
+        position can be trusted) as the guard's fence.
         """
         found = self._mission_blockers(mission_id)
         if found:
@@ -1620,8 +1625,8 @@ class Session:
         if not getattr(self._mission_controller, "BUILT", False):
             found.append(Blocker(
                 "controller",
-                "The mission controller is not built yet (docs/handoffs/sprint-1/undone/"
-                "mission-controller.txt), so this mission cannot fly. Nothing was armed.",
+                "The mission controller is not built yet, so this mission cannot fly. "
+                "Nothing was armed.",
                 "Build the mission controller."))
         return found
 
@@ -1781,12 +1786,11 @@ class Session:
         This is NOT the Auto hover test. That one is a preset program that
         flies itself and needs a position estimate to fly to (run_program
         refuses without one). This asks the manual controller for the same
-        climb the W key asks for, and then stops asking — so it works
-        unassisted, on the barometer, which is the state this drone is
-        usually in.
+        climb the W key asks for, and then stops asking — so it also works
+        unassisted, on the barometer.
 
-        The operator stays in the loop throughout: W and S cancel it on the
-        next tick, Land still lands, and every guard and the heartbeat
+        The operator stays in the loop throughout: any held key cancels it on
+        the next tick, Land still lands, and every guard and the heartbeat
         dead-man are untouched.
         """
         controller = self.manual
@@ -1912,8 +1916,8 @@ class Session:
         """Manual flight is watched too — the operator steers, the guard still
         ends the flight on low battery, lost positioning or the geofence.
 
-        A mission passes its room's geofence as `fence`; Manual keeps the
-        square of the agent's default fence."""
+        A mission passes the fence of the plan that will fly as `fence`; Manual
+        keeps the square of the agent's default fence."""
         link, report = self._require_link(), self._require_report()
         guard = link.manual_guard(
             report, fence_half_extent_m=self._fence, max_height_m=self._max_height,
@@ -2085,7 +2089,7 @@ class Session:
         if self._flight_id is not None:
             self._finish_flight(status="completed", outcome="ended_with_session")
         # The session itself is processed too — its samples around the flights,
-        # in Auto and Manual alike — when the DPP switch is on as it ends (the
+        # in Auto and Manual alike — unless processing is off as it ends (the
         # owner, 2026-10-09: "as long as a session is started we process
         # whatever data comes"). Queued below, once its samples are closed.
         process_session: str | None = None

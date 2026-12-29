@@ -23,8 +23,9 @@ type State =
  * Whether the agent is reachable from this browser, and what it can see.
  *
  * Asks the agent itself (`/health`, then `/status`) rather than inferring from
- * anything stored — the running system is the authority. `/status` scans the
- * radio, which takes a moment, so it is checked on demand, not polled.
+ * anything stored — the running system is the authority. Checked when the page
+ * opens and on demand, not polled. `/status` reports the agent's session; it does
+ * not scan the radio.
  */
 export function AgentReachability() {
   const [state, setState] = useState<State>({ kind: "checking" });

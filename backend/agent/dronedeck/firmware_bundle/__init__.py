@@ -1,1 +1,1 @@
-"""Firmware the desktop's Set up page installs on a drone — see manifest.json."""
+"""Firmware that `dronedeck setup` installs on a drone — see manifest.json."""

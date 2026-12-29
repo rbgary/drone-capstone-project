@@ -1,6 +1,6 @@
 """The DPP switch: flights processed by the data pipeline when they land, one
 at a time, in a process of their own — chosen per session, on by default in
-Auto and off in Manual."""
+Auto and in Manual alike."""
 
 from __future__ import annotations
 

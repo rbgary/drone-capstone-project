@@ -38,7 +38,7 @@ DRIVER_GUIDE = (
     "building/usbwindows/"
 )
 
-# SHORT, every one: with standby (sessions-and-modes.txt) this line is on
+# SHORT, every one: with standby (sessions-and-modes.md) this line is on
 # screen whenever the drone is off.
 NO_DRIVER = (
     "Crazyradio found, but Windows has no driver for it. Install libusb-win32 with "

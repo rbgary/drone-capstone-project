@@ -14,13 +14,13 @@
  * as they are flying").
  *
  * THE SAME MAP AS AUTO'S MISSION PLANNER (auto/plan/RoomMap.tsx): 2-D or 3-D,
- * the tripods with their channels, the origin and Forward, the green space.
+ * the tripods with their channels, the green space.
  * Nothing is drawn by hand — no room, no path, no points:
  *
  *   the room    where the measured stations' light reaches, over the agent's
  *               flying area (agent GET /station/space — the same prediction
  *               as Auto's ③ green, without a room)
- *   the drone   live, 2.5× its Auto size, its trail since the window opened
+ *   the drone   live, 2.5× its Auto size, its trail for about the last minute
  *   the keys    F / B / L / R round it: where ↑ ↓ ← → move it NOW, which is
  *               never along the nose (keyArrows.ts, lib/keyDirections.ts);
  *               the nose is its own red tick
@@ -28,8 +28,9 @@
  * Shown, not enforced: the green is where the position can be trusted, not a
  * fence the guard holds the drone inside (the guard's area is the square).
  *
- * Without a position — the stations not heard — the drone cannot be placed,
- * so a compass takes its place: ↑ at the top, the nose turning with the drone.
+ * Without a position — the stations not heard — the drone cannot be placed. It
+ * is left off the map, or drawn dashed where it was last placed, and a line under
+ * the map says what is missing.
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -89,7 +90,7 @@ function squareOf(half: number): OuterBound {
   return { vertices: [[-half, -half], [half, -half], [half, half], [-half, half]], measured: false };
 }
 
-/** Where the drone has been since the window opened, in runs: green where
+/** Where the drone has been for about the last minute, in runs: green where
  *  its position was measured, dashed amber where it was only estimated. */
 function liveTrail(history: History): Trail {
   const runs: Trail = [];

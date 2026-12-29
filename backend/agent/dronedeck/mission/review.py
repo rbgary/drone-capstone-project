@@ -11,7 +11,7 @@ For the operator after a mission flight, and for the lab: the numbers the
 mission controller's four constants must be set from (ARRIVE_M, SETTLE_S,
 SETTLE_TIMEOUT_S, TRANSIT_MARGIN_S). Without it "measure the constants from
 the trace" means reading thousands of CSV rows by hand, and nobody can repeat
-the reading. (mission-verification.txt, PART 2.)
+the reading. (docs/features/missions/mission-lab-tests.md.)
 
 WHAT IT READS — everything a mission flight flown FROM THE APP already writes:
     the control trace   flights/<day>/trace_<id[:8]>.csv   (telemetry/trace.py,
@@ -61,11 +61,11 @@ from dronedeck.mission.controller.mission_controller import (
 from dronedeck.mission.plan.mission import Mission
 from dronedeck.telemetry.stream import PERIOD_MS
 
+log = logging.getLogger(__name__)
+
 #: The commanded point has "reached" a spot when it is within the loop's own
 #: goal tolerance of it on both motions (manual.py GOAL_REACHED_M, for the
 #: glide in x-y and for the height glide): at most √2 × GOAL_REACHED_M in 3-D.
-log = logging.getLogger(__name__)
-
 REACHED_M = math.sqrt(2.0) * GOAL_REACHED_M + 1e-4     # + the trace's 4-decimal rounding
 #: A pause in the 10 Hz trace longer than this is samples lost, not jitter.
 GAP_S = 3 * PERIOD_MS / 1000.0

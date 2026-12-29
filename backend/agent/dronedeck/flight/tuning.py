@@ -1,4 +1,4 @@
-"""Flight-controller tuning applied for a manual flight, and put back after.
+"""Flight-controller tuning for a manual flight or a mission, put back after.
 
 Evidence (lab traces, 2026-09-17, two barometer flights, 177 + 265 samples):
 
@@ -16,12 +16,13 @@ Evidence (lab traces, 2026-09-17, two barometer flights, 177 + 265 samples):
   starts from `posCtlPid.thrustBase` = 36,000 (a stock 2.1) and leaves the
   integrator to find the other ~13,000 — wind-up, then overshoot.
 
-So a manual flight sets the base thrust to the measured hover and, on the
+So each of these flights sets the base thrust to the measured hover and, on the
 barometer only, softens the height loop. Every value is **read from the drone
-first** and scaled from what it reports, and the exact originals are written back
-when the flight ends. Parameters the firmware does not publish are skipped, not
-guessed. Parameter writes live in RAM only: a power cycle also restores the
-firmware defaults.
+first** and scaled from what it reports, and the exact originals are written
+back when the flight ends — except the controller, which stays on PID (see
+`FlightTuning.restore`). The hover test applies none of this. Parameters the
+firmware does not publish are skipped, not guessed. Parameter writes live in
+RAM only: a power cycle also restores the firmware defaults.
 
 These are starting values from two flights, to be refined from the flight traces
 (`flights/<date>/trace_*.csv`), not a finished tune.
@@ -44,7 +45,8 @@ class TuningError(RuntimeError):
 #: Mean unsaturated motor output while airborne, lab traces 2026-09-17.
 MEASURED_HOVER_THRUST = 48_500
 
-#: `stabilizer.controller`: 1 PID, 2 Mellinger, 3 INDI (firmware stabilizer.h).
+#: `stabilizer.controller`: 1 PID, 2 Mellinger, 3 INDI (the firmware's
+#: controller.h).
 CONTROLLER_PARAM = "stabilizer.controller"
 CONTROLLER_PID = 1
 
@@ -77,15 +79,16 @@ class Adjustment:
     why: str
 
 
-#: Every manual flight: fly on the controller these gains belong to, and start
-#: the height loop from where this drone hovers.
+#: Every manual flight and mission: fly on the controller these gains belong
+#: to, and start the height loop from where this drone hovers.
 BASE_PROFILE: tuple[Adjustment, ...] = (
-    # Found set to 2 (Mellinger) on the lab drone, 2026-09-21 — left in RAM by
-    # something earlier in the day; a battery swap put it back to 1. Mellinger
-    # is a trajectory controller: it wants an excellent position estimate,
-    # lurches without one, and reads NONE of the gains below, which is why
-    # tuning them changed nothing. Pinned so a leftover cannot decide how the
-    # drone flies. Restored, like everything here, when the flight ends.
+    # Found set to 2 (Mellinger) on the lab drone, 2026-09-21. The agent itself
+    # selects it on every connect (core.py `_configure`), and it stays in RAM
+    # until the drone is switched off. Mellinger is a trajectory controller: it
+    # wants an excellent position estimate, lurches without one, and reads NONE
+    # of the gains below, which is why tuning them changed nothing. Pinned
+    # so a leftover cannot decide how the drone flies. Not restored when the
+    # flight ends, unlike everything else here: it stays on PID.
     Adjustment("stabilizer.controller", Kind.REINIT, CONTROLLER_PID,
                "the PID controller — the one every gain in this file belongs to, "
                "re-initialised so no previous flight's integrators carry over"),
@@ -128,7 +131,8 @@ def _format(value: float, ctype: str) -> str:
 
 
 class FlightTuning:
-    """Applies profiles to a Crazyflie's parameters and restores them exactly."""
+    """Applies profiles to a Crazyflie's parameters, and restores all of them
+    but the controller exactly."""
 
     def __init__(self, param: Any) -> None:
         self._param = param
@@ -252,9 +256,10 @@ class FlightTuning:
         ever. Measured 2026-09-22: stabilizer.controller read 2 on the bench
         after a day of flights that all pinned it to 1.
 
-        Nobody chose Mellinger. It reads none of the gains in this file and
-        lurches without an excellent position estimate, so there is no state
-        worth preserving and handing it back is not politeness, it is a bug.
+        The 2 comes from connecting (core.py `_configure`), not from anything
+        chosen for these flights. Mellinger reads none of the gains in this
+        file and lurches without an excellent position estimate, so there is no
+        state worth preserving and handing it back is not politeness, it is a bug.
         """
         for name, value in self._originals.items():
             if name == CONTROLLER_PARAM:

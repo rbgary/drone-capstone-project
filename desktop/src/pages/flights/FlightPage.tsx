@@ -20,7 +20,9 @@
  *             verdicts and findings the Data processing panel shows; the gauge
  *             photo batches filed under this flight (GET /gauge/batches?flight_id)
  *             with Upload more photos; and each inspection point's readings,
- *             from the replay recording (TempPressure.tsx PointReadings).
+ *             from the replay recording, opened from the point's count
+ *             (TempPressure.tsx OnePoint; PointReadings on the test page, which
+ *             has no live session).
  *   Replay    FlightPlaybackView, as it was, with the temperature and pressure
  *             chart under the map.
  *

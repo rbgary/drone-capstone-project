@@ -2,7 +2,7 @@ import { GROUPS, SEVERITY, groupColor, groupTint, type Group, type Mark, type Se
 
 /**
  * The key to the pipeline's highlights, the same wherever they appear — the
- * readings table, the error table, the charts' bands, the frames (the owner,
+ * readings table, the error table, the charts' bands (the owner,
  * 2026-10-09): the HUE is the data group, the DEPTH of the tint the severity.
  * Each group's swatch is shown at its three depths, with the words.
  */

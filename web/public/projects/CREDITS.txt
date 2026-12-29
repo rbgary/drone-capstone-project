@@ -13,4 +13,4 @@ photo id, so each can be traced and replaced with the team's own photograph:
   testing.webp            photo-1609725236589-d987ffc8133a  (Edgar Soto)
 
 They are the project covers (backend/supabase/seed/dronedeck_projects.py) and the
-part cards on the home page.
+part cards of the home page. Visitors have seen neither since 2026-12-09.

@@ -23,7 +23,7 @@ import { formatLocal, useIsClient } from "@/components/ui/local-time";
  * the database (migration 20261009000017) and KEPT UNTIL READ (the owner,
  * 2026-10-09: persistent). The rows are the record; Realtime only makes a new
  * one arrive at once. One subscription for the whole shell — the bell in the
- * sidebar and the one in the phone bar read the same state.
+ * top strip and the one in the phone bar read the same state.
  */
 
 type State = {

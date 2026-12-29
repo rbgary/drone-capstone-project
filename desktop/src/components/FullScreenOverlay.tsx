@@ -4,10 +4,9 @@
 /**
  * Anything, at the size of the whole window.
  *
- * The command log had this first, and the console's tabs wanted the same thing
- * — a chart or a camera frame in a third of a split column is a thumbnail. Two
- * uses of one interaction, so it is one component rather than two overlays with
- * the same keyboard handling copied between them.
+ * For anything too small to work with where it sits: the command log, Manual's
+ * room map, the flight player, and the two plan maps in Auto's ④ Auto-correct.
+ * One component, so the keyboard handling is written once.
  *
  * Modal conventions, because it is one: Escape closes, focus moves in on open
  * and back to whatever opened it on close, and THE BACKDROP IS INERT TO CLICKS.

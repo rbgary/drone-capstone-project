@@ -2,6 +2,8 @@
 // Adapted to the sidebar: a full-width row with a label when the rail is
 // expanded, an icon alone (named by aria-label and title) when collapsed.
 
+// Nothing uses this today: the switch is in Settings (SettingsPage.tsx).
+
 import { useEffect, useState } from "react";
 import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 

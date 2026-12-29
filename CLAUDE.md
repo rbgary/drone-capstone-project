@@ -8,16 +8,16 @@ identity, and credits AI assistance in file headers rather than commit lines. --
 
 > **Picking this up fresh?** Read `docs/README.md` — it routes to a doc per
 > feature. **What is built and what is left comes from `docs/features/`**,
-> starting with the DESIGNED BUT NOT WIRED list in
-> `features/architecture-at-a-glance.txt` — never from `docs/ROADMAP.md`, a
-> tick-list that understates how far the project has come. Run `/feature`'s
-> Step 0 on every new request, not just the first in a session; before writing
-> up a finding, grep `docs/features/` for it and extend its existing home.
+> starting with the "What isn't connected" list in
+> `features/architecture-at-a-glance.md` — never from `docs/ROADMAP.md`, a
+> tick-list that understates how far the project has come. Use `/feature` for
+> every change, not just the first in a session; before writing up a finding,
+> grep `docs/features/` for it and extend its existing home.
 >
 > The project's working memory is committed, so a Claude Code cloud session
-> continues where a local one left off: `docs/PROJECT_PROFILE.txt` (repos,
-> gates, ship rules), `docs/GRAPH_STATE.txt` (which docs to trust),
-> `docs/design/PREFERENCES.txt` (standing rules). Keep them current.
+> continues where a local one left off: `docs/PROJECT_PROFILE.md` (repos,
+> gates, ship rules) and `docs/design/PREFERENCES.md` (standing rules). Keep
+> them current.
 >
 > There used to be a `NEXT-STEPS.txt` here. It was deleted on 2026-09-22 after
 > drifting six days out of date — it still claimed 177 tests (501), that the
@@ -31,8 +31,8 @@ Crazyflie 2.1. The drone flies a route of inspection points, records temperature
 pressure and images at each, and the findings surface on a web dashboard. Named
 CropWatcher until 2026-09-28 (a greenhouse brief), then renamed DroneDeck; the
 2026-10-25 rename removed the CropWatcher name from the code and moved the data
-folder across (migrated on first run) — see `docs/features/desktop/desktop-app.txt`,
-"THE NAME". The project's parts, stories and owners come from
+folder across (migrated on first run) — see `docs/features/desktop/desktop-app.md`,
+"The name". The project's parts, stories and owners come from
 `web/public/docs/dronedeck-project-management-planning.pdf`.
 
 ## The constraint everything follows from
@@ -96,7 +96,7 @@ fresh clone because the `PageProps` route types only exist after generation.
 ```bash
 cd backend/agent && source .venv/bin/activate
 dronedeck check
-dronedeck hover --height 0.3 --secs 30 --ambient 74F   # writes organized_flights/
+dronedeck hover --height 0.3 --secs 30 --ambient 74F   # saved in the app's data folder
 pytest -m hardware                                       # deselected without a drone
 ```
 
@@ -113,7 +113,7 @@ run.
    `SUPABASE_SERVICE_ROLE_KEY` GitHub Actions secrets**: a key that bypasses
    RLS should not sit where nothing needs it.
 2. **Register the Google redirect URL** — see
-   `docs/features/supabase/accounts-and-roles.txt`.
+   `docs/features/supabase/accounts-and-roles.md`.
 3. **Delete the two junk Vercel projects, `agent` and `agent-kpqe`.** They are
    still connected to this repo and fail on every push to `main` with "No
    FastAPI entrypoint found" — those are the failed-deployment emails.
@@ -182,7 +182,7 @@ and deploying it would put operator credentials on a server for no benefit.
 the actual fix.
 
 The hosted Supabase project is `tmswmgwomoabvftdreeb`, owned by Kevin since 2026-11-16
-(`docs/features/supabase/data-model.txt`, "THE HOSTED PROJECT MOVED").
+(`docs/features/supabase/data-model.md`, "The hosted project").
 
 Env vars needed on Vercel: `NEXT_PUBLIC_SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`. The build succeeds
@@ -206,16 +206,16 @@ blanking the site — but sign-in will not work until they are set.
   rule working, not a failure.
 - **After every build that passes its gates: commit, push and merge** — on a
   short-lived branch, merged into `main` through a pull request.
-- Project skills `/feature`, `/copy-adapt`, `/preflight` and `/adapt` live in
-  `.claude/commands/`, and the feature-kit they run in `.claude/feature-kit/` —
-  see `docs/features/development/skills.txt`.
+- The project skill `/feature` lives in `.claude/skills/feature/SKILL.md`: it
+  plans, waits for approval, builds, and keeps the docs current — see
+  `docs/features/development/skills.md`.
 
 ## Out of scope
 
 A camera on the drone. The AI deck was taken off the airframe on 2026-11-15 and its code
 removed (PR #5): photos are taken by a person and uploaded in the desktop app, and the
 pipeline runs on the sensors after the data arrives — no live verdicts, no image
-enhancement. See `docs/features/architecture.txt`, DECISIONS. Docker for the agent, real-time stick control over the internet, and haptics as a
+enhancement. See `docs/features/architecture.md`, "Why the drone has no camera". Docker for the agent, real-time stick control over the internet, and haptics as a
 requirement (`navigator.vibrate` is Android-only) are also out.
 
 ## Reference material
@@ -225,6 +225,6 @@ team's implementation in `code/`, plus the working flight scripts from the bring
 session. Read-only: consult it, never import from it.
 
 The one thing worth taking verbatim is the tuned temperature-correction constants — see
-`docs/platform/temperature-correction.md`. `short_hover.py` there is the reference
+`docs/features/backend/temperature-correction.md`. `short_hover.py` there is the reference
 implementation for the invariants above; it is the script that achieved the first
 successful autonomous hover.

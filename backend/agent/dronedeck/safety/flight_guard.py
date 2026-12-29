@@ -138,11 +138,11 @@ RECEPTION_COAST_VARIANCE_M2 = 0.04  # 20 cm standard deviation
 LOW_VOLTAGE_GRACE_S = 1.0           # a sag under a throttle step is not "empty"
 # Telemetry is the DOWNLINK. Losing it means we are blind, not that the drone
 # is in danger: the agent keeps sending setpoints at 50 Hz, and if the UPLINK
-# is still alive the drone is still flying them. If the uplink is dead too,
-# the firmware's own commander watchdog cuts within about half a second and no
-# landing command of ours would have arrived anyway — so riding out a gap
-# costs nothing in the case where it cannot help, and saves the flight in the
-# case where it can.
+# is still alive the drone is still flying them. If the uplink is dead too, the
+# firmware's own commander watchdog levels the drone after half a second and
+# cuts the motors after about two, and no landing command of ours would have
+# arrived anyway — so riding out a gap costs nothing in the case where it
+# cannot help, and saves the flight in the case where it can.
 #
 # Measured 2026-09-22: a flight ended on "Lost contact with the drone's
 # telemetry" with a drone that was otherwise flying well. There was no grace
@@ -436,20 +436,24 @@ class GuardContext:
     #: not a position: drift, fence, height error, plausibility and reception
     #: would all fire on noise, and "landing" would steer by a number that means
     #: nothing. They are switched off, deliberately and visibly, and the
-    #: operator flying by eye is the guard. What still runs: tumble, battery,
-    #: stale telemetry — and the heartbeat, which lands on a quiet window.
+    #: operator flying by eye is the guard. What still runs: tumble, tilt, full
+    #: thrust, battery, stale telemetry — and the heartbeat, which lands on a
+    #: quiet window.
     assisted: bool = True
     #: A mission's room: whether (x, y) is inside its closed geofence
     #: (mission/plan/geofence.py). None keeps the square of
-    #: `fence_half_extent_m`, which is what Manual and the hover demo fly in.
+    #: `fence_half_extent_m`, which is what Manual and the hover test fly in.
     fence: Callable[[float, float], bool] | None = None
 
 
 class FlightGuard:
     """Checks each telemetry sample against the flight's context.
 
-    Stateful only for the grace periods, so a single noisy sample never aborts
-    a flight and a persistent fault always does.
+    Stateful for the grace periods: a brief fault in reception, telemetry,
+    battery voltage, height, thrust or tilt is ridden out, and a persistent one
+    ends the flight. A tumble, a tilt over 90°, a lost position, the firmware's
+    own low-battery report, the fence and the drift limit have no grace: one
+    sample is enough.
     """
 
     def __init__(self, context: GuardContext) -> None:

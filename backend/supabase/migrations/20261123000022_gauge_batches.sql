@@ -4,7 +4,7 @@
 -- read by the pipeline (backend/agent/dronedeck/pipeline/gauge/), and its
 -- pressure reading comes back to the page and stays in the database.
 --
--- The pipeline runs on an agent (sync/gauge_batches.py), not here: it is
+-- The pipeline runs on an agent (gauge_worker.py), not here: it is
 -- OpenCV, which Edge Functions cannot run. The agent polls these tables the
 -- way it polls the mission queue — the browser and the agent never talk to
 -- each other, only to Supabase.
@@ -16,7 +16,7 @@
 --                     <batch_id>/original/<image_id>.<ext>   (the web uploads)
 --                     <batch_id>/annotated/<image_id>.png    (the agent uploads)
 --
--- THE WEB'S STEPS, in order (docs/features/pipeline/gauge.txt):
+-- THE WEB'S STEPS, in order (docs/features/pipeline/gauge.md):
 --   1. insert a gauge_batches row                      status 'uploading'
 --   2. per photo: upload the file, then insert its gauge_images row
 --   3. update the batch: status 'queued', image_count = N   <- releases it
@@ -24,7 +24,7 @@
 -- half-uploaded one.
 --
 -- Everyone signed in reads; operators write. anon: nothing. Explicit grants —
--- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.txt).
+-- "a policy without a grant is a 403" (docs/features/supabase/rls-and-grants.md).
 
 create table if not exists public.gauge_batches (
   id           uuid primary key default gen_random_uuid(),

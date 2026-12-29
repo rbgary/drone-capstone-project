@@ -59,7 +59,7 @@ export function WindowLog({ windowKey, refreshKey, mode, onBack }: {
               <Disclosure
                 key={r.id}
                 open={i < OPEN_ON_ARRIVAL}
-                // Same summary shape and the same monospace figures as
+                // Same summary shape as
                 // SessionRow on the Sessions page: the two lists show the same
                 // sessions, so they must not read as two different things.
                 summaryClassName="grid cursor-pointer list-none gap-1 px-4 py-2.5 sm:grid-cols-[1fr_auto] sm:items-center"

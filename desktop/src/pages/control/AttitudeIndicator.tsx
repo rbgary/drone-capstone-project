@@ -6,7 +6,8 @@
  *
  * The horizon rotates against the aircraft, the pitch ladder slides, and a
  * sky pointer reads the bank angle off a fixed scale. Beneath it, a compass
- * strip for yaw and the raw gyro rates.
+ * strip for yaw, and in the full form the raw gyro rates (Fly shows the compact
+ * one).
  *
  * WHERE THE DATA COMES FROM: `stabilizer.roll`, `stabilizer.pitch`,
  * `stabilizer.yaw` and `gyro.x/y/z` — all of them already arriving at 10 Hz in
@@ -164,8 +165,8 @@ export function AttitudeIndicator({ telemetry, compact = false }: {
           )}
         </svg>
 
-        {/* Attitude and rates only. Thrust and Height moved to the vitals
-            strip above, which is always on screen — showing them here as well
+        {/* Attitude and rates only. Thrust and Height are in the
+            live readings above it, in the same card — showing them here as well
             would be two places for one number. */}
         {/* At least 9 rem, or the two columns overlapped beside the instrument
             in a narrow monitor ("Roll 1.2 Pitch", 1024 px, 2026-09-29): short

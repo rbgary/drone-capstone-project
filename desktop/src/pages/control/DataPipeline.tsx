@@ -10,7 +10,8 @@
 // a label or button removed, explanations cut to a line.
 
 /**
- * The data pipeline on the Control page: the result of the last flight.
+ * The data pipeline's result: the last flight's on Fly, and a chosen flight's on
+ * its own page (FlightPage.tsx).
  *
  * EVERY FLIGHT IS PROCESSED once it lands. The DPP switch that could turn this
  * off (Settings, before that the top of Control) was removed on 2026-12-05 at
@@ -23,7 +24,7 @@
  * or one for a Manual flight ("flight") — then the FINDINGS: each stretch of
  * the flight whose temperature or pressure departed from what was expected,
  * worst first, in the pipeline's own words (features/pipeline/
- * data-pipeline.txt). A version 1 result (before 2026-10-09) has none, and
+ * data-pipeline.md). A version 1 result (before 2026-10-09) has none, and
  * one from before the classifier existed reads "no classifier yet" — the panel
  * says so.
  */
